@@ -1,0 +1,140 @@
+[
+  {
+    "id": "toggle",
+    "icon": "iconfont icon-zhankai"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "id": "compound",
+    "value": "一般问题",
+    "icon": "iconfont icon-general"
+  },
+  {
+    "id": "composer",
+    "value": "Composer",
+    "icon": "iconfont icon-composer"
+  },
+  {
+    "id": "xampp",
+    "value": "XAMPP",
+    "icon": "iconfont icon-xampp"
+  },
+  {
+    "id": "laravel",
+    "value": "Laravel",
+    "icon": "mdi mdi-laravel"
+  },
+  {
+    "id": "nodejs",
+    "value": "NodeJs",
+    "icon": "mdi mdi-nodejs"
+  },
+  {
+    "id": "vue",
+    "value": "Vue框架",
+    "icon": "mdi mdi-vuejs"
+  },
+  {
+    "id": "elementui",
+    "value": "ElementUI",
+    "icon": "iconfont icon-ElementUI"
+  },
+  {
+    "id": "dhtmlx",
+    "value": "DHTMLX",
+    "icon": "iconfont icon-html"
+  },
+  {
+    "id": "git",
+    "value": "Git",
+    "icon": "mdi mdi-git"
+  },
+  {
+    "type": "spacer"
+  },
+  {
+    "id": "projects",
+    "value": "课题设计",
+    "icon": "iconfont icon-bishepingtai",
+    "items": [
+      {
+        "id": "mauth",
+        "value": "多用户认证管理系统",
+        "icon":"mdi mdi-account-switch-outline"
+      },
+      {
+        "id": "rbs",
+        "value": "会议室预订系统",
+        "icon":"mdi mdi-door-sliding"
+      },
+      {
+        "id": "resmgr",
+        "value": "科研成果收集统计系统",
+        "icon":"mdi mdi-medal-outline"
+      },
+      {
+        "id": "seatmgr",
+        "value": "研究生座位管理系统",
+        "icon":"mdi mdi-seat-recline-normal"
+      },
+      {
+        "id": "org",
+        "value": "单位和部门管理系统",
+        "icon":"mdi mdi-office-building"
+      },
+      {
+        "type":"separator"
+      },
+      {
+        "id": "brrmgr",
+        "value": "物品借还系统",
+        "icon":"mdi mdi-recycle-variant mdi-spin"
+      },
+      {
+        "id": "rollcall",
+        "value": "点名请假系统",
+        "icon":"iconfont icon-kechengdianming"
+      },
+      {
+        "id": "kpimgr",
+        "value": "绩效统计核对系统",
+        "icon":"iconfont icon-gerenjixiao"
+      },
+      {
+        "id": "alumni",
+        "value": "校友信息管理系统",
+        "icon":"iconfont icon-xiaoyouhui"
+      },
+      {
+        "id": "rackmgr",
+        "value": "服务器房机柜额度分配系统",
+        "icon":"mdi mdi-server"
+      },
+      {
+        "type":"separator"
+      },
+      {
+        "id": "algodemo",
+        "value": "计算机常见算法演示",
+        "icon":"mdi mdi-thought-bubble-outline"
+      },
+      {
+        "id": "dpmgr",
+        "value": "毕业论文选题系统",
+        "icon":"iconfont icon-benkebiyelunwenxitong"
+      },
+      {
+        "id": "keybox",
+        "value": "钥匙箱管理项目",
+        "icon":"mdi mdi-key-chain"
+      },
+      {
+        "id": "olquiz",
+        "value": "课堂在线测试",
+        "icon":"mdi mdi-ab-testing"
+      }
+    ]
+  }
+]
