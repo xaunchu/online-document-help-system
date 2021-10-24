@@ -1,10 +1,11 @@
-# 如何升级vue-loader包
+# 如何安装webpack包
 
 by 金健 @2021-10-03
 
 
 
-安装和升级vue-loader相同，只要运行：
+在命令行下执行如下代码：
 ```bash
-npm i vue-loader
+npm install --save-dev webpack
 ```
+

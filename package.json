@@ -19,6 +19,7 @@
     "dependencies": {
         "@mdi/font": "^6.2.95",
         "dhx-suite": "^7.2.3",
+        "mix": "^0.0.1",
         "vue": "^2.6.14",
         "vue-loader": "^15.9.8",
         "webpack": "^5.56.0"
