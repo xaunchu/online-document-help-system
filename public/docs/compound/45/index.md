@@ -40,7 +40,7 @@ By 吴宜虹 @2021-10-19
 
 ### 2.5 设置安装位置
 
-安装位置我们选择默认值`D:\Program Files\FileZilla FTP Client`，点击<kbd>Next</kbd>继续。
+安装位置我们选择默认值`C:\Program Files\FileZilla FTP Client`，点击<kbd>Next</kbd>继续。
 
 <img src="index.assets/6-16346304783896.png" style="zoom:80%;" />
 
