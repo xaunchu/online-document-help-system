@@ -1,11 +1,10 @@
 /node_modules
-/public
 /storage/*.key
 /vendor
 .env
 .env.backup
 .phpunit.result.cache
-public/docs
+public
 docker-compose.override.yml
 Homestead.json
 Homestead.yaml
