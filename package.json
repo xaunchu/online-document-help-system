@@ -18,9 +18,11 @@
     },
     "dependencies": {
         "@mdi/font": "^6.2.95",
+        "default-passive-events": "^2.0.0",
         "dhtmlx-scheduler-commercial": "file:../globalPackages/scheduler_5.3.7_commercial",
         "dhx": "^1.0.3",
         "dhx-suite-package": "file:../globalPackages/suite_7.2.5_individual",
+        "marked": "^4.0.12",
         "mix": "^0.0.1",
         "vendor": "^1.7.0",
         "vue": "^2.6.14",

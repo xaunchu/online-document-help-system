@@ -10,9 +10,6 @@ class Category extends Model
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $dateFormat = "U";
-    public function tag(){
-        return $this->hasOne('App\Models\Tag','id','tagid');
-    }
     public function admin(){
         return $this->hasOne('App\Models\User','id','adminuid');
     }

@@ -13,10 +13,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // if ($this->app->environment() == 'local') {
+        //     $this->app->register('Iber\Generator\ModelGeneratorProvider');
+        // }
     }
 
-    /**
+/**
      * Bootstrap any application services.
      *
      * @return void

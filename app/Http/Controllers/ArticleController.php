@@ -58,106 +58,28 @@ class ArticleController extends Controller
      *          b）value 群体名称，文本。
      *
      */
-    public function datatreePrivategroups(Request $request)
-    {
-        // 1. 顶层节点，“我”所在的单位(记录可能有重复)
-        // 获得我的所有身份
-        $users = Auth::user()
-            ->users()
-            ->sortBy('tagzhname')
-            ->reverse();
-        // 获得顶层节点
-        $nodes_tag = new Collection();
-        $users->each(function ($user) use (&$nodes_tag) {
-            if (!$nodes_tag->has($user->tagid)) {
-                $nodes_tag->put($user->tagid, [
-                    'id' => 'tag_' . $user->tagid,
-                    'value' => $user->tagzhname,
-                    'items' => new Collection(),
-                ]);
-            }
-        });
+    public function article(Request $request)
+    {            
+        $articleid = $request->id; 
+        $records = DB::table('articles', 'art')
+            // ->leftJoin('catarticles as ca', 'art.id', '=', 'ca.articleid')
+            // ->leftJoin('catrgories as cat', 'ca.catrgoryid', '=', 'cat.id')
+            // ->leftJoin('users as u', 'cat.creatoruuid', '=', 'u.uuid')
+            ->where('art.id', $articleid);
 
-        // 2. 二层节点
-        $uids = $users->pluck('id');
-        // 我作为成员所在的群体所在的有效的类别
-        $groupusers_asMember = Groupuser::select(['groupid'])
-            ->whereIn('uid', $uids)
-            ->where('isenable', 'y')
+        $article = $records
+            ->select([
+                'art.content as content',
+            ])
             ->get();
-        $groups_asMember = $groupusers_asMember->map(function ($groupuser) {
-            return $groupuser->group()->first();
-        });
-        $orgs_asMember = $groups_asMember->map(function ($group) {
-            return $group->org()->first();
-        })->where('isenable', 'y');
-        // 我作为管理员管理的群体所在的有效类别
-        $groups_asAdmin = Group::select('*')
-            ->whereIn('adminuid', $uids)
-            ->get();
-        $orgs_asAdmin = $groups_asAdmin->map(function ($group) {
-            return $group->org()->first();
-        })->where('isenable', 'y');
-        $orgs = $orgs_asMember->merge($orgs_asAdmin)
-            ->sortBy('name')
-            ->reverse();
-        $nodes_org = new Collection();
-        $orgs->each(function ($org) use (&$nodes_org) {
-            $nodes_org->put($org->id, [
-                'id' => 'org_' . $org->id,
-                'tagid' => $org->tagid,
-                'istop' => is_null($org->fid),
-                'value' => $org->name,
-                'items' => new Collection(),
-            ]);
-        });
-
-        // 3. 三层节点（我管理的私有群体）
-        $nodes_group = new Collection();
-        $groups = $groups_asAdmin->where('category', 'private')
-            ->sortBy('name')
-            ->reverse();
-        $groups->each(function ($group) use (&$nodes_group) {
-            $nodes_group->put($group->id, [
-                'id' => 'group_' . $group->id,
-                'orgid' => $group->orgid,
-                'value' => $group->name,
-            ]);
-        });
-
-        // 将三层节点加入二层节点
-        $nodes_group->each(function ($node_group, $groupid) use (&$nodes_org) {
-            $node_org = $nodes_org->get($node_group['orgid']); // array
-            $node_org['items']->put($groupid, $node_group);
-            $nodes_org->put($node_group['orgid'], $node_org);
-        });
-
-        // 将二层节点加入一层节点
-        $nodes_org->each(function ($node_org, $orgid) use (&$nodes_tag) {
-            $node_tag = $nodes_tag->get($node_org['tagid']);
-            if ($node_org['istop']) { // 顶层机构
-                // 将其下的节点加到父节点
-                $node_tag['items'] = $node_tag['items']->toBase()->merge($node_org['items']);
-            } else {
-                $node_tag['items']->put($orgid, $node_org);
-            }
-            $nodes_tag->put($node_org['tagid'], $node_tag);
-        });
-
-        // 重设子节点的下标
-        $nodes_tag = $nodes_tag
-            ->values()
-            ->map(function ($node_tag) {
-                $node_tag['items'] = $node_tag['items']->values()
-                    ->map(function ($node_org) {
-                        if (array_key_exists('items', $node_org))
-                            $node_org['items'] = $node_org['items']->values();
-                        return $node_org;
-                    });
-                return $node_tag;
-            });
-        return response()->json($nodes_tag);
+        return response([
+            'msgid' => $records->count() == 0 ? 201 : 200,
+            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
+            'errs' => [],
+            'data' => $article,
+        ]);
     }
+
 
 
     /**
@@ -237,8 +159,8 @@ class ArticleController extends Controller
         return response([
             'msgid' => $records->count() == 0 ? 201 : 200,
             // 'msg' => $records->count(),
-            // 'msg' => $categoryids->count(),
-            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'msg' => $categoryids->count(),
+            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
             'errs' => [],
             'data' => $records,
         ]);
@@ -304,11 +226,13 @@ class ArticleController extends Controller
         // >=200
         $records = DB::table('categories', 'cat')
             ->leftJoin('catarticles as ca', 'ca.categoryid', '=', 'cat.id')
-            ->leftJoin('articles as art', 'art.id', '=', 'ca.id')
+            ->leftJoin('articles as art', 'art.id', '=', 'ca.articleid')
             ->leftJoin('users as u', 'u.uuid', '=', 'art.creatoruuid')
-            ->whereIn('u.uuid', $uids)
+            ->where('cat.type', '=', 'category')
+            ->whereIn('art.creatoruuid', $uids)
             ->whereNotNull('art.title');
-
+        // $records = DB::table('categories', 'cat')
+        //     ->delete('id', '1');
         $records = $records
             ->select([
                 'u.realname as creator',
@@ -331,88 +255,6 @@ class ArticleController extends Controller
      * 验证器
      */
     public function datagridMyarticles_validate(Request $request)
-    {
-        $rules = [
-            'orgid' => [
-                'required', // 1.必须传入参数
-                'integer', // 2. 整数
-                function ($attribute, $orgid, $fail) {
-                    // 3. 类别存在
-                    $org = Category::find($orgid);
-                    if (!$org->exists()) {
-                        $fail('类别不存在！');
-                        return;
-                    }
-                    // 4.“我”是管理员
-                    if (!Auth::user()
-                        ->users()
-                        ->pluck('id')
-                        ->contains($org->adminuid)) {
-                        $fail('无权管理他人的类别！');
-                        return;
-                    }
-                    // 5. 类别启用
-                    if ($org->isenable != 'y') {
-                        $fail('类别被禁用，无权查看！');
-                        return;
-                    }
-                }
-            ],
-        ];
-        $messages = [
-            'orgid.required' => '未传入参数（:attribute）！',
-            'orgid.integer' => '类别编号必须是整数！',
-        ];
-        $attributes = [
-            'orgid' => '类别编号',
-        ];
-        $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-        return $validator->fails() ? response([
-            'msgid' => 100,
-            'msg' => '验证器验证失败！',
-            'errs' => $validator->errors(),
-            'data' => [],
-        ]) : false;
-    }
-
-
-    public function datagridMyalbums(Request $request)
-    {
-        // 先不验证
-        // $res = $this->datagridMyalbums_validate($request);
-        // if ($res) {
-        //     return $res;
-        // }
-        // 101.
-        $uids = Auth::user()->users()->pluck('uuid');
-        // >=200
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('users as u', 'u.uuid', '=', 'cat.creatoruuid')
-            ->where('type', 'album')
-            ->whereIn('u.uuid', $uids)
-            ->whereNotNull('cat.name');
-        $records = $records
-            ->select([
-                'u.realname as creator',
-                'cat.name as title',
-                'cat.createtime as createtime',
-                'cat.modifytime as modifytime',
-                'cat.remark as remark',
-            ])
-            ->orderBy('cat.modifytime','desc')
-            ->get();
-        return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count(),
-            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
-            'errs' => [],
-            'data' => $records,
-        ]);
-    }
-    /**
-     * 验证器
-     */
-    public function datagridMyalbums_validate(Request $request)
     {
         $rules = [
             'orgid' => [
