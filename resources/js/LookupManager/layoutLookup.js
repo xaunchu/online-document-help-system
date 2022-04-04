@@ -1,19 +1,10 @@
 /* 查看 */
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
+import "dhx-suite-package/codebase/suite.min.css";
 import {
+    Layout as LayoutDHX,
+    Sidebar as SidebarDHX,
+    List as ListDHX,
+    Toolbar as ToolbarDHX,
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
@@ -21,13 +12,13 @@ import {
     ajax as AjaxDHX,
     awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
+import { marked } from 'marked';
+// import Prism from 'prismjs';
+import { saveAs } from "./FileSaver";
 import { scrollViewConfig } from "dhx-suite-package";
 // scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
 
-import { marked } from 'marked';
 
-var docsFile = "./docs-copy/"
 var LayoutLookup = ({
     layoutLookup: null,
     layoutArticleLookup: null,
@@ -42,10 +33,10 @@ var LayoutLookup = ({
         this.toolbarQuestions_events()
         this.layoutLookup.getCell("lookup_questiontitle").attach(this.toolbarQuestions);
         // list
-        this.listQuestions = this.listQuestions_create()
-        this.listQuestions.data.load(docsFile + 'list.json');
-        this.listQuestions_events()
-        this.layoutLookup.getCell("lookup_questionlist").attach(this.listQuestions);
+        this.listArticles = this.listArticles_create()
+        this.listArticles_reload();
+        this.listArticles_events()
+        this.layoutLookup.getCell("lookup_questionlist").attach(this.listArticles);
         // layout for external quote
         this.layoutArticleLookup = this.layoutArticleLookup_create()
         return this.layoutLookup;
@@ -53,35 +44,43 @@ var LayoutLookup = ({
     layoutLookup_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
+            css: "layout-header",
             cols:[
             {
                 id: "lookup_question",
                 resizable: true,
                 width: "300",
                 rows:[
-                {
-                    id: "lookup_questiontitle",
-                    height: "content",
-                },
-                {
-                    id: "lookup_questionlist",
-                }
+                    {
+                        id: "lookup_questiontitle",
+                        height: "content",
+                    },
+                    {
+                        id: "lookup_questionlist",
+                    }
                 ]
             },
             {
                 id: "lookup_body",
                 rows: [
-                {
-                    id: "description",
-                    height: "50",
-                },
-                {
-                    id: "lookup_content",
-                    cols: [
-                        {id: "html"},
-                        {id: "lookup_righttool", width:"content"}
-                    ]
-                }
+                    {
+                        id: "description",
+                        height: "50",
+                    },
+                    {
+                        id: "lookup_content",
+                        resizable: true,
+                        cols: [
+                            {
+                                id: "html", 
+                                padding: 20,
+                            },
+                            {
+                                id: "lookup_righttool", 
+                                width:"content", 
+                            }
+                        ]
+                    }
                 ]
             }
             ]
@@ -97,9 +96,15 @@ var LayoutLookup = ({
                 height: "50",
             },
             {
+                resizable: true,
                 cols: [
-                {id: "html"},
-                {id: "lookup_righttool", width:"content"}
+                    {
+                        id: "html",
+                    },
+                    {
+                        id: "lookup_righttool", 
+                        width:"content"
+                    }
                 ]
             }
             ]
@@ -110,41 +115,69 @@ var LayoutLookup = ({
     sidebarArticletools_create() {
         var that = this;
         var mysidebar = new SidebarDHX(null, {
-            css: "dhx_widget--border_right",
-            collapsed: true,
+                collapsed: true,
+                data: [
+                    {
+                      "id": "articleLike",
+                      "value": "赞",
+                      "icon": "iconfont icon-dianzan"
+                    },
+                    {
+                      "id": "articleCollect",
+                      "value": "收藏",
+                      "icon": "iconfont icon-shoucang"
+                    },
+                    {
+                      "id": "articleCite",
+                      "value": "引用",
+                      "icon": "iconfont icon-yinyong"
+                    },
+                    {
+                      "id": "articleShare",
+                      "value": "分享",
+                      "icon": "iconfont icon-fenxiang"
+                    },
+                    {
+                      "id": "articleComment",
+                      "value": "评论",
+                      "icon": "iconfont icon-pinglun"
+                    },
+                    {
+                      "type": "spacer"
+                    },
+                    {
+                      "id": "articleDownload",
+                      "value": "下载",
+                      "icon": "iconfont icon-xiazai2"
+                    }
+                ]
             });
-            mysidebar.data.load("/widget/lookup_right_tool.json");
             mysidebar.events.on("click", function (id) {
             switch (id) {
                 case "article_site":
-                // this.popup = new PopupDHX({
-                //   css: "dhx_widget--bordered",
-                // });
-                // this.popup.attachHTML("<div style='padding: 16px; text-align: center'>Hi there, <br/> welcome to DHTMLX-vue popup sample</div>");
-                // that.popup.Show()
-                default:
-                this.select(id);
-                that.reloadQuestions();
+                    // this.popup = new PopupDHX({
+                    //   css: "dhx_widget--bordered",
+                    // });
+                    // this.popup.attachHTML("<div style='padding: 16px; text-align: center'>Hi there, <br/> welcome to DHTMLX-vue popup sample</div>");
+                    // that.popup.Show()
             }
         });
         return mysidebar;
     },
     toolbarQuestions_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered",
             data: [
                 {
-                id:"search",
-                type: "input",
-                icon: " iconfont icon-sousuo", 
-                placeholder:"请输入关键字",
-                // value: "",
-                tooltip: "通过关键字筛选"
+                    id:"search",
+                    type: "input",
+                    icon: "dxi dxi-magnify",
+                    placeholder:"请输入关键字",
+                    tooltip: "通过关键字筛选"
                 },
                 {
-                id:"clear",
-                icon: "iconfont icon-qingkong",          
-                value:"清除"
+                    id:"clear",
+                    icon: "iconfont icon-qingchu",          
+                    value:"清除"
                 }
             ],
         });
@@ -155,35 +188,39 @@ var LayoutLookup = ({
         var myevents = this.toolbarQuestions.events
         myevents.on("inputChange",function(id,newvalue){
             if(id=="search"){
-                that.listQuestions.data.filter(function(item){
+                that.listArticles.data.filter(function(item){
                     return item.title.includes(newvalue);
                 });
             }else{
-                that.listQuestions.data.filter();
+                that.listArticles.data.filter();
             }
         });
         myevents.on("click",function(id){
             if(id=="clear"){
                 this.setState({search:""});
-                that.reloadQuestions();
+                that.listArticles_reload();
             }
         });
     },
-    listQuestions_create() {
+    listArticles_create() {
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             template: function templateQuestions(item) {
-                var tips = "作者:" + item.author + ", 最初创建:" + item.createdate +
-                " " + item.createtime + ", 最后修改:" + item.modifydate + " " + item.modifytime;
-                var template = '<div class="list_item">';
-                template = template + '<strong title="' + tips + '">' + item.title + "</strong>";
-                template = template + "</div>";
+                var tips = "作者：" + item.author + "，类别：" + item.category + 
+                "，创建时间：" + item.createtime + "，修改时间：" + item.modifytime;
+                var template = '<div class="list_item"><strong title="' + tips + '">' + item.title + "</strong></div>";
                 return template;
             }
         });
         mylist.scrollView.config.enable = true;
         mylist.scrollView.config.autoHide = false;
         return mylist;
+    },
+    listArticles_reload(){
+        var that = this;
+        AjaxDHX.get("/articles", {})
+        .then(function(res){
+            that.listArticles.data.parse(res.data)
+        })
     },
     
     // function templateQuestions(item) {
@@ -194,11 +231,11 @@ var LayoutLookup = ({
     //     template = template + "</div>";
     //     return template;
     // }
-    listQuestions_events() {
+    listArticles_events() {
         var that = this;
-        var myevents = this.listQuestions.events
+        var myevents = this.listArticles.events
         myevents.on("click", function (id) {
-            that.listQuestions.setFocus(id);
+            that.listArticles.setFocus(id);
             that.reloadDetail(that.layoutLookup, id);
         });
     },
@@ -239,26 +276,16 @@ var LayoutLookup = ({
         });
         return mylayout;
     },
-    reloadQuestions: function () {
-        var url = docsFile + "list.json";
-        this.listQuestions.data.removeAll();
-        this.listQuestions.data.load(url);
-        this.toolbarQuestions.setState({search:""});
-    },
     reloadDetail: function (object, id) {
         var selectedQuestion = id;
         var desHTML = "<div>" + selectedQuestion + " TODO </div>";
         object.getCell("description").attachHTML(desHTML);
         var content = "";
-        AjaxDHX.get("/article", {id: selectedQuestion})
+        AjaxDHX.get("/article", {articleid: selectedQuestion})
         .then(function (res) {
-            MessageDHX({
-                text: res.msg,
-                expire: 1000,
-            });
-            content = res.data['0']['content'] // 文章内容
+            content = res.data["content"] // 文章内容
             var contentHtml = marked.parse(content)
-            object.getCell("html").attachHTML(contentHtml);
+            object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
         })
         .catch(function (err) {
             console.log(err);
@@ -272,5 +299,6 @@ var layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
 
 export{
     layoutLookup,
-    layoutArticleLookup
+    layoutArticleLookup,
 }
+

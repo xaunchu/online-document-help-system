@@ -5,6 +5,7 @@ import { Sidebar as SidebarDHX } from "dhx-suite-package";
 import { Toolbar as ToolbarDHX } from "dhx-suite-package";
 import { List as ListDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
+import { DataView as DataViewDHX } from "dhx-suite-package";
 import { Tree as TreeDHX } from "dhx-suite-package";
 import { Form as FormDHX } from "dhx-suite-package";
 import { Window as WindowDHX } from "dhx-suite-package";
@@ -23,19 +24,24 @@ import {
 } from "dhx-suite-package";
 import { scrollViewConfig } from "dhx-suite-package";
 
+
+function templateTips(item) {
+    let template = "<h3 style='margin: 0; display: inline; white-space:pre-wrap'>" + item.content + "</h3>";
+    return template;
+}
+
 var LayoutMinepersonal = ({
     layoutMinepersonal: null,
     toptoolbar: null,
     tabbar: null,
     ribbonMinepersonal: null,
-    gridMytips: null,
-    datagridMytips: new DataCollection(),
+    dataviewMytips: null,
+    dataDataviewMytips: new DataCollection(),
     init(){
         this.layoutMinepersonal = this.layoutMinepersonal_create()
         /// toptoolbar
         this.toptoolbar = this.toptoolbar_create()
-        this.toptoolbar.data.load("/assets/mine/menubar.json")
-        this.layoutMinepersonal.getCell("menuu").attach(this.toptoolbar)
+        this.layoutMinepersonal.getCell("menu").attach(this.toptoolbar)
         /// tabbarMinepersonal
         this.tabbarMinepersonal = this.tabbarMinepersonal_create()
         this.layoutMinepersonal.getCell("mydata").attach(this.tabbarMinepersonal)
@@ -43,14 +49,10 @@ var LayoutMinepersonal = ({
         this.ribbonMinepersonal = this.ribbonMinepersonal_create()
         this.ribbonMinepersonal_event()
         this.layoutMinepersonal.getCell("ribbonbar").attach(this.ribbonMinepersonal)
-        /// richtextMinepersonal
-        // this.richtextMinepersonal = this.richtextMinepersonal_create()
-        // //this.richtextMinepersonal_event()
-        // this.layoutMinepersonal.getCell("addcontext").attach(this.richtextMinepersonal)
-        /// gridMytips
-        this.gridMytips = this.gridMytips_create()
-        this.gridMytips_reload()
-        this.layoutMinepersonal.getCell("gridMytips").attach(this.gridMytips)
+        /// dataviewMytips
+        this.dataviewMytips = this.dataviewMytips_create()
+        this.dataviewMytips_reload()
+        this.layoutMinepersonal.getCell("dataviewMytips").attach(this.dataviewMytips)
         return this.layoutMinepersonal
     },
     layoutMinepersonal_create(){
@@ -58,30 +60,31 @@ var LayoutMinepersonal = ({
             type: "none",
             rows:[
                 {
-                    id: "menuu",
-                    type: "none",
+                    id: "menu",
                     hearder:"个人空间菜单",
                     width: "100%",
                     height:"content",
                 },
                 {
+                    type: "line",
                     cols: [
                         {
                             id: "mydata",
-                            type: "none",
                             header: "数据统计",
                             height:"content",
                             width: "51.7%",
+                            type: "line",
                             collapsable: true,
                             resizable: true,
                         },
                         { 
                             id: "quickadd",
                             header: "快速添加",
-                            // type: "none", 
-                            collapsable: false ,
+                            type: "none",
+                            collapsable: false,
                             rows:[
                                 {
+                                    type: "none", 
                                     id: "ribbonbar", 
                                     height:"content",
                                     width: "content",
@@ -90,18 +93,10 @@ var LayoutMinepersonal = ({
                                     id: "addcontext", 
                                     height: "content",
                                     width: "100%",       
-                                    // html: "<textarea id='tiptext' rows='1' cols='60' style='font-size: 15px; line-height: 1.6;'>记录此刻的想法……</textarea>"            
-                                    html: "<textarea id='tiptext' rows='5' cols='60' style='font-size: 15px; line-height: 1.6;'>&nbsp&nbsp记录此刻的想法……</textarea>"          
+                                    html: "<textarea id='tiptext' rows='7' cols='60' placeholder=\"记录此刻的想法...\" required style='line-height:150%; border: none; resize: none; width: 100%; height: 100%; font-size: 14px; font-family: 等线;'></textarea>"          
                                 },
-                                // {
-                                //     id: "addcontext", 
-                                //     height: "100px",
-                                //     width: "100%",           
-                                //     html: '<div style="height: 500px" id="richtext"></div>'          
-                                // },
                                 {
-                                    id: "gridMytips", 
-                                    height: "100%",
+                                    id: "dataviewMytips", 
                                     width: "100%"           
                                 }
                             ]
@@ -114,21 +109,34 @@ var LayoutMinepersonal = ({
     },
     toptoolbar_create(){
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--border_bottom dhx_widget--bg_white",
             navigationType: "pointer",
-            data: this.data,
+            data: [
+                {
+                    "id":"motto",
+                    "icon": "iconfont icon-qianming",
+                    "value": "个性签名"
+                }, 
+                {
+                    "type": "separator"
+                },
+                {
+                    "id":"mottocontent",
+                    "value": "求实创造，为人师表"
+                },
+            ],
         });
         return mytoolbar;
     },
     tabbarMinepersonal_create(){
         var mytabbar = new TabbarDHX(null, {
             mode: "top",
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--bg_white",
             views: [
                 {
                     id: "datachart",
                     tab: "统计图",
-                    html: "<div id='chartcontainer' style='height: 100%' ><iframe align = 'center' width = '100%' height = '100%' src = '/assets/mine/echarts/personaldata.html'></iframe></div> "  
+                    // html: "<div id='chartcontainer' style='height: 100%' ><iframe align = 'center' width = '100%' height = '100%' src = '/assets/mine/echarts/personaldata.html'></iframe></div> "  
                 },
                 {
                     id: "thumb",
@@ -156,39 +164,31 @@ var LayoutMinepersonal = ({
     },
     ribbonMinepersonal_create(){
         var myribbon = new RibbonDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--bg_white",
             data: [
                 {
-                    "type": "block",
-                    "id": "fileBlock",
-                    "items": [
+                    type: "block",
+                    id: "fileBlock",
+                    items: [
                         {
-                            "type": "block",
-                            "direction": "row",
-                            "items": [
-                                // {
-                                //   "value": "新建",
-                                //   "id": "file",
-                                //   "icon": "mdi mdi-file-outline",
-                                //   "size": "small",
-                                //   "ribbonHeight": "auto"
-                                // },
-                                // {
-                                //   "id": "folder",
-                                //   "value": "浏览",
-                                //   "icon": "mdi mdi-folder-outline",
-                                //   //"label": "Files"
-                                // },
-                                // {
-                                //   "id": "cloud",
-                                //   "value": "云端",
-                                //   "icon": "mdi mdi-weather-cloudy"
-                                // },
+                            type: "block",
+                            direction: "row",
+                            items: [
                                 {
-                                "id": "save",
-                                "value": "保存",
-                                "icon": "mdi mdi-content-save"
-                                }
+                                    id: "save",
+                                    value: "保存",
+                                    icon: "dxi dxi-content-save"
+                                },
+                                {
+                                    id: "delete",
+                                    value: "删除",
+                                    icon: "dxi dxi-delete"
+                                },
+                                {
+                                    id: "refresh",
+                                    value: "刷新",
+                                    icon: "dxi dxi-rotate-right"
+                                },
                             ]
                         }
                     ]
@@ -203,58 +203,49 @@ var LayoutMinepersonal = ({
         myevents.on("click", function (id, e) {
             switch(id){
                 case "save":
-                //alert("是否要保存便签内容？"); 
-                var temptxt = document.getElementById('tiptext').value;
-                alert(temptxt);
-                //var rt = that.gridMytips.getRowsNum()+1;           
-                AjaxDHX.get("/mine/ribbonMytips",
-                    {
-                        //number:15,
-                        number:that.gridMytips.data.getLength() + 1,
-                        sentence:temptxt,
-                    },
-                );
-                that.gridMytips_reload();
-                //console.log(that.gridMytips.data);
-                //console.log(that.gridMytips.data.getLength())
-                //console.log(1);
-                break;         
+                    var content = document.getElementById('tiptext').value;
+                    that.tipSave(content);
+                    break;
+                case "refresh":
+                    that.dataviewMytips_reload();
+                    break;
+                case "delete":
+                    var tipid = that.dataviewMytips.getFocus();
+                    if (tipid.length == 0) {
+                        AlertDHX({
+                            text: "请选中要删除的用户记录！",
+                            buttons: ["关闭"],
+                        });
+                    } else {
+                        ConfirmDHX({
+                            header: "确认删除?",
+                            text: "确定要删除此标签吗？",
+                            buttons: ["取消", "确认"],
+                        })
+                        .then(function(id){
+                            if(id){
+                                that.tipDelete(tipid);
+                            }
+                        })
+                    }
+                    break;
             }
         });
     },
-    gridMytips_create(){
-        var that = this;
-        var mygrid = new GridDHX(null, {
-            selection: "row",
-            keyNavigation: true,
-            multiselection: true,
-            data: this.datagridMytips,
-            dragMode: "both",
-            columns: [
-                {
-                    width: 40,
-                    id: "TipId",
-                    header: [{ text: "No.", align: "left" }],
-                    align: "center",
-                    template: function (text, row, col) {
-                    return that.datagridMytips.getIndex(row.id) + 1;
-                    },
-                },
-                {
-                    autoWidth: true,
-                    id: "TipContent",
-                    header: [{ text: "便签内容", align: "center" }],
-                    align: "center",
-                },
-            ]
-        });
-        mygrid.scrollView.config.enable = true;
-        mygrid.scrollView.config.autoHide = false;
-        return mygrid;
+    dataviewMytips_create(){
+        var mydataview = new DataViewDHX(null, {
+            css: "dhx_widget--borderd",
+            itemsInRow: 1,
+            gap: 5,
+            editable: true,
+            data: this.dataDataviewMytips,
+            template: templateTips
+        })
+        return mydataview;
     },
-    gridMytips_reload() {
+    dataviewMytips_reload() {
         var that = this;
-        AjaxDHX.get("/mine/datagridMytips", {})
+        AjaxDHX.get("/mine/dataDataviewMytips", {})
         .then(function (res) {
             switch (res.msgid) {
             case 100: // 验证器未通过
@@ -269,17 +260,42 @@ var LayoutMinepersonal = ({
                 break;
             case 200: // 正常获取数据
             case 201: // 获取空数据
-                MessageDHX({
-                    text: res.msg,
-                    expire: 1000,
-                });
-                that.datagridMytips.parse(res.data);
+                that.dataDataviewMytips.parse(res.data);
                 break;
             }
         })
         .catch(function (err) {
             console.log(err);
         });
+    },
+    tipSave(content){
+        var that = this;
+        AjaxDHX.post("/mine/tipSave",{
+            content: content,
+            _token: that.getCSRF()
+        }).then(function(res){
+            that.dataviewMytips_reload()
+            MessageDHX({
+                text: res.msg,
+                expire: 1000
+            })
+        })
+    },
+    tipDelete(tipid){    
+        var that = this;
+        AjaxDHX.delete("/mine/tipDelete", {
+            tipid: tipid,
+            _token: that.getCSRF(),
+        }).then(function(res){
+            that.dataviewMytips.data.remove(tipid);
+            MessageDHX({
+                text: res.msg,
+                expire: 1000
+            })
+        })
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 

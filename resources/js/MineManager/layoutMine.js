@@ -35,16 +35,11 @@ import { layoutMinesubmit } from './layoutMinesubmit';
 
 var LayoutMine = ({
     layoutMine: null,
-    titleMenu: null,
     sidebarTopics: null,
     init(){
         // layout
         this.layoutMine = this.layoutMine_create()
-        // titleMenu
-        this.titleMenu = this.titleMenu_create()
-        this.titleMenu_load()
-        this.layoutMine.getCell("titleMenubar").attach(this.titleMenu);
-        // 左侧标签
+        // sidebarTopics
         this.sidebarTopics = this.sidebarTopics_create()
         this.sidebarTopics_event()
         this.layoutMine.getCell("sidebarMine").attach(this.sidebarTopics)
@@ -55,12 +50,6 @@ var LayoutMine = ({
         var mylayout = new LayoutDHX(null, {
             type: "none",
             rows:[
-                {
-                    id: "titleMenubar",
-                    hearder:"个人空间",
-                    width: "100%",
-                    height:"content"
-                },
                 {
                     id:"belowtitle",
                     cols:[
@@ -77,57 +66,55 @@ var LayoutMine = ({
         });
         return mylayout;
     },
-    titleMenu_create(){
-        var mymenu = new MenuDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
-        });
-        return mymenu;
-    },
-    titleMenu_load(){
-        this.titleMenu.data.load("/assets/mine/titleMenu.json");
-    },
     sidebarTopics_create(){
         var mysidebar = new SidebarDHX(null, {
             css: "dhx_widget--border_right",
             collapsed: false,
-            width: 115,
+            width: 120,
             data: [
                 {
-                    "id": "toggle",
-                    "icon": "iconfont icon-weibiaoti535"
+                    id: "toggle",
+                    icon: "dxi dxi-chevron-double-left"
                 },
                 {
-                    "type": "separator"
+                    type: "separator"
                 },
                 {
-                    "id": "personalhomepage",
-                    "value": "个人",
-                    "icon": "iconfont icon-geren"
+                    id: "personalhomepage",
+                    value: "个人",
+                    icon: "iconfont icon-geren"
                 },
                 {
-                    "id": "myarticles",
-                    "value": "我的文章",
-                    "icon": "iconfont icon-wenzhang-copy",
+                    id: "myarticles",
+                    value: "我的文章",
+                    icon: "dxi dxi-format-line-spacing",
                 },
                 {
-                    "id": "myalbums",
-                    "value": "我的文集",
-                    "icon": "iconfont icon-wenji",
+                    id: "myalbums",
+                    value: "我的文集",
+                    icon: "iconfont icon-jihe",
                 },
                 {
-                    "id": "collectalbums",
-                    "value": "收藏文集",
-                    "icon": "iconfont icon-wenji",
+                    id: "collectalbums",
+                    value: "收藏文集",
+                    icon: "iconfont icon-jihe1",
                 },
                 {
-                    "id": "mytrees",
-                    "value": "类别树",
-                    "icon": "iconfont icon-jiegou1",
+                    id: "mytrees",
+                    value: "类别树",
+                    icon: "iconfont icon-tree",
+                    disabled: true
                 },
                 {
-                    "id": "submit",
-                    "value": "提交",
-                    "icon": "iconfont icon-shangchuan2"
+                    id: "submit",
+                    value: "提交",
+                    icon: "iconfont icon-tijiao"
+                },
+                {
+                    id: "custom",
+                    value: "个性化",
+                    icon: "iconfont icon-gexinghua",
+                    disabled: true
                 }
             ]
         });
@@ -136,42 +123,41 @@ var LayoutMine = ({
     sidebarTopics_event(){
         var that = this;
         var myevents = this.sidebarTopics.events;
-        myevents.on("load", function(){
-            this.select("personalhomepage");
-            that.reloadQuestions();
-        })
+        that.sidebarTopics.select("personalhomepage");
+        that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
         myevents.on("click", function (id) {
-        switch (id) {
-            case "toggle":
-                var toggleItem = this.data.getItem("toggle");
-                this.toggle();
-                toggleItem.icon = this.config.collapsed
-                    ? "iconfont icon-weibiaoti534"
-                    : "iconfont icon-weibiaoti535";
-                break;
-            case "personalhomepage":
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
-                break;
-            case "myarticles":
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinearticles);
-                break;
-            case "myalbums":
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinemyalbums);
-                break;
-            case "collectalbums":
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinecollectalbums);
-                break;
-            case "mytrees":
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinetrees);
-                break;
-            case "submit":
-                // that.submitWindow.show();
-                that.layoutMine.getCell("layoutMineright").attach(layoutMinesubmit);
-                break;
-            default:
-                this.select(id);
-                //that.reloadQuestions();
-        }
+            if(id!="toggle"){
+                that.sidebarTopics.select(id)
+            }
+            switch (id) {
+                case "toggle":
+                    var toggleItem = this.data.getItem("toggle");
+                    this.toggle();
+                    toggleItem.icon = this.config.collapsed
+                        ? "dxi dxi-chevron-double-right"
+                        : "dxi dxi-chevron-double-left";
+                    break;
+                case "personalhomepage":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
+                    break;
+                case "myarticles":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinearticles);
+                    break;
+                case "myalbums":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinemyalbums);
+                    break;
+                case "collectalbums":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinecollectalbums);
+                    break;
+                case "mytrees":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinetrees);
+                    break;
+                case "submit":
+                    that.layoutMine.getCell("layoutMineright").attach(layoutMinesubmit);
+                    break;
+                default:
+                    that.select(id);
+            }
         });
         
         myevents.on("Load", function (id){

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Article;
+use Barryvdh\Debugbar\Facades\Debugbar;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -10,8 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
-Auth::loginUsingId(25943);
-// Auth::loginUsingId(15750);
 class CategoryController extends Controller
 {
     /**
@@ -117,103 +117,80 @@ class CategoryController extends Controller
         // if ($res) {
         //     return $res;
         // }
-        // 101.
-        // 先不传关键字
-        if (!$request->has('keywords')) {
-            return response([
-                'msgid' => 101,
-                'msg' => '未传入关键字参数！',
-                'errs' => [],
-                'data' => [],
-            ]);
-        }
         // >=200
         $categoryid = $request->categoryid;
-        $keywords = strlen($request->keywords) > 32 ? substr($request->keywords, 0, 32) : $request->keywords;
-        $keywords = explode(" ", $keywords);
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('users as u', 'cat.adminuuid', '=', 'u.id')
-            ->where('cat.fid', $categoryid);
-        // 将空格分隔的关键字逐个以“与”的方式加入条件
-        foreach ($keywords as $keyword) {
-            $keyword = trim($keyword);
-            echo($keyword);
-            if ($keyword) {
-                $records = $records->where(function ($query) use ($keyword) {
-                    $query->where('cat.name', 'LIKE', '%' . $keyword . '%')
-                        ->orWhere('u.name', 'LIKE', '%' . $keyword . '%')
-                        ->orWhere('u.realname', 'LIKE', '%' . $keyword . '%');
-                });
-            }
-        }
-        $records = $records
-            ->select([
-                'cat.id',
-                'cat.isenable',
-                'cat.name as categoryname',
-                'cat.adminuuid',
-                'u.name as adminname',
-                'u.realname as adminrealname',
-                'cat.remark'
-            ])
-            ->get()
-            ->each(function ($item) {
-                $item->isenable = $item->isenable == 'y';
-            });
+        // $keywords = strlen($request->keywords) > 32 ? substr($request->keywords, 0, 32) : $request->keywords;
+        // $keywords = explode(" ", $keywords);
+        // $records = DB::table('categories', 'cat')
+        //     ->leftJoin('users as u', 'cat.adminuuid', '=', 'u.id')
+        //     ->where('cat.fid', $categoryid);
+        // // 将空格分隔的关键字逐个以“与”的方式加入条件
+        // foreach ($keywords as $keyword) {
+        //     $keyword = trim($keyword);
+        //     echo($keyword);
+        //     if ($keyword) {
+        //         $records = $records->where(function ($query) use ($keyword) {
+        //             $query->where('cat.name', 'LIKE', '%' . $keyword . '%')
+        //                 ->orWhere('u.name', 'LIKE', '%' . $keyword . '%')
+        //                 ->orWhere('u.realname', 'LIKE', '%' . $keyword . '%');
+        //         });
+        //     }
+        // }
+        $articles = Category::find($categoryid)->article;
         return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取子类别数据成功！',
+            'msgid' => $articles->count() == 0 ? 201 : 200,
+            'msg' => $articles->count() == 0 ? '没有匹配记录！' : '获取子类别数据成功！',
             'errs' => [],
-            'data' => $records,
+            'data' => $articles,
         ]);
     }
     /**
      * 验证器
      */
-    private function datagridSubcategories_validate(Request $request)
-    {
-        $rules = [
-            'categoryid' => [
-                'required', // 1.必须传入参数
-                'integer', // 2. 整数
-                function ($attribute, $categoryid, $fail) {
-                    // 3. 类别存在
-                    $category = Category::find($categoryid);
-                    if (!$category->exists()) {
-                        $fail('类别不存在！');
-                        return;
-                    }
-                    // 4.“我”是管理员
-                    if (!Auth::user()
-                        ->users()
-                        ->pluck('id')
-                        ->contains($category->adminuid)) {
-                        $fail('无权管理他人的类别！');
-                        return;
-                    }
-                    // 5. 类别启用
-                    if ($category->isenable != 'y') {
-                        $fail('类别被禁用，无权查看！');
-                        return;
-                    }
-                }
-            ],
-        ];
-        $messages = [
-            'categoryid.required' => '未传入参数（:attribute）！',
-            'categoryid.integer' => '类别编号必须是整数！',
-        ];
-        $attributes = [
-            'categoryid' => '类别编号',
-        ];
-        $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-        return $validator->fails() ? response([
-            'msgid' => 100,
-            'msg' => '验证器验证失败！',
-            'errs' => $validator->errors(),
-            'data' => [],
-        ]) : false;
-    }
+    // private function datagridSubcategories_validate(Request $request)
+    // {
+    //     $rules = [
+    //         'categoryid' => [
+    //             'required', // 1.必须传入参数
+    //             'integer', // 2. 整数
+    //             function ($attribute, $categoryid, $fail) {
+    //                 // 3. 类别存在
+    //                 $category = Category::find($categoryid);
+    //                 if (!$category->exists()) {
+    //                     $fail('类别不存在！');
+    //                     return;
+    //                 }
+    //                 // 4.“我”是管理员
+    //                 if (!Auth::user()
+    //                     ->users()
+    //                     ->pluck('id')
+    //                     ->contains($category->adminuid)) {
+    //                     $fail('无权管理他人的类别！');
+    //                     return;
+    //                 }
+    //                 // 5. 类别启用
+    //                 if ($category->isenable != 'y') {
+    //                     $fail('类别被禁用，无权查看！');
+    //                     return;
+    //                 }
+    //             }
+    //         ],
+    //     ];
+    //     $messages = [
+    //         'categoryid.required' => '未传入参数（:attribute）！',
+    //         'categoryid.integer' => '类别编号必须是整数！',
+    //     ];
+    //     $attributes = [
+    //         'categoryid' => '类别编号',
+    //     ];
+    //     $validator = Validator::make($request->all(), $rules, $messages, $attributes);
+    //     return $validator->fails() ? response([
+    //         'msgid' => 100,
+    //         'msg' => '验证器验证失败！',
+    //         'errs' => $validator->errors(),
+    //         'data' => [],
+    //     ]) : false;
+    // }
 
     public function datagridMyalbums(Request $request)
     {
@@ -386,7 +363,7 @@ class CategoryController extends Controller
         ]) : false;
     }
 
-    public function myalbumsDelete(Request $request)
+    public function myalbumDelete(Request $request)
     {
         // 先不验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
@@ -396,21 +373,18 @@ class CategoryController extends Controller
         // 101.
         // $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $albumids = $request->albumids;
+        $albumid = $request->albumid;
         try {
-            DB::transaction(function () use ($albumids) {
-                if ($albumids) {
-                    Category::whereIn('id', $albumids)
-                        ->delete();
-                }
-            });
+            $album = Category::find($albumid);
+            $album->article()->detach();
+            $album->delete();
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
         }
         return response([
             'msgid' => $issuccess ? 200 : 201,
-            'msg' => $issuccess ? '删除用户成功！' : '删除用户失败！',
+            'msg' => $issuccess ? '文集已成功！' : '删除文集失败！',
             'errs' => [],
             'data' => [],
         ]);
@@ -426,14 +400,12 @@ class CategoryController extends Controller
         // 101.
         // $uids = Auth::user()->users()->pluck('uuid');
         // >=200
+        $albumid = $request->albumid;
         $articleids = $request->articleids;
         try {
-            // DB::transaction(function () use ($articleids) {
-            //     if ($articleids) {
-            //         Category::whereIn('articleid', $articleids)
-            //             ->delete();
-            //     }
-            // });
+            $album = Category::find($albumid);
+            $album->article()->detach($articleids);
+            $album->delete();
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -485,7 +457,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * 验证器
+     * 验证器 参考
      */
     public function datagridCollectalbums_validate(Request $request)
     {
@@ -618,5 +590,31 @@ class CategoryController extends Controller
             'errs' => $validator->errors(),
             'data' => [],
         ]) : false;
+    }
+
+    public function collectalbumDelete(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbumcatalog_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumid = $request->albumid;
+        try {
+            $album = Category::find($albumid);
+            // todo 取消引用
+            $issuccess = true;
+        } catch (Exception $e) {
+            $issuccess = false;
+        }
+        return response([
+            'msgid' => $issuccess ? 200 : 201,
+            'msg' => $issuccess ? '文集已成功！' : '删除文集失败！',
+            'errs' => [],
+            'data' => [],
+        ]);
     }
 }

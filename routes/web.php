@@ -1,13 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\OrgmgrController;
-use App\Http\Controllers\ToporgController;
-use App\Http\Controllers\GroupuserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TipsController;
-
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
+use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -23,35 +23,69 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/article', [ArticleController::class, 'article']);
-
+// 查看文章
+Route::get('/article', [ArticleController::class, 'article'])->middleware('logincheck');
+Route::get('/articles', [ArticleController::class, 'articles'])->middleware('logincheck');
 
 // “类别”功能标签下的页面
-Route::prefix('categories')->group((function(){
+Route::middleware('logincheck')->prefix('categories')->group((function(){
     Route::get('/datatreeFullcategories',[CategoryController::class,'datatreeFullcategories']);
     Route::get('/datagridSubcategories',[CategoryController::class,'datagridSubcategories']);
     Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
-    Route::post('/articleInsert',[ArticleController::class,'articleInsert']);
 }));
 
 // “我的”功能标签下的页面
-Route::prefix('mine')->group((function(){
-    Route::get('/ribbonMytips',[TipsController::class,'ribbonMytips']);
-    Route::get('/datagridMytips',[TipsController::class,'datagridMytips']);
-
+Route::middleware('logincheck')->prefix('mine')->group((function(){
+    // personal
+    Route::post('/tipSave',[TipsController::class,'tipSave']);
+    Route::get('/dataDataviewMytips',[TipsController::class,'dataDataviewMytips']);
+    Route::delete('/tipDelete',[TipsController::class,'tipDelete']);
+    // myarticle
     Route::get('/datagridMyarticles',[ArticleController::class,'datagridMyarticles']);
-
+    Route::delete('/articlesDelete',[ArticleController::class,'articlesDelete']);
+    // myalbums
     Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
     Route::get('/datagridMyalbumcatalog',[CategoryController::class,'datagridMyalbumcatalog']);
-    Route::get('/myalbumsDelete',[CategoryController::class,'myalbumsDelete']);
-    Route::get('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
-
+    Route::delete('/myalbumDelete',[CategoryController::class,'myalbumDelete']);
+    Route::delete('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
+    // collectalbums
     Route::get('/datagridCollectalbums',[CategoryController::class,'datagridCollectalbums']);
     Route::get('/datagridCollectalbumcatalog',[CategoryController::class,'datagridCollectalbumcatalog']);
+    Route::delete('/collectalbumDelete',[CategoryController::class,'collectalbumDelete']);
+    // submit
+    Route::post('/articleSubmit',[ArticleController::class,'articleSubmit']);
 }));
 
-Route::get('/mygroups', function () {
-    return view('mygroups');
-});
-Route::get('/validate_test', [GroupuserController::class, 'validate_test']);
+//上传图片
+Route::post('/uploadMedia', [MediaController::class, 'uploadMedia'])->middleware('logincheck');
 
+// 返回认证系统主⻚
+Route::get('/xauth', function () {
+    if (!env('APP_DEBUG'))
+    { 
+        return redirect(env('MIX_SERVER_URL') );
+    } 
+    return redirect('/'); 
+});
+Route::prefix('secret')->group(function () 
+{ 
+    Route::get('login/{jwt}', [ClientAuthLoginController::class, 'action']); 
+    Route::get('logout/{jwt}', [ClientAuthLogoutController::class, 'action']);
+});
+
+Route::get('/users/getinfo', function () {
+    return response(
+        [ 
+            'msgid' => Auth::check() ? 200 : 201, 'msg' => Auth::check() ? '获取用户信息成功！' : '获取用户信息失败！', 
+            'errs' => [], 
+            'data' => [ 'realname' => Auth::check() ? Auth::user()->realname : '未登录', 
+            'name' => Auth::check() ? Auth::user()->name : '', 
+            'tagzhname' => Auth::check() ? Auth::user()->tagzhname : '', 
+            'url' => ('APP_DEBUG') ? '' : env('MIX_SERVER_URL'),
+        ], 
+    ]); 
+});
+
+
+Route::get('/validate_test', [ArticleController::class, 'validate_test']);
+Route::post('/test', [TipsController::class, 'test']);

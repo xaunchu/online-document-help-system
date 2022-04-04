@@ -98,7 +98,7 @@ var LayoutMinetrees = ({
     },
     paginationMytrees_create(){
         var mypagination = new PaginationDHX(null, {
-        css: "dhx_widget--bordered dhx_widget--no-border_top",
+        css: "dhx_widget--no-border_top",
         data: this.treegridMytrees.data
         });
         return mypagination;

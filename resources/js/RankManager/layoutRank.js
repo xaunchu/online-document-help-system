@@ -1,31 +1,20 @@
 /* 查看 */
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
+import { 
+    List as ListDHX, 
+    Layout as LayoutDHX,
+    Window as WindowDHX
+} from "dhx-suite-package";
 import {
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
     tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
 
-var docsFile = "./docs-copy/"
+import { layoutArticleLookup } from "../LookupManager/layoutLookup";
+import { marked } from "marked";
+
 function templateQuestions(item) {
     var tips = "作者:" + item.author + ", 最初创建:" + item.createdate +
       " " + item.createtime + ", 最后修改:" + item.modifydate + " " + item.modifytime;
@@ -42,29 +31,31 @@ var LayoutRank = ({
     listRankComment: null,
     listRankLike: null,
     init(){
-        // layout
+        // layoutRank
         this.layoutRank = this.layoutRank_create()
+        // listRankComprehensive
         this.listRankComprehensive = this.listRankComprehensive_create()
         this.listRankComprehensive_reload()
         this.listRankComprehensive_event()
-
+        // listRankCite
         this.listRankCite = this.listRankCite_create()
         this.listRankCite_reload()
         this.listRankCite_event()
-
+        // listRankComment
         this.listRankComment = this.listRankComment_create()
         this.listRankComment_reload()
         this.listRankComment_event()
-
+        // listRankLike
         this.listRankLike = this.listRankLike_create()
         this.listRankLike_reload()
         this.listRankLike_event()
-
+        
         this.layoutRank.getCell("rank_full").attach(this.listRankComprehensive);
         this.layoutRank.getCell("rank_cite").attach(this.listRankCite);
         this.layoutRank.getCell("rank_comment").attach(this.listRankComment);
         this.layoutRank.getCell("rank_like").attach(this.listRankLike);
-
+        // windowArticleLookup
+        this.layoutArticleLookup = layoutArticleLookup
         return this.layoutRank;
     },
     layoutRank_create(){
@@ -97,15 +88,28 @@ var LayoutRank = ({
             css: "dhx_widget--bordered",
             template: templateQuestions
         });
+        mylist.scrollView.config.enable = true;
+        mylist.scrollView.config.autoHide = false;
         return mylist;
     },
     listRankComprehensive_reload(){
-        this.listRankComprehensive.data.load(docsFile + 'list.json');
+        var that = this;
+        AjaxDHX.get("/articles", {criteria: "comprehensive"})
+        .then(function(res){
+            that.listRankComprehensive.data.parse(res.data)
+        })
     },
     listRankComprehensive_event(){
         var that = this;
-        this.listRankComprehensive.events.on("click", function (id) {
-            that.listRankComprehensive.setFocus(id);
+        this.listRankComprehensive.events.on("doubleClick", function (id) {
+            var title = "综合排序第 " + id; // 应该改成标题
+            if(that.windowArticleLookup != undefined){
+                that.windowArticleLookup.hide();
+            }
+            that.windowArticleLookup = that.windowArticleLookup_create(title);
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
+            that.windowArticleLookup.show();
         });
     },
 
@@ -114,15 +118,28 @@ var LayoutRank = ({
             css: "dhx_widget--bordered",
             template: templateQuestions
         });
+        mylist.scrollView.config.enable = true;
+        mylist.scrollView.config.autoHide = false;
         return mylist;
     },
     listRankCite_reload(){
-        this.listRankCite.data.load(docsFile + 'list.json');
+        var that = this;
+        AjaxDHX.get("/articles", {criteria: "comprehensive"})
+        .then(function(res){
+            that.listRankCite.data.parse(res.data)
+        })
     },
     listRankCite_event(){
         var that = this;
-        this.listRankCite.events.on("click", function (id) {
-            that.listRankCite.setFocus(id);
+        this.listRankCite.events.on("doubleClick", function (id) {
+            var title = "引用量第 "+ id; // 应该改成标题
+            if(that.windowArticleLookup != undefined){
+                that.windowArticleLookup.hide();
+            }
+            that.windowArticleLookup = that.windowArticleLookup_create(title);
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
+            that.windowArticleLookup.show();
         });
     },
     listRankComment_create() {
@@ -130,15 +147,28 @@ var LayoutRank = ({
             css: "dhx_widget--bordered",
             template: templateQuestions
         });
+        mylist.scrollView.config.enable = true;
+        mylist.scrollView.config.autoHide = false;
         return mylist;
     },
     listRankComment_reload(){
-        this.listRankComment.data.load(docsFile + 'list.json');
+        var that = this;
+        AjaxDHX.get("/articles", {criteria: "comprehensive"})
+        .then(function(res){
+            that.listRankComment.data.parse(res.data)
+        })
     },
     listRankComment_event(){
         var that = this;
-        this.listRankComment.events.on("click", function (id) {
-            that.listRankComment.setFocus(id);
+        this.listRankComment.events.on("doubleClick", function (id) {
+            var title = "评论量第 " + id; // 应该改成标题
+            if(that.windowArticleLookup != undefined){
+                that.windowArticleLookup.hide();
+            }
+            that.windowArticleLookup = that.windowArticleLookup_create(title);
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
+            that.windowArticleLookup.show();
         });
     },
     listRankLike_create() {
@@ -146,18 +176,67 @@ var LayoutRank = ({
             css: "dhx_widget--bordered",
             template: templateQuestions
         });
+        mylist.scrollView.config.enable = true;
+        mylist.scrollView.config.autoHide = false;
         return mylist;
     },
     listRankLike_reload(){
-        this.listRankLike.data.load(docsFile + 'list.json');
+        var that = this;
+        AjaxDHX.get("/articles", {criteria: "comprehensive"})
+        .then(function(res){
+            that.listRankLike.data.parse(res.data)
+        })
     },
     listRankLike_event(){
         var that = this;
-        this.listRankLike.events.on("click", function (id) {
-            that.listRankLike.setFocus(id);
+        this.listRankLike.events.on("doubleClick", function (id) {
+            var title = "点赞量第 " + id; // 应该改成标题
+            if(that.windowArticleLookup != undefined){
+                that.windowArticleLookup.hide();
+            }
+            that.windowArticleLookup = that.windowArticleLookup_create(title);
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
+            that.windowArticleLookup.show();
         });
     },
-    
+    windowArticleLookup_create(title){
+        var mywindow = new WindowDHX({
+            width: document.body.clientWidth * 0.8,
+            height: document.body.clientHeight * 0.9,
+            title: title,
+            id: "submit_window",
+            closable: true,
+            movable: true,
+            resizable: true,
+            viewportOverflow:true
+        });
+        mywindow.scrollView.config.enable = true;
+        return mywindow;
+    },
+    reloadDetail: function (object, id) {
+        var selectedQuestion = id;
+        var desHTML = "<div>" + selectedQuestion + " TODO </div>";
+        object.getCell("description").attachHTML(desHTML);
+        var content = "";
+        AjaxDHX.get("/article", {articleid: selectedQuestion})
+        .then(function (res) {
+            content = res.data["content"] // 文章内容
+            var contentHtml = marked.parse(content)
+            object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    getSelectedIds(object) {
+        var ids = [];
+        var cells = object.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            ids.push(cells[i].row.id);
+        }
+        return ids;
+    },
 })
 
 

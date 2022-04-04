@@ -73,11 +73,13 @@ var LayoutMinecollectalbums = ({
 
     layoutMinecollectalbums_create(){
         var mylayout = new LayoutDHX(null, {
+            type: "line",
             cols: [
                 {
                     header: "我收藏的文集",
                     collapsable: true,
                     resizable: true,
+                    type: "none",
                     rows: [{
                             id: "toolbarCollectalbums"
                         },
@@ -87,11 +89,12 @@ var LayoutMinecollectalbums = ({
                         {
                             id: "paginationCollectalbums"
                         }
-                        ],
+                    ],
                 },
                 {
                     header: "目录（双击查看）",
                     collapsable: true,
+                    type: "none",
                     rows: [{
                         id: "toolbarCollectalbumcatalog"
                         },
@@ -112,7 +115,7 @@ var LayoutMinecollectalbums = ({
     },
     toolbarCollectalbums_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--bg_white",
             navigationType: "pointer",
             data: this.datatoolbarCollectalbums,
         });
@@ -122,25 +125,39 @@ var LayoutMinecollectalbums = ({
         var that = this;
         var myevents = this.toolbarMyalbums.events;
         myevents.on("click", function (id, e) {
-            var albumids = that.getSelectedIds(this.toolbarMyalbums);
+            var albumid = that.gridCollectalbums.selection.getCell().row.id;
             switch (id) {
                 case "insert":
-                    that.windowMyalbumsInsert = that.windowMyalbumsInsert_create();
-                    that.windowMyalbumsInsert_event();
-                    that.windowMyalbumsInsert_reload();
+                    // that.windowMyalbumsInsert = that.windowMyalbumsInsert_create();
+                    // that.windowMyalbumsInsert_event();
+                    // that.windowMyalbumsInsert_reload();
                     break;
                 case "delete":
-                    that.myalbumsDelete(albumids);
+                    if(albumid.length != 0){
+                        ConfirmDHX({
+                            header: "确认取消",
+                            text: "确定要取消收藏此文集吗？",
+                            buttons: ["取消", "确认"],
+                        })
+                        .then(function(id){
+                            if(id){
+                                console.log("222已确认删除文集" + albumid)
+                                that.collectalbumDelete(albumid);
+                                console.log("已取消收藏文集" + albumid)
+                                that.gridCollectalbums_reload();
+                            }
+                        })
+                    }
                     break;
                 case "refresh":
-                    that.gridMyalbums_reload();
+                    that.gridCollectalbums_reload();
                     break;
             }
         });
         myevents.on("inputChange", function (id, newValue) {
             switch (id) {
                 case "keywords":
-                    that.gridMyalbums_reload();
+                    that.gridCollectalbums_reload();
                     break;
             }
         });
@@ -156,6 +173,7 @@ var LayoutMinecollectalbums = ({
             {
                 id: "delete",
                 value: "取消收藏",
+                icon: "dxi dxi-close",
                 count: 0,
             },
             {
@@ -164,6 +182,7 @@ var LayoutMinecollectalbums = ({
             {
                 id: "refresh",
                 value: "刷新",
+                icon: "dxi dxi-rotate-right"
             },
             {
                 type: "spacer",
@@ -200,8 +219,8 @@ var LayoutMinecollectalbums = ({
                 {
                     autoWidth: true,
                     id: "albumname",
-                    header: [{ text: "文集名称", align: "center" }],
-                    align: "center",
+                    header: [{ text: "文集名称", align: "left" }],
+                    align: "left",
                 },
                 {
                     width: 80,
@@ -241,10 +260,10 @@ var LayoutMinecollectalbums = ({
                 break;
               case 200: // 正常获取数据
               case 201: // 获取空数据
-                MessageDHX({
-                  text: res.msg,
-                  expire: 1000,
-                });
+                // MessageDHX({
+                //   text: res.msg,
+                //   expire: 1000,
+                // });
                 that.datagridCollectalbums.parse(res.data);
                 break;
             }
@@ -255,7 +274,6 @@ var LayoutMinecollectalbums = ({
     },
     paginationCollectalbums_create(){
         var mypagination = new PaginationDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--no-border_top",
             data: this.gridCollectalbums.data
         });
         mypagination.setPageSize(20)
@@ -263,7 +281,7 @@ var LayoutMinecollectalbums = ({
     },
     toolbarCollectalbumcatalog_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--bg_white",
             navigationType: "pointer",
             data: this.datatoolbarCollectalbumcatalog,
         });
@@ -300,7 +318,7 @@ var LayoutMinecollectalbums = ({
         var mydata = [
             {
                 id: "insert",
-                icon: "dxi dxi-plus",
+                icon: "dxi dxi-format-quote-close",
                 value: "添加至我的",
                 count: 0,
             },
@@ -310,6 +328,7 @@ var LayoutMinecollectalbums = ({
             {
                 id: "refresh",
                 value: "刷新",
+                icon: "dxi dxi-rotate-right"
             },
             {
                 type: "spacer",
@@ -373,9 +392,12 @@ var LayoutMinecollectalbums = ({
         myevents.on("cellDblClick", function(row,column,e){
             var id = row.id;
             var title = row.title;
+            if(that.windowArticleLookup != undefined){
+                that.windowArticleLookup.hide();
+            }
             that.windowArticleLookup = that.windowArticleLookup_create(title);
-            that.reloadDetail(that.layoutArticleLookup, id);
-            that.windowArticleLookup.attach(that.layoutArticleLookup);
+            that.reloadDetail(layoutArticleLookup, id);
+            that.windowArticleLookup.attach(layoutArticleLookup);
             that.windowArticleLookup.show();
         });
         // var myselection = this.gridCollectalbumcatalog.selection;
@@ -406,10 +428,10 @@ var LayoutMinecollectalbums = ({
                 break;
             case 200: // 正常获取数据
             case 201: // 获取空数据
-                MessageDHX({
-                    text: res.msg,
-                    expire: 1000,
-                });
+                // MessageDHX({
+                //     text: res.msg,
+                //     expire: 1000,
+                // });
                 that.datagridCollectalbumcatalog.parse(res.data);
                 break;
             }
@@ -420,7 +442,6 @@ var LayoutMinecollectalbums = ({
     },
     paginationCollectalbumcatalog_create(){
         var mypagination = new PaginationDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--no-border_top",
             data: this.gridCollectalbumcatalog.data
         });
         mypagination.setPageSize(20)
@@ -428,11 +449,14 @@ var LayoutMinecollectalbums = ({
     },
     windowArticleLookup_create(title){
         var mywindow = new WindowDHX({
-            width: 900,
-            height: 700,
+            width: document.body.clientWidth * 0.8,
+            height: document.body.clientHeight * 0.9,
             title: title,
             id: "submit_window",
             closable: true,
+            movable: true,
+            resizable: true,
+            viewportOverflow:true
         });
         mywindow.scrollView.config.enable = true;
         return mywindow;
@@ -442,15 +466,11 @@ var LayoutMinecollectalbums = ({
         var desHTML = "<div>" + selectedQuestion + " TODO </div>";
         object.getCell("description").attachHTML(desHTML);
         var content = "";
-        AjaxDHX.get("/article", {id: selectedQuestion})
+        AjaxDHX.get("/article", {articleid: selectedQuestion})
         .then(function (res) {
-            MessageDHX({
-                text: res.msg,
-                expire: 1000,
-            });
-            content = res.data['0']['content'] // 文章内容
+            content = res.data["content"] // 文章内容
             var contentHtml = marked.parse(content)
-            object.getCell("html").attachHTML(contentHtml);
+            object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
         })
         .catch(function (err) {
             console.log(err);
@@ -463,6 +483,47 @@ var LayoutMinecollectalbums = ({
             ids.push(cells[i].row.id);
         }
         return ids;
+    },
+    collectalbumDelete(albumid){
+        var that = this;
+        AjaxDHX.delete("/mine/collectalbumDelete", {
+            albumid: albumid,
+            _token: that.getCSRF(),
+        })
+        .then(function (res) {
+            switch (res.msgid) {
+                case 100:
+                    var field;
+                    for (field in res.errs) {
+                        AlertDHX({
+                            text: res.errs[field].join(","),
+                            buttons: ["关闭"],
+                        });
+                    }
+                    break;
+                case 200:
+                    MessageDHX({
+                        text: res.msg,
+                        expire: 1000,
+                    });
+                    // 客户端删除数据
+                    that.datagridCollectalbum.remove(articleids);
+                    that.datagridCollectalbumcatalog.removeAll();
+                    break;
+                case 201:
+                    AlertDHX({
+                        text: res.msg,
+                        buttons: ["关闭"],
+                    });
+                break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 

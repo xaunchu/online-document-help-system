@@ -26,7 +26,6 @@ import { scrollViewConfig } from "dhx-suite-package";
 // scrollViewConfig.autoHide = false;
 
 
-var docsFile = "./docs-copy/"
 var LayoutTrees = ({
     layoutTrees: null,
     toolbarCategories: null,
@@ -99,7 +98,6 @@ var LayoutTrees = ({
     },
     toolbarCategories_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered",
             data: [
                 {
                     id:"trees_search",
@@ -203,7 +201,6 @@ var LayoutTrees = ({
         var views = [
             { tab: "文章", id: "articles" },
             { tab: "子类别", id: "subcategories" },
-            { tab: "管理", id: "manage" },// 不知道有用没，先留着
             ];
             var mytabbar = new TabbarDHX(null, {
                 mode: "top",
@@ -241,12 +238,12 @@ var LayoutTrees = ({
                     align: "center",
                     type: "boolean",
                 },
-                {
-                    minWidth: 125,
-                    id: "adminrealname",
-                    header: [{ text: "管理员", align: "center" }],
-                    align: "center",
-                },
+                // {
+                //     minWidth: 125,
+                //     id: "adminrealname",
+                //     header: [{ text: "管理员", align: "center" }],
+                //     align: "center",
+                // },
                 {
                     autoWidth: true,
                     id: "remark",
@@ -382,9 +379,9 @@ var LayoutTrees = ({
     },
     gridArticles_reload() {
         var that = this;
-        var treesid, keywords;
-        treesid = this.getSelectedId_treeFullcategories();
-        if (!treesid) {
+        var categoryid, keywords;
+        categoryid = this.getSelectedId_treeFullcategories();
+        if (!categoryid) {
             alert("未选中类别");
             return;
         }
@@ -400,43 +397,43 @@ var LayoutTrees = ({
         // } else {
         //     keywords = "";
         // }
-        // AjaxDHX.get("/categories/datagridArticles", {
-        //     treesid: treesid,
-        //     // keywords: keywords,
-        //     keywords: "",
-        // })
-        // .then(function (res) {
-        //     switch (res.msgid) {
-        //         case 100: // 验证器未通过
-        //             var field;
-        //             for (field in res.errs) {
-        //             AlertDHX({
-        //                 header: field,
-        //                 text: res.errs[field].join(""),
-        //                 buttons: ["关闭"],
-        //             });
-        //             }
-        //             break;
-        //         case 101: // 未传入参数 keywords
-        //             AlertDHX({
-        //                 header: "keywords",
-        //                 text: res.msg,
-        //                 buttons: ["关闭"],
-        //             });
-        //             break;
-        //         case 200: // 正常获取数据
-        //         case 201: // 获取空数据
-        //             MessageDHX({
-        //                 text: res.msg,
-        //                 expire: 1000,
-        //             });
-        //             that.datagridArticles.parse(res.data);
-        //             break;
-        //     }
-        // })
-        // .catch(function (err) {
-        //     console.log(err);
-        // });
+        AjaxDHX.get("/categories/datagridArticles", {
+            treesid: categoryid,
+            // keywords: keywords,
+            keywords: "",
+        })
+        .then(function (res) {
+            switch (res.msgid) {
+                case 100: // 验证器未通过
+                    var field;
+                    for (field in res.errs) {
+                    AlertDHX({
+                        header: field,
+                        text: res.errs[field].join(""),
+                        buttons: ["关闭"],
+                    });
+                    }
+                    break;
+                case 101: // 未传入参数 keywords
+                    AlertDHX({
+                        header: "keywords",
+                        text: res.msg,
+                        buttons: ["关闭"],
+                    });
+                    break;
+                case 200: // 正常获取数据
+                case 201: // 获取空数据
+                    MessageDHX({
+                        text: res.msg,
+                        expire: 1000,
+                    });
+                    that.datagridArticles.parse(res.data);
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
     },
 })
 

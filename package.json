@@ -17,16 +17,21 @@
         "vue-template-compiler": "^2.6.14"
     },
     "dependencies": {
+        "@editorjs/editorjs": "^2.23.2",
         "@mdi/font": "^6.2.95",
+        "babel-plugin-prismjs": "^2.1.0",
+        "clipboard": "^2.0.10",
         "default-passive-events": "^2.0.0",
         "dhtmlx-scheduler-commercial": "file:../globalPackages/scheduler_5.3.7_commercial",
         "dhx": "^1.0.3",
         "dhx-suite-package": "file:../globalPackages/suite_7.2.5_individual",
         "marked": "^4.0.12",
         "mix": "^0.0.1",
+        "prismjs": "^1.27.0",
         "vendor": "^1.7.0",
         "vue": "^2.6.14",
         "vue-loader": "^15.9.8",
+        "wangeditor": "^4.7.12",
         "webpack": "^5.56.0"
     }
 }

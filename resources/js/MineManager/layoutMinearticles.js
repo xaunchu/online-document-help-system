@@ -22,6 +22,8 @@ import {
     awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
 import { scrollViewConfig } from "dhx-suite-package";
+import { layoutArticleLookup } from "../LookupManager/layoutLookup";
+import { marked } from 'marked';
 // scrollViewConfig.enable = true;
 // scrollViewConfig.autoHide = false;
 // import { windowArticleLookup } from "../LookupManager/layoutLookup";
@@ -37,14 +39,20 @@ var LayoutMinearticles = ({
     gridMyarticles: null,
     datagridMyarticles: new DataCollection(),
     init(){
+        // layoutMinearticles
         this.layoutMinearticles = this.layoutMinearticles_create()
+        // toolbarMyarticles
         this.toolbarMyarticles = this.toolbarMyarticles_create()
-        this.toolbarMyarticles_reload()
         this.toolbarMyarticles_event()
+        this.toolbarMyarticles_reload()
+        this.layoutMinearticles.getCell("toolbarMyarticles").attach(this.toolbarMyarticles)
+        // gridMyarticles
         this.gridMyarticles = this.gridMyarticles_create()
         this.gridMyarticles_reload()
-        this.layoutMinearticles.getCell("toolbarMyarticles").attach(this.toolbarMyarticles)
+        this.gridMyarticles_event()
         this.layoutMinearticles.getCell("gridMyarticles").attach(this.gridMyarticles)
+        // windowArticleLookup
+        this.layoutArticleLookup = layoutArticleLookup
         return this.layoutMinearticles;
     },
     layoutMinearticles_create(){
@@ -52,10 +60,10 @@ var LayoutMinearticles = ({
             header: "我的文章",
             rows: [
                 {
-                id: "toolbarMyarticles"
+                    id: "toolbarMyarticles"
                 },
                 {
-                id: "gridMyarticles"
+                    id: "gridMyarticles"
                 }
             ]
         });
@@ -63,7 +71,7 @@ var LayoutMinearticles = ({
     },
     toolbarMyarticles_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
+            css: "dhx_widget--bg_white",
             navigationType: "pointer",
             data: this.datatoolbarMyarticles,
         });
@@ -73,31 +81,40 @@ var LayoutMinearticles = ({
         var that = this;
         var myevents = this.toolbarMyarticles.events;
         myevents.on("click", function (id, e) {
-          var articleids = that.getSelectedIds(that.gridMyarticles);
-          switch (id) {
-            case "new":
-              // that.windowMyarticleidsInsert = that.windowMyarticleidsInsert_create();
-              // that.windowMyarticleidsInsert_event();
-              // that.windowMyarticleidsInsert_reload();
-              break;
-            case "delete":
-              if(articleids.length != 0){
-                ConfirmDHX({
-                    header: "确认删除?",
-                    text: "一旦删除不可恢复，确定要删除此文集吗？",
-                    buttons: ["取消", "确认"],
-                })
-                .then(function(id){
-                  if(id){
-                    // that.myarticlesDelete(articleids);
-                    console.log("已确认删除id为" + articleids + "的文集")
-                  }
-                })
-              }
-            case "refresh":
-              that.gridMyarticles_reload();
-              break;
-          }
+            var articleids = that.getSelectedIds(that.gridMyarticles);
+            switch (id) {
+                case "new":
+                    ConfirmDHX({
+                        header: "新建文章",
+                        text: "请点击左侧标签栏中“提交”以上传文章",
+                        buttons: ["取消", "确认"],
+                    })
+                    break;
+                case "delete":
+                    if(articleids.length != 0){
+                        ConfirmDHX({
+                            header: "确认删除?",
+                            text: "一旦删除不可恢复，确定要删除此文集吗？",
+                            buttons: ["取消", "确认"],
+                        })
+                        .then(function(id){
+                            if(id){
+                                that.articlesDelete(articleids);
+                                console.log("已确认删除id为" + articleids + "的文集")
+                            }
+                        })
+                    }
+                    break;
+                case "addto":
+                    if(articleids.length != 0){
+                        that.articlesAddto(articleids);
+                        console.log("已添加文章" + articleids + "至文集" + "categoryid")
+                    }
+                    break;
+                case "refresh":
+                    that.gridMyarticles_reload();
+                    break;
+            }
         });
         myevents.on("inputChange", function (id, newValue) {
           switch (id) {
@@ -111,12 +128,13 @@ var LayoutMinearticles = ({
         var mydata = [
             {
                 id: "new",
-                // icon: "dxi dxi-plus",
+                icon: "dxi dxi-plus",
                 value: "新建",
                 count: 0,
             },
             {
                 id: "delete",
+                icon: "dxi dxi-delete",
                 value: "删除",
             },
             {
@@ -124,7 +142,9 @@ var LayoutMinearticles = ({
             },
             {
                 id: "refresh",
+                icon: "icon-shanchu",
                 value: "刷新",
+                icon: "dxi dxi-rotate-right"
             },
             {
                 type: "spacer",
@@ -222,10 +242,10 @@ var LayoutMinearticles = ({
                     break;
                 case 200: // 正常获取数据
                 case 201: // 获取空数据
-                    MessageDHX({
-                        text: res.msg,
-                        expire: 2000,
-                    });
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
                     that.datagridMyarticles.parse(res.data);
                     break;
             }
@@ -234,6 +254,64 @@ var LayoutMinearticles = ({
             console.log(err);
         });
     },
+    gridMyarticles_event(){
+        var that = this;
+        var myevents = this.gridMyarticles.events;
+        myevents.on("cellDblClick", function(row,column,e){
+                var id = row.id;
+                var title = row.title;
+                if(that.windowArticleLookup != undefined){
+                    that.windowArticleLookup.hide();
+            }
+            that.windowArticleLookup = that.windowArticleLookup_create(title);
+            that.reloadDetail(layoutArticleLookup, id);
+            that.windowArticleLookup.attach(layoutArticleLookup);
+            that.windowArticleLookup.show();
+            
+        });
+    },
+    windowArticleLookup_create(title){
+        var mywindow = new WindowDHX({
+            width: document.body.clientWidth * 0.8,
+            height: document.body.clientHeight * 0.9,
+            title: title,
+            id: "submit_window",
+            closable: true,
+            movable: true,
+            resizable: true,
+            viewportOverflow:true
+        });
+        mywindow.scrollView.config.enable = true;
+        return mywindow;
+    },
+    reloadDetail: function (object, id) {
+        var selectedQuestion = id;
+        var desHTML = "<div>" + selectedQuestion + " TODO </div>";
+        object.getCell("description").attachHTML(desHTML);
+        var content = "";
+        AjaxDHX.get("/article", {articleid: selectedQuestion})
+        .then(function (res) {
+            content = res.data["content"] // 文章内容
+            var contentHtml = marked.parse(content)
+            object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    articlesDelete(articleids){
+        var that = this;
+        AjaxDHX.delete("/mine/articlesDelete", {
+            articleids: articleids,
+            _token: that.getCSRF(),
+        }).then(function(res){
+            that.datagridMyarticles.remove(articleids)
+            MessageDHX({
+                text: res.msg,
+                expire: 1000
+            })
+        })
+    },
     getSelectedIds(object) {
         var ids = [];
         var cells = object.selection.getCells();
@@ -241,6 +319,9 @@ var LayoutMinearticles = ({
             ids.push(cells[i].row.id);
         }
         return ids;
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 

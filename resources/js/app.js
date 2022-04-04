@@ -1,6 +1,6 @@
 require('./bootstrap');
 import Vue from 'vue';
-import main from './components/main.vue';
+import main from './components/app.vue';
 
 Vue.config.productionTip = false;
 

@@ -4,7 +4,7 @@
 .env
 .env.backup
 .phpunit.result.cache
-public
+/public
 docker-compose.override.yml
 Homestead.json
 Homestead.yaml

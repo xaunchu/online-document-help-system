@@ -12,7 +12,7 @@ var LayoutAboutUs = ({
             rows: [
                 {
                     id: "institution",
-                    header: '华东师范大学>>信息系统开发团队>>在线文档帮助系统小组'
+                    header: '华东师范大学 >> 信息系统开发团队 >> 在线文档帮助系统小组'
                 },
                 {
                     type: "line",
