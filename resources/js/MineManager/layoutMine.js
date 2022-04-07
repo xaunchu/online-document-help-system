@@ -1,4 +1,5 @@
 /* 查看 */
+import 'default-passive-events';
 import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -74,10 +75,8 @@ var LayoutMine = ({
             data: [
                 {
                     id: "toggle",
-                    icon: "dxi dxi-chevron-double-left"
-                },
-                {
-                    type: "separator"
+                    icon: "dxi dxi-chevron-double-left",
+                    css: "dhx_widget--border_bottom"
                 },
                 {
                     id: "personalhomepage",
@@ -87,7 +86,7 @@ var LayoutMine = ({
                 {
                     id: "myarticles",
                     value: "我的文章",
-                    icon: "dxi dxi-format-line-spacing",
+                    icon: "iconfont icon-wenzhang2",
                 },
                 {
                     id: "myalbums",
@@ -103,7 +102,7 @@ var LayoutMine = ({
                     id: "mytrees",
                     value: "类别树",
                     icon: "iconfont icon-tree",
-                    disabled: true
+                    // disabled: true
                 },
                 {
                     id: "submit",

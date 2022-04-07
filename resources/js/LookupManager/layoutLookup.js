@@ -1,5 +1,5 @@
 /* 查看 */
-import "dhx-suite-package/codebase/suite.min.css";
+import 'default-passive-events';
 import {
     Layout as LayoutDHX,
     Sidebar as SidebarDHX,
@@ -18,6 +18,25 @@ import { saveAs } from "./FileSaver";
 import { scrollViewConfig } from "dhx-suite-package";
 // scrollViewConfig.enable = true;
 
+function rTime(date) {
+    // 将输入的日期格式化成json格式 “2021-07-19T11:11:55.000Z”
+    var date = new Date(date).toJSON();
+    // 将输入的日期格式化成中国标准时间 “Mon Jul 19 2021 11:11:55 GMT+0800 (中国标准时间)”
+    var date = new Date(date);
+    var y = date.getFullYear();
+    var m = date.getMonth() + 1;
+    m = m < 10 ? ('0' + m) : m;
+    var d = date.getDate();
+    d = d < 10 ? ('0' + d) : d;
+    var h = date.getHours();
+    var minute = date.getMinutes();
+    minute = minute < 10 ? ('0' + minute) : minute;
+    var second = date.getSeconds();
+    second = second < 10 ? ('0' + second) : second;
+    var Time = y + '-' + m + '-' + d + ' '+ h +':'+ minute + ':' + second;
+    return Time
+}
+
 
 var LayoutLookup = ({
     layoutLookup: null,
@@ -27,6 +46,7 @@ var LayoutLookup = ({
         this.layoutLookup = this.layoutLookup_create()
         // sidebar-right
         this.sidebarArticletools = this.sidebarArticletools_create()
+        this.sidebarArticletools_event()
         this.layoutLookup.getCell("lookup_righttool").attach(this.sidebarArticletools);
         // toolbar
         this.toolbarQuestions = this.toolbarQuestions_create()
@@ -118,51 +138,86 @@ var LayoutLookup = ({
                 collapsed: true,
                 data: [
                     {
-                      "id": "articleLike",
-                      "value": "赞",
-                      "icon": "iconfont icon-dianzan"
+                        "id": "articleLike",
+                        "value": "点赞",
+                        "icon": "iconfont icon-dianzan"
                     },
                     {
-                      "id": "articleCollect",
-                      "value": "收藏",
-                      "icon": "iconfont icon-shoucang"
+                        "id": "articleReward",
+                        "value": "没有币",
+                        "icon": "iconfont icon-toubi"
                     },
                     {
-                      "id": "articleCite",
-                      "value": "引用",
-                      "icon": "iconfont icon-yinyong"
+                        "id": "articleCollect",
+                        "value": "收藏",
+                        "icon": "iconfont icon-shoucang"
                     },
                     {
-                      "id": "articleShare",
-                      "value": "分享",
-                      "icon": "iconfont icon-fenxiang"
+                        "id": "articleShare",
+                        "value": "分享",
+                        "icon": "iconfont icon-fenxiang"
                     },
                     {
-                      "id": "articleComment",
-                      "value": "评论",
-                      "icon": "iconfont icon-pinglun"
+                        "id": "articleComment",
+                        "value": "评论",
+                        "icon": "iconfont icon-pinglun"
                     },
                     {
-                      "type": "spacer"
+                        "id": "articleModify",
+                        "value": "修改",
+                        "icon": "iconfont icon-xiugai"
                     },
                     {
-                      "id": "articleDownload",
-                      "value": "下载",
-                      "icon": "iconfont icon-xiazai2"
+                        "type": "spacer"
+                    },
+                    {
+                        "id": "articleDownload",
+                        "value": "下载",
+                        "icon": "iconfont icon-xiazai2"
                     }
                 ]
-            });
-            mysidebar.events.on("click", function (id) {
-            switch (id) {
-                case "article_site":
-                    // this.popup = new PopupDHX({
-                    //   css: "dhx_widget--bordered",
-                    // });
-                    // this.popup.attachHTML("<div style='padding: 16px; text-align: center'>Hi there, <br/> welcome to DHTMLX-vue popup sample</div>");
-                    // that.popup.Show()
-            }
         });
         return mysidebar;
+    },
+    sidebarArticletools_event(){
+        var that = this;
+        var myevents = this.sidebarArticletools.events;
+        myevents.on("click", function (id) {
+            switch (id) { //todo
+                case "articleLike":
+                    if(this.data.getItem(id).icon == "iconfont icon-dianzan"){
+                        this.data.getItem(id).icon = "iconfont icon-dianzan1"
+                    }else{
+                        this.data.getItem(id).icon = "iconfont icon-dianzan"
+                    }
+                    this.paint();
+                    break;
+                case "articleReward":
+                    if(this.data.getItem(id).icon == "iconfont icon-toubi"){
+                        this.data.getItem(id).icon = "iconfont icon-toubi1"
+                    }else{
+                        this.data.getItem(id).icon = "iconfont icon-toubi"
+                    }
+                    this.paint();
+                    break;
+                case "articleCollect":
+                    if(this.data.getItem(id).icon == "iconfont icon-shoucang"){
+                        this.data.getItem(id).icon = "iconfont icon-shoucang1"
+                    }else{
+                        this.data.getItem(id).icon = "iconfont icon-shoucang"
+                    }
+                    this.paint();
+                    break;
+                case "articleShare":
+                    break;
+                case "articleComment":
+                    break;
+                case "articleModify":
+                    break;
+                case "articleDownload":
+                    break;
+            }
+        });
     },
     toolbarQuestions_create() {
         var mytoolbar = new ToolbarDHX(null, {
@@ -176,7 +231,7 @@ var LayoutLookup = ({
                 },
                 {
                     id:"clear",
-                    icon: "iconfont icon-qingchu",          
+                    icon: "iconfont icon-qingchu",         
                     value:"清除"
                 }
             ],
@@ -278,14 +333,25 @@ var LayoutLookup = ({
     },
     reloadDetail: function (object, id) {
         var selectedQuestion = id;
-        var desHTML = "<div>" + selectedQuestion + " TODO </div>";
-        object.getCell("description").attachHTML(desHTML);
         var content = "";
         AjaxDHX.get("/article", {articleid: selectedQuestion})
         .then(function (res) {
             content = res.data["content"] // 文章内容
             var contentHtml = marked.parse(content)
             object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
+            var createtime = res.data['createtime'];
+            var modifytime = res.data['modifytime'];
+            createtime = rTime(createtime);
+            modifytime = rTime(modifytime);
+            console.log(modifytime) 
+            var desHTML = "<div><table>" + 
+                // "<p>" + selectedQuestion + res.data['title'] + "<p>" + 
+                "<tr style='padding: 0 10px;'><td>作者</td><td>" + res.data['author'] + "</td>" + 
+                "<td>类别</td><td>" + res.data['category'] + "</td></tr>" + 
+                "<tr style='padding: 0 10px;'><td>发布于</td><td>" + createtime + "</td>" + 
+                "<td>编辑于</td><td>" + modifytime + "</td>" + 
+                "</tr></table></div>";
+            object.getCell("description").attachHTML(desHTML);
         })
         .catch(function (err) {
             console.log(err);

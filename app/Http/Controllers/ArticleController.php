@@ -40,6 +40,7 @@ class ArticleController extends Controller
             $articleid = $request->articleid; 
             $article = Article::find($articleid);
             $author = User::whereUuid($article->creatoruuid)->first()['realname'];
+            $title = $article->title;
             $content = $article->content;
             $createtime = $article->createtime;
             $modifytime = $article->modifytime;
@@ -62,6 +63,7 @@ class ArticleController extends Controller
             'errs' => [],
             'data' => $success? [
                 'id' => $articleid,
+                'title' => $title,
                 'author' => $author,
                 "media_path" => $media_path,
                 'content' => $content,
@@ -250,7 +252,7 @@ class ArticleController extends Controller
         else{
             $category = new Category();
             $category->name = ucfirst(strtolower($categoryname));
-            $category->adminuuid = 15750;
+            $category->adminuuid = 26979;
             $category->isofficial = 'y';
             $category->type = "category";
             $category->rank = "1";
@@ -311,27 +313,5 @@ class ArticleController extends Controller
             'errs' => [],
             'data' => [],
         ]);
-    }
-
-    public function saveFiles(Request $request) {
-        $files = $request->file('');
-        foreach($files as $file){
-            $data['font_id'] = $request->id;
-            $data['fileName'] = $request->get('fileName');
-            // 保存字体文件
-            if ($request->isMethod('post')) {
-                        // 获取文件
-                $file = $request->file('file');
-                //获取文件的扩展名
-                $name = $file->getClientOriginalExtension();
-                //获取文件的绝对路径
-                $path = $file->getRealPath();
-                //定义新的文件名
-                $filename=date('Y-m-d-h-i-s').'.'.$name;
-                Storage::disk('public')->put($filename, file_get_contents($path));
-                $data['file'] = $filename;
-            }
-        }
-        return response()->json($data);
     }
 }

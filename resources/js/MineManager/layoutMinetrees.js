@@ -1,4 +1,5 @@
 /* 查看 */
+import 'default-passive-events';
 import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -43,8 +44,10 @@ var LayoutMinetrees = ({
     layoutMinetrees_create(){
         var mylayout = new LayoutDHX(null, {
             width: "100%",
+            type: "line",
             cols: [
                 {
+                    header: "我的类别",
                     rows: [
                         {
                             id: "treegridMytrees"
@@ -55,6 +58,7 @@ var LayoutMinetrees = ({
                     ]
                 },
                 {
+                    header: "我的文章",
                     id: "gridArticles"
                 }
             ]
@@ -63,16 +67,12 @@ var LayoutMinetrees = ({
     },
     treegridMytrees_create(){
         var mytreegrid = new TreeGridDHX(null, {
+            width: "100%",
             columns: [
                 { 
                     id: "a", 
                     width: 500, 
                     header: [{ text: "#" }],
-                },
-                { 
-                    id: "value", 
-                    autoWidth: true, 
-                    header: [{ text: "Title" }],
                 },
             ],
         });
@@ -83,13 +83,11 @@ var LayoutMinetrees = ({
         for (let i = 0; i < 50; i++) {
         const obj = {
             a: i + 1,
-            value: "Folder " + (i + 1),
             items: [],
         };
         for (let j = 0; j < 4; j++) {
             obj.items.push({
             a: j + 1,
-            value: "Item " + (j + 1),
             });
         }
         dataset.push(obj);
@@ -98,8 +96,8 @@ var LayoutMinetrees = ({
     },
     paginationMytrees_create(){
         var mypagination = new PaginationDHX(null, {
-        css: "dhx_widget--no-border_top",
-        data: this.treegridMytrees.data
+            css: "dhx_widget--no-border_top",
+            data: this.treegridMytrees.data
         });
         return mypagination;
     },

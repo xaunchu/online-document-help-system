@@ -46,6 +46,7 @@ class Category extends Model
     use HasFactory;
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
+    protected $guarded = ['id'];
     public function article(){
         return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
     }

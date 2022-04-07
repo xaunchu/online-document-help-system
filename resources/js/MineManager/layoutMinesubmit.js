@@ -1,4 +1,5 @@
 /* 我的文集 */
+import 'default-passive-events';
 import { awaitRedraw, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -68,7 +69,6 @@ var LayoutMinesubmit = ({
             type: "line",
             cols: [
                 {
-                    width: "50%",
                     type: "line",
                     resizable: true,
                     rows: [
@@ -78,20 +78,21 @@ var LayoutMinesubmit = ({
                             resizable: true,
                         },
                         {
-                            type: "none",
                             header: "附件",
                             height: "content",
                             resizable: true,
                             collapsable: true,
                             align: "end",
+                            height: "194",
                             cols: [
                                 {
                                     id: "fileForm",
-                                    width: "275",
-                                    height: "175"
+                                    // width: "275",
+                                    gravity: 1
                                 },
                                 {
-                                    id: "submitFiles"
+                                    id: "submitFiles",
+                                    gravity: 10
                                 }
                             ]
                         },
@@ -99,12 +100,13 @@ var LayoutMinesubmit = ({
                 },
                 {
                     resizable: true,
+                    header: "预览",
+                    collapsable: true,
+                    align: "right",
+                    padding: "0 20px",
                     rows:[
                         {
-                            padding: 10,
                             id: "preview",
-                            header: "预览",
-                            css: "dhx_widget--border",
                         },
                         {
                             id: "submitForm",
@@ -120,13 +122,13 @@ var LayoutMinesubmit = ({
     },
     editorForm_create(){
         var myform = new FormDHX(null, {
-            css: "dhx_widget--bg_white",
             width: "100%",
             height: "100%",
             padding: "0px",
             rows: [
                 {
-                    name: "textarea",
+                    css: "bg_gray",
+                    name: "textareaEditor",
                     type: "textarea",
                     placeholder: "在此开始...",
                     width: "100%",
@@ -138,41 +140,21 @@ var LayoutMinesubmit = ({
     },
     editorForm_event(){
         var that = this;
-        var myevents = this.editorForm.getItem("textarea").events;
+        var myevents = this.editorForm.getItem("textareaEditor").events;
         myevents.on("input", function(value){
-            console.log(value);
-            console.log(value.charAt(value.length-1));
-            that.editorForm.getItem("textarea").focus()
-            awaitRedraw().then(function(){
-                that.editorForm.getItem("textarea").focus()
-                that.layoutMinesubmit.getCell("preview").attachHTML("<div class='lookup'>" + marked.parse(value) + "</div>")
-                that.editorForm.getItem("textarea").focus()
-            })
-            // if(value.charAt(value.length-1)!=" "){
-                // that.layoutMinesubmit.getCell("preview").attachHTML("<div class='lookup'>" + marked.parse(value) + "</div>")
-            // }
-            // setTimeout(() => {
-            // }, 10)
+            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='lookup'>" + marked.parse(value) + "</div>")
         })
-        // myevents.on("change", function(value){
-        //     that.layoutMinesubmit.getCell("preview").attachHTML("<div class='lookup'>" + marked.parse(value) + "</div>")
-        // })
     },
     fileForm_create() {
         var myform = new FormDHX(null, {
-            css: "dhx_widget--bordered dhx_widget--bg_white",
             width: "100%",
-            template: function getDate() {
-                const formatValue = formatSelect.value;
-                calendar.config.dateFormat = formatValue;
-                resultArea.value = calendar.getValue();
-            },
             rows: [
                 {
                     name: "simplevault",
                     type: "simpleVault",
-                    label: "上传文件",
-                    helpMessage: "上传图片或视频，单击以复制链接，把它粘贴在需要显示的位置即可",
+                    css: "bg_white",
+                    label: "上传文件帮助：",
+                    helpMessage: "上传图片或视频，单击右侧列表以复制链接，把它粘贴在文本框需要的位置即可（目前还不支持在线预览）",
                     target: "/uploadMedia"
                 },
             ],
@@ -227,7 +209,7 @@ var LayoutMinesubmit = ({
         var myevents = this.submitForm.getItem("buttonSubmit").events;
         myevents.on("click", function(id){
             var category = that.submitForm.getItem("search").getValue()
-            var content = that.editorForm.getItem("textarea").getValue()
+            var content = that.editorForm.getItem("textareaEditor").getValue()
             AjaxDHX.post("/mine/articleSubmit", {
                 content: content,
                 category: category,
@@ -245,8 +227,6 @@ var LayoutMinesubmit = ({
                         }
                         break;
                     case 201: // 正常获取数据
-                        console.log(res.data["article"]["createtime"])
-                        console.log(res.data["article"]["id"])
                         that.fileForm.getItem("simplevault").send({
                             _token: that.getCSRF(),
                             createtime: res.data["article"]["createtime"],
@@ -267,12 +247,9 @@ var LayoutMinesubmit = ({
     },
     listFiles_create(){
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             dragMode: true,
             template: template,
         })
-        mylist.scrollView.config.enable = true;
-        mylist.scrollView.config.autoHide = false;
         return mylist;
     },
     listFiles_event(){
@@ -280,20 +257,14 @@ var LayoutMinesubmit = ({
         var myevents = this.listFiles.events;
         myevents.on("click", function(id, e){
             var files = that.fileForm.getItem("simplevault").getValue()
-            console.log(files)
             var title
-            console.log(id)
             for(let i=0; i<files.length; ++i){
                 var file = files[i]
-                
-            console.log(file)
                 if(id == file["id"]){
                     title = file["file"]["name"];
                     break;
                 }
             }
-            console.log(id)
-            console.log(title)
             var mdLink = "![" + title + "]({MEDIALABEL}" + title + ")"
             navigator.clipboard.writeText(mdLink)
             .then(function(id){

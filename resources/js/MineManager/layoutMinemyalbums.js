@@ -1,4 +1,5 @@
 /* 我的文集 */
+import 'default-passive-events';
 import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -108,9 +109,6 @@ var LayoutMinemyalbums = ({
                         }
                     ],
                 },
-                // {
-                //   id: "layoutMyalbumsContent",
-                // }
             ]
         });
         return mylayout;
@@ -130,16 +128,11 @@ var LayoutMinemyalbums = ({
         myevents.on("click", function (id, e) {
             switch (id) {
                 case "new":
-                    console.log("show")
-                    var newClick = document.querySelectorAll("#new");
                     that.formAlbumNew = that.formAlbumNew_create()
                     that.formAlbumNew_event()
                     that.popupAlbumNew = that.popupAlbumNew_create()
                     that.popupAlbumNew.attach(that.formAlbumNew)
-                    that.popupAlbumNew.show(newClick);
-                    // that.windowMyalbumsInsert = that.windowMyalbumsInsert_create();
-                    // that.windowMyalbumsInsert_event();
-                    // that.windowMyalbumsInsert_reload();
+                    that.popupAlbumNew.show(document.querySelector("[data-dhx-id=new]"));
                     break;
                 case "delete":
                     var albumid = that.gridMyalbums.selection.getCell().row.id;
@@ -301,11 +294,13 @@ var LayoutMinemyalbums = ({
         myevents.on("click", function (id, e) {
             var articleids = that.getSelectedIds(that.gridMyalbumcatalog);
             switch (id) {
-                // case "insert":
-                //   that.windowMyalbumsInsert = that.windowMyalbumsInsert_create();
-                //   that.windowMyalbumsInsert_event();
-                //   that.windowMyalbumsInsert_reload();
-                //   break;
+                case "add":
+                    that.formArticleAdd = that.formArticleAdd_create()
+                    that.formArticleAdd_event()
+                    that.popupArticleAdd = that.popupArticleAdd_create()
+                    that.popupArticleAdd.attach(that.formArticleAdd)
+                    that.popupArticleAdd.show(document.querySelector("[data-dhx-id=add]"));
+                    break;
                 case "delete":
                     var albumid = that.gridMyalbums.selection.getCell().row.id;
                     if(articleids.length != 0){
@@ -339,7 +334,7 @@ var LayoutMinemyalbums = ({
         var that = this;
         var mydata = [
             {
-              id: "insert",
+              id: "add",
               icon: "dxi dxi-plus",
               value: "添加",
               count: 0,
@@ -480,17 +475,6 @@ var LayoutMinemyalbums = ({
         mywindow.scrollView.config.enable = true;
         return mywindow;
     },
-    // windowAlbumNew_create(){
-    //     var mywindow = new WindowDHX({
-    //         width: 300,
-    //         height: 400,
-    //         title: "新建文集",
-    //         closable: true,
-    //         movable: true,
-    //         viewportOverflow:true
-    //     });
-    //     return mywindow;
-    // },
     popupAlbumNew_create(){
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
@@ -502,20 +486,35 @@ var LayoutMinemyalbums = ({
             css: "dhx_widget--bg_white",
             width: "100%",
             height: "100%",
-            padding: "0px",
+            padding: "10px 20px",
             rows: [
                 {
                     name: "input",
                     type: "input",
                     inputType: "text",
                     label: "文集名称",
-                    width: "100%",
-                    height: "100%",
+                    width: "200px", 
+                    height: "70px",
+                    require: true
+                },
+                {
+                    label: "编辑简介",
+                    name: "textarea",
+                    type: "textarea",
+                    placeholder: "编辑简介...可不填",
+                    height: "92px",
+                },
+                {
+                    name: "checkbox",
+                    type: "checkbox",
+                    text: "设为我的隐私文集",
+                    height: "30px",
                 },
                 {
                     name: "button",
                     type: "button",
-                    label: "确认",
+                    full: true,
+                    value: "确认",
                     align: "center"
                 }
             ]
@@ -527,8 +526,12 @@ var LayoutMinemyalbums = ({
         var myevents = this.formAlbumNew.getItem("button").events;
         myevents.on("click", function(){
             var albumname = that.formAlbumNew.getItem("input").getValue();
-            AjaxDHX.post("", {
+            var isprivate = that.formAlbumNew.getItem("checkbox").getValue();
+            var remark = that.formAlbumNew.getItem("textarea").getValue();
+            AjaxDHX.post("/mine/myalbumNew", {
                 albumname: albumname,
+                isprivate: isprivate,
+                remark: remark,
                 _token: that.getCSRF()
             }).then(function (res) {
                 switch (res.msgid) {
@@ -544,11 +547,81 @@ var LayoutMinemyalbums = ({
                         break;
                     case 200: // 正常获取数据
                     case 201: // 获取空数据
+                        that.gridMyalbums_reload();
                         MessageDHX({
                             text: res.msg,
                             expire: 1000,
                         });
-                        that.datagridMyarticles.parse(res.data);
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
+        })
+    },
+    popupArticleAdd_create(){
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    formArticleAdd_create(){
+        var myform = new FormDHX(null, {
+            css: "dhx_widget--bg_white",
+            width: "100%",
+            height: "100%",
+            padding: "10px 20px",
+            rows: [
+                {
+                    name: "input",
+                    type: "input",
+                    inputType: "text",
+                    label: "文章名称",
+                    width: "200px", 
+                    height: "70px",
+                    require: true
+                },
+                {
+                    name: "button",
+                    type: "button",
+                    full: true,
+                    value: "确认",
+                    align: "center"
+                }
+            ]
+        })
+        return myform;
+    },
+    formArticleAdd_event(){
+        var that = this;
+        var myevents = this.formArticleAdd.getItem("button").events;
+        myevents.on("click", function(){
+            var albumid = that.formArticleAdd.getItem("input").getValue();
+            var articleid = that.formArticleAdd.getItem("input").getValue();
+            AjaxDHX.post("/mine/myarticleAdd", {
+                albumid: albumid,
+                articleid: articleid,
+                _token: that.getCSRF()
+            }).then(function (res) {
+                switch (res.msgid) {
+                    case 100: // 验证器未通过
+                        var field;
+                        for (field in res.errs) {
+                            AlertDHX({
+                                header: field,
+                                text: res.errs[field].join(""),
+                                buttons: ["关闭"],
+                            });
+                        }
+                        break;
+                    case 200: // 正常获取数据
+                    case 201: // 获取空数据
+                        that.gridMyalbumcatalog_reload()
+                        MessageDHX({
+                            text: res.msg,
+                            expire: 1000,
+                        });
                         break;
                 }
             })

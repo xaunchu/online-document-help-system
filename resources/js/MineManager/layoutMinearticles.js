@@ -1,4 +1,5 @@
 /* 我的文集 */
+import 'default-passive-events';
 import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -7,6 +8,7 @@ import { List as ListDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
 import { Tree as TreeDHX } from "dhx-suite-package";
 import { Form as FormDHX } from "dhx-suite-package";
+import { Popup as PopupDHX } from "dhx-suite-package";
 import { Window as WindowDHX } from "dhx-suite-package";
 import { Combobox as ComboboxDHX } from "dhx-suite-package";
 import { Menu as MenuDHX } from "dhx-suite-package";
@@ -84,11 +86,11 @@ var LayoutMinearticles = ({
             var articleids = that.getSelectedIds(that.gridMyarticles);
             switch (id) {
                 case "new":
-                    ConfirmDHX({
-                        header: "新建文章",
-                        text: "请点击左侧标签栏中“提交”以上传文章",
-                        buttons: ["取消", "确认"],
+                    var popupArticleNew = new PopupDHX({
+                        css: "dhx_widget--bordered"
                     })
+                    popupArticleNew.attachHTML("<div style='padding: 20px; font-size: 20px; font-color: 'blue'; text-align: center'>请点击左侧标签栏中「提交」以上传文章</div>"),
+                    popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
                     break;
                 case "delete":
                     if(articleids.length != 0){

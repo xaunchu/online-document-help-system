@@ -46,6 +46,7 @@ Route::middleware('logincheck')->prefix('mine')->group((function(){
     // myalbums
     Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
     Route::get('/datagridMyalbumcatalog',[CategoryController::class,'datagridMyalbumcatalog']);
+    Route::post('myalbumNew',[CategoryController::class,'myalbumNew']);
     Route::delete('/myalbumDelete',[CategoryController::class,'myalbumDelete']);
     Route::delete('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
     // collectalbums

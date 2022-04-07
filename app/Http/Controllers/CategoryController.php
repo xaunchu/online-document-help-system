@@ -363,6 +363,42 @@ class CategoryController extends Controller
         ]) : false;
     }
 
+    public function myalbumNew(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbumcatalog_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumname = $request->albumname;
+        $isprivate = $request->isprivate;
+        $remark = $request->remark;
+        $isenable = $isprivate ? 'n' : 'y';
+        try {
+            $album = Category::create(array('name' => $albumname, 
+            'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n', 
+            'type' => 'album', 'rank' => 0, 'isenable' => $isenable, 
+            'remark' => $remark,
+            'creatoruuid' => Auth::user()->uuid, "createtime" => date('Y-m-d h:i:s', time()),
+            'modifieruuid' => Auth::user()->uuid, "modifytime" => date('Y-m-d h:i:s', time()), 
+            ));
+            $album->save();
+            $issuccess = true;
+
+        } catch (Exception $e) {
+            $issuccess = false;
+        }
+        return response([
+            'msgid' => $issuccess ? 200 : 201,
+            'msg' => $issuccess ? '新建文集成功' : '新建文集失败！',
+            'errs' => [],
+            'data' => [],
+        ]);
+    }
+
     public function myalbumDelete(Request $request)
     {
         // 先不验证
@@ -405,7 +441,6 @@ class CategoryController extends Controller
         try {
             $album = Category::find($albumid);
             $album->article()->detach($articleids);
-            $album->delete();
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -612,7 +647,7 @@ class CategoryController extends Controller
         }
         return response([
             'msgid' => $issuccess ? 200 : 201,
-            'msg' => $issuccess ? '文集已成功！' : '删除文集失败！',
+            'msg' => $issuccess ? '文集已删除' : '删除文集失败！',
             'errs' => [],
             'data' => [],
         ]);

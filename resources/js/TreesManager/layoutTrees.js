@@ -76,9 +76,6 @@ var LayoutTrees = ({
                         {
                             id: "trees_list",
                         },
-                        {
-                            id: "trees_navigator",
-                        }
                     ]
                 },
                 {
@@ -109,7 +106,7 @@ var LayoutTrees = ({
                 },
                 {
                     id:"trees_clear",
-                    icon: "iconfont icon-qingkong",          
+                    icon: "iconfont icon-qingchu",         
                     value:"清除"
                 }
             ],
@@ -193,9 +190,6 @@ var LayoutTrees = ({
             console.log(err);
         });
         
-        // 2. 根据若找到，
-
-        // 否则，展开第1个有子节点的父节点
     },
     tabbarSub_create() {
         var views = [
@@ -273,43 +267,43 @@ var LayoutTrees = ({
         // } else {
         //     keywords = "";
         // }
-        AjaxDHX.get("/categories/datagridSubcategories", {
-            treesid: treesid,
-            // keywords: keywords,
-            keywords: "",
-        })
-        .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                        AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
-                            buttons: ["关闭"],
-                        });
-                    }
-                    break;
-                case 101: // 未传入参数 keywords
-                    AlertDHX({
-                        header: "keywords",
-                        text: res.msg,
-                        buttons: ["关闭"],
-                    });
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
-                    MessageDHX({
-                        text: res.msg,
-                        expire: 1000,
-                    });
-                    that.datagridSubcategories.parse(res.data);
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+        // AjaxDHX.get("/categories/datagridSubcategories", {
+        //     treesid: treesid,
+        //     // keywords: keywords,
+        //     keywords: "",
+        // })
+        // .then(function (res) {
+        //     switch (res.msgid) {
+        //         case 100: // 验证器未通过
+        //             var field;
+        //             for (field in res.errs) {
+        //                 AlertDHX({
+        //                     header: field,
+        //                     text: res.errs[field].join(""),
+        //                     buttons: ["关闭"],
+        //                 });
+        //             }
+        //             break;
+        //         case 101: // 未传入参数 keywords
+        //             AlertDHX({
+        //                 header: "keywords",
+        //                 text: res.msg,
+        //                 buttons: ["关闭"],
+        //             });
+        //             break;
+        //         case 200: // 正常获取数据
+        //         case 201: // 获取空数据
+        //             MessageDHX({
+        //                 text: res.msg,
+        //                 expire: 1000,
+        //             });
+        //             that.datagridSubcategories.parse(res.data);
+        //             break;
+        //     }
+        // })
+        // .catch(function (err) {
+        //     console.log(err);
+        // });
     },
     getSelectedId_treeFullcategories() {
         var mytree = this.treeFullcategories;
@@ -397,43 +391,43 @@ var LayoutTrees = ({
         // } else {
         //     keywords = "";
         // }
-        AjaxDHX.get("/categories/datagridArticles", {
-            treesid: categoryid,
-            // keywords: keywords,
-            keywords: "",
-        })
-        .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                    AlertDHX({
-                        header: field,
-                        text: res.errs[field].join(""),
-                        buttons: ["关闭"],
-                    });
-                    }
-                    break;
-                case 101: // 未传入参数 keywords
-                    AlertDHX({
-                        header: "keywords",
-                        text: res.msg,
-                        buttons: ["关闭"],
-                    });
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
-                    MessageDHX({
-                        text: res.msg,
-                        expire: 1000,
-                    });
-                    that.datagridArticles.parse(res.data);
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+        // AjaxDHX.get("/categories/datagridArticles", {
+        //     treesid: categoryid,
+        //     // keywords: keywords,
+        //     keywords: "",
+        // })
+        // .then(function (res) {
+        //     switch (res.msgid) {
+        //         case 100: // 验证器未通过
+        //             var field;
+        //             for (field in res.errs) {
+        //             AlertDHX({
+        //                 header: field,
+        //                 text: res.errs[field].join(""),
+        //                 buttons: ["关闭"],
+        //             });
+        //             }
+        //             break;
+        //         case 101: // 未传入参数 keywords
+        //             AlertDHX({
+        //                 header: "keywords",
+        //                 text: res.msg,
+        //                 buttons: ["关闭"],
+        //             });
+        //             break;
+        //         case 200: // 正常获取数据
+        //         case 201: // 获取空数据
+        //             MessageDHX({
+        //                 text: res.msg,
+        //                 expire: 1000,
+        //             });
+        //             that.datagridArticles.parse(res.data);
+        //             break;
+        //     }
+        // })
+        // .catch(function (err) {
+        //     console.log(err);
+        // });
     },
 })
 

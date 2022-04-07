@@ -1,4 +1,5 @@
 /* 个人 */
+import 'default-passive-events';
 import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
@@ -80,7 +81,7 @@ var LayoutMinepersonal = ({
                         { 
                             id: "quickadd",
                             header: "快速添加",
-                            type: "none",
+                            type: "line",
                             collapsable: false,
                             rows:[
                                 {
