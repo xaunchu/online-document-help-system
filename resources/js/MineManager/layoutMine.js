@@ -1,52 +1,42 @@
 /* 查看 */
 import 'default-passive-events';
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
+import { Layout as LayoutDHX } from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
-import {
-    alert as AlertDHX,
-    confirm as ConfirmDHX,
-    message as MessageDHX,
-    tooltip as TooltipDHX,
-    ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
-} from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
-
-
-import { layoutMinepersonal } from './layoutMinepersonal';
-import { layoutMinearticles } from './layoutMinearticles';
-import { layoutMinemyalbums } from './layoutMinemyalbums';
-import { layoutMinecollectalbums } from './layoutMinecollectalbums';
-import { layoutMinetrees } from './layoutMinetrees';
-import { layoutMinesubmit } from './layoutMinesubmit';
+import { LayoutMinepersonal } from './layoutMinepersonal';
+import { LayoutMinearticles } from './layoutMinearticles';
+import { LayoutMinemyalbums } from './layoutMinemyalbums';
+import { LayoutMinecollectalbums } from './layoutMinecollectalbums';
+import { LayoutMinetrees } from './layoutMinetrees';
+import { LayoutMinesubmit } from './layoutMinesubmit';
 
 var LayoutMine = ({
     layoutMine: null,
     sidebarTopics: null,
+    layoutMinepersonal: null,
+    layoutMinearticles: null,
+    layoutMinemyalbums: null,
+    layoutMinecollectalbums: null,
+    layoutMinetrees: null,
+    layoutMinesubmit: null,
     init(){
         // layout
         this.layoutMine = this.layoutMine_create()
+        // child layout
+        this.layoutMinepersonal = LayoutMinepersonal.init()
+        this.layoutMinearticles = LayoutMinearticles.init()
+        this.layoutMinemyalbums = LayoutMinemyalbums.init()
+        this.layoutMinecollectalbums = LayoutMinecollectalbums.init()
+        this.layoutMinetrees  = LayoutMinetrees.init()
+        this.layoutMinesubmit = LayoutMinesubmit.init()
         // sidebarTopics
         this.sidebarTopics = this.sidebarTopics_create()
         this.sidebarTopics_event()
         this.layoutMine.getCell("sidebarMine").attach(this.sidebarTopics)
         return this.layoutMine;
     },
+    reload(){
 
+    },
     layoutMine_create() {
         var mylayout = new LayoutDHX(null, {
             type: "none",
@@ -123,7 +113,7 @@ var LayoutMine = ({
         var that = this;
         var myevents = this.sidebarTopics.events;
         that.sidebarTopics.select("personalhomepage");
-        that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
+        that.layoutMine.getCell("layoutMineright").attach(this.layoutMinepersonal);
         myevents.on("click", function (id) {
             if(id!="toggle"){
                 that.sidebarTopics.select(id)
@@ -137,22 +127,28 @@ var LayoutMine = ({
                         : "dxi dxi-chevron-double-left";
                     break;
                 case "personalhomepage":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
+                    LayoutMinepersonal.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinepersonal);
                     break;
                 case "myarticles":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinearticles);
+                    LayoutMinearticles.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinearticles);
                     break;
                 case "myalbums":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinemyalbums);
+                    LayoutMinemyalbums.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinemyalbums);
                     break;
                 case "collectalbums":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinecollectalbums);
+                    LayoutMinecollectalbums.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinecollectalbums);
                     break;
                 case "mytrees":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinetrees);
+                    LayoutMinetrees.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinetrees);
                     break;
                 case "submit":
-                    that.layoutMine.getCell("layoutMineright").attach(layoutMinesubmit);
+                    LayoutMinesubmit.reload()
+                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinesubmit);
                     break;
                 default:
                     that.select(id);
@@ -166,8 +162,6 @@ var LayoutMine = ({
 })
 
 
-var layoutMine = LayoutMine.init()
-
 export{
-    layoutMine
+    LayoutMine
 }

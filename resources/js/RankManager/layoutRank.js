@@ -5,14 +5,10 @@ import {
     Window as WindowDHX
 } from "dhx-suite-package";
 import {
-    alert as AlertDHX,
-    confirm as ConfirmDHX,
-    message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
 
-import { layoutArticleLookup } from "../LookupManager/layoutLookup";
+import { LayoutLookup } from "../LookupManager/layoutLookup";
 import { marked } from "marked";
 
 function templateQuestions(item) {
@@ -54,9 +50,15 @@ var LayoutRank = ({
         this.layoutRank.getCell("rank_cite").attach(this.listRankCite);
         this.layoutRank.getCell("rank_comment").attach(this.listRankComment);
         this.layoutRank.getCell("rank_like").attach(this.listRankLike);
-        // windowArticleLookup
-        this.layoutArticleLookup = layoutArticleLookup
+
+        this.layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
         return this.layoutRank;
+    },
+    reload(){
+        this.listRankComprehensive_reload()
+        this.listRankCite_reload()
+        this.listRankComment_reload()
+        this.listRankLike_reload()
     },
     layoutRank_create(){
         var mylayout = new LayoutDHX(null, {
@@ -240,8 +242,6 @@ var LayoutRank = ({
 })
 
 
-var layoutRank = LayoutRank.init()
-
 export{
-    layoutRank
+    LayoutRank
 }

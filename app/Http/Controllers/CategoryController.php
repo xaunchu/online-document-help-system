@@ -426,6 +426,33 @@ class CategoryController extends Controller
         ]);
     }
 
+    public function myalbumcatalogAdd(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbumcatalog_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumid = $request->albumid;
+        $articleids = $request->articleids;
+        try {
+            $album = Category::find($albumid);
+            $album->article()->attach($articleids, ["createtime" => date('Y-m-d h:i:s', time()), "rank" => 0]);
+            $issuccess = true;
+        } catch (Exception $e) {
+            $issuccess = false;
+        }
+        return response([
+            'msgid' => $issuccess ? 200 : 201,
+            'msg' => $issuccess ? '已收藏' : '收藏失败！',
+            'errs' => [],
+            'data' => [],
+        ]);
+    }
+
     public function myalbumcatalogDelete(Request $request)
     {
         // 先不验证

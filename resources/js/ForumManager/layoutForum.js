@@ -1,9 +1,12 @@
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
+import { Layout as LayoutDHX } from "dhx-suite-package";
 var LayoutForum = ({
     layoutForum: null,
     init(){
         this.layoutForum = this.layoutForum_create()
         return this.layoutForum;
+    },
+    reload(){
+
     },
     layoutForum_create() {
         var mylayout = new LayoutDHX(null, {
@@ -25,8 +28,7 @@ var LayoutForum = ({
       },
 })
 
-var layoutForum = LayoutForum.init()
 
 export{
-    layoutForum
+    LayoutForum
 }

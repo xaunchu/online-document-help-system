@@ -6,6 +6,9 @@ var LayoutAboutUs = ({
         this.layoutAboutUs = this.layoutAboutUs_create()
         return this.layoutAboutUs;
     },
+    reload(){
+
+    },
     layoutAboutUs_create(){
         var mylayout = new LayoutDHX(null, {
             type: "space",
@@ -41,7 +44,7 @@ var LayoutAboutUs = ({
     }
 })
 
-var layoutAboutUs = LayoutAboutUs.init()
+
 export{
-    layoutAboutUs
+    LayoutAboutUs
 }

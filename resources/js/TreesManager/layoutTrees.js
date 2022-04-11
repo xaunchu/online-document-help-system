@@ -60,6 +60,9 @@ var LayoutTrees = ({
         this.tabbarSub.getCell('articles').attach(this.gridArticles);
         return this.layoutTrees;
     },
+    reload(){
+        this.treeFullcategories_reload()
+    },
     layoutTrees_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
@@ -164,11 +167,10 @@ var LayoutTrees = ({
             switch (res.msgid) {
                 case 200: // 正常获取数据
                 case 201: // 获取空数据
-                default:
-                    MessageDHX({
-                        text: res.msg,
-                        expire: 1000,
-                    });
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
                     data.parse(res.data);
                     // 如果要选中的节点存在，则选中；否则，选中第1个节点。
                     var sel = that.getSelectedId_treeFullcategories(); // 原来选中的节点
@@ -432,8 +434,6 @@ var LayoutTrees = ({
 })
 
 
-var layoutTrees = LayoutTrees.init()
-
 export{
-    layoutTrees
+    LayoutTrees
 }

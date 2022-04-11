@@ -1,29 +1,16 @@
 /* 个人 */
 import 'default-passive-events';
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
+import { DataCollection, Layout as LayoutDHX } from "dhx-suite-package";
 import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
 import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
 import { DataView as DataViewDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
 import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
 
 
 function templateTips(item) {
@@ -55,6 +42,9 @@ var LayoutMinepersonal = ({
         this.dataviewMytips_reload()
         this.layoutMinepersonal.getCell("dataviewMytips").attach(this.dataviewMytips)
         return this.layoutMinepersonal
+    },
+    reload(){
+        this.dataviewMytips_reload()
     },
     layoutMinepersonal_create(){
         var mylayout = new LayoutDHX(null, {
@@ -300,8 +290,7 @@ var LayoutMinepersonal = ({
     },
 })
 
-var layoutMinepersonal = LayoutMinepersonal.init()
 
 export{
-    layoutMinepersonal
+    LayoutMinepersonal
 }

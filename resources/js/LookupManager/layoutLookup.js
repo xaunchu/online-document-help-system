@@ -5,18 +5,9 @@ import {
     Sidebar as SidebarDHX,
     List as ListDHX,
     Toolbar as ToolbarDHX,
-    alert as AlertDHX,
-    confirm as ConfirmDHX,
-    message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
 import { marked } from 'marked';
-// import Prism from 'prismjs';
-import { saveAs } from "./FileSaver";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = true;
 
 function rTime(date) {
     // 将输入的日期格式化成json格式 “2021-07-19T11:11:55.000Z”
@@ -60,6 +51,9 @@ var LayoutLookup = ({
         // layout for external quote
         this.layoutArticleLookup = this.layoutArticleLookup_create()
         return this.layoutLookup;
+    },
+    reload(){
+        this.listArticles_reload()
     },
     layoutLookup_create() {
         var mylayout = new LayoutDHX(null, {
@@ -277,15 +271,6 @@ var LayoutLookup = ({
             that.listArticles.data.parse(res.data)
         })
     },
-    
-    // function templateQuestions(item) {
-    //     var tips = "作者:" + item.author + ", 最初创建:" + item.createdate +
-    //     " " + item.createtime + ", 最后修改:" + item.modifydate + " " + item.modifytime;
-    //     var template = '<div class="list_item">';
-    //     template = template + '<strong title="' + tips + '">' + item.title + "</strong>";
-    //     template = template + "</div>";
-    //     return template;
-    // }
     listArticles_events() {
         var that = this;
         var myevents = this.listArticles.events
@@ -294,7 +279,6 @@ var LayoutLookup = ({
             that.reloadDetail(that.layoutLookup, id);
         });
     },
-    // 类别
     layoutCategory_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
@@ -360,11 +344,7 @@ var LayoutLookup = ({
 })
 
 
-var layoutLookup = LayoutLookup.init()
-var layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
-
 export{
-    layoutLookup,
-    layoutArticleLookup,
+    LayoutLookup
 }
 

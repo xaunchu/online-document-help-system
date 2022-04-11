@@ -1,34 +1,18 @@
 /* 我的文集 */
 import 'default-passive-events';
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
+import { DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
 import { Popup as PopupDHX } from "dhx-suite-package";
 import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-import { layoutArticleLookup } from "../LookupManager/layoutLookup";
+import { LayoutLookup } from "../LookupManager/layoutLookup";
 import { marked } from 'marked';
-// scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
-// import { windowArticleLookup } from "../LookupManager/layoutLookup";
 
 
 var LayoutMinearticles = ({
@@ -40,6 +24,8 @@ var LayoutMinearticles = ({
     // 2
     gridMyarticles: null,
     datagridMyarticles: new DataCollection(),
+
+    layoutArticleLookup: null,
     init(){
         // layoutMinearticles
         this.layoutMinearticles = this.layoutMinearticles_create()
@@ -53,9 +39,10 @@ var LayoutMinearticles = ({
         this.gridMyarticles_reload()
         this.gridMyarticles_event()
         this.layoutMinearticles.getCell("gridMyarticles").attach(this.gridMyarticles)
-        // windowArticleLookup
-        this.layoutArticleLookup = layoutArticleLookup
         return this.layoutMinearticles;
+    },
+    reload(){
+        this.gridMyarticles_reload()
     },
     layoutMinearticles_create(){
         var mylayout = new LayoutDHX(null, {
@@ -89,7 +76,7 @@ var LayoutMinearticles = ({
                     var popupArticleNew = new PopupDHX({
                         css: "dhx_widget--bordered"
                     })
-                    popupArticleNew.attachHTML("<div style='padding: 20px; font-size: 20px; font-color: 'blue'; text-align: center'>请点击左侧标签栏中「提交」以上传文章</div>"),
+                    popupArticleNew.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>请点击左侧标签栏中「提交」以上传文章</div>"),
                     popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
                     break;
                 case "delete":
@@ -266,8 +253,9 @@ var LayoutMinearticles = ({
                     that.windowArticleLookup.hide();
             }
             that.windowArticleLookup = that.windowArticleLookup_create(title);
-            that.reloadDetail(layoutArticleLookup, id);
-            that.windowArticleLookup.attach(layoutArticleLookup);
+            that.layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
             that.windowArticleLookup.show();
             
         });
@@ -327,9 +315,8 @@ var LayoutMinearticles = ({
     },
 })
 
-var layoutMinearticles = LayoutMinearticles.init()
 
 export{
-    layoutMinearticles
+    LayoutMinearticles
 }
     

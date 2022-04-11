@@ -1,35 +1,13 @@
 /* 我的文集 */
-import 'default-passive-events';
-import { awaitRedraw, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { Toolbar as ToolbarDHX } from "dhx-suite-package";
+import { Layout as LayoutDHX } from "dhx-suite-package";
 import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
 import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
-    confirm as ConfirmDHX,
     message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = false;
-// scrollViewConfig.autoHide = false;
-import EditorJS from '@editorjs/editorjs';
-import { takeRight } from "lodash";
 import { marked } from 'marked';
-import Clipboard from 'clipboard';
-
 
 function template(item) {
     let template = "<div class='list_item'>";
@@ -64,6 +42,9 @@ var LayoutMinesubmit = ({
         this.layoutMinesubmit.getCell("submitForm").attach(this.submitForm)
         return this.layoutMinesubmit;
     },
+    reload(){
+
+    },
     layoutMinesubmit_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
@@ -92,7 +73,8 @@ var LayoutMinesubmit = ({
                                 },
                                 {
                                     id: "submitFiles",
-                                    gravity: 10
+                                    minWidth: "100px",
+                                    gravity: 4
                                 }
                             ]
                         },
@@ -103,10 +85,10 @@ var LayoutMinesubmit = ({
                     header: "预览",
                     collapsable: true,
                     align: "right",
-                    padding: "0 20px",
                     rows:[
                         {
                             id: "preview",
+                            padding: "0 20px",
                         },
                         {
                             id: "submitForm",
@@ -283,8 +265,7 @@ var LayoutMinesubmit = ({
     },
 })
 
-var layoutMinesubmit = LayoutMinesubmit.init()
 
 export{
-    layoutMinesubmit
+    LayoutMinesubmit
 }

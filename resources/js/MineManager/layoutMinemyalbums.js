@@ -1,32 +1,21 @@
 /* 我的文集 */
 import 'default-passive-events';
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
+import { DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
 import { Toolbar as ToolbarDHX } from "dhx-suite-package";
 import { List as ListDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
 import { Form as FormDHX } from "dhx-suite-package";
 import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
 import { Popup as PopupDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
 import { Pagination as PaginationDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
-import { layoutArticleLookup } from "../LookupManager/layoutLookup";
 import { marked } from 'marked';
+import { LayoutLookup } from "../LookupManager/layoutLookup";
 
 var LayoutMinemyalbums = ({
     // 0
@@ -44,6 +33,13 @@ var LayoutMinemyalbums = ({
     gridMyalbumcatalog: null,
     datagridMyalbumcatalog: new DataCollection(),
     formAlbumNew: null,
+    formArticleAdd: null,
+    dataFormListArticles: new DataCollection(),
+
+    popupAlbumNew: null,
+    popupArticleAdd: null,
+
+    layoutArticleLookup: null,
     init(){
         // layoutMinemyalbums
         this.layoutMinemyalbums = this.layoutMinemyalbums_create()
@@ -69,11 +65,12 @@ var LayoutMinemyalbums = ({
         this.layoutMinemyalbums.getCell("gridMyalbumcatalog").attach(this.gridMyalbumcatalog)
         this.paginationMyalbumcatalog = this.paginationMyalbumcatalog_create()
         this.layoutMinemyalbums.getCell("paginationMyalbumcatalog").attach(this.paginationMyalbumcatalog)
-        // windowArticleLookup
-        this.layoutArticleLookup = layoutArticleLookup
         return this.layoutMinemyalbums
     },
 
+    reload(){
+        this.gridMyalbums_reload()
+    },
     layoutMinemyalbums_create(){
         var mylayout = new LayoutDHX(null, {
             type: "line",
@@ -295,11 +292,18 @@ var LayoutMinemyalbums = ({
             var articleids = that.getSelectedIds(that.gridMyalbumcatalog);
             switch (id) {
                 case "add":
-                    that.formArticleAdd = that.formArticleAdd_create()
-                    that.formArticleAdd_event()
-                    that.popupArticleAdd = that.popupArticleAdd_create()
-                    that.popupArticleAdd.attach(that.formArticleAdd)
-                    that.popupArticleAdd.show(document.querySelector("[data-dhx-id=add]"));
+                    if(that.gridMyalbums.selection.getCell() == undefined){ 
+                        that.popupArticleAdd = that.popupArticleAdd_create()
+                        that.popupArticleAdd.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>请先在左侧选中文集</div>")
+                        that.popupArticleAdd.show(document.querySelector("[data-dhx-id=add]"));
+                    }else{
+                        that.formArticleAdd = that.formArticleAdd_create()
+                        that.formArticleAdd_reload()
+                        that.formArticleAdd_event()
+                        that.popupArticleAdd = that.popupArticleAdd_create()
+                        that.popupArticleAdd.attach(that.formArticleAdd)
+                        that.popupArticleAdd.show(document.querySelector("[data-dhx-id=add]"));
+                    }
                     break;
                 case "delete":
                     var albumid = that.gridMyalbums.selection.getCell().row.id;
@@ -419,8 +423,9 @@ var LayoutMinemyalbums = ({
                     that.windowArticleLookup.hide();
             }
             that.windowArticleLookup = that.windowArticleLookup_create(title);
-            that.reloadDetail(layoutArticleLookup, id);
-            that.windowArticleLookup.attach(layoutArticleLookup);
+            that.layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
+            that.reloadDetail(that.layoutArticleLookup, id);
+            that.windowArticleLookup.attach(that.layoutArticleLookup);
             that.windowArticleLookup.show();
             
         });
@@ -501,7 +506,7 @@ var LayoutMinemyalbums = ({
                     label: "编辑简介",
                     name: "textarea",
                     type: "textarea",
-                    placeholder: "编辑简介...可不填",
+                    placeholder: "可不填",
                     height: "92px",
                 },
                 {
@@ -564,6 +569,10 @@ var LayoutMinemyalbums = ({
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
+        mypopup.events.on("beforeHide", function(fromOuterClick,e){
+            this.show(document.querySelector("[data-dhx-id=add]"))
+            return true;
+        });
         return mypopup;
     },
     formArticleAdd_create(){
@@ -578,49 +587,70 @@ var LayoutMinemyalbums = ({
                     type: "input",
                     inputType: "text",
                     label: "文章名称",
-                    width: "200px", 
+                    width: "300px", 
                     height: "70px",
-                    require: true
+                    require: true,
+                    placeholder: "查询文章"
+                },
+                {
+                    type: "container",
+                    name: "container",
+                    height: "210px",
+                    width: "300px", 
                 },
                 {
                     name: "button",
                     type: "button",
-                    full: true,
                     value: "确认",
-                    align: "center"
-                }
+                    full: true
+                },
             ]
         })
         return myform;
     },
+    formArticleAdd_reload(){
+        var that = this
+        this.formListArticles = this.formListArticles_create()
+        this.formListArticles_reload()
+        this.formArticleAdd.getItem("container").attach(that.formListArticles)
+    },
     formArticleAdd_event(){
         var that = this;
-        var myevents = this.formArticleAdd.getItem("button").events;
-        myevents.on("click", function(){
-            var albumid = that.formArticleAdd.getItem("input").getValue();
-            var articleid = that.formArticleAdd.getItem("input").getValue();
-            AjaxDHX.post("/mine/myarticleAdd", {
+        this.formArticleAdd.getItem("input").events.on("input",function(value){
+            that.dataFormListArticles.filter(function(item){
+                return item.title.includes(value);
+            });
+        });
+        this.formArticleAdd.getItem("button").events.on("click", function(){
+            var albumid = that.gridMyalbums.selection.getCell().row.id;
+            var articleids = that.formListArticles.selection.getId();
+            AjaxDHX.post("/mine/myalbumcatalogAdd", {
                 albumid: albumid,
-                articleid: articleid,
-                _token: that.getCSRF()
-            }).then(function (res) {
+                articleids: articleids,
+                _token: that.getCSRF(),
+            })
+            .then(function (res) {
                 switch (res.msgid) {
-                    case 100: // 验证器未通过
+                    case 100:
                         var field;
                         for (field in res.errs) {
                             AlertDHX({
-                                header: field,
-                                text: res.errs[field].join(""),
-                                buttons: ["关闭"],
+                            text: res.errs[field].join(","),
+                            buttons: ["关闭"],
                             });
                         }
                         break;
-                    case 200: // 正常获取数据
-                    case 201: // 获取空数据
-                        that.gridMyalbumcatalog_reload()
+                    case 200:
                         MessageDHX({
                             text: res.msg,
                             expire: 1000,
+                        });
+                        that.gridMyalbumcatalog_reload(albumid);
+                        break;
+                    case 201:
+                        AlertDHX({
+                            text: res.msg,
+                            buttons: ["关闭"],
                         });
                         break;
                 }
@@ -628,6 +658,27 @@ var LayoutMinemyalbums = ({
             .catch(function (err) {
                 console.log(err);
             });
+        })
+    },
+    formListArticles_create(){
+        var mylist = new ListDHX(null, {
+            multiselection: "ctrlClick",
+            data: this.dataFormListArticles,
+            height: "200px",
+            template: function templateQuestions(item) {
+                var tips = "作者：" + item.author + "，类别：" + item.category + 
+                "，创建时间：" + item.createtime + "，修改时间：" + item.modifytime;
+                var template = '<div class="list_item"><strong title="' + tips + '">' + item.title + "</strong></div>";
+                return template;
+            }
+        })
+        return mylist;
+    },
+    formListArticles_reload(){
+        var that = this;
+        AjaxDHX.get("/articles", {})
+        .then(function(res){
+            that.dataFormListArticles.parse(res.data)
         })
     },
     reloadDetail: function (object, id) {
@@ -736,8 +787,7 @@ var LayoutMinemyalbums = ({
     },
 })
 
-var layoutMinemyalbums = LayoutMinemyalbums.init()
 
 export{
-    layoutMinemyalbums
+    LayoutMinemyalbums
 }

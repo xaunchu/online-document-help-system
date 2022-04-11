@@ -34,11 +34,10 @@ textarea:focus-visible{
     margin-bottom: 0px;
 }
 
-.dhx_navbar-title--toolbar{
+/* .dhx_navbar-title--toolbar{
     font-size: 23px;
-    /* font-family: "等线"; */
     font-weight: 500;
-}
+} */
 
 .custom-class {
     margin-top: 25px;

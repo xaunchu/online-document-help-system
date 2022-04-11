@@ -41,6 +41,9 @@ var LayoutMinetrees = ({
         this.layoutMinetrees.getCell("paginationMytrees").attach(this.paginationMytrees)
         return this.layoutMinetrees;
     },
+    reload(){
+        this.treegridMytrees_reload()
+    },
     layoutMinetrees_create(){
         var mylayout = new LayoutDHX(null, {
             width: "100%",
@@ -104,8 +107,6 @@ var LayoutMinetrees = ({
 })
 
 
-var layoutMinetrees = LayoutMinetrees.init()
-
 export{
-    layoutMinetrees
+    LayoutMinetrees
 }

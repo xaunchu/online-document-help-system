@@ -46,7 +46,8 @@ Route::middleware('logincheck')->prefix('mine')->group((function(){
     // myalbums
     Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
     Route::get('/datagridMyalbumcatalog',[CategoryController::class,'datagridMyalbumcatalog']);
-    Route::post('myalbumNew',[CategoryController::class,'myalbumNew']);
+    Route::post('/myalbumNew',[CategoryController::class,'myalbumNew']);
+    Route::post('/myalbumcatalogAdd',[CategoryController::class,'myalbumcatalogAdd']);
     Route::delete('/myalbumDelete',[CategoryController::class,'myalbumDelete']);
     Route::delete('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
     // collectalbums
@@ -89,4 +90,4 @@ Route::get('/users/getinfo', function () {
 
 
 Route::get('/validate_test', [ArticleController::class, 'validate_test']);
-Route::post('/test', [TipsController::class, 'test']);
+Route::get('/test', [TipsController::class, 'test']);
