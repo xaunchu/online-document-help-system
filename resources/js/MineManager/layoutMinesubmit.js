@@ -168,11 +168,12 @@ var LayoutMinesubmit = ({
     },
     submitForm_create(){
         var myform = new FormDHX(null, {
-            height: 50,
+            height: 48,
             cols: [{
                 id:"search",
                 type: "input",
                 width: "50%",
+                require: true,
                 placeholder:"类别",
             },
             {
@@ -192,6 +193,19 @@ var LayoutMinesubmit = ({
         myevents.on("click", function(id){
             var category = that.submitForm.getItem("search").getValue()
             var content = that.editorForm.getItem("textareaEditor").getValue()
+            if(content.trim() == ''){
+                AlertDHX({
+                    header: "！！包含空字符串",
+                    text: "文章内容不能为空，请输入文章内容",
+                    buttons: ["关闭"],
+                });
+            }else if(category.trim() == ''){
+                AlertDHX({
+                    header: "！！包含空字符串",
+                    text: "类别名不能为空，请输入类别名",
+                    buttons: ["关闭"],
+                });
+            }
             AjaxDHX.post("/mine/articleSubmit", {
                 content: content,
                 category: category,

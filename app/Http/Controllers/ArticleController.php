@@ -47,6 +47,7 @@ class ArticleController extends Controller
             $category = $article->category->where("type", "category")->first()['name'];
             // 获取图片路径
             $time = $article->createtime;
+            Debugbar::info($time);
             $time_list = explode("-",$time);
             $year = $time_list[0];
             $month = $time_list[1];
@@ -76,35 +77,15 @@ class ArticleController extends Controller
 
     public function articles(Request $request)
     {
-        $records = DB::table('articles', 'art')
-            ->leftJoin('catarticles as ca', 'art.id', '=', 'ca.articleid')
-            ->leftJoin('categories as cat', 'ca.categoryid', '=', 'cat.id')
-            ->leftJoin('users as u', 'art.creatoruuid', '=', 'u.uuid')
-            ->where('art.isdeleted', '=', 'n')
-            ->whereNotIn('cat.type', ['album']);
-
-        $records = $records
-            ->select([
-                'art.id as id',
-                'art.title as title',
-                'u.realname as author',
-                'art.createtime as createtime',
-                'art.modifytime as modifytime',
-                'cat.type as type',
-                'cat.name as category',
-            ])
-            ->orderByDesc("id")
-            ->get()
-            ->unique();
+        $articles = Article::with(['category'=>function($query){
+            return $query->where('type', 'category');
+        }, 'creator'])
+        ->where('isdeleted', 'n')
+        ->orderByDesc('id')->get();
         
-        $articles = array();
-
-        foreach ($records as $key => $value) {
-            array_push($articles, $value);
-        }
         return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
+            'msgid' => $articles->count() == 0 ? 201 : 200,
+            'msg' => $articles->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
             'errs' => [],
             'data' => $articles,
         ]);
@@ -182,31 +163,18 @@ class ArticleController extends Controller
         $uids = Auth::user()->users()->pluck('uuid');
 
         // >=200
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('catarticles as ca', 'ca.categoryid', '=', 'cat.id')
-            ->leftJoin('articles as art', 'art.id', '=', 'ca.articleid')
-            ->leftJoin('users as u', 'u.uuid', '=', 'art.creatoruuid')
-            ->where('cat.type', '=', 'category')
-            ->where('art.isdeleted', '=', 'n')
-            ->whereIn('art.creatoruuid', $uids)
-            ->whereNotNull('art.title');
-        $records = $records
-            ->select([
-                'art.id as id',
-                'u.realname as creator',
-                'art.title',
-                'cat.name as category',
-                'cat.type as type',
-                'art.filesize',
-                'art.modifytime',
-            ])
-            ->orderBy('art.modifytime','desc')
-            ->get();
+        $articles = Article::with(['category'=>function($query){
+            $query->where('type', 'category');
+        }, 'creator'])
+        ->where('isdeleted', 'n')
+        ->whereIn('creatoruuid', $uids)
+        ->orderByDesc('modifytime')->get();
+
         return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'msgid' => $articles->count() == 0 ? 201 : 200,
+            'msg' => $articles->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
             'errs' => [],
-            'data' => $records,
+            'data' => $articles,
         ]);
     }
 
@@ -217,8 +185,6 @@ class ArticleController extends Controller
         // if ($res) {
         //     return $res;
         // }
-        // 101.
-        $uids = Auth::user()->users()->pluck('uuid');
         // >=200
         $content = $request->content;
         $lines = explode("\n", $content);
@@ -239,15 +205,13 @@ class ArticleController extends Controller
         $article->content = $content;
         $article->filesize = strlen($content);
         $article->creatoruuid = Auth::user()->uuid;
-        $article->createtime = time();
         $article->modifieruuid = Auth::user()->uuid;
-        $article->modifytime = time();
         $success = $article->save();
         
         $categoryname = $request->category;
         $categoryid = Category::whereName($categoryname)->value("id");
         if($categoryid != null){
-            Article::find($article->id)->category()->attach($categoryid, ['createtime' => $article->modifytime, 'rank' => 0]);
+            Article::find($article->id)->category()->attach($categoryid, ['createtime' => time(), 'rank' => 0]);
         }
         else{
             $category = new Category();
@@ -258,12 +222,10 @@ class ArticleController extends Controller
             $category->rank = "1";
             $category->remark = $categoryname;
             $category->creatoruuid = Auth::user()->uuid;
-            $category->createtime = time();
             $category->modifieruuid = Auth::user()->uuid;
-            $category->modifytime = time();
             $successCategory = $category->save();
             $success = $success & $successCategory;
-            Article::find($article->id)->category()->attach($category->id, ['createtime' => $category->modifytime, 'rank' => 0]);
+            Article::find($article->id)->category()->attach($category->id, ['createtime' => time(), 'rank' => 0]);
         }
         return response([
             'path' => "path",

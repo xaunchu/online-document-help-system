@@ -15,7 +15,8 @@ import {
     ajax as AjaxDHX,
 } from "dhx-suite-package";
 import { marked } from 'marked';
-import { LayoutLookup } from "../LookupManager/layoutLookup";
+import { LayoutLookup, rTime } from "../LookupManager/layoutLookup";
+
 
 var LayoutMinemyalbums = ({
     // 0
@@ -34,7 +35,7 @@ var LayoutMinemyalbums = ({
     datagridMyalbumcatalog: new DataCollection(),
     formAlbumNew: null,
     formArticleAdd: null,
-    dataFormListArticles: new DataCollection(),
+    dataListFormArticles: new DataCollection(),
 
     popupAlbumNew: null,
     popupArticleAdd: null,
@@ -67,7 +68,6 @@ var LayoutMinemyalbums = ({
         this.layoutMinemyalbums.getCell("paginationMyalbumcatalog").attach(this.paginationMyalbumcatalog)
         return this.layoutMinemyalbums
     },
-
     reload(){
         this.gridMyalbums_reload()
     },
@@ -209,20 +209,27 @@ var LayoutMinemyalbums = ({
                     id: "cntr",
                     header: [{ text: "No.", align: "left" }],
                     align: "center",
+                    sortable:false,
                     template: function (text, row, col) {
                         return that.datagridMyalbums.getIndex(row.id) + 1;
                     },
                 },
                 {
                     autoWidth: true,
+                    editable: true,
                     id: "albumname",
                     header: [{ text: "文集名称", align: "center" }],
                     align: "left",
                 },
                 {
-                    width: 80,
+                    width: 45,
                     id: "detail",
-                    header: [{ text: "详细信息", align: "center" }],
+                    sortable:false,
+                    header: [{ text: "详细", align: "left" }],
+                    htmlEnable: true,
+                    template: function(){
+                        return "<i id='myalbum_detail', class='dxi dxi-information-outline' style='cursor: pointer'></i>";
+                    },
                     align: "center",
                 },
             ],
@@ -402,10 +409,14 @@ var LayoutMinemyalbums = ({
                     align: "left",
                 },
                 {
-                    width: 80,
+                    width: 45,
                     id: "detail",
-                    header: [{ text: "详细信息", align: "left" }],
-                    align: "left",
+                    header: [{ text: "详细", align: "left" }],
+                    align: "center",
+                    htmlEnable: true,
+                    template: function(){
+                        return "<i class='dxi dxi-information-outline' style='cursor: pointer'></i>";
+                    },
                 },
             ],
         });
@@ -569,10 +580,6 @@ var LayoutMinemyalbums = ({
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
-        mypopup.events.on("beforeHide", function(fromOuterClick,e){
-            this.show(document.querySelector("[data-dhx-id=add]"))
-            return true;
-        });
         return mypopup;
     },
     formArticleAdd_create(){
@@ -610,20 +617,20 @@ var LayoutMinemyalbums = ({
     },
     formArticleAdd_reload(){
         var that = this
-        this.formListArticles = this.formListArticles_create()
-        this.formListArticles_reload()
-        this.formArticleAdd.getItem("container").attach(that.formListArticles)
+        this.listFormArticles = this.listFormArticles_create()
+        this.listFormArticles_reload()
+        this.formArticleAdd.getItem("container").attach(that.listFormArticles)
     },
     formArticleAdd_event(){
         var that = this;
         this.formArticleAdd.getItem("input").events.on("input",function(value){
-            that.dataFormListArticles.filter(function(item){
+            that.dataListFormArticles.filter(function(item){
                 return item.title.includes(value);
             });
         });
         this.formArticleAdd.getItem("button").events.on("click", function(){
             var albumid = that.gridMyalbums.selection.getCell().row.id;
-            var articleids = that.formListArticles.selection.getId();
+            var articleids = that.listFormArticles.selection.getId();
             AjaxDHX.post("/mine/myalbumcatalogAdd", {
                 albumid: albumid,
                 articleids: articleids,
@@ -660,31 +667,30 @@ var LayoutMinemyalbums = ({
             });
         })
     },
-    formListArticles_create(){
+    listFormArticles_create(){
         var mylist = new ListDHX(null, {
             multiselection: "ctrlClick",
-            data: this.dataFormListArticles,
+            data: this.dataListFormArticles,
             height: "200px",
             template: function templateQuestions(item) {
-                var tips = "作者：" + item.author + "，类别：" + item.category + 
-                "，创建时间：" + item.createtime + "，修改时间：" + item.modifytime;
+                var tips = "作者：" + item.creator.realname + "，类别：" + item.category['0'].name + 
+                "，创建时间：" + rTime(item.createtime) + "，修改时间：" + rTime(item.modifytime);
                 var template = '<div class="list_item"><strong title="' + tips + '">' + item.title + "</strong></div>";
                 return template;
             }
         })
         return mylist;
     },
-    formListArticles_reload(){
+    listFormArticles_reload(){
         var that = this;
         AjaxDHX.get("/articles", {})
         .then(function(res){
-            that.dataFormListArticles.parse(res.data)
+            that.dataListFormArticles.parse(res.data)
         })
     },
     reloadDetail: function (object, id) {
         var selectedQuestion = id;
-        var desHTML = "<div>" + selectedQuestion + " TODO </div>";
-        object.getCell("description").attachHTML(desHTML);
+        object.getCell("description").hide();
         var content = "";
         AjaxDHX.get("/article", {articleid: selectedQuestion})
         .then(function (res) {
@@ -786,7 +792,6 @@ var LayoutMinemyalbums = ({
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
-
 
 export{
     LayoutMinemyalbums

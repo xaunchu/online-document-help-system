@@ -14,7 +14,7 @@ import {
 
 
 function templateTips(item) {
-    let template = "<h3 style='margin: 0; display: inline; white-space:pre-wrap'>" + item.content + "</h3>";
+    let template = "<h3 style='margin: 0; display: inline; white-space:pre-wrap'>" + item.value + "</h3>";
     return template;
 }
 
@@ -40,6 +40,7 @@ var LayoutMinepersonal = ({
         /// dataviewMytips
         this.dataviewMytips = this.dataviewMytips_create()
         this.dataviewMytips_reload()
+        this.dataviewMytips_event()
         this.layoutMinepersonal.getCell("dataviewMytips").attach(this.dataviewMytips)
         return this.layoutMinepersonal
     },
@@ -104,16 +105,17 @@ var LayoutMinepersonal = ({
             navigationType: "pointer",
             data: [
                 {
-                    "id":"motto",
-                    "icon": "iconfont icon-qianming",
-                    "value": "个性签名"
+                    id:"motto",
+                    type: "title",
+                    icon: "iconfont icon-qianming",
+                    value: "个性签名"
                 }, 
                 {
-                    "type": "separator"
+                    type: "separator"
                 },
                 {
-                    "id":"mottocontent",
-                    "value": "求实创造，为人师表"
+                    id:"mottocontent",
+                    value: "求实创造，为人师表"
                 },
             ],
         });
@@ -180,6 +182,11 @@ var LayoutMinepersonal = ({
                                     value: "刷新",
                                     icon: "dxi dxi-rotate-right"
                                 },
+                                {
+                                    id: "clear",
+                                    value: "清空",
+                                    icon: "dxi dxi-close-circle"
+                                },
                             ]
                         }
                     ]
@@ -220,6 +227,9 @@ var LayoutMinepersonal = ({
                         })
                     }
                     break;
+                case "clear":
+                    document.getElementById('tiptext').value = "";
+                    break;
             }
         });
     },
@@ -252,11 +262,30 @@ var LayoutMinepersonal = ({
             case 200: // 正常获取数据
             case 201: // 获取空数据
                 that.dataDataviewMytips.parse(res.data);
+                that.dataviewMytips.paint();
                 break;
             }
         })
         .catch(function (err) {
             console.log(err);
+        });
+    },
+    dataviewMytips_event(){
+        var that = this;
+        var myevents = this.dataDataviewMytips.events;
+        myevents.on("afterEditEnd", function(value){
+            var id = that.dataviewMytips.getFocus();
+            AjaxDHX.post("/mine/tipEdit",{
+                id: id,
+                content: value,
+                _token: that.getCSRF()
+            }).then(function(res){
+                that.dataviewMytips_reload()
+                // MessageDHX({
+                //     text: res.msg,
+                //     expire: 1000
+                // })
+            })
         });
     },
     tipSave(content){

@@ -59,6 +59,37 @@ class TipsController extends Controller
 
     }
 
+    public function tipEdit(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbums_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        //$uids = Auth::user()->users()->pluck('id');
+        // >=200
+        $tip = Tip::find($request->id);
+        $tip->content = $request->content;
+        $success = $tip->save();
+
+        
+        return response([
+            'msgid' => $success == 0 ? 201 : 200,
+            'msg' => $success ? '便签已更新！' : '便签更新失败！',
+            'errs' => [],
+            'data' => $success ? [
+                'tip' => [
+                    'id' => $tip->id,
+                    'content' => $tip->content,
+                    'creatoruuid' => $tip->creatoruuid,
+                    'createtime' => $tip->createtime,
+                    'modifytime' => $tip->modifytime,
+                ],
+            ] : [],
+        ]);
+    }
+
     public function dataDataviewMytips(Request $request)
     {
         // 先不验证
@@ -73,7 +104,7 @@ class TipsController extends Controller
         ->whereIn('creatoruuid', [Auth::user()->uuid])
         ->select([
             'tips.id as id',
-            'tips.content as content',
+            'tips.content as value',
             'tips.creatoruuid as creatoruuid',
             'tips.createtime as createtime',
             'tips.modifytime as modifytime',
@@ -123,7 +154,7 @@ class TipsController extends Controller
 
     
     public function test(Request $request){
-        
-        return "test";
+        $user = Auth::user();
+        return $user->collectAlbum()->attach(12, ['collecttime' => time()]);
     }
 }

@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Model;
 class Article extends Model
 {
     use HasFactory;
+    protected $dateFormat = "U";
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $fillable = [
@@ -51,13 +52,9 @@ class Article extends Model
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
     }
 
-    public function admin()
-    {
-        return $this->hasOne('App\Models\User','id','adminuuid');
-    }
-
     public function creator()
     {
-        return $this->hasOne('App\Models\User','id','creatoruuid');
+        return $this->belongsTo('App\Models\User','creatoruuid', 'uuid');
     }
+
 }

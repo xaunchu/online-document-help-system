@@ -138,7 +138,7 @@ var LayoutLookup = ({
                     },
                     {
                         "id": "articleReward",
-                        "value": "没有币",
+                        "value": "没有币，点着玩儿",
                         "icon": "iconfont icon-toubi"
                     },
                     {
@@ -254,8 +254,8 @@ var LayoutLookup = ({
     listArticles_create() {
         var mylist = new ListDHX(null, {
             template: function templateQuestions(item) {
-                var tips = "作者：" + item.author + "，类别：" + item.category + 
-                "，创建时间：" + item.createtime + "，修改时间：" + item.modifytime;
+                var tips = "作者：" + item.creator.realname + "，类别：" + item.category['0'].name + 
+                "，创建时间：" + rTime(item.createtime) + "，修改时间：" + rTime(item.modifytime);
                 var template = '<div class="list_item"><strong title="' + tips + '">' + item.title + "</strong></div>";
                 return template;
             }
@@ -345,6 +345,7 @@ var LayoutLookup = ({
 
 
 export{
-    LayoutLookup
+    LayoutLookup,
+    rTime
 }
 

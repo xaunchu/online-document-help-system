@@ -23,9 +23,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// 查看文章
+// 查看文章、公开文集
 Route::get('/article', [ArticleController::class, 'article'])->middleware('logincheck');
 Route::get('/articles', [ArticleController::class, 'articles'])->middleware('logincheck');
+Route::get('/albums', [CategoryController::class, 'albums'])->middleware('logincheck');
 
 // “类别”功能标签下的页面
 Route::middleware('logincheck')->prefix('categories')->group((function(){
@@ -38,21 +39,26 @@ Route::middleware('logincheck')->prefix('categories')->group((function(){
 Route::middleware('logincheck')->prefix('mine')->group((function(){
     // personal
     Route::post('/tipSave',[TipsController::class,'tipSave']);
+    Route::post('/tipEdit',[TipsController::class,'tipEdit']);
     Route::get('/dataDataviewMytips',[TipsController::class,'dataDataviewMytips']);
     Route::delete('/tipDelete',[TipsController::class,'tipDelete']);
     // myarticle
     Route::get('/datagridMyarticles',[ArticleController::class,'datagridMyarticles']);
     Route::delete('/articlesDelete',[ArticleController::class,'articlesDelete']);
     // myalbums
+    Route::get('/myAlbums',[CategoryController::class,'myAlbums']);
     Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
     Route::get('/datagridMyalbumcatalog',[CategoryController::class,'datagridMyalbumcatalog']);
     Route::post('/myalbumNew',[CategoryController::class,'myalbumNew']);
-    Route::post('/myalbumcatalogAdd',[CategoryController::class,'myalbumcatalogAdd']);
+    Route::post('/myalbumcatalogAdd',[CategoryController::class,'myalbumAdd']);
     Route::delete('/myalbumDelete',[CategoryController::class,'myalbumDelete']);
     Route::delete('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
     // collectalbums
+    Route::get('/othersAlbums', [CategoryController::class, 'othersAlbums']);
     Route::get('/datagridCollectalbums',[CategoryController::class,'datagridCollectalbums']);
     Route::get('/datagridCollectalbumcatalog',[CategoryController::class,'datagridCollectalbumcatalog']);
+    Route::post('/collectAlbumNewCollect',[CategoryController::class,'collectAlbumNewCollect']);
+    Route::post('/collectArticleAddTo',[CategoryController::class,'myalbumAdd']);
     Route::delete('/collectalbumDelete',[CategoryController::class,'collectalbumDelete']);
     // submit
     Route::post('/articleSubmit',[ArticleController::class,'articleSubmit']);

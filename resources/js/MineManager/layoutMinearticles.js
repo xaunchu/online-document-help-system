@@ -11,7 +11,7 @@ import {
     message as MessageDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
-import { LayoutLookup } from "../LookupManager/layoutLookup";
+import { LayoutLookup, rTime } from "../LookupManager/layoutLookup";
 import { marked } from 'marked';
 
 
@@ -193,6 +193,12 @@ var LayoutMinearticles = ({
                 },
                 {
                     width: 150,
+                    id: "createtime",
+                    header: [{ text: "创建日期", align: "center" }],
+                    align: "center",
+                },
+                {
+                    width: 150,
                     id: "modifytime",
                     header: [{ text: "修改日期", align: "center" }],
                     align: "center",
@@ -203,13 +209,6 @@ var LayoutMinearticles = ({
                     header: [{ text: "关键字", align: "center" }],
                     align: "center",
                 },
-                {
-                    autoWidth: true,
-                    id: "remark",
-                    header: [{ text: "备注", align: "left" }],
-                    align: "left",
-                },
-                
             ],
         });
         return mygrid;
@@ -235,7 +234,21 @@ var LayoutMinearticles = ({
                     //     text: res.msg,
                     //     expire: 1000,
                     // });
-                    that.datagridMyarticles.parse(res.data);
+                    var dataset = [];
+                    for(let i = 0; i<res.data.length; ++i){
+                        let article = {
+                            id: res.data[i].id,
+                            creator: res.data[i].creator.realname,
+                            title: res.data[i].title,
+                            category: res.data[i].category[0].name,
+                            filesize: res.data[i].filesize,
+                            createtime: rTime(res.data[i].createtime),
+                            modifytime: rTime(res.data[i].modifytime),
+                            keyword: "",
+                        }
+                        dataset.push(article)
+                    }
+                    that.datagridMyarticles.parse(dataset);
                     break;
             }
         })
@@ -276,8 +289,7 @@ var LayoutMinearticles = ({
     },
     reloadDetail: function (object, id) {
         var selectedQuestion = id;
-        var desHTML = "<div>" + selectedQuestion + " TODO </div>";
-        object.getCell("description").attachHTML(desHTML);
+        object.getCell("description").hide();
         var content = "";
         AjaxDHX.get("/article", {articleid: selectedQuestion})
         .then(function (res) {

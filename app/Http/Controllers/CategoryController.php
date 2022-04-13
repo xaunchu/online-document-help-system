@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Article;
+use App\Models\User;
 use Barryvdh\Debugbar\Facades\Debugbar;
 use Exception;
 use Illuminate\Http\Request;
@@ -14,6 +15,51 @@ use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
+    public function albums(Request $request)
+    {
+        $albums = Category::with(['creator'])
+        ->where('isenable', 'y')
+        ->where('type', 'album')
+        ->orderByDesc('id')->get();
+        
+        return response([
+            'msgid' => $albums->count() == 0 ? 201 : 200,
+            'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
+            'errs' => [],
+            'data' => $albums,
+        ]);
+    }
+    public function myAlbums(Request $request)
+    {
+        $albums = Category::with(['creator'])
+        ->where('isenable', 'y')
+        ->where('type', 'album')
+        ->where('creatoruuid', '=', Auth::user()->uuid)
+        ->orderByDesc('id')->get();
+        
+        return response([
+            'msgid' => $albums->count() == 0 ? 201 : 200,
+            'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
+            'errs' => [],
+            'data' => $albums,
+        ]);
+    }
+    public function othersAlbums(Request $request)
+    {
+        $albums = Category::with(['creator'])
+        ->where('isenable', 'y')
+        ->where('type', 'album')
+        ->where('creatoruuid', '!=', Auth::user()->uuid)
+        ->orderByDesc('id')->get();
+        
+        return response([
+            'msgid' => $albums->count() == 0 ? 201 : 200,
+            'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
+            'errs' => [],
+            'data' => $albums,
+        ]);
+    }
+
     /**
      * “我”管理的类别树
      *
@@ -218,11 +264,9 @@ class CategoryController extends Controller
             ])
             ->orderBy('cat.createtime','desc')
             ->get();
-        $a = $records;
         return response([
             'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count(),
-            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'msg' => $records->count() == 0 ? '获取文集失败！' : '获取文集成功',
             'errs' => [],
             'data' => $records,
         ]);
@@ -275,6 +319,21 @@ class CategoryController extends Controller
         ]) : false;
     }
 
+    public function collectAlbumNewCollect(Request $request){
+        try{
+            $albumids = $request->albumids;
+            Auth::user()->collectAlbum()->attach($albumids, ['collecttime' => time()]);
+            $success = true;
+        }catch (Exception $e) {
+            $success = false;
+        }
+        return response([
+            'msgid' => $success ? 200 : 201,
+            'msg' => $success ? '添加收藏文集成功' : '添加收藏文集失败！',
+            'errs' => [],
+            'data' => $success,
+        ]);
+    }
 
     public function datagridMyalbumcatalog(Request $request)
     {
@@ -309,8 +368,7 @@ class CategoryController extends Controller
         
         return response([
             'msgid' => $records->count() == 0 ? 201 : 200,
-            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
-            'msg' => $records->count(),
+            'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
             'errs' => [],
             'data' => $records,
         ]);
@@ -382,8 +440,8 @@ class CategoryController extends Controller
             'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n', 
             'type' => 'album', 'rank' => 0, 'isenable' => $isenable, 
             'remark' => $remark,
-            'creatoruuid' => Auth::user()->uuid, "createtime" => date('Y-m-d h:i:s', time()),
-            'modifieruuid' => Auth::user()->uuid, "modifytime" => date('Y-m-d h:i:s', time()), 
+            'creatoruuid' => Auth::user()->uuid,
+            'modifieruuid' => Auth::user()->uuid,
             ));
             $album->save();
             $issuccess = true;
@@ -426,7 +484,7 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function myalbumcatalogAdd(Request $request)
+    public function myalbumAdd(Request $request)
     {
         // 先不验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
@@ -440,7 +498,7 @@ class CategoryController extends Controller
         $articleids = $request->articleids;
         try {
             $album = Category::find($albumid);
-            $album->article()->attach($articleids, ["createtime" => date('Y-m-d h:i:s', time()), "rank" => 0]);
+            $album->article()->attach($articleids, ["createtime" => time(), "rank" => 0]);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -491,30 +549,19 @@ class CategoryController extends Controller
         // 101.
         $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('users as u', 'u.uuid', '=', 'cat.creatoruuid')
-            ->where('type', 'album')
-            ->whereIn('cat.adminuuid', $uids)
-            ->whereNotIn('cat.creatoruuid', $uids)
-            ->whereNotNull('cat.name');
-        $records = $records
-            ->select([
-                'cat.id as id',
-                'u.realname as creator',
-                'cat.name as albumname',
-                'cat.createtime as createtime',
-                'cat.modifytime as modifytime',
-                'cat.remark as remark',
-            ])
-            ->orderBy('cat.createtime','desc')
-            ->get();
-        $a = $records;
+        $albums = Category::with(['collector'=>function($query){
+            return $query->where('collectoruuid', '=', Auth::user()->uuid);
+        }, 'creator'])
+        ->where('type', 'album')
+        ->orderByDesc('createtime')
+        ->get();
+        $albums = array_values($albums->where('collector', '!=', '[]')->all());
+        $success = true;
         return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count(),
-            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文章数据成功！',
             'errs' => [],
-            'data' => $records,
+            'data' => $albums,
         ]);
     }
 
@@ -662,19 +709,19 @@ class CategoryController extends Controller
         //     return $res;
         // }
         // 101.
-        // $uids = Auth::user()->users()->pluck('uuid');
+        $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $albumid = $request->albumid;
         try {
-            $album = Category::find($albumid);
-            // todo 取消引用
+            $albumids = $request->albumids;
+            $user = Auth::user();
+            $user->collectAlbum()->detach($albumids);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
         }
         return response([
             'msgid' => $issuccess ? 200 : 201,
-            'msg' => $issuccess ? '文集已删除' : '删除文集失败！',
+            'msg' => $issuccess ? '已取消收藏文集' : '取消收藏文集失败！',
             'errs' => [],
             'data' => [],
         ]);

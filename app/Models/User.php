@@ -32,11 +32,21 @@ use Illuminate\Foundation\Auth\User as AuthUser;
 class User extends AuthUser
 {
     use HasFactory;
+    protected $dateFormat = "U";
     public function users(){
         return User::where('uuid', $this->uuid)
         ->get();
     }
-    public function tip(){
-        return $this->hasMany('App\Models\Tip', 'creatoruuid', 'id');
+
+    public function article(){
+        return $this->hasMany('App\Models\Article', 'creatoruuid', 'uuid');
+    }
+
+    public function category(){
+        return $this->hasMany('App\Models\Category', 'creatoruuid', 'uuid');
+    }
+
+    public function collectAlbum(){
+        return $this->belongsToMany('App\Models\Category', 'catcollect', 'collectoruuid', 'categoryid', 'uuid');
     }
 }

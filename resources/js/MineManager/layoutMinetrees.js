@@ -46,11 +46,12 @@ var LayoutMinetrees = ({
     },
     layoutMinetrees_create(){
         var mylayout = new LayoutDHX(null, {
-            width: "100%",
             type: "line",
             cols: [
                 {
                     header: "我的类别",
+                    width: "40%",
+                    resizable: true,
                     rows: [
                         {
                             id: "treegridMytrees"
@@ -61,6 +62,7 @@ var LayoutMinetrees = ({
                     ]
                 },
                 {
+                    resizable: true,
                     header: "我的文章",
                     id: "gridArticles"
                 }
@@ -73,9 +75,9 @@ var LayoutMinetrees = ({
             width: "100%",
             columns: [
                 { 
-                    id: "a", 
-                    width: 500, 
-                    header: [{ text: "#" }],
+                    id: "name",
+                    autoWidth:true,
+                    header: [{ text: "类别" }],
                 },
             ],
         });
@@ -83,14 +85,14 @@ var LayoutMinetrees = ({
     },
     treegridMytrees_reload(){
         const dataset = [];
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 20; i++) {
         const obj = {
-            a: i + 1,
+            name: i + 1,
             items: [],
         };
-        for (let j = 0; j < 4; j++) {
+        for (let j = 0; j < 3; j++) {
             obj.items.push({
-            a: j + 1,
+            name: j + 1,
             });
         }
         dataset.push(obj);
@@ -102,6 +104,7 @@ var LayoutMinetrees = ({
             css: "dhx_widget--no-border_top",
             data: this.treegridMytrees.data
         });
+        mypagination.setPageSize(10)
         return mypagination;
     },
 })

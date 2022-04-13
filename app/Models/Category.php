@@ -46,11 +46,21 @@ class Category extends Model
     use HasFactory;
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
+    protected $dateFormat = "U";
     protected $guarded = ['id'];
     public function article(){
         return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
     }
+
     public function admin(){
-        return $this->hasOne('App\Models\User','id','adminuid');
+        return $this->hasOne('App\Models\User','uuid','adminuuid');
+    }
+
+    public function creator(){
+        return $this->hasOne('App\Models\User','uuid','creatoruuid');
+    }
+
+    public function collector(){
+        return  $this->belongsToMany('App\Models\User', 'catcollect', 'categoryid', 'collectoruuid', 'id', 'uuid');
     }
 }

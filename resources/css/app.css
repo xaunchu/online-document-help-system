@@ -49,3 +49,23 @@ textarea:focus-visible{
     -webkit-animation: opacity .4s ease-in-out forwards;
     animation: opacity .4s ease-in-out forwards;
 }
+
+
+::-webkit-scrollbar {
+/* 滚动条整体样式 */
+/* 高宽分别对应横竖滚动条的尺寸 */
+width : 6px;  
+height: 4px;
+background   : #f7f7f7;
+border: none;
+}
+::-webkit-scrollbar-thumb {
+/*滚动条里面滑块*/
+border-radius: 5px;
+background   : #999999;
+}
+::-webkit-scrollbar-track {
+/* 滚动条里面轨道 */
+border-radius: 2px;
+background   : transparent;
+}

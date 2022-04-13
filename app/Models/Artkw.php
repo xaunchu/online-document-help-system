@@ -26,4 +26,5 @@ use Illuminate\Database\Eloquent\Model;
 class Artkw extends Model
 {
     use HasFactory;
+    protected $dateFormat = "U";
 }
