@@ -49,4 +49,8 @@ class User extends AuthUser
     public function collectAlbum(){
         return $this->belongsToMany('App\Models\Category', 'catcollect', 'collectoruuid', 'categoryid', 'uuid');
     }
+
+    public function memo(){
+        return $this->hasMany('App\Models\Memo', 'creatoruuid', 'uuid');
+    }
 }

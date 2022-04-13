@@ -21,7 +21,7 @@ use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutControll
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->middleware('logincheck');
 
 // 查看文章、公开文集
 Route::get('/article', [ArticleController::class, 'article'])->middleware('logincheck');
