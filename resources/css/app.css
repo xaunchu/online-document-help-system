@@ -1,11 +1,12 @@
 
-textarea:focus-visible{
+.memo input:focus-visible{
     outline: 0px;
     border: 0px;
 }
 
-.dhx_input{
-    border-radius: 0px;
+.memo textarea:focus-visible{
+    outline: 0px;
+    border: 0px;
 }
 
 .dhx_input--textarea{
@@ -16,7 +17,9 @@ textarea:focus-visible{
     margin: 0;
     border-color: #404;
     padding-bottom: 0px;
-    font-family: "等线"
+    vertical-align: middle;
+    font-family: "等线";
+    vertical-align: middle;
 }
 .dhx_input--textarea:focus{
     box-shadow: inset 0 0 0 0px #fff;
@@ -27,11 +30,6 @@ textarea:focus-visible{
 }
 .dhx_form-group{
     margin: 0 0 0 0;
-}
-.dhx_form-group--textarea{
-    margin: 0;
-    border-color: #404;
-    margin-bottom: 0px;
 }
 
 /* .dhx_navbar-title--toolbar{

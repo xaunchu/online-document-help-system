@@ -148,7 +148,13 @@ var LayoutMinemyalbums = ({
                     }
                     break;
                 case "refresh":
+                    that.datagridMyalbums.removeAll()
+                    that.datagridMyalbumcatalog.removeAll()
                     that.gridMyalbums_reload();
+                    if(that.gridMyalbums.selection.getCell()!=undefined){
+                        var albumid = that.gridMyalbums.selection.getCell().row.id;
+                        that.gridMyalbumcatalog_reload(albumid);
+                    }
                     break;
             }
         });
@@ -329,6 +335,7 @@ var LayoutMinemyalbums = ({
                     break;
                 case "refresh":
                     var albumid = that.gridMyalbums.selection.getCell().row.id;
+                    that.datagridMyalbumcatalog.removeAll();
                     that.gridMyalbumcatalog_reload(albumid);
                     break;
             }
@@ -517,7 +524,7 @@ var LayoutMinemyalbums = ({
                     label: "编辑简介",
                     name: "textarea",
                     type: "textarea",
-                    placeholder: "可不填",
+                    placeholder: "建议填写",
                     height: "92px",
                 },
                 {
@@ -542,8 +549,15 @@ var LayoutMinemyalbums = ({
         var myevents = this.formAlbumNew.getItem("button").events;
         myevents.on("click", function(){
             var albumname = that.formAlbumNew.getItem("input").getValue();
-            var isprivate = that.formAlbumNew.getItem("checkbox").getValue();
             var remark = that.formAlbumNew.getItem("textarea").getValue();
+            if(albumname.trim() == ''){
+                AlertDHX({
+                    header: "！！包含空字符串",
+                    text: "文集名称不能为空，请输入文集名称",
+                    buttons: ["关闭"],
+                });
+            }
+            var isprivate = that.formAlbumNew.getItem("checkbox").getValue();
             AjaxDHX.post("/mine/myalbumNew", {
                 albumname: albumname,
                 isprivate: isprivate,

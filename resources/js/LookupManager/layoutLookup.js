@@ -254,6 +254,7 @@ var LayoutLookup = ({
     listArticles_create() {
         var mylist = new ListDHX(null, {
             template: function templateQuestions(item) {
+                console.log(item)
                 var tips = "作者：" + item.creator.realname + "，类别：" + item.category['0'].name + 
                 "，创建时间：" + rTime(item.createtime) + "，修改时间：" + rTime(item.modifytime);
                 var template = '<div class="list_item"><strong title="' + tips + '">' + item.title + "</strong></div>";

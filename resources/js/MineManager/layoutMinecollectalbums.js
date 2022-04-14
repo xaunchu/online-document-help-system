@@ -24,7 +24,7 @@ var LayoutMinecollectalbums = ({
     datatoolbarCollectalbums: new TreeCollection(),
     popupAlbumNewCollect: null,
     formAlbumNewCollect: null,
-    dataListFormAlbums: new DataCollection(),
+    dataListFormOthersalbums: new DataCollection(),
     // 1.2
     gridCollectalbums: null,
     datagridCollectalbums: new DataCollection(),
@@ -181,13 +181,18 @@ var LayoutMinecollectalbums = ({
                         .then(function(id){
                             if(id){
                                 that.collectalbumDelete(albumids);
-                                that.gridCollectalbums_reload();
                             }
                         })
                     }
                     break;
                 case "refresh":
+                    that.datagridCollectalbums.removeAll()
+                    that.datagridCollectalbumcatalog.removeAll()
                     that.gridCollectalbums_reload();
+                    if(that.gridCollectalbums.selection.getCell()!=undefined){
+                        var albumid = that.gridCollectalbums.selection.getCell().row.id;
+                        that.gridCollectalbumcatalog_reload(albumid);
+                    }
                     break;
             }
         });
@@ -240,19 +245,19 @@ var LayoutMinecollectalbums = ({
     },
     formAlbumNewCollect_reload(){
         var that = this
-        this.listFormAlbums = this.listFormAlbums_create()
-        this.listFormAlbums_reload()
-        this.formAlbumNewCollect.getItem("container").attach(that.listFormAlbums)
+        this.listFormOthersalbums = this.listFormOthersalbums_create()
+        this.listFormOthersalbums_reload()
+        this.formAlbumNewCollect.getItem("container").attach(that.listFormOthersalbums)
     },
     formAlbumNewCollect_event(){
         var that = this;
         this.formAlbumNewCollect.getItem("input").events.on("input",function(value){
-            that.dataListFormAlbums.filter(function(item){
+            that.dataListFormOthersalbums.filter(function(item){
                 return item.name.includes(value);
             });
         });
         this.formAlbumNewCollect.getItem("button").events.on("click", function(){
-            var albumids = that.listFormAlbums.selection.getId();
+            var albumids = that.listFormOthersalbums.selection.getId();
             console.log(albumids)
             AjaxDHX.post("/mine/collectAlbumNewCollect", {
                 albumids: albumids,
@@ -274,6 +279,7 @@ var LayoutMinecollectalbums = ({
                             text: res.msg,
                             expire: 1000,
                         });
+                        that.listFormOthersalbums_reload();
                         that.gridCollectalbums_reload();
                         break;
                     case 201:
@@ -289,10 +295,10 @@ var LayoutMinecollectalbums = ({
             });
         })
     },
-    listFormAlbums_create(){
+    listFormOthersalbums_create(){
         var mylist = new ListDHX(null, {
             multiselection: "ctrlClick",
-            data: this.dataListFormAlbums,
+            data: this.dataListFormOthersalbums,
             height: "200px",
             template: function templateQuestions(item) {
                 var tips = "作者：" + item.creator.realname + "，创建时间：" + rTime(item.createtime) + "，修改时间：" + rTime(item.modifytime);
@@ -302,11 +308,11 @@ var LayoutMinecollectalbums = ({
         })
         return mylist;
     },
-    listFormAlbums_reload(){
+    listFormOthersalbums_reload(){
         var that = this;
         AjaxDHX.get("/mine/othersAlbums", {})
         .then(function(res){
-            that.dataListFormAlbums.parse(res.data)
+            that.dataListFormOthersalbums.parse(res.data)
         })
     },
     gridCollectalbums_create(){
@@ -375,10 +381,6 @@ var LayoutMinecollectalbums = ({
                 break;
               case 200: // 正常获取数据
               case 201: // 获取空数据
-                // MessageDHX({
-                //   text: res.msg,
-                //   expire: 1000,
-                // });
                 var dataset = [];
                 for(let i = 0; i<res.data.length; ++i){
                     let album = {
@@ -438,7 +440,9 @@ var LayoutMinecollectalbums = ({
                     that.CollectalbumsDelete(albumids);
                     break;
                 case "refresh":
-                    that.gridCollectalbums_reload();
+                    var id = that.gridCollectalbums.selection.getCell().row.id;
+                    that.datagridCollectalbumcatalog.removeAll()
+                    that.gridCollectalbumcatalog_reload(id);
                     break;
             }
             });
@@ -731,8 +735,8 @@ var LayoutMinecollectalbums = ({
                         expire: 1000,
                     });
                     // 客户端删除数据
-                    that.datagridCollectalbums.remove(albumids);
                     that.datagridCollectalbumcatalog.removeAll();
+                    that.datagridCollectalbums.remove(albumids);
                     break;
                 case 201:
                     AlertDHX({

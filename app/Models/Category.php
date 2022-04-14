@@ -40,6 +40,9 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Article[] $article
  * @property-read int|null $article_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $collector
+ * @property-read int|null $collector_count
+ * @property-read \App\Models\User|null $creator
  */
 class Category extends Model
 {
@@ -61,6 +64,6 @@ class Category extends Model
     }
 
     public function collector(){
-        return  $this->belongsToMany('App\Models\User', 'catcollect', 'categoryid', 'collectoruuid', 'id', 'uuid');
+        return  $this->belongsToMany('App\Models\User', 'catfavorites', 'categoryid', 'creatoruuid', 'id', 'uuid');
     }
 }

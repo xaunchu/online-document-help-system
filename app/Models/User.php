@@ -28,6 +28,14 @@ use Illuminate\Foundation\Auth\User as AuthUser;
  * @mixin \Eloquent
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Tip[] $tip
  * @property-read int|null $tip_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Article[] $article
+ * @property-read int|null $article_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Category[] $category
+ * @property-read int|null $category_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Category[] $favoriteAlbum
+ * @property-read int|null $favorite_album_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Memo[] $memo
+ * @property-read int|null $memo_count
  */
 class User extends AuthUser
 {
@@ -46,8 +54,8 @@ class User extends AuthUser
         return $this->hasMany('App\Models\Category', 'creatoruuid', 'uuid');
     }
 
-    public function collectAlbum(){
-        return $this->belongsToMany('App\Models\Category', 'catcollect', 'collectoruuid', 'categoryid', 'uuid');
+    public function favoriteAlbum(){
+        return $this->belongsToMany('App\Models\Category', 'catfavorites', 'creatoruuid', 'categoryid', 'uuid');
     }
 
     public function memo(){

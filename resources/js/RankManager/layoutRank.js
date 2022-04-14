@@ -217,6 +217,7 @@ var LayoutRank = ({
         return mywindow;
     },
     reloadDetail: function (object, id) {
+        object.getCell("html").attachHTML("");
         var selectedQuestion = id;
         var desHTML = "<div>" + selectedQuestion + " TODO </div>";
         object.getCell("description").attachHTML(desHTML);

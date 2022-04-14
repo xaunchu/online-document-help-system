@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\TipsController;
+use App\Http\Controllers\MemoController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
@@ -38,10 +38,11 @@ Route::middleware('logincheck')->prefix('categories')->group((function(){
 // “我的”功能标签下的页面
 Route::middleware('logincheck')->prefix('mine')->group((function(){
     // personal
-    Route::post('/tipSave',[TipsController::class,'tipSave']);
-    Route::post('/tipEdit',[TipsController::class,'tipEdit']);
-    Route::get('/dataDataviewMytips',[TipsController::class,'dataDataviewMytips']);
-    Route::delete('/tipDelete',[TipsController::class,'tipDelete']);
+    Route::post('/memoSave',[MemoController::class,'memoSave']);
+    Route::post('/memoEdit',[MemoController::class,'memoEdit']);
+    Route::post('/memoSettop',[MemoController::class,'memoSettop']);
+    Route::get('/dataDataviewMymemos',[MemoController::class,'dataDataviewMymemos']);
+    Route::delete('/memoDelete',[MemoController::class,'memoDelete']);
     // myarticle
     Route::get('/datagridMyarticles',[ArticleController::class,'datagridMyarticles']);
     Route::delete('/articlesDelete',[ArticleController::class,'articlesDelete']);
@@ -96,4 +97,4 @@ Route::get('/users/getinfo', function () {
 
 
 Route::get('/validate_test', [ArticleController::class, 'validate_test']);
-Route::get('/test', [TipsController::class, 'test']);
+Route::get('/test', [MemoController::class, 'test']);

@@ -13,8 +13,13 @@ import {
 } from "dhx-suite-package";
 
 
-function templateTips(item) {
-    let template = "<h3 style='margin: 0; display: inline; white-space:pre-wrap'>" + item.value + "</h3>";
+function templateMemos(item) {
+    item.value = item.name;
+    let template = "";
+    if(item.name != null){
+        template += "<div><h3 style='margin: 0; display: inline; white-space:pre-wrap; font-family: 黑体'>" + item.name + "</h3></div>";
+    }
+    template += "<p style='margin: 0; display: inline; white-space:pre-wrap; font: 15px 黑体'>" + item.content + "</p>";
     return template;
 }
 
@@ -23,8 +28,8 @@ var LayoutMinepersonal = ({
     toptoolbar: null,
     tabbar: null,
     ribbonMinepersonal: null,
-    dataviewMytips: null,
-    dataDataviewMytips: new DataCollection(),
+    dataviewMymemos: null,
+    dataDataviewMymemos: new DataCollection(),
     init(){
         this.layoutMinepersonal = this.layoutMinepersonal_create()
         /// toptoolbar
@@ -37,15 +42,15 @@ var LayoutMinepersonal = ({
         this.ribbonMinepersonal = this.ribbonMinepersonal_create()
         this.ribbonMinepersonal_event()
         this.layoutMinepersonal.getCell("ribbonbar").attach(this.ribbonMinepersonal)
-        /// dataviewMytips
-        this.dataviewMytips = this.dataviewMytips_create()
-        this.dataviewMytips_reload()
-        this.dataviewMytips_event()
-        this.layoutMinepersonal.getCell("dataviewMytips").attach(this.dataviewMytips)
+        /// dataviewMymemos
+        this.dataviewMymemos = this.dataviewMymemos_create()
+        this.dataviewMymemos_reload()
+        this.dataviewMymemos_event()
+        this.layoutMinepersonal.getCell("dataviewMymemos").attach(this.dataviewMymemos)
         return this.layoutMinepersonal
     },
     reload(){
-        this.dataviewMytips_reload()
+        this.dataviewMymemos_reload()
     },
     layoutMinepersonal_create(){
         var mylayout = new LayoutDHX(null, {
@@ -84,11 +89,11 @@ var LayoutMinepersonal = ({
                                 {
                                     id: "addcontext", 
                                     height: "content",
-                                    width: "100%",       
-                                    html: "<textarea id='tiptext' rows='7' cols='60' placeholder=\"记录此刻的想法...\" required style='line-height:150%; border: none; resize: none; width: 100%; height: 100%; font-size: 14px; font-family: 等线;'></textarea>"          
+                                    width: "100%",
+                                    html: "<div class='memo'><textarea id='memotext' rows='10' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"          
                                 },
                                 {
-                                    id: "dataviewMytips", 
+                                    id: "dataviewMymemos", 
                                     width: "100%"           
                                 }
                             ]
@@ -134,22 +139,22 @@ var LayoutMinepersonal = ({
                 {
                     id: "thumb",
                     tab: "获赞",
-                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>点赞量：9999</strong> <br>点赞量最高的文章：《XXXX》<br>点赞量最高的文集：《XXXX》<br>点赞量最高的类别树：《XXXX》 </p></div>",
+                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>点赞量：0</strong> <br>点赞量最高的文章：《XXXX》<br>点赞量最高的文集：《XXXX》<br>点赞量最高的类别树：《XXXX》 </p></div>",
                 },
                 {
                     id: "comment",
                     tab: "评论",
-                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>评论量：9999</strong> <br>评论量最高的文章：《XXXX》<br>评论量最高的文集：《XXXX》<br>评论量最高的类别树：《XXXX》 </p></div>",
+                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>评论量：0</strong> <br>评论量最高的文章：《XXXX》<br>评论量最高的文集：《XXXX》<br>评论量最高的类别树：《XXXX》 </p></div>",
                 },
                 {
                     id: "collect",
                     tab: "收藏",
-                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>收藏量：9999</strong> <br>收藏量最高的文章：《XXXX》<br>收藏量最高的文集：《XXXX》<br>收藏量最高的类别树：《XXXX》 </p></div>",
+                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>收藏量：0</strong> <br>收藏量最高的文章：《XXXX》<br>收藏量最高的文集：《XXXX》<br>收藏量最高的类别树：《XXXX》 </p></div>",
                 },
                 {
                     id: "use",
                     tab: "引用",
-                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>引用量：9999</strong> <br>引用量最高的文章：《XXXX》<br>引用量最高的文集：《XXXX》<br>引用量最高的类别树：《XXXX》</p></div>",
+                    html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>引用量：0</strong> <br>引用量最高的文章：《XXXX》<br>引用量最高的文集：《XXXX》<br>引用量最高的类别树：《XXXX》</p></div>",
                 },
             ],
         });
@@ -173,6 +178,11 @@ var LayoutMinepersonal = ({
                                     icon: "dxi dxi-content-save"
                                 },
                                 {
+                                    id: "clear",
+                                    value: "清空",
+                                    icon: "dxi dxi-close-circle"
+                                },
+                                {
                                     id: "delete",
                                     value: "删除",
                                     icon: "dxi dxi-delete"
@@ -183,9 +193,14 @@ var LayoutMinepersonal = ({
                                     icon: "dxi dxi-rotate-right"
                                 },
                                 {
-                                    id: "clear",
-                                    value: "清空",
-                                    icon: "dxi dxi-close-circle"
+                                    id: "settop",
+                                    value: "置顶",
+                                    icon: "dxi dxi-format-vertical-align-top"
+                                },
+                                {
+                                    id: "unsettop",
+                                    value: "取消置顶",
+                                    icon: "dxi dxi-format-vertical-align-bottom"
                                 },
                             ]
                         }
@@ -201,52 +216,82 @@ var LayoutMinepersonal = ({
         myevents.on("click", function (id, e) {
             switch(id){
                 case "save":
-                    var content = document.getElementById('tiptext').value;
-                    that.tipSave(content);
+                    var content = document.getElementById('memotext').value;
+                    if(content.trim() != ''){
+                        that.memoSave(content);
+                    }
                     break;
                 case "refresh":
-                    that.dataviewMytips_reload();
+                    that.dataDataviewMymemos.removeAll();
+                    that.dataviewMymemos_reload();
                     break;
                 case "delete":
-                    var tipid = that.dataviewMytips.getFocus();
-                    if (tipid.length == 0) {
-                        AlertDHX({
-                            text: "请选中要删除的用户记录！",
-                            buttons: ["关闭"],
-                        });
+                    var memoid = that.dataviewMymemos.getFocus();
+                    if (memoid == undefined || memoid.length == 0) {
+                        break;
                     } else {
                         ConfirmDHX({
                             header: "确认删除?",
-                            text: "确定要删除此标签吗？",
+                            text: "确定要删除此便签吗？",
                             buttons: ["取消", "确认"],
                         })
                         .then(function(id){
                             if(id){
-                                that.tipDelete(tipid);
+                                that.memoDelete(memoid);
                             }
                         })
                     }
                     break;
                 case "clear":
-                    document.getElementById('tiptext').value = "";
+                    document.getElementById('memotext').value = "";
+                    break;
+                case "settop":
+                    var memoid = that.dataviewMymemos.getFocus();
+                    if (memoid == undefined || memoid.length == 0) {
+                        break;
+                    } else{
+                        AjaxDHX.post("mine/memoSettop",{
+                            id: memoid, 
+                            settop: 1, 
+                            _token: that.getCSRF(),
+                        })
+                        .then(function(res){
+                            that.dataviewMymemos_reload();
+                        })
+                    }
+                    break;
+                case "unsettop":
+                    var memoid = that.dataviewMymemos.getFocus();
+                    if (memoid == undefined || memoid.length == 0) {
+                        break;
+                    } else{
+                        AjaxDHX.post("mine/memoSettop",{
+                            id: memoid, 
+                            settop: 0, 
+                            _token: that.getCSRF(),
+                        })
+                        .then(function(res){
+                            that.dataviewMymemos_reload();
+                        })
+                    }
                     break;
             }
         });
     },
-    dataviewMytips_create(){
+    dataviewMymemos_create(){
         var mydataview = new DataViewDHX(null, {
             css: "dhx_widget--borderd",
             itemsInRow: 1,
             gap: 5,
             editable: true,
-            data: this.dataDataviewMytips,
-            template: templateTips
+            data: this.dataDataviewMymemos,
+            template: templateMemos
         })
         return mydataview;
     },
-    dataviewMytips_reload() {
+    dataviewMymemos_reload() {
         var that = this;
-        AjaxDHX.get("/mine/dataDataviewMytips", {})
+        AjaxDHX.get("/mine/dataDataviewMymemos", {})
         .then(function (res) {
             switch (res.msgid) {
             case 100: // 验证器未通过
@@ -261,8 +306,8 @@ var LayoutMinepersonal = ({
                 break;
             case 200: // 正常获取数据
             case 201: // 获取空数据
-                that.dataDataviewMytips.parse(res.data);
-                that.dataviewMytips.paint();
+                that.dataDataviewMymemos.parse(res.data);
+                that.dataviewMymemos.paint();
                 break;
             }
         })
@@ -270,17 +315,17 @@ var LayoutMinepersonal = ({
             console.log(err);
         });
     },
-    dataviewMytips_event(){
+    dataviewMymemos_event(){
         var that = this;
-        var myevents = this.dataDataviewMytips.events;
+        var myevents = this.dataDataviewMymemos.events;
         myevents.on("afterEditEnd", function(value){
-            var id = that.dataviewMytips.getFocus();
-            AjaxDHX.post("/mine/tipEdit",{
+            var id = that.dataviewMymemos.getFocus();
+            AjaxDHX.post("/mine/memoEdit",{
                 id: id,
-                content: value,
+                name: value,
                 _token: that.getCSRF()
             }).then(function(res){
-                that.dataviewMytips_reload()
+                that.dataviewMymemos_reload()
                 // MessageDHX({
                 //     text: res.msg,
                 //     expire: 1000
@@ -288,26 +333,26 @@ var LayoutMinepersonal = ({
             })
         });
     },
-    tipSave(content){
+    memoSave(content){
         var that = this;
-        AjaxDHX.post("/mine/tipSave",{
+        AjaxDHX.post("/mine/memoSave",{
             content: content,
             _token: that.getCSRF()
         }).then(function(res){
-            that.dataviewMytips_reload()
+            that.dataviewMymemos_reload()
             MessageDHX({
                 text: res.msg,
                 expire: 1000
             })
         })
     },
-    tipDelete(tipid){    
+    memoDelete(memoid){    
         var that = this;
-        AjaxDHX.delete("/mine/tipDelete", {
-            tipid: tipid,
+        AjaxDHX.delete("/mine/memoDelete", {
+            memoid: memoid,
             _token: that.getCSRF(),
         }).then(function(res){
-            that.dataviewMytips.data.remove(tipid);
+            that.dataviewMymemos.data.remove(memoid);
             MessageDHX({
                 text: res.msg,
                 expire: 1000

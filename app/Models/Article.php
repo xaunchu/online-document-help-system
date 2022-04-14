@@ -34,6 +34,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read int|null $category_count
  * @property-read \App\Models\User|null $creator
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereDeleted($value)
+ * @property string $isdeleted
+ * @method static \Illuminate\Database\Eloquent\Builder|Article whereIsdeleted($value)
  */
 class Article extends Model
 {

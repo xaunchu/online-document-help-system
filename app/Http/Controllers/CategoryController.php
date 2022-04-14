@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Article;
 use App\Models\User;
-use Barryvdh\Debugbar\Facades\Debugbar;
+use Barryvdh\Debugbar\Facades\Debugbar as DebugBar;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -46,10 +46,12 @@ class CategoryController extends Controller
     }
     public function othersAlbums(Request $request)
     {
+        $collectedids = Auth::user()->favoriteAlbum()->pluck('categoryid');
         $albums = Category::with(['creator'])
         ->where('isenable', 'y')
         ->where('type', 'album')
         ->where('creatoruuid', '!=', Auth::user()->uuid)
+        ->whereNotIn('id', $collectedids)
         ->orderByDesc('id')->get();
         
         return response([
@@ -322,7 +324,7 @@ class CategoryController extends Controller
     public function collectAlbumNewCollect(Request $request){
         try{
             $albumids = $request->albumids;
-            Auth::user()->collectAlbum()->attach($albumids, ['collecttime' => time()]);
+            Auth::user()->favoriteAlbum()->attach($albumids, ['createtime' => time()]);
             $success = true;
         }catch (Exception $e) {
             $success = false;
@@ -550,7 +552,7 @@ class CategoryController extends Controller
         $uids = Auth::user()->users()->pluck('uuid');
         // >=200
         $albums = Category::with(['collector'=>function($query){
-            return $query->where('collectoruuid', '=', Auth::user()->uuid);
+            return $query->where('creatoruuid', '=', Auth::user()->uuid);
         }, 'creator'])
         ->where('type', 'album')
         ->orderByDesc('createtime')
@@ -713,8 +715,10 @@ class CategoryController extends Controller
         // >=200
         try {
             $albumids = $request->albumids;
+            Debugbar::info($albumids);
             $user = Auth::user();
-            $user->collectAlbum()->detach($albumids);
+            Debugbar::info($user);
+            $user->favoriteAlbum()->detach($albumids);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
