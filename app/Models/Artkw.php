@@ -27,4 +27,5 @@ class Artkw extends Model
 {
     use HasFactory;
     protected $dateFormat = "U";
+    const CREATED_AT = 'createtime';
 }

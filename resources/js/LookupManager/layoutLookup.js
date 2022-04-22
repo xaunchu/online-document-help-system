@@ -158,13 +158,13 @@ var LayoutLookup = ({
                         icon: "iconfont icon-pinglun"
                     },
                     {
+                        type: "spacer"
+                    },
+                    {
                         id: "articleModify",
                         value: "修改",
                         icon: "iconfont icon-xiugai",
                         disabled: true
-                    },
-                    {
-                        type: "spacer"
                     },
                     {
                         id: "articleDownload",

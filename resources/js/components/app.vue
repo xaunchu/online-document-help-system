@@ -156,8 +156,7 @@ export default {
             var mytabbar = new TabbarDHX(null, {
                 mode: "top",
                 tabAutoWidth: true,
-                // tabAlign: 'center',
-                activeTab: "home_mine",
+                activeTab: "home_rank",
                 views: [
                     {   id:"home_rank", tab: "发现" },
                     {   id:"home_trees", tab: "类别" },
@@ -170,7 +169,7 @@ export default {
             return mytabbar;
         },
         tabbarFull_reload(){
-            this.tabbarFull.getCell("home_mine").attach(this.layoutMine);
+            this.tabbarFull.getCell("home_rank").attach(this.layoutRank);
         },
         tabbarFull_event(){
             var that = this;

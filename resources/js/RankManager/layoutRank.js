@@ -65,11 +65,14 @@ var LayoutRank = ({
             type: "line",
             cols:[
                 {
-                    header: "排行榜Top 10",
+                    header: "排行榜Top10",
                     id: "rank",
+                    type: "wide",
                     height: "content",
+                    resizable: true,
                     rows: [
                         {
+                            type: "line",
                             cols: [
                                 {
                                     header: "综合",
@@ -83,6 +86,7 @@ var LayoutRank = ({
                             ]
                         },
                         {
+                            type: "line",
                             cols: [
                                 {
                                     header: "评论量",
@@ -97,7 +101,27 @@ var LayoutRank = ({
                     ]
                 },
                 {
-                    width: '50%'
+                    id: "lookup_body",
+                    rows: [
+                        {
+                            id: "description",
+                            height: "50",
+                        },
+                        {
+                            id: "lookup_content",
+                            resizable: true,
+                            cols: [
+                                {
+                                    id: "html", 
+                                    padding: 20,
+                                },
+                                {
+                                    id: "lookup_righttool", 
+                                    width:"content", 
+                                }
+                            ]
+                        }
+                    ]
                 }
             ]
         });

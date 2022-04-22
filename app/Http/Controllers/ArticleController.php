@@ -51,7 +51,7 @@ class ArticleController extends Controller
             $year = $time_list[0];
             $month = $time_list[1];
             // $media_path = env('APP_URL').DIRECTORY_SEPARATOR."storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid.DIRECTORY_SEPARATOR;
-            $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid.DIRECTORY_SEPARATOR);
+            $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid).DIRECTORY_SEPARATOR;
             $media_path = str_replace('\\', '/', $media_path);
             $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
             $success = true;
@@ -78,11 +78,48 @@ class ArticleController extends Controller
 
     public function articles(Request $request)
     {
+        // criteria：排序规则
+        // common 一般排序，根据createtime降序排序
+        // comprehensive 综合排序，需进一步指定规则
+        // like 根据点赞数排序
+        // click 根据点击数排序
+        // comment 根据评论数排序
+        // cite 根据引用数排序
+        $criteria = $request->criteria;
         $articles = Article::with(['category'=>function($query){
             return $query->where('type', 'category');
-        }, 'creator'])
-        ->where('isdeleted', 'n')
-        ->orderByDesc('id')->get();
+        }, 'creator', ])->where('isdeleted', 'n');
+        // switch($criteria){
+        //     case "comprehensive":
+        //         break;
+        //     case "like":
+        //         $articles = Article::with(['category'=>function($query){
+        //             return $query->where('type', 'category');
+        //         }, 'creator', 'like']);
+                
+        //         break;
+        //     case "click":
+        //         $articles = Article::with(['category'=>function($query){
+        //             return $query->where('type', 'category');
+        //         }, 'creator', 'click']);
+        //         break;
+        //     case "comment":
+        //         $articles = Article::with(['category'=>function($query){
+        //             return $query->where('type', 'category');
+        //         }, 'creator', 'comment']);
+        //         break;
+        //     case "cite":
+        //         $articles = Article::with(['category'=>function($query){
+        //             return $query->where('type', 'category');
+        //         }, 'creator']);
+        //         break;
+        //     case "common":
+        //         $articles = Article::with(['category'=>function($query){
+        //             return $query->where('type', 'category');
+        //         }, 'creator']);
+        //         break;
+        // }
+        $articles = $articles->orderByDesc('id')->get();
         
         return response([
             'msgid' => $articles->count() == 0 ? 201 : 200,

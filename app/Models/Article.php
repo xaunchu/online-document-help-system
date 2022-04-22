@@ -36,6 +36,12 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereDeleted($value)
  * @property string $isdeleted
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereIsdeleted($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artclick[] $click
+ * @property-read int|null $click_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artcomment[] $comment
+ * @property-read int|null $comment_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artlike[] $like
+ * @property-read int|null $like_count
  */
 class Article extends Model
 {
@@ -57,6 +63,21 @@ class Article extends Model
     public function creator()
     {
         return $this->belongsTo('App\Models\User','creatoruuid', 'uuid');
+    }
+
+    public function click()
+    {
+        return $this->hasMany('App\Models\Artclick','id', 'articleid');
+    }
+
+    public function like()
+    {
+        return $this->hasMany('App\Models\Artlike','id', 'articleid');
+    }
+
+    public function comment()
+    {
+        return $this->hasMany('App\Models\Artcomment','id', 'articleid');
     }
 
 }
