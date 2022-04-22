@@ -24,6 +24,9 @@ class MediaController extends Controller
         $allowedMimeTypes = array("image/jpeg", "image/png", "image/gif", "image/svg-xml", "video/mp4", "video/x-msvideo", "video/quicktime");
         $name = $file->getClientOriginalName();
         $size = $file->getSize();
+        $article = Article::find($articleid);
+        $article->filesize += $size;
+        $article->save();
         $mime_type = $file->getMimeType();
         $extension = $file->extension();
         $errors = $file->getError();

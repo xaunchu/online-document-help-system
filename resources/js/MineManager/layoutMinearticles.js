@@ -13,7 +13,8 @@ import {
 } from "dhx-suite-package";
 import { LayoutLookup, rTime } from "../LookupManager/layoutLookup";
 import { marked } from 'marked';
-
+import { LayoutMine } from "./layoutMine";
+import { LayoutMinesubmit } from './layoutMinesubmit';
 
 var LayoutMinearticles = ({
     // 0
@@ -24,7 +25,8 @@ var LayoutMinearticles = ({
     // 2
     gridMyarticles: null,
     datagridMyarticles: new DataCollection(),
-
+    // 3
+    windowArticleLookup: null,
     layoutArticleLookup: null,
     init(){
         // layoutMinearticles
@@ -39,6 +41,8 @@ var LayoutMinearticles = ({
         this.gridMyarticles_reload()
         this.gridMyarticles_event()
         this.layoutMinearticles.getCell("gridMyarticles").attach(this.gridMyarticles)
+        // windowArticleLookup
+        this.windowArticleLookup = this.windowArticleLookup_create("我的文章");
         return this.layoutMinearticles;
     },
     reload(){
@@ -265,15 +269,16 @@ var LayoutMinearticles = ({
                 if(that.windowArticleLookup != undefined){
                     that.windowArticleLookup.hide();
             }
+            // todo
             that.windowArticleLookup = that.windowArticleLookup_create(title);
             that.layoutArticleLookup = LayoutLookup.layoutArticleLookup_create()
             that.reloadDetail(that.layoutArticleLookup, id);
             that.windowArticleLookup.attach(that.layoutArticleLookup);
             that.windowArticleLookup.show();
-            
         });
     },
     windowArticleLookup_create(title){
+        var that = this;
         var mywindow = new WindowDHX({
             width: document.body.clientWidth * 0.8,
             height: document.body.clientHeight * 0.9,
@@ -285,20 +290,48 @@ var LayoutMinearticles = ({
             viewportOverflow:true
         });
         mywindow.scrollView.config.enable = true;
+        mywindow.events.on("beforeHide", function(position, events){
+            var mysidebar = that.layoutArticleLookup.getCell("lookup_righttool").getWidget();
+            mysidebar.disable("articleModify");
+            mysidebar.hide("articleModify");
+        });
         return mywindow;
     },
     reloadDetail: function (object, id) {
-        var selectedQuestion = id;
+        var that = this;
+        var articleid = id;
         object.getCell("description").hide();
+        var title = "";
         var content = "";
-        AjaxDHX.get("/article", {articleid: selectedQuestion})
+        var contentOrigin = "";
+        AjaxDHX.get("/article", {articleid: articleid})
         .then(function (res) {
-            content = res.data["content"] // 文章内容
+            title = res.data["title"]
+            content = res.data["content"]
+            contentOrigin = res.data["contentOrigin"] // 文章原始内容（未更改mediapath，用于文章修改)
             var contentHtml = marked.parse(content)
-            object.getCell("html").attachHTML("<div class='lookup'>" + contentHtml + "</div>");
+            object.getCell("html").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
+            "<div class='lookup'>" + contentHtml + "</div>");
         })
         .catch(function (err) {
             console.log(err);
+        });
+        var mysidebar = object.getCell("lookup_righttool").getWidget();
+        mysidebar.show("articleModify");
+        mysidebar.enable("articleModify");
+        mysidebar.events.on("click", function (id) {
+            switch (id) {
+                case "articleModify":
+                    that.windowArticleLookup.hide();
+                    LayoutMine.sidebarTopics.select("submit")
+                    LayoutMine.layoutMine.getCell("layoutMineright").attach(LayoutMine.layoutMinesubmit);
+                    LayoutMinesubmit.submitForm.getItem('articleid').setValue(articleid);
+                    LayoutMinesubmit.submitForm.getItem('title').setValue(title);
+                    LayoutMinesubmit.editorForm.getItem("textareaEditor").setValue(contentOrigin);
+                    LayoutMinesubmit.layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" + 
+                    "<div class='lookup'>" + marked.parse(contentOrigin) + "</div>")
+                    break;
+            }
         });
     },
     articlesDelete(articleids){

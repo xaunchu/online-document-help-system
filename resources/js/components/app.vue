@@ -159,9 +159,8 @@ export default {
                 // tabAlign: 'center',
                 activeTab: "home_mine",
                 views: [
-                    {   id:"home_lookup", tab: "查看" },
+                    {   id:"home_rank", tab: "发现" },
                     {   id:"home_trees", tab: "类别" },
-                    {   id:"home_rank", tab: "排行榜" },
                     {   id:"home_mine", tab: "我的" },
                     {   id:"home_forum", tab: "论坛" },
                     {   id:"home_help", tab: "帮助" },

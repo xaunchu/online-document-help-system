@@ -48,57 +48,66 @@ var LayoutMinesubmit = ({
     layoutMinesubmit_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
-            cols: [
-                {
-                    type: "line",
-                    resizable: true,
-                    rows: [
-                        {   
-                            id: "editorForm",
-                            header: "在线编辑",
-                            resizable: true,
-                        },
-                        {
-                            header: "附件",
-                            height: "content",
-                            resizable: true,
-                            collapsable: true,
-                            align: "end",
-                            height: "194",
-                            cols: [
-                                {
-                                    id: "fileForm",
-                                    // width: "275",
-                                    gravity: 1
-                                },
-                                {
-                                    id: "submitFiles",
-                                    minWidth: "100px",
-                                    gravity: 4
-                                }
-                            ]
-                        },
-                    ],
-                },
-                {
-                    resizable: true,
-                    header: "预览",
-                    collapsable: true,
-                    align: "right",
-                    rows:[
-                        {
-                            id: "preview",
-                            padding: "0 20px",
-                        },
-                        {
-                            id: "submitForm",
-                            align: "end",
-                            height: "content",
-                        }
-                    ]
-                    
-                },
-            ],
+            rows:[
+            {
+                cols: [
+                    {
+                        type: "line",
+                        resizable: true,
+                        rows: [
+                            {   
+                                id: "editorForm1",
+                                header: "在线编辑",
+                                resizable: true,
+                                rows:[
+                                    {
+                                        id: "submitForm",
+                                        align: "end",
+                                        padding: "0",
+                                        height: "content",
+                                    },
+                                    {
+                                        id: "editorForm",
+                                    }
+                                ]
+                            },
+                            {
+                                header: "添加附件",
+                                height: "content",
+                                resizable: true,
+                                collapsable: true,
+                                align: "end",
+                                height: "194",
+                                cols: [
+                                    {
+                                        id: "fileForm",
+                                        // width: "275",
+                                        gravity: 1
+                                    },
+                                    {
+                                        id: "submitFiles",
+                                        minWidth: "100px",
+                                        gravity: 4
+                                    }
+                                ]
+                            },
+                        ],
+                    },
+                    {
+                        resizable: true,
+                        header: "预览",
+                        collapsable: true,
+                        align: "right",
+                        rows:[
+                            {
+                                id: "preview",
+                                padding: "0 20px",
+                            },
+                        ]
+                        
+                    },
+                ],
+            }]
         });
         return mylayout;
     },
@@ -107,7 +116,7 @@ var LayoutMinesubmit = ({
             width: "100%",
             height: "100%",
             padding: "0px",
-            rows: [
+            rows: [ 
                 {
                     css: "bg_gray",
                     name: "textareaEditor",
@@ -124,7 +133,10 @@ var LayoutMinesubmit = ({
         var that = this;
         var myevents = this.editorForm.getItem("textareaEditor").events;
         myevents.on("input", function(value){
-            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='lookup'>" + marked.parse(value) + "</div>")
+            var title = that.submitForm.getItem("title").getValue()
+            var content = that.editorForm.getItem("textareaEditor").getValue()
+            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" + 
+            "<div class='lookup'>" + marked.parse(content) + "</div>")
         })
     },
     fileForm_create() {
@@ -170,11 +182,21 @@ var LayoutMinesubmit = ({
         var myform = new FormDHX(null, {
             height: 48,
             cols: [{
-                id:"search",
+                id:"title",
                 type: "input",
-                width: "50%",
+                width: "70%",
                 require: true,
-                placeholder:"类别",
+                placeholder:"标题",
+            },
+            {
+                type:"spacer",
+            },
+            {
+                id:"articleid",
+                type: "input",
+                width: "16%",
+                
+                placeholder:"id",
             },
             {
                 type:"spacer",
@@ -185,13 +207,22 @@ var LayoutMinesubmit = ({
                 value: "提交"
             }]
         })
+        myform.getItem("articleid").hide(); 
         return myform;
     },
     submitForm_event(){
         var that = this;
+        var titleevents = this.submitForm.getItem("title").events;
+        titleevents.on("input", function(value){
+            var title = that.submitForm.getItem("title").getValue()
+            var content = that.editorForm.getItem("textareaEditor").getValue()
+            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" + 
+            "<div class='lookup'>" + marked.parse(content) + "</div>")
+        })
         var myevents = this.submitForm.getItem("buttonSubmit").events;
         myevents.on("click", function(id){
-            var category = that.submitForm.getItem("search").getValue()
+            var title = that.submitForm.getItem("title").getValue()
+            var articleid = that.submitForm.getItem("articleid").getValue()
             var content = that.editorForm.getItem("textareaEditor").getValue()
             if(content.trim() == ''){
                 AlertDHX({
@@ -199,16 +230,17 @@ var LayoutMinesubmit = ({
                     text: "文章内容不能为空，请输入文章内容",
                     buttons: ["关闭"],
                 });
-            }else if(category.trim() == ''){
+            }else if(title.trim() == ''){
                 AlertDHX({
                     header: "！！包含空字符串",
-                    text: "类别名不能为空，请输入类别名",
+                    text: "标题不能为空，请输入标题",
                     buttons: ["关闭"],
                 });
             }
             AjaxDHX.post("/mine/articleSubmit", {
                 content: content,
-                category: category,
+                title: title,
+                articleid: articleid,
                 _token: that.getCSRF(),
             }).then(function(res){
                 switch (res.msgid) {

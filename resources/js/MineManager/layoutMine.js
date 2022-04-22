@@ -163,5 +163,5 @@ var LayoutMine = ({
 
 
 export{
-    LayoutMine
+    LayoutMine,
 }

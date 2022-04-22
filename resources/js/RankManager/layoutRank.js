@@ -62,24 +62,42 @@ var LayoutRank = ({
     },
     layoutRank_create(){
         var mylayout = new LayoutDHX(null, {
-            type: "space",
+            type: "line",
             cols:[
                 {
-                    header: "综合",
-                    id: "rank_full",
+                    header: "排行榜Top 10",
+                    id: "rank",
                     height: "content",
+                    rows: [
+                        {
+                            cols: [
+                                {
+                                    header: "综合",
+                                    id: "rank_full",
+                                    height: "content",
+                                },
+                                {
+                                    header: "引用量",
+                                    id: "rank_cite",
+                                },
+                            ]
+                        },
+                        {
+                            cols: [
+                                {
+                                    header: "评论量",
+                                    id: "rank_comment",
+                                },
+                                {
+                                    header: "点赞量",
+                                    id: "rank_like",
+                                }
+                            ]
+                        }
+                    ]
                 },
                 {
-                    header: "引用量",
-                    id: "rank_cite",
-                },
-                {
-                    header: "评论量",
-                    id: "rank_comment",
-                },
-                {
-                    header: "点赞量",
-                    id: "rank_like",
+                    width: '50%'
                 }
             ]
         });
@@ -87,11 +105,10 @@ var LayoutRank = ({
     },
     listRankComprehensive_create() {
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             template: templateQuestions
         });
         mylist.scrollView.config.enable = true;
-        mylist.scrollView.config.autoHide = false;
+        mylist.scrollView.config.autoHide = true;
         return mylist;
     },
     listRankComprehensive_reload(){
@@ -117,11 +134,10 @@ var LayoutRank = ({
 
     listRankCite_create() {
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             template: templateQuestions
         });
         mylist.scrollView.config.enable = true;
-        mylist.scrollView.config.autoHide = false;
+        mylist.scrollView.config.autoHide = true;
         return mylist;
     },
     listRankCite_reload(){
@@ -146,11 +162,10 @@ var LayoutRank = ({
     },
     listRankComment_create() {
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             template: templateQuestions
         });
         mylist.scrollView.config.enable = true;
-        mylist.scrollView.config.autoHide = false;
+        mylist.scrollView.config.autoHide = true;
         return mylist;
     },
     listRankComment_reload(){
@@ -175,11 +190,10 @@ var LayoutRank = ({
     },
     listRankLike_create() {
         var mylist = new ListDHX(null, {
-            css: "dhx_widget--bordered",
             template: templateQuestions
         });
         mylist.scrollView.config.enable = true;
-        mylist.scrollView.config.autoHide = false;
+        mylist.scrollView.config.autoHide = true;
         return mylist;
     },
     listRankLike_reload(){

@@ -41,19 +41,19 @@ class ArticleController extends Controller
             $article = Article::find($articleid);
             $author = User::whereUuid($article->creatoruuid)->first()['realname'];
             $title = $article->title;
-            $content = $article->content;
+            $contentOrigin = $article->content;
             $createtime = $article->createtime;
             $modifytime = $article->modifytime;
             $category = $article->category->where("type", "category")->first()['name'];
             // 获取图片路径
             $time = $article->createtime;
-            Debugbar::info($time);
             $time_list = explode("-",$time);
             $year = $time_list[0];
             $month = $time_list[1];
-            $media_path = env('APP_URL').DIRECTORY_SEPARATOR."storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid.DIRECTORY_SEPARATOR;
+            // $media_path = env('APP_URL').DIRECTORY_SEPARATOR."storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid.DIRECTORY_SEPARATOR;
+            $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid.DIRECTORY_SEPARATOR);
             $media_path = str_replace('\\', '/', $media_path);
-            $content = str_replace('{MEDIALABEL}', $media_path, $content);
+            $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
             $success = true;
         } catch (Exception $e) {
             $success = false;
@@ -67,6 +67,7 @@ class ArticleController extends Controller
                 'title' => $title,
                 'author' => $author,
                 "media_path" => $media_path,
+                'contentOrigin' => $contentOrigin,
                 'content' => $content,
                 'category' => $category,
                 'createtime' => $createtime,
@@ -186,47 +187,51 @@ class ArticleController extends Controller
         //     return $res;
         // }
         // >=200
-        $content = $request->content;
-        $lines = explode("\n", $content);
-        $title = $lines[0];
-        if(strlen($title)>30){
-            $title = substr($title, 0, 30);
+        // $content = $request->content;
+        // $lines = explode("\n", $content);
+        // $title = $lines[0];
+        // if(strlen($title)>60){
+        //     $title = substr($title, 0, 60);
+        // }
+        // foreach($lines as $line) {
+        //     $matches = [];
+        //     $ptn_title = '/^#\s([^$]+)$/';
+        //     if(preg_match($ptn_title, $line, $matches)){
+        //         $title = $matches[1];
+        //         break;
+        //     }
+        // }
+        if($request->articleid == null){
+            $article = new Article();
+        }else{
+            $article = Article::find($request->articleid);
+            $article->creatoruuid = Auth::user()->uuid;
         }
-        foreach($lines as $line) {
-            $matches = [];
-            $ptn_title = '/^#\s([^$]+)$/';
-            if(preg_match($ptn_title, $line, $matches)){
-                $title = $matches[1];
-                break;
-            }
-        }
-        $article = new Article();
-        $article->title = $title;
-        $article->content = $content;
-        $article->filesize = strlen($content);
-        $article->creatoruuid = Auth::user()->uuid;
+        $article->content = $request->content;
+        $article->title = $request->title;
+        $article->filesize = strlen($request->content);
         $article->modifieruuid = Auth::user()->uuid;
         $success = $article->save();
         
-        $categoryname = $request->category;
-        $categoryid = Category::whereName($categoryname)->value("id");
-        if($categoryid != null){
-            Article::find($article->id)->category()->attach($categoryid, ['createtime' => time(), 'rank' => 0]);
-        }
-        else{
-            $category = new Category();
-            $category->name = ucfirst(strtolower($categoryname));
-            $category->adminuuid = 26979;
-            $category->isofficial = 'y';
-            $category->type = "category";
-            $category->rank = "1";
-            $category->remark = $categoryname;
-            $category->creatoruuid = Auth::user()->uuid;
-            $category->modifieruuid = Auth::user()->uuid;
-            $successCategory = $category->save();
-            $success = $success & $successCategory;
-            Article::find($article->id)->category()->attach($category->id, ['createtime' => time(), 'rank' => 0]);
-        }
+        // $categoryname = $request->category;
+        // $categoryid = Category::whereName($categoryname)->value("id");
+        // if($categoryid != null){
+        //     Article::find($article->id)->category()->attach($categoryid, ['createtime' => time(), 'rank' => 0]);
+        // }
+        // else{
+        //     $category = new Category();
+        //     $category->name = ucfirst(strtolower($categoryname));
+        //     $category->adminuuid = 26979;
+        //     $category->isofficial = 'y';
+        //     $category->type = "category";
+        //     $category->rank = "1";
+        //     $category->remark = $categoryname;
+        //     $category->creatoruuid = Auth::user()->uuid;
+        //     $category->modifieruuid = Auth::user()->uuid;
+        //     $successCategory = $category->save();
+        //     $success = $success & $successCategory;
+        //     Article::find($article->id)->category()->attach($category->id, ['createtime' => time(), 'rank' => 0]);
+        // }
         return response([
             'path' => "path",
             'msgid' => $success ? 201 : 200,
@@ -246,6 +251,7 @@ class ArticleController extends Controller
             ] : [],
         ]);
     }
+
 
     public function articlesDelete(Request $request)
     {

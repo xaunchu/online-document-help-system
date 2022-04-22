@@ -1,3 +1,11 @@
+.title {
+    text-align: center;
+    font-size: 2.4rem;
+    line-height: 54px;
+    color: #000000;
+    border-bottom: 1px solid #DDDDDD;
+}
+
 .lookup h1, .lookup h2, .lookup h3, .lookup h4, .lookup h5, .lookup h6 {
     color: #111111;
     font-weight: 400;
@@ -9,27 +17,26 @@
 }
 .lookup h1, .lookup h2 {
     border-bottom: 1px solid #EFEAEA;
-    padding-bottom: 10px;
+    padding-bottom: 5px;
 }
 .lookup h1 {
-    text-align: center;
-    font-size: 2.2rem;
-    line-height: 54px;
+    font-size: 1.9rem;
+    line-height: 50px;
 }
 .lookup h2 {
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     line-height: 42px;
 }
 .lookup h3 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     line-height: 30px;
 }
 .lookup h4 {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     line-height: 24px;
 }
 .lookup h5 {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     line-height: 20px;
 }
 .lookup h6 {

@@ -32,7 +32,10 @@ class MemoController extends Controller
         $content = $request->content;
         
         $lines = explode("\n", $content);
-        if(strlen($lines[0])<30){
+        Debugbar::info($lines[0]);
+        Debugbar::info(strlen($lines[0]));
+        if(strlen($lines[0])<60){
+
             $memo->name = $lines[0];
             $content = substr($content, strlen($lines[0]) + 1);
         }

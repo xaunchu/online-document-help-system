@@ -132,45 +132,48 @@ var LayoutLookup = ({
                 collapsed: true,
                 data: [
                     {
-                        "id": "articleLike",
-                        "value": "点赞",
-                        "icon": "iconfont icon-dianzan"
+                        id: "articleLike",
+                        value: "点赞",
+                        icon: "iconfont icon-dianzan"
                     },
                     {
-                        "id": "articleReward",
-                        "value": "没有币，点着玩儿",
-                        "icon": "iconfont icon-toubi"
+                        id: "articleReward",
+                        value: "点着玩儿",
+                        icon: "iconfont icon-toubi"
                     },
                     {
-                        "id": "articleCollect",
-                        "value": "收藏",
-                        "icon": "iconfont icon-shoucang"
+                        id: "articleCollect",
+                        value: "收藏",
+                        icon: "iconfont icon-shoucang"
                     },
                     {
-                        "id": "articleShare",
-                        "value": "分享",
-                        "icon": "iconfont icon-fenxiang"
+                        id: "articleShare",
+                        value: "分享",
+                        icon: "iconfont icon-fenxiang"
+                        
                     },
                     {
-                        "id": "articleComment",
-                        "value": "评论",
-                        "icon": "iconfont icon-pinglun"
+                        id: "articleComment",
+                        value: "评论",
+                        icon: "iconfont icon-pinglun"
                     },
                     {
-                        "id": "articleModify",
-                        "value": "修改",
-                        "icon": "iconfont icon-xiugai"
+                        id: "articleModify",
+                        value: "修改",
+                        icon: "iconfont icon-xiugai",
+                        disabled: true
                     },
                     {
-                        "type": "spacer"
+                        type: "spacer"
                     },
                     {
-                        "id": "articleDownload",
-                        "value": "下载",
-                        "icon": "iconfont icon-xiazai2"
+                        id: "articleDownload",
+                        value: "下载",
+                        icon: "iconfont icon-xiazai2"
                     }
                 ]
         });
+        mysidebar.hide("articleModify")
         return mysidebar;
     },
     sidebarArticletools_event(){

@@ -54,7 +54,7 @@
 /* 高宽分别对应横竖滚动条的尺寸 */
 width : 6px;  
 height: 4px;
-background   : #f7f7f7;
+background   : #f4f4f4;
 border: none;
 }
 ::-webkit-scrollbar-thumb {
