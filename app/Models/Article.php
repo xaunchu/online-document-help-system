@@ -56,6 +56,7 @@ class Article extends Model
         'creatoruuid',
         'modifyuuid'
     ];
+    // 包含它自己的类别及引用（cite）到它的文集
     public function category(){
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
     }
@@ -67,17 +68,16 @@ class Article extends Model
 
     public function click()
     {
-        return $this->hasMany('App\Models\Artclick','id', 'articleid');
+        return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
     }
 
     public function like()
     {
-        return $this->hasMany('App\Models\Artlike','id', 'articleid');
+        return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
     }
 
     public function comment()
     {
-        return $this->hasMany('App\Models\Artcomment','id', 'articleid');
+        return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
     }
-
 }

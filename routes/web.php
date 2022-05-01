@@ -28,6 +28,12 @@ Route::get('/article', [ArticleController::class, 'article'])->middleware('login
 Route::get('/articles', [ArticleController::class, 'articles'])->middleware('logincheck');
 Route::get('/albums', [CategoryController::class, 'albums'])->middleware('logincheck');
 
+// 文章操作
+Route::get('/articleProperties',[ArticleController::class,'articleProperties'])->middleware('logincheck');
+Route::post('/articleClick',[ArticleController::class,'articleClick'])->middleware('logincheck');
+Route::any('/articleLike',[ArticleController::class,'articleLike'])->middleware('logincheck');
+Route::post('/articleComment',[ArticleController::class,'articleComment'])->middleware('logincheck');
+
 // “类别”功能标签下的页面
 Route::middleware('logincheck')->prefix('categories')->group((function(){
     Route::get('/datatreeFullcategories',[CategoryController::class,'datatreeFullcategories']);
@@ -61,6 +67,8 @@ Route::middleware('logincheck')->prefix('mine')->group((function(){
     Route::post('/collectAlbumNewCollect',[CategoryController::class,'collectAlbumNewCollect']);
     Route::post('/collectArticleAddTo',[CategoryController::class,'myalbumAdd']);
     Route::delete('/collectalbumDelete',[CategoryController::class,'collectalbumDelete']);
+    // categorytree
+    Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
     // submit
     Route::post('/articleSubmit',[ArticleController::class,'articleSubmit']);
 }));

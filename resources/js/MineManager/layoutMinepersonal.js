@@ -5,6 +5,7 @@ import { Tabbar as TabbarDHX} from "dhx-suite-package";
 import { Toolbar as ToolbarDHX } from "dhx-suite-package";
 import { DataView as DataViewDHX } from "dhx-suite-package";
 import { Ribbon as RibbonDHX } from "dhx-suite-package";
+import { Chart as ChartDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
     confirm as ConfirmDHX,
@@ -27,6 +28,7 @@ var LayoutMinepersonal = ({
     layoutMinepersonal: null,
     toptoolbar: null,
     tabbar: null,
+    chartMinepersonal: null,
     ribbonMinepersonal: null,
     dataviewMymemos: null,
     dataDataviewMymemos: new DataCollection(),
@@ -38,6 +40,11 @@ var LayoutMinepersonal = ({
         /// tabbarMinepersonal
         this.tabbarMinepersonal = this.tabbarMinepersonal_create()
         this.layoutMinepersonal.getCell("mydata").attach(this.tabbarMinepersonal)
+        // chartMinepersonal
+        this.chartMinepersonal = this.chartMinepersonal_create()
+        //this.chartMinepersonal.data.load("https://dhtmlx.github.io/react-widgets/static/chart.json")
+        this.chartMinepersonal_event()
+        this.tabbarMinepersonal.getCell("datachart").attach(this.chartMinepersonal)
         /// ribbonMinepersonal
         this.ribbonMinepersonal = this.ribbonMinepersonal_create()
         this.ribbonMinepersonal_event()
@@ -159,6 +166,77 @@ var LayoutMinepersonal = ({
             ],
         });
         return mytabbar;
+    },
+    chartMinepersonal_create(){
+        var mychart = new ChartDHX(null, {
+            css: "dhx_widget--bordered dhx_widget--bg_white",
+            type: "bar",
+            resizable: true,
+            scales: {
+              bottom: {
+                text: "type",
+              },
+              left: {
+                maxTicks: 10,
+                max: 250,
+                min: 0,
+              },
+            },
+            series: [
+              {
+                id: "ClickNum",
+                value: "点击数",
+                color: "#81C4E8",
+                fill: "#81C4E8",
+              },
+              {
+                id: "LikeNum",
+                value: "获赞数",
+                color: "#5E83BA",
+                fill: "#5E83BA",
+              },
+              {
+                id: "CiteNum",
+                value: "引用数",
+                color: "#11448B",
+                fill: "#11448B",
+              },
+              {
+                id: "CommentNum",
+                value: "评论数",
+                color: "#191970",
+                fill: "#191970",
+              },
+            ],
+            legend: {
+              series: ["ClickNum", "LikeNum", "CiteNum", "CommentNum", ],
+              halign: "right",
+              valign: "top",
+            },
+            data: [
+                { "type": "文章", "点击数": 200, "获赞数": 52, "引用数": 72, "评论数": 34},
+                { "type": "文集", "点击数": 15, "获赞数": 13, "引用数": 2, "评论数": 6},
+                { "type": "类别", "点击数": 25, "获赞数": 10, "引用数": 12, "评论数": 14},
+            ]
+        });
+        return mychart;
+    },
+    chartMinepersonal_event(){
+        var that = this;
+        var myevents = this.chartMinepersonal.events;
+        myevents.on("toggleSeries", id => {
+            const keyId = Math.random();
+            this.events = [{ keyId, name: "toggleSeries", value: id }].concat(this.events);
+        });
+        myevents.on("resize", size => {
+            const keyId = Math.random();
+            this.events = [{ keyId, name: "resize", value: JSON.stringify(size) }].concat(this.events);
+        });
+        myevents.on("serieClick", (id, value) => {
+            const infoSerieClick = { id, value };
+            const keyId = Math.random();
+            this.events = [{ keyId, name: "serieClick", value: infoSerieClick }].concat(this.events);
+        });
     },
     ribbonMinepersonal_create(){
         var myribbon = new RibbonDHX(null, {

@@ -28,5 +28,7 @@ use Illuminate\Database\Eloquent\Model;
 class Artcomment extends Model
 {
     use HasFactory;
+    const CREATED_AT = 'createtime';
+    const UPDATED_AT = null;
     protected $dateFormat = "U";
 }

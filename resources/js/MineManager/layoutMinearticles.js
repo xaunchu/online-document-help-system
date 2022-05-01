@@ -244,7 +244,7 @@ var LayoutMinearticles = ({
                             id: res.data[i].id,
                             creator: res.data[i].creator.realname,
                             title: res.data[i].title,
-                            category: res.data[i].category[0].name,
+                            // category: res.data[i].category[0] = null? "": res.data[i].category[0].name,
                             filesize: res.data[i].filesize,
                             createtime: rTime(res.data[i].createtime),
                             modifytime: rTime(res.data[i].modifytime),
@@ -306,6 +306,7 @@ var LayoutMinearticles = ({
         var contentOrigin = "";
         AjaxDHX.get("/article", {articleid: articleid})
         .then(function (res) {
+            console.log(res.data)
             title = res.data["title"]
             content = res.data["content"]
             contentOrigin = res.data["contentOrigin"] // 文章原始内容（未更改mediapath，用于文章修改)

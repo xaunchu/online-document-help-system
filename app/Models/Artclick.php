@@ -24,4 +24,8 @@ use Illuminate\Database\Eloquent\Model;
 class Artclick extends Model
 {
     use HasFactory;
+    protected $guarded = ['id'];
+    protected $dateFormat = "U";
+    const CREATED_AT = 'createtime';
+    const UPDATED_AT = null;
 }

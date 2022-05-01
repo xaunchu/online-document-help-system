@@ -36,18 +36,18 @@ var LayoutLookup = ({
         // layout
         this.layoutLookup = this.layoutLookup_create()
         // sidebar-right
-        this.sidebarArticletools = this.sidebarArticletools_create()
-        this.sidebarArticletools_event()
-        this.layoutLookup.getCell("lookup_righttool").attach(this.sidebarArticletools);
+        // this.sidebarArticletools = this.sidebarArticletools_create()
+        // this.sidebarArticletools_event()
+        // this.layoutLookup.getCell("lookup_righttool").attach(this.sidebarArticletools);
         // toolbar
         this.toolbarQuestions = this.toolbarQuestions_create()
         this.toolbarQuestions_events()
-        this.layoutLookup.getCell("lookup_questiontitle").attach(this.toolbarQuestions);
+        this.layoutLookup.getCell("lookup_articletitle").attach(this.toolbarQuestions);
         // list
         this.listArticles = this.listArticles_create()
         this.listArticles_reload();
         this.listArticles_events()
-        this.layoutLookup.getCell("lookup_questionlist").attach(this.listArticles);
+        this.layoutLookup.getCell("lookup_articlelist").attach(this.listArticles);
         // layout for external quote
         this.layoutArticleLookup = this.layoutArticleLookup_create()
         return this.layoutLookup;
@@ -61,16 +61,16 @@ var LayoutLookup = ({
             css: "layout-header",
             cols:[
             {
-                id: "lookup_question",
+                id: "lookup_article",
                 resizable: true,
                 width: "300",
                 rows:[
                     {
-                        id: "lookup_questiontitle",
+                        id: "lookup_articletitle",
                         height: "content",
                     },
                     {
-                        id: "lookup_questionlist",
+                        id: "lookup_articlelist",
                     }
                 ]
             },
@@ -79,7 +79,7 @@ var LayoutLookup = ({
                 rows: [
                     {
                         id: "description",
-                        height: "50",
+                        height: "51",
                     },
                     {
                         id: "lookup_content",
@@ -126,96 +126,119 @@ var LayoutLookup = ({
         mylayout.getCell("lookup_righttool").attach(this.sidebarArticletools);
         return mylayout;
     },
-    sidebarArticletools_create() {
-        var that = this;
-        var mysidebar = new SidebarDHX(null, {
-                collapsed: true,
-                data: [
-                    {
-                        id: "articleLike",
-                        value: "点赞",
-                        icon: "iconfont icon-dianzan"
-                    },
-                    {
-                        id: "articleReward",
-                        value: "点着玩儿",
-                        icon: "iconfont icon-toubi"
-                    },
-                    {
-                        id: "articleCollect",
-                        value: "收藏",
-                        icon: "iconfont icon-shoucang"
-                    },
-                    {
-                        id: "articleShare",
-                        value: "分享",
-                        icon: "iconfont icon-fenxiang"
+    // sidebarArticletools_create() {
+    //     var that = this;
+    //     var mysidebar = new SidebarDHX(null, {
+    //             collapsed: true,
+    //             data: [
+    //                 {
+    //                     id: "articleLike",
+    //                     value: "点赞",
+    //                     icon: "iconfont icon-dianzan"
+    //                 },
+    //                 {
+    //                     id: "articleReward",
+    //                     value: "点着玩儿",
+    //                     icon: "iconfont icon-toubi"
+    //                 },
+    //                 {
+    //                     id: "articleCite",
+    //                     value: "收藏",
+    //                     icon: "iconfont icon-shoucang"
+    //                 },
+    //                 {
+    //                     id: "articleShare",
+    //                     value: "分享",
+    //                     icon: "iconfont icon-fenxiang"
                         
-                    },
-                    {
-                        id: "articleComment",
-                        value: "评论",
-                        icon: "iconfont icon-pinglun"
-                    },
-                    {
-                        type: "spacer"
-                    },
-                    {
-                        id: "articleModify",
-                        value: "修改",
-                        icon: "iconfont icon-xiugai",
-                        disabled: true
-                    },
-                    {
-                        id: "articleDownload",
-                        value: "下载",
-                        icon: "iconfont icon-xiazai2"
-                    }
-                ]
-        });
-        mysidebar.hide("articleModify")
-        return mysidebar;
-    },
-    sidebarArticletools_event(){
-        var that = this;
-        var myevents = this.sidebarArticletools.events;
-        myevents.on("click", function (id) {
-            switch (id) { //todo
-                case "articleLike":
-                    if(this.data.getItem(id).icon == "iconfont icon-dianzan"){
-                        this.data.getItem(id).icon = "iconfont icon-dianzan1"
-                    }else{
-                        this.data.getItem(id).icon = "iconfont icon-dianzan"
-                    }
-                    this.paint();
-                    break;
-                case "articleReward":
-                    if(this.data.getItem(id).icon == "iconfont icon-toubi"){
-                        this.data.getItem(id).icon = "iconfont icon-toubi1"
-                    }else{
-                        this.data.getItem(id).icon = "iconfont icon-toubi"
-                    }
-                    this.paint();
-                    break;
-                case "articleCollect":
-                    if(this.data.getItem(id).icon == "iconfont icon-shoucang"){
-                        this.data.getItem(id).icon = "iconfont icon-shoucang1"
-                    }else{
-                        this.data.getItem(id).icon = "iconfont icon-shoucang"
-                    }
-                    this.paint();
-                    break;
-                case "articleShare":
-                    break;
-                case "articleComment":
-                    break;
-                case "articleModify":
-                    break;
-                case "articleDownload":
-                    break;
-            }
-        });
-    },
+    //                 },
+    //                 {
+    //                     id: "articleComment",
+    //                     value: "评论",
+    //                     icon: "iconfont icon-pinglun"
+    //                 },
+    //                 {
+    //                     type: "spacer"
+    //                 },
+    //                 {
+    //                     id: "articleModify",
+    //                     value: "修改",
+    //                     icon: "iconfont icon-xiugai",
+    //                     disabled: true
+    //                 },
+    //                 {
+    //                     id: "articleDownload",
+    //                     value: "下载",
+    //                     icon: "iconfont icon-xiazai2"
+    //                 }
+    //             ]
+    //     });
+    //     mysidebar.hide("articleModify")
+    //     return mysidebar;
+    // },
+    // sidebarArticletools_reload(articleid){
+    //     var that = this;
+    //     AjaxDHX.get("/articleProperties",{articleid: articleid})
+    //     .then(function(res){
+    //         if(res.data['isLike'] == 1){
+    //             that.sidebarArticletools.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+    //         }else{
+    //             that.sidebarArticletools.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+    //         }
+    //         if(res.data['isCite'] == 1){
+    //             that.sidebarArticletools.data.getItem("articleCite").icon = "iconfont icon-shoucang1"
+    //         }else{
+    //             that.sidebarArticletools.data.getItem("articleCite").icon = "iconfont icon-shoucang"
+    //         }
+    //         that.sidebarArticletools.paint();
+    //     })
+    // },
+    // sidebarArticletools_event(){
+    //     var that = this;
+    //     var myevents = this.sidebarArticletools.events;
+    //     myevents.on("click", function (id) {
+    //         switch (id) { //todo
+    //             case "articleLike":
+    //                 if(this.data.getItem(id).icon == "iconfont icon-dianzan"){
+    //                     AjaxDHX.post("/articleLike", {_token: that.getCSRF()})
+    //                     .then(function(res){
+    //                         this.data.getItem(id).icon = "iconfont icon-dianzan1"
+    //                     })
+    //                 }else{
+    //                     AjaxDHX.post("/articleLike", {_token: that.getCSRF()})
+    //                     .then(function(res){
+    //                         this.data.getItem(id).icon = "iconfont icon-dianzan"
+    //                     })
+    //                 }
+    //                 this.paint();
+    //                 break;
+    //             case "articleReward":
+    //                 if(this.data.getItem(id).icon == "iconfont icon-toubi"){
+    //                     this.data.getItem(id).icon = "iconfont icon-toubi1"
+    //                 }else{
+    //                     this.data.getItem(id).icon = "iconfont icon-toubi"
+    //                 }
+    //                 this.paint();
+    //                 break;
+    //             case "articleCite":
+    //                 if(this.data.getItem(id).icon == "iconfont icon-shoucang"){
+    //                     this.data.getItem(id).icon = "iconfont icon-shoucang1"
+    //                 }else{
+    //                     this.data.getItem(id).icon = "iconfont icon-shoucang"
+    //                 }
+    //                 this.paint();
+    //                 break;
+    //             case "articleShare":
+    //                 break;
+    //             case "articleComment":
+    //                 break;
+    //             case "articleModify":
+    //                 break;
+    //             case "articleDownload":
+    //                 break;
+    //         }
+    //     });
+    // },
     toolbarQuestions_create() {
         var mytoolbar = new ToolbarDHX(null, {
             data: [
@@ -344,6 +367,9 @@ var LayoutLookup = ({
         .catch(function (err) {
             console.log(err);
         });
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 
