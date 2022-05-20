@@ -48,7 +48,11 @@ class ArticleController extends Controller
             $createtime = $article->createtime;
             $modifytime = $article->modifytime;
             // 获取类别 todo: 多类别
-            $category = $article->category->where("type", "category")->first()['name'];
+            if($article->category->where("type", "category")->count()==0){
+                $category = null;
+            }else{
+                $category = $article->category->where("type", "category")->first()['name'];
+            }
             // 获取点击数
             $clickNum = $article->click->count();
             // 获取点赞数
@@ -66,6 +70,7 @@ class ArticleController extends Controller
             $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid).DIRECTORY_SEPARATOR;
             $media_path = str_replace('\\', '/', $media_path);
             $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
+            $content = str_replace('\\', '\\\\', $content);
             $success = true;
         } catch (Exception $e) {
             echo($e);
@@ -104,39 +109,49 @@ class ArticleController extends Controller
         // cite 根据引用数排序
         // todo分页Pagination
         $criteria = $request->criteria!=null? $request->criteria: "createtime";
+        // 如果是排行榜单，则限制10条
         $isRank = $request->isRank!=null? $request->isRank: 0;
+        $keywords = array_unique(explode(' ', $request->keywords));
         $articles = Article::with(['category'=>function($query){
             return $query->where('type', 'category');
         }, 'creator'])->withCount(['category as cite_count'=>function($query){
             return $query->where('type', 'album');
-        }, 'like', 'click', 'comment']);
+        }, 'like', 'click', 'comment', 'keyword'])
+        ->where('isdeleted', 'n');
+
+        foreach ($keywords as $keyword) {
+            $keyword = trim($keyword);
+            if ($keyword) {
+                $articles = $articles->where(function ($query) use ($keyword) {
+                    $query->where('title', 'LIKE', '%' . $keyword . '%');
+                });
+            }
+        }
         switch($criteria){
-            case "comprehensive":
-                // 返回所有文章，排序在客户端
-                $isRank = 0;
-                $articles = $articles->orderByDesc('id');
+            case "latest":
+                $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
+                break;
+            case "read":
+                $articles = $articles->orderByDesc('click_count');
                 break;
             case "like":
                 $articles = $articles->orderByDesc('like_count');
                 break;
-            case "click":
-                $articles = $articles->orderByDesc('click_count');
+            case "cite":
+                $articles = $articles->orderByDesc('cite_count');
                 break;
             case "comment":
                 $articles = $articles->orderByDesc('comment_count');
                 break;
-            case "cite":
-                $articles = $articles->orderByDesc('cite_count');
-                break; 
-            case "createtime":
             default:
-                $articles = $articles->orderByDesc('createtime');
+                // $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
                 break;
         }
         if($isRank){
-            $articles = $articles->limit(10);
+            $articles = $articles->limit(20)->get();
+        }else{
+            $articles = $articles->limit(100)->get();
         }
-        $articles = $articles->get();
         return response([
             'msgid' => $articles->count() == 0 ? 201 : 200,
             'msg' => $articles->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
@@ -145,6 +160,7 @@ class ArticleController extends Controller
         ]);
     }
 
+    // 类别树中使用
     public function datagridArticles(Request $request)
     {
         // 先不验证
@@ -166,7 +182,7 @@ class ArticleController extends Controller
         if($categoryid == '0'){
             $articles = Article::whereDoesntHave('category', function ($query) {
                 $query->where('type', '=', 'category');
-            })->with(['category', 'creator'])->get();
+            })->with(['category', 'creator'])->where('isdeleted', 'n')->get();
         }else{
             $articles = Category::find($categoryid)->article;
         }
@@ -205,6 +221,34 @@ class ArticleController extends Controller
         ]);
     }
 
+    public function datagridCollectarticles(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyarticles_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // >=200
+        $articles = Article::with(['collector'=>function($query){
+            $query->where('creatoruuid', Auth::user()->uuid);
+        }, 'creator'])
+        ->where('isdeleted', 'n')
+        ->orderByDesc('createtime')
+        ->get();
+
+        // 返回数组，以便DataCollection.parse()方法调用
+        $articles = array_values($articles->where('collector', '!=', '[]')->all());
+        $success = true;
+
+        return response([
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'errs' => [],
+            'data' => $articles,
+        ]);
+    }
+
     public function articleSubmit(Request $request)
     {
         // 先不验证
@@ -238,7 +282,7 @@ class ArticleController extends Controller
         $article->filesize = strlen($request->content);
         $article->modifieruuid = Auth::user()->uuid;
         $success = $article->save();
-        
+
         // $categoryname = $request->category;
         // $categoryid = Category::whereName($categoryname)->value("id");
         // if($categoryid != null){
@@ -292,10 +336,15 @@ class ArticleController extends Controller
         $articleids = $request->articleids;
         try{
             foreach($articleids as $articleid){
+                $articleid = substr($articleid, 1);
                 $article = Article::find($articleid);
-                $article->isdeleted = 'y';
-                $article->save();
-                $article->category()->detach();
+                if($article->creatoruuid == Auth::user()->uuid){
+                    $article->isdeleted = 'y';
+                    $article->save();
+                    $article->category()->detach();
+                }else{
+                    Auth::user()->favoriteArticle()->detach($articleid);
+                }
             }
             $success = true;
         } catch (Exception $e) {
@@ -314,7 +363,7 @@ class ArticleController extends Controller
             $article = Article::find($request->articleid);
             $isLike = $article->like()->where('creatoruuid', Auth::user()->uuid)->count();
             $isClick = $article->click()->where('creatoruuid', Auth::user()->uuid)->count();
-            $isCite = $article->category()->where('creatoruuid', Auth::user()->uuid)->where('type','album')->count();
+            $isCite = $article->collector()->where('creatoruuid', Auth::user()->uuid)->count();
             $success = true;
         }catch(Exception $e){
             $success = false;
@@ -337,21 +386,28 @@ class ArticleController extends Controller
         return $article->click;
     }
 
-    public function articleLike(Request $request){
+    public function articleLike(Request $request){ // 改
         $article = Article::find($request->articleid);
         if($article->like()->count() == 1){
             $article->like()->delete();
         }else{
             $article->like()->create(['creatoruuid' => Auth::user()->uuid]);
         }
-        return response(['data' => 
+        return response(['data' =>
             $article->like()->count()
         ]);
     }
 
-    public function articleCite(Request $request){
+    public function articleCite(Request $request){ // 改
         $article = Article::find($request->articleid);
-        $article->click()->save(new Artclick(['creatoruuid' => Auth::user()->uuid, 'createtime' => time()]));
+        if($article->collector()->count() == 1){
+            $article->collector()->delete();
+        }else{
+            $article->collector()->create(['creatoruuid' => Auth::user()->uuid, 'createtime' => time()]);
+        }
+        return response(['data' =>
+            $article->collector()->count()
+        ]);
     }
 
     public function articleComment(Request $request){

@@ -26,9 +26,18 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Keyword whereModifytime($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Keyword whereName($value)
  * @mixin \Eloquent
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Article[] $article
+ * @property-read int|null $article_count
  */
 class Keyword extends Model
 {
     use HasFactory;
     protected $dateFormat = "U";
+    const CREATED_AT = 'createtime';
+    const UPDATED_AT = 'modifytime';
+    protected $guarded = ['id'];
+    
+    public function article(){
+        return  $this->belongsToMany('App\Models\Article', 'artkws', 'keywordid', 'articleid', 'id');
+    }
 }

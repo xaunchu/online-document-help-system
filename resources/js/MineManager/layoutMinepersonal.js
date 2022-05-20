@@ -24,37 +24,28 @@ function templateMemos(item) {
     return template;
 }
 
-var LayoutMinepersonal = ({
-    layoutMinepersonal: null,
+var LayoutMinePersonal = ({
+    // 0
+    layoutMinePersonal: null,
+    // 1
     toptoolbar: null,
-    tabbar: null,
+    // 2
+    // 2.1 cellCol1
+    // 2.1.1
+    tabbarMinepersonal: null,
+    // 2.1.1.1
     chartMinepersonal: null,
+    // 2.2 cellCol2
+    // 2.2.1
     ribbonMinepersonal: null,
+    // 2.2.3
     dataviewMymemos: null,
     dataDataviewMymemos: new DataCollection(),
     init(){
-        this.layoutMinepersonal = this.layoutMinepersonal_create()
-        /// toptoolbar
-        this.toptoolbar = this.toptoolbar_create()
-        this.layoutMinepersonal.getCell("menu").attach(this.toptoolbar)
-        /// tabbarMinepersonal
-        this.tabbarMinepersonal = this.tabbarMinepersonal_create()
-        this.layoutMinepersonal.getCell("mydata").attach(this.tabbarMinepersonal)
-        // chartMinepersonal
-        this.chartMinepersonal = this.chartMinepersonal_create()
-        //this.chartMinepersonal.data.load("https://dhtmlx.github.io/react-widgets/static/chart.json")
-        this.chartMinepersonal_event()
-        this.tabbarMinepersonal.getCell("datachart").attach(this.chartMinepersonal)
-        /// ribbonMinepersonal
-        this.ribbonMinepersonal = this.ribbonMinepersonal_create()
-        this.ribbonMinepersonal_event()
-        this.layoutMinepersonal.getCell("ribbonbar").attach(this.ribbonMinepersonal)
-        /// dataviewMymemos
-        this.dataviewMymemos = this.dataviewMymemos_create()
-        this.dataviewMymemos_reload()
-        this.dataviewMymemos_event()
-        this.layoutMinepersonal.getCell("dataviewMymemos").attach(this.dataviewMymemos)
-        return this.layoutMinepersonal
+        this.layoutMinePersonal = this.layoutMinepersonal_create()
+        this.layoutMinepersonal_event()
+        this.layoutMinepersonal_reload()
+        return this.layoutMinePersonal
     },
     reload(){
         this.dataviewMymemos_reload()
@@ -64,7 +55,7 @@ var LayoutMinepersonal = ({
             type: "none",
             rows:[
                 {
-                    id: "menu",
+                    id: "toptoolbar",
                     hearder:"个人空间菜单",
                     width: "100%",
                     height:"content",
@@ -73,7 +64,7 @@ var LayoutMinepersonal = ({
                     type: "line",
                     cols: [
                         {
-                            id: "mydata",
+                            id: "tabbarMinepersonal",
                             header: "数据统计",
                             height:"content",
                             width: "51.7%",
@@ -81,27 +72,27 @@ var LayoutMinepersonal = ({
                             collapsable: true,
                             resizable: true,
                         },
-                        { 
+                        {
                             id: "quickadd",
                             header: "快速添加",
                             type: "line",
                             collapsable: false,
                             rows:[
                                 {
-                                    type: "none", 
-                                    id: "ribbonbar", 
+                                    type: "none",
+                                    id: "ribbonMinepersonal",
                                     height:"content",
                                     width: "content",
                                 },
                                 {
-                                    id: "addcontext", 
+                                    id: "addcontext",
                                     height: "content",
                                     width: "100%",
-                                    html: "<div class='memo'><textarea id='memotext' rows='10' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"          
+                                    html: "<div class='memo'><textarea id='memotext' rows='10' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"
                                 },
                                 {
-                                    id: "dataviewMymemos", 
-                                    width: "100%"           
+                                    id: "dataviewMymemos",
+                                    width: "100%"
                                 }
                             ]
                         }
@@ -110,6 +101,31 @@ var LayoutMinepersonal = ({
             ]
         })
         return mylayout;
+    },
+    layoutMinepersonal_event(){
+
+    },
+    layoutMinepersonal_reload(){
+        // toptoolbar
+        this.toptoolbar = this.toptoolbar_create()
+        this.toptoolbar_event()
+        this.toptoolbar_reload()
+        this.layoutMinePersonal.getCell("toptoolbar").attach(this.toptoolbar)
+        /// tabbarMinepersonal
+        this.tabbarMinepersonal = this.tabbarMinepersonal_create()
+        this.tabbarMinepersonal_event()
+        this.tabbarMinepersonal_reload()
+        this.layoutMinePersonal.getCell("tabbarMinepersonal").attach(this.tabbarMinepersonal)
+        /// ribbonMinepersonal
+        this.ribbonMinepersonal = this.ribbonMinepersonal_create()
+        this.ribbonMinepersonal_event()
+        this.ribbonMinepersonal_reload()
+        this.layoutMinePersonal.getCell("ribbonMinepersonal").attach(this.ribbonMinepersonal)
+        /// dataviewMymemos
+        this.dataviewMymemos = this.dataviewMymemos_create()
+        this.dataviewMymemos_event()
+        this.dataviewMymemos_reload()
+        this.layoutMinePersonal.getCell("dataviewMymemos").attach(this.dataviewMymemos)
     },
     toptoolbar_create(){
         var mytoolbar = new ToolbarDHX(null, {
@@ -121,7 +137,7 @@ var LayoutMinepersonal = ({
                     type: "title",
                     icon: "iconfont icon-qianming",
                     value: "个性签名"
-                }, 
+                },
                 {
                     type: "separator"
                 },
@@ -133,15 +149,21 @@ var LayoutMinepersonal = ({
         });
         return mytoolbar;
     },
+    toptoolbar_event(){
+
+    },
+    toptoolbar_reload(){
+
+    },
     tabbarMinepersonal_create(){
         var mytabbar = new TabbarDHX(null, {
             mode: "top",
             css: "dhx_widget--bg_white",
             views: [
                 {
-                    id: "datachart",
+                    id: "chartMinepersonal",
                     tab: "统计图",
-                    // html: "<div id='chartcontainer' style='height: 100%' ><iframe align = 'center' width = '100%' height = '100%' src = '/assets/mine/echarts/personaldata.html'></iframe></div> "  
+                    // html: "<div id='chartcontainer' style='height: 100%' ><iframe align = 'center' width = '100%' height = '100%' src = '/assets/mine/echarts/personaldata.html'></iframe></div> "
                 },
                 {
                     id: "thumb",
@@ -166,6 +188,16 @@ var LayoutMinepersonal = ({
             ],
         });
         return mytabbar;
+    },
+    tabbarMinepersonal_event(){
+
+    },
+    tabbarMinepersonal_reload(){
+        // chartMinepersonal
+        this.chartMinepersonal = this.chartMinepersonal_create()
+        this.chartMinepersonal_event()
+        this.chartMinepersonal_reload()
+        this.tabbarMinepersonal.getCell("chartMinepersonal").attach(this.chartMinepersonal)
     },
     chartMinepersonal_create(){
         var mychart = new ChartDHX(null, {
@@ -237,6 +269,9 @@ var LayoutMinepersonal = ({
             const keyId = Math.random();
             this.events = [{ keyId, name: "serieClick", value: infoSerieClick }].concat(this.events);
         });
+    },
+    chartMinepersonal_reload(){
+
     },
     ribbonMinepersonal_create(){
         var myribbon = new RibbonDHX(null, {
@@ -329,8 +364,8 @@ var LayoutMinepersonal = ({
                         break;
                     } else{
                         AjaxDHX.post("mine/memoSettop",{
-                            id: memoid, 
-                            settop: 1, 
+                            id: memoid,
+                            settop: 1,
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
@@ -344,8 +379,8 @@ var LayoutMinepersonal = ({
                         break;
                     } else{
                         AjaxDHX.post("mine/memoSettop",{
-                            id: memoid, 
-                            settop: 0, 
+                            id: memoid,
+                            settop: 0,
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
@@ -355,6 +390,9 @@ var LayoutMinepersonal = ({
                     break;
             }
         });
+    },
+    ribbonMinepersonal_reload(){
+
     },
     dataviewMymemos_create(){
         var mydataview = new DataViewDHX(null, {
@@ -366,6 +404,20 @@ var LayoutMinepersonal = ({
             template: templateMemos
         })
         return mydataview;
+    },
+    dataviewMymemos_event(){
+        var that = this;
+        var myevents = this.dataDataviewMymemos.events;
+        myevents.on("afterEditEnd", function(value){
+            var id = that.dataviewMymemos.getFocus();
+            AjaxDHX.post("/mine/memoEdit",{
+                id: id,
+                name: value,
+                _token: that.getCSRF()
+            }).then(function(res){
+                that.dataviewMymemos_reload()
+            })
+        });
     },
     dataviewMymemos_reload() {
         var that = this;
@@ -393,24 +445,6 @@ var LayoutMinepersonal = ({
             console.log(err);
         });
     },
-    dataviewMymemos_event(){
-        var that = this;
-        var myevents = this.dataDataviewMymemos.events;
-        myevents.on("afterEditEnd", function(value){
-            var id = that.dataviewMymemos.getFocus();
-            AjaxDHX.post("/mine/memoEdit",{
-                id: id,
-                name: value,
-                _token: that.getCSRF()
-            }).then(function(res){
-                that.dataviewMymemos_reload()
-                // MessageDHX({
-                //     text: res.msg,
-                //     expire: 1000
-                // })
-            })
-        });
-    },
     memoSave(content){
         var that = this;
         AjaxDHX.post("/mine/memoSave",{
@@ -424,7 +458,7 @@ var LayoutMinepersonal = ({
             })
         })
     },
-    memoDelete(memoid){    
+    memoDelete(memoid){
         var that = this;
         AjaxDHX.delete("/mine/memoDelete", {
             memoid: memoid,
@@ -442,7 +476,8 @@ var LayoutMinepersonal = ({
     },
 })
 
+var layoutMinePersonal = LayoutMinePersonal.init()
 
 export{
-    LayoutMinepersonal
+    layoutMinePersonal
 }

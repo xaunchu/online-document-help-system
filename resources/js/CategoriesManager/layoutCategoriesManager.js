@@ -1,69 +1,39 @@
-/* 查看 */
-import { ajax, DataCollection, Layout as LayoutDHX, TreeCollection } from "dhx-suite-package";
-import { Tabbar as TabbarDHX} from "dhx-suite-package";
-import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { Toolbar as ToolbarDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Tree as TreeDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import { Window as WindowDHX } from "dhx-suite-package";
-import { Combobox as ComboboxDHX } from "dhx-suite-package";
-import { Menu as MenuDHX } from "dhx-suite-package";
-import { Ribbon as RibbonDHX } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
+/* 类别 */
 import {
-    alert as AlertDHX,
-    confirm as ConfirmDHX,
-    message as MessageDHX,
-    tooltip as TooltipDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
+    DataCollection,
+    TreeCollection,
+    Layout as LayoutDHX,
+    Tabbar as TabbarDHX,
+    Toolbar as ToolbarDHX,
+    Grid as GridDHX,
+    Tree as TreeDHX,
 } from "dhx-suite-package";
-import { scrollViewConfig } from "dhx-suite-package";
-// scrollViewConfig.enable = true;
-// scrollViewConfig.autoHide = false;
 
 
-var LayoutTrees = ({
-    layoutTrees: null,
+var LayoutCategoriesManager = ({
+    layoutCategoriesManager: null,
     toolbarCategories: null,
     treeFullcategories: null,
-    tabbarSub: null,
+    tabbarSubCategories: null,
     gridSubcategories: null,
     gridArticles: null,
     datatreeFullcategories: new TreeCollection(),
     datagridSubcategories: new DataCollection(),
     datagridArticles: new DataCollection(),
-    
-    
+
+
     init(){
         // layout
-        this.layoutTrees = this.layoutTrees_create()
-        // toolbar
-        this.toolbarCategories = this.toolbarCategories_create()
-        this.toolbarCategories_events()
-        this.layoutTrees.getCell("trees_title").attach(this.toolbarCategories);
-        // tree
-        this.treeFullcategories = this.treeFullcategories_create()
-        this.treeFullcategories_event()
-        this.treeFullcategories_reload()
-        this.layoutTrees.getCell("trees_list").attach(this.treeFullcategories);
-        // tabbar  
-        this.tabbarSub = this.tabbarSub_create()
-        this.layoutTrees.getCell('trees_html').attach(this.tabbarSub);
-        // Grid
-        this.gridSubcategories = this.gridSubcategories_create()
-        this.tabbarSub.getCell('subcategories').attach(this.gridSubcategories);
-        this.gridArticles = this.gridArticles_create()
-        this.tabbarSub.getCell('articles').attach(this.gridArticles);
-        return this.layoutTrees;
+        this.layoutCategoriesManager = this.layoutCategoriesManager_create()
+        this.layoutCategoriesManager_event()
+        this.layoutCategoriesManager_reload()
+        return this.layoutCategoriesManager;
     },
     reload(){
         this.treeFullcategories_reload()
     },
-    layoutTrees_create() {
+    layoutCategoriesManager_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
             cols:[
@@ -73,11 +43,11 @@ var LayoutTrees = ({
                     width: "300",
                     rows:[
                         {
-                            id: "trees_title",
+                            id: "toolbarCategories",
                             height: "content",
                         },
                         {
-                            id: "trees_list",
+                            id: "treeFullcategories",
                         },
                     ]
                 },
@@ -87,7 +57,7 @@ var LayoutTrees = ({
                         {
                             id: "trees_content",
                             cols: [
-                                {id: "trees_html"},
+                                {id: "tabbarSubCategories"},
                             ]
                         }
                     ]
@@ -96,20 +66,50 @@ var LayoutTrees = ({
         });
         return mylayout;
     },
+    layoutCategoriesManager_event(){
+
+    },
+    layoutCategoriesManager_reload(){
+        // toolbarCategories
+        this.toolbarCategories = this.toolbarCategories_create()
+        this.toolbarCategories_events()
+        this.toolbarCategories_reload()
+        this.layoutCategoriesManager.getCell("toolbarCategories").attach(this.toolbarCategories);
+        // treeFullcategories
+        this.treeFullcategories = this.treeFullcategories_create()
+        this.treeFullcategories_event()
+        this.treeFullcategories_reload()
+        this.layoutCategoriesManager.getCell("treeFullcategories").attach(this.treeFullcategories);
+        // tabbarSubCategories
+        this.tabbarSubCategories = this.tabbarSubCategories_create()
+        this.tabbarSubCategories_event()
+        this.tabbarSubCategories_reload()
+        this.layoutCategoriesManager.getCell('tabbarSubCategories').attach(this.tabbarSubCategories);
+        // gridSubcategories
+        this.gridSubcategories = this.gridSubcategories_create()
+        this.gridSubcategories_event()
+        this.gridSubcategories_reload()
+        this.tabbarSubCategories.getCell('gridSubcategories').attach(this.gridSubcategories);
+        // gridArticles
+        this.gridArticles = this.gridArticles_create()
+        this.gridArticles_event()
+        this.gridArticles_reload()
+        this.tabbarSubCategories.getCell('gridArticles').attach(this.gridArticles);
+    },
     toolbarCategories_create() {
         var mytoolbar = new ToolbarDHX(null, {
             data: [
                 {
                     id:"trees_search",
                     type: "input",
-                    icon: " iconfont icon-sousuo", 
+                    icon: " iconfont icon-sousuo",
                     placeholder:"请输入关键字",
                     // value: "",
                     tooltip: "通过关键字筛选"
                 },
                 {
                     id:"trees_clear",
-                    icon: "iconfont icon-qingchu",         
+                    icon: "iconfont icon-qingchu",
                     value:"清除"
                 }
             ],
@@ -135,6 +135,9 @@ var LayoutTrees = ({
             }
         });
     },
+    toolbarCategories_reload() {
+
+    },
     treeFullcategories_create() {
         var mytree = new TreeDHX(null, {
             data: this.datatreeFullcategories,
@@ -145,7 +148,7 @@ var LayoutTrees = ({
         var that = this;
         var mytree = this.treeFullcategories;
         var myevents = mytree.selection.events;
-        myevents.on("afterSelect", function (id) {
+        myevents.on("itemClick", function (id) {
             that.gridSubcategories_reload();
             that.gridArticles_reload();
             // 若选中节点有子节点，则展开
@@ -191,18 +194,23 @@ var LayoutTrees = ({
         .catch(function (err) {
             console.log(err);
         });
-        
+
     },
-    tabbarSub_create() {
-        var views = [
-            { tab: "文章", id: "articles" },
-            { tab: "子类别", id: "subcategories" },
-            ];
-            var mytabbar = new TabbarDHX(null, {
-                mode: "top",
-                views: views,
+    tabbarSubCategories_create() {
+        var mytabbar = new TabbarDHX(null, {
+            mode: "top",
+            views: [
+                { tab: "文章", id: "gridArticles" },
+                { tab: "子类别", id: "gridSubcategories" },
+            ]
         });
         return mytabbar;
+    },
+    tabbarSubCategories_event() {
+
+    },
+    tabbarSubCategories_reload() {
+
     },
     gridSubcategories_create() {
         var that = this;
@@ -248,6 +256,9 @@ var LayoutTrees = ({
             ],
         });
         return mygrid;
+    },
+    gridSubcategories_event() {
+
     },
     gridSubcategories_reload() {
         var that = this;
@@ -306,11 +317,6 @@ var LayoutTrees = ({
         // .catch(function (err) {
         //     console.log(err);
         // });
-    },
-    getSelectedId_treeFullcategories() {
-        var mytree = this.treeFullcategories;
-        var selection = mytree.selection;
-        return selection.getId();
     },
     gridArticles_create() {
         var that = this;
@@ -373,6 +379,9 @@ var LayoutTrees = ({
         });
         return mygrid;
     },
+    gridArticles_event() {
+
+    },
     gridArticles_reload() {
         var that = this;
         var categoryid, keywords;
@@ -431,9 +440,15 @@ var LayoutTrees = ({
         //     console.log(err);
         // });
     },
+    getSelectedId_treeFullcategories() {
+        var mytree = this.treeFullcategories;
+        var selection = mytree.selection;
+        return selection.getId();
+    },
 })
 
+var layoutCategoriesManager = LayoutCategoriesManager.init()
 
 export{
-    LayoutTrees
+    layoutCategoriesManager
 }

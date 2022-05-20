@@ -5,29 +5,24 @@ import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
 import { Pagination as PaginationDHX } from "dhx-suite-package";
 import { ajax as AjaxDHX } from "dhx-suite-package";
-import { rTime } from "../LookupManager/layoutLookup";
+import { relativeTime, rTime } from "../kinghelpers";
 
-var LayoutMinetrees = ({
-    layoutMinetrees: null,
+var LayoutMineTrees = ({
+    // 0
+    layoutMineTrees: null,
+    // 1
     treegridMytrees: null,
     paginationMytrees: null,
+    // 2
     gridArticles: null,
     datagridArticles: new DataCollection(),
     init(){
         // layout
-        this.layoutMinetrees = this.layoutMinetrees_create()
-        this.treegridMytrees = this.treegridMytrees_create()
-        this.treegridMytrees_reload()
-        this.treegridMytrees_event()
-        this.treegridMytrees.collapseAll();
-        this.layoutMinetrees.getCell("treegridMytrees").attach(this.treegridMytrees)
-        this.paginationMytrees = this.paginationMytrees_create()
-        this.layoutMinetrees.getCell("paginationMytrees").attach(this.paginationMytrees)
+        this.layoutMineTrees = this.layoutMinetrees_create()
+        this.layoutMinetrees_event()
+        this.layoutMinetrees_reload()
+        return this.layoutMineTrees;
 
-        this.gridArticles = this.gridArticles_create()
-        this.layoutMinetrees.getCell("gridArticles").attach(this.gridArticles)
-
-        return this.layoutMinetrees;
     },
     reload(){
         this.treegridMytrees_reload()
@@ -58,13 +53,33 @@ var LayoutMinetrees = ({
         });
         return mylayout;
     },
+    layoutMinetrees_event(){
+
+    },
+    layoutMinetrees_reload(){
+        // treegirdMytrees
+        this.treegridMytrees = this.treegridMytrees_create()
+        this.treegridMytrees_reload()
+        this.treegridMytrees_event()
+        this.treegridMytrees.collapseAll();
+        this.layoutMineTrees.getCell("treegridMytrees").attach(this.treegridMytrees)
+        this.paginationMytrees = this.paginationMytrees_create()
+        this.paginationMytrees_event()
+        this.paginationMytrees_reload()
+        this.layoutMineTrees.getCell("paginationMytrees").attach(this.paginationMytrees)
+        // gridArticles
+        this.gridArticles = this.gridArticles_create()
+        this.gridArticles_event()
+        this.gridArticles_reload()
+        this.layoutMineTrees.getCell("gridArticles").attach(this.gridArticles)
+    },
     treegridMytrees_create(){
         var mytreegrid = new TreeGridDHX(null, {
             width: "100%",
             selection: "row",
             dragMode: 'both',
             columns: [
-                { 
+                {
                     id: "name",
                     autoWidth:true,
                     header: [{ text: "类别" }],
@@ -72,6 +87,13 @@ var LayoutMinetrees = ({
             ],
         });
         return mytreegrid;
+    },
+    treegridMytrees_event(){
+        var that = this;
+        var myevents = this.treegridMytrees.events;
+        myevents.on("afterSelect", function(row, col, e){
+            that.gridArticles_reload(row.id)
+        })
     },
     treegridMytrees_reload(){
         const dataset = [];
@@ -86,14 +108,6 @@ var LayoutMinetrees = ({
         // })
         this.treegridMytrees.data.parse(dataset);
     },
-    treegridMytrees_event(){
-        var that = this;
-        var myevents = this.treegridMytrees.events;
-        myevents.on("afterSelect", function(row, col, e){
-            console.log(row.id)
-            that.gridArticles_reload(row.id)
-        })
-    },
     paginationMytrees_create(){
         var mypagination = new PaginationDHX(null, {
             css: "dhx_widget--no-border_top",
@@ -101,6 +115,12 @@ var LayoutMinetrees = ({
         });
         mypagination.setPageSize(10)
         return mypagination;
+    },
+    paginationMytrees_event(){
+
+    },
+    paginationMytrees_reload(){
+
     },
     gridArticles_create(){
         var that = this;
@@ -144,11 +164,13 @@ var LayoutMinetrees = ({
         });
         return mygrid;
     },
+    gridArticles_event(){
+
+    },
     gridArticles_reload(categoryid){
         var that = this;
         AjaxDHX.get("/mine/datagridArticles",{categoryid: categoryid})
         .then(function(res){
-            console.log(res)
             var dataset = [];
             for(let i = 0; i<res.data.length; ++i){
                 let article = {
@@ -164,7 +186,8 @@ var LayoutMinetrees = ({
     }
 })
 
+var layoutMineTrees = LayoutMineTrees.init()
 
 export{
-    LayoutMinetrees
+    layoutMineTrees
 }

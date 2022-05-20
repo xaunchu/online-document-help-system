@@ -16,34 +16,29 @@ function template(item) {
     return template;
 };
 
-var LayoutMinesubmit = ({
-    layoutMinesubmit: null,
-    editorForm: null,
-    fileForm: null,
+var LayoutMineSubmit = ({
+    // 0
+    layoutMineSubmit: null,
+    // 1.1
     submitForm: null,
-
+    // 1.2
+    editorForm: null,
+    // 1.3
+    // 1.3.1
+    fileForm: null,
+    // 1.3.2
+    listFiles: null,
     init(){
-        this.layoutMinesubmit = this.layoutMinesubmit_create()
-        // editorForm
-        this.editorForm = this.editorForm_create()
-        this.editorForm_event()
-        this.layoutMinesubmit.getCell("editorForm").attach(this.editorForm)
-        // fileForm
-        this.fileForm = this.fileForm_create()
-        this.fileForm_event()
-        this.layoutMinesubmit.getCell("fileForm").attach(this.fileForm)
-        // listFiles
-        this.listFiles = this.listFiles_create()
-        this.listFiles_event()
-        this.layoutMinesubmit.getCell("submitFiles").attach(this.listFiles)
-        // submitForm
-        this.submitForm = this.submitForm_create();
-        this.submitForm_event();
-        this.layoutMinesubmit.getCell("submitForm").attach(this.submitForm)
-        return this.layoutMinesubmit;
+        this.layoutMineSubmit = this.layoutMinesubmit_create()
+        this.layoutMinesubmit_event()
+        this.layoutMinesubmit_reload()
+        return this.layoutMineSubmit;
     },
     reload(){
-
+        this.submitForm.getItem("title").setValue("")
+        this.submitForm.getItem("articleid").setValue("")
+        this.editorForm.getItem("textareaEditor").setValue("")
+        this.layoutMineSubmit.getCell("preview").attachHTML("")
     },
     layoutMinesubmit_create() {
         var mylayout = new LayoutDHX(null, {
@@ -55,7 +50,7 @@ var LayoutMinesubmit = ({
                         type: "line",
                         resizable: true,
                         rows: [
-                            {   
+                            {
                                 id: "editorForm1",
                                 header: "在线编辑",
                                 resizable: true,
@@ -104,19 +99,43 @@ var LayoutMinesubmit = ({
                                 padding: "0 20px",
                             },
                         ]
-                        
+
                     },
                 ],
             }]
         });
         return mylayout;
     },
+    layoutMinesubmit_event() {
+    },
+    layoutMinesubmit_reload() {
+        // editorForm
+        this.editorForm = this.editorForm_create()
+        this.editorForm_event()
+        this.editorForm_reload()
+        this.layoutMineSubmit.getCell("editorForm").attach(this.editorForm)
+        // fileForm
+        this.fileForm = this.fileForm_create()
+        this.fileForm_event()
+        this.fileForm_reload()
+        this.layoutMineSubmit.getCell("fileForm").attach(this.fileForm)
+        // listFiles
+        this.listFiles = this.listFiles_create()
+        this.listFiles_event()
+        this.listFiles_reload()
+        this.layoutMineSubmit.getCell("submitFiles").attach(this.listFiles)
+        // submitForm
+        this.submitForm = this.submitForm_create()
+        this.submitForm_event()
+        this.submitForm_reload()
+        this.layoutMineSubmit.getCell("submitForm").attach(this.submitForm)
+    },
     editorForm_create(){
         var myform = new FormDHX(null, {
             width: "100%",
             height: "100%",
             padding: "0px",
-            rows: [ 
+            rows: [
                 {
                     css: "bg_gray",
                     name: "textareaEditor",
@@ -135,9 +154,12 @@ var LayoutMinesubmit = ({
         myevents.on("input", function(value){
             var title = that.submitForm.getItem("title").getValue()
             var content = that.editorForm.getItem("textareaEditor").getValue()
-            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" + 
+            that.layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
             "<div class='lookup'>" + marked.parse(content) + "</div>")
         })
+    },
+    editorForm_reload(){
+
     },
     fileForm_create() {
         var myform = new FormDHX(null, {
@@ -171,12 +193,18 @@ var LayoutMinesubmit = ({
             }
             that.listFiles.data.parse(datalistFiles)
         });
+        myevents.on("change", function(files, value) {
+            console.log("change", files, value);
+        });
         myevents.on("beforeUploadFile", function(files, value) {
             console.log("beforeUploadFile", files, value);
         });
         myevents.on("uploadComplete", function(files, value) {
             console.log("uploadComplete", files, value);
         });
+    },
+    fileForm_reload() {
+
     },
     submitForm_create(){
         var myform = new FormDHX(null, {
@@ -195,7 +223,7 @@ var LayoutMinesubmit = ({
                 id:"articleid",
                 type: "input",
                 width: "16%",
-                
+
                 placeholder:"id",
             },
             {
@@ -207,7 +235,7 @@ var LayoutMinesubmit = ({
                 value: "提交"
             }]
         })
-        myform.getItem("articleid").hide(); 
+        myform.getItem("articleid").hide();
         return myform;
     },
     submitForm_event(){
@@ -216,7 +244,7 @@ var LayoutMinesubmit = ({
         titleevents.on("input", function(value){
             var title = that.submitForm.getItem("title").getValue()
             var content = that.editorForm.getItem("textareaEditor").getValue()
-            that.layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" + 
+            that.layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
             "<div class='lookup'>" + marked.parse(content) + "</div>")
         })
         var myevents = this.submitForm.getItem("buttonSubmit").events;
@@ -224,16 +252,16 @@ var LayoutMinesubmit = ({
             var title = that.submitForm.getItem("title").getValue()
             var articleid = that.submitForm.getItem("articleid").getValue()
             var content = that.editorForm.getItem("textareaEditor").getValue()
-            if(content.trim() == ''){
-                AlertDHX({
-                    header: "！！包含空字符串",
-                    text: "文章内容不能为空，请输入文章内容",
-                    buttons: ["关闭"],
-                });
-            }else if(title.trim() == ''){
+            if(title.trim() == ''){
                 AlertDHX({
                     header: "！！包含空字符串",
                     text: "标题不能为空，请输入标题",
+                    buttons: ["关闭"],
+                });
+            }else if(content.trim() == ''){
+                AlertDHX({
+                    header: "！！包含空字符串",
+                    text: "文章内容不能为空，请输入文章内容",
                     buttons: ["关闭"],
                 });
             }
@@ -259,12 +287,14 @@ var LayoutMinesubmit = ({
                             _token: that.getCSRF(),
                             createtime: res.data["article"]["createtime"],
                             articleid: res.data["article"]["id"]
-                        });
-                        AlertDHX({
-                            header: res.msg,
-                            text: (res.msgid==201)? "文章已提交成功，注意之后不要再重复提交，若需要修改请在“我的文章”标签页中修改": "文章提交失败，请稍后再试",
-                            buttons: ["确认"],
-                            buttonsAlignment: "right"
+                        }).then(function(res){
+                            AlertDHX({
+                                header: res.msg,
+                                text: (res.msgid==201)? "文章已提交成功，注意之后不要再重复提交，若需要修改请在“我的文章”标签页中修改": "文章提交失败，请稍后再试",
+                                buttons: ["确认"],
+                                buttonsAlignment: "right"
+                            })
+                            that.reload()
                         })
                         break;
                 }
@@ -272,6 +302,9 @@ var LayoutMinesubmit = ({
                 console.log(err);
             });
         })
+    },
+    submitForm_reload(){
+
     },
     listFiles_create(){
         var mylist = new ListDHX(null, {
@@ -306,12 +339,17 @@ var LayoutMinesubmit = ({
             console.log("双击查看图片")
         })
     },
+
+    listFiles_reload(){
+
+    },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 
+var layoutMineSubmit = LayoutMineSubmit.init()
 
 export{
-    LayoutMinesubmit
+    layoutMineSubmit
 }

@@ -42,6 +42,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read int|null $comment_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artlike[] $like
  * @property-read int|null $like_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keyword
+ * @property-read int|null $keyword_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $collector
+ * @property-read int|null $collector_count
  */
 class Article extends Model
 {
@@ -66,6 +70,10 @@ class Article extends Model
         return $this->belongsTo('App\Models\User','creatoruuid', 'uuid');
     }
 
+    public function collector(){
+        return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
+    }
+
     public function click()
     {
         return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
@@ -79,5 +87,10 @@ class Article extends Model
     public function comment()
     {
         return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
+    }
+
+    public function keyword()
+    {
+        return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
     }
 }

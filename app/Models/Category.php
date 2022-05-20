@@ -43,6 +43,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $collector
  * @property-read int|null $collector_count
  * @property-read \App\Models\User|null $creator
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catclick[] $click
+ * @property-read int|null $click_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catcomment[] $comment
+ * @property-read int|null $comment_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keyword
+ * @property-read int|null $keyword_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catlike[] $like
+ * @property-read int|null $like_count
  */
 class Category extends Model
 {
@@ -65,5 +73,25 @@ class Category extends Model
 
     public function collector(){
         return  $this->belongsToMany('App\Models\User', 'catfavorites', 'categoryid', 'creatoruuid', 'id', 'uuid');
+    }
+
+    public function click()
+    {
+        return $this->hasMany('App\Models\Catclick', 'categoryid', 'id');
+    }
+
+    public function like()
+    {
+        return $this->hasMany('App\Models\Catlike', 'categoryid', 'id');
+    }
+
+    public function comment()
+    {
+        return $this->hasMany('App\Models\Catcomment', 'categoryid', 'id');
+    }
+
+    public function keyword()
+    {
+        return $this->belongsToMany('App\Models\Keyword', 'catkws', 'categoryid', 'keywordid', 'id');
     }
 }

@@ -44,7 +44,8 @@ var LayoutAboutUs = ({
     }
 })
 
+var layoutAboutUs = LayoutAboutUs.init()
 
 export{
-    LayoutAboutUs
+    layoutAboutUs
 }

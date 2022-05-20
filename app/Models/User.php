@@ -36,6 +36,8 @@ use Illuminate\Foundation\Auth\User as AuthUser;
  * @property-read int|null $favorite_album_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Memo[] $memo
  * @property-read int|null $memo_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Article[] $favoriteArticle
+ * @property-read int|null $favorite_article_count
  */
 class User extends AuthUser
 {
@@ -56,6 +58,10 @@ class User extends AuthUser
 
     public function favoriteAlbum(){
         return $this->belongsToMany('App\Models\Category', 'catfavorites', 'creatoruuid', 'categoryid', 'uuid');
+    }
+
+    public function favoriteArticle(){
+        return $this->belongsToMany('App\Models\Article', 'artfavorites', 'creatoruuid', 'articleid', 'uuid');
     }
 
     public function memo(){

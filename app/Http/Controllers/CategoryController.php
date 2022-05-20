@@ -15,6 +15,48 @@ use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
+    public function album(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbums_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumid = $request->albumid;
+        $album = Category::find($albumid);
+        $creator = User::whereUuid($album->creatoruuid)->first()['realname'];
+        // 获取点击数
+        $clickNum = $album->click->count();
+        // 获取点赞数
+        $likeNum = $album->like->count();
+        // 获取引用数
+        $collectNum = $album->collector->count();
+        // 获取评论数
+        $commentNum = $album->comment->count();
+        $success = true;
+        return response([
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文集数据成功！',
+            'errs' => [],
+            'data' => [
+                'id' => $albumid,
+                'name'=> $album->name,
+                'remark'=> $album->remark,
+                'isofficial'=> $album->isofficial,
+                'isenable'=> $album->isenable,
+                'creator' => $creator,
+                'createtime' => $album->createtime,
+                'modifytime' => $album->modifytime,
+                'clickNum' => $clickNum,
+                'likeNum' => $likeNum,
+                'collectNum' => $collectNum,
+                'commentNum' => $commentNum,
+            ]
+        ]);
+    }
     public function albums(Request $request)
     {
         $albums = Category::with(['creator'])
@@ -44,6 +86,100 @@ class CategoryController extends Controller
             'data' => $albums,
         ]);
     }
+
+    public function albumPreview(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbums_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumid = $request->albumid;
+        $album = Category::find($albumid);
+        $creator = User::whereUuid($album->creatoruuid)->first()['realname'];
+        // 获取点击数
+        $clickNum = $album->click->count();
+        // 获取点赞数
+        $likeNum = $album->like->count();
+        // 获取引用数
+        $collectNum = $album->collector->count();
+        // 获取评论数
+        $commentNum = $album->comment->count();
+        // 获取文章
+        $articleids = $album->article()->withPivot('rank')->orderBy('rank')->pluck('articleid');
+        $articles = [];
+        foreach($articleids as $articleid){
+            $article = Article::find($articleid);
+            $author = User::whereUuid($article->creatoruuid)->first()['realname'];
+            $title = $article->title;
+            $contentOrigin = $article->content;
+            $createtime = $article->createtime;
+            $modifytime = $article->modifytime;
+            // 获取类别 todo: 多类别
+            if($article->category->where("type", "category")->count()==0){
+                $category = null;
+            }else{
+                $category = $article->category->where("type", "category")->first()['name'];
+            }
+            // 获取点击数
+            $clickNum = $article->click->count();
+            // 获取点赞数
+            $likeNum = $article->like->count();
+            // 获取引用数
+            $citeNum = $article->category->where("type", "album")->count();
+            // 获取评论数
+            $commentNum = $article->comment->count();
+            // 获取图片路径
+            $time = $article->createtime;
+            $time_list = explode("-",$time);
+            $year = $time_list[0];
+            $month = $time_list[1];
+            $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid).DIRECTORY_SEPARATOR;
+            $media_path = str_replace('\\', '/', $media_path);
+            $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
+            $content = str_replace('\\', '\\\\', $content);
+            array_push($articles, [
+                'id' => $articleid,
+                'title' => $title,
+                'author' => $author,
+                "media_path" => $media_path,
+                'contentOrigin' => $contentOrigin,
+                'content' => $content,
+                'category' => $category,
+                'createtime' => $createtime,
+                'modifytime' => $modifytime,
+                'clickNum' => $clickNum,
+                'likeNum' => $likeNum,
+                'citeNum' => $citeNum,
+                'commentNum' => $commentNum,
+            ]);
+        }
+        $success = true;
+        return response([
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文集数据成功！',
+            'errs' => [],
+            'data' => [
+                'id' => $albumid,
+                'name'=> $album->name,
+                'remark'=> $album->remark,
+                'isofficial'=> $album->isofficial,
+                'isenable'=> $album->isenable,
+                'creator' => $creator,
+                'createtime' => $album->createtime,
+                'modifytime' => $album->modifytime,
+                'clickNum' => $clickNum,
+                'likeNum' => $likeNum,
+                'collectNum' => $collectNum,
+                'commentNum' => $commentNum,
+                'articles' => $articles,
+            ]
+        ]);
+    }
+
     public function othersAlbums(Request $request)
     {
         $collectedids = Auth::user()->favoriteAlbum()->pluck('categoryid');
@@ -250,27 +386,17 @@ class CategoryController extends Controller
         // 101.
         $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('users as u', 'u.uuid', '=', 'cat.creatoruuid')
-            ->where('type', 'album')
-            ->whereIn('u.uuid', $uids)
-            ->whereNotNull('cat.name');
-        $records = $records
-            ->select([
-                'cat.id as id',
-                'u.realname as creator',
-                'cat.name as albumname',
-                'cat.createtime as createtime',
-                'cat.modifytime as modifytime',
-                'cat.remark as remark',
-            ])
-            ->orderBy('cat.createtime','desc')
-            ->get();
+        $albums = Category::with('creator')
+        ->where('creatoruuid', Auth::user()->uuid)
+        ->where('type', 'album')
+        ->orderByDesc('createtime')
+        ->get();
+        $success = true;
         return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            'msg' => $records->count() == 0 ? '获取文集失败！' : '获取文集成功',
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文集数据成功！',
             'errs' => [],
-            'data' => $records,
+            'data' => $albums,
         ]);
     }
     /**
@@ -337,7 +463,7 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function datagridMyalbumcatalog(Request $request)
+    public function datagridAlbumcatalog(Request $request)
     {
         // 先不验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
@@ -378,7 +504,7 @@ class CategoryController extends Controller
     /**
      * 验证器
      */
-    public function datagridMyalbumcatalog_validate(Request $request)
+    public function datagridAlbumcatalog_validate(Request $request)
     {
         $rules = [
             'orgid' => [
@@ -472,8 +598,34 @@ class CategoryController extends Controller
         $albumid = $request->albumid;
         try {
             $album = Category::find($albumid);
-            $album->article()->detach();
-            $album->delete();
+            if($album->creatoruuid == Auth::user()->uuid){
+                $album->article()->detach();
+                $album->delete();
+            }
+            $issuccess = true;
+        } catch (Exception $e) {
+            $issuccess = false;
+        }
+        return response([
+            'msgid' => $issuccess ? 200 : 201,
+            'msg' => $issuccess ? '文集已成功！' : '删除文集失败！',
+            'errs' => [],
+            'data' => [],
+        ]);
+    }
+    public function myalbumDiscard(Request $request)
+    {
+        // 先不验证
+        // $res = $this->datagridMyalbumcatalog_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albumid = $request->albumid;
+        try {
+            Auth::user()->favoriteAlbum()->detach($albumid);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -561,7 +713,7 @@ class CategoryController extends Controller
         $success = true;
         return response([
             'msgid' => $success ? 201 : 200,
-            'msg' => $success == 0 ? '没有匹配记录！' : '获取文章数据成功！',
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文集数据成功！',
             'errs' => [],
             'data' => $albums,
         ]);
@@ -571,94 +723,6 @@ class CategoryController extends Controller
      * 验证器 参考
      */
     public function datagridCollectalbums_validate(Request $request)
-    {
-        $rules = [
-            'orgid' => [
-                'required', // 1.必须传入参数
-                'integer', // 2. 整数
-                function ($attribute, $orgid, $fail) {
-                    // 3. 类别存在
-                    $org = Category::find($orgid);
-                    if (!$org->exists()) {
-                        $fail('类别不存在！');
-                        return;
-                    }
-                    // 4.“我”是管理员
-                    if (!Auth::user()
-                        ->users()
-                        ->pluck('id')
-                        ->contains($org->adminuid)) {
-                        $fail('无权管理他人的类别！');
-                        return;
-                    }
-                    // 5. 类别启用
-                    if ($org->isenable != 'y') {
-                        $fail('类别被禁用，无权查看！');
-                        return;
-                    }
-                }
-            ],
-        ];
-        $messages = [
-            'orgid.required' => '未传入参数（:attribute）！',
-            'orgid.integer' => '类别编号必须是整数！',
-        ];
-        $attributes = [
-            'orgid' => '类别编号',
-        ];
-        $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-        return $validator->fails() ? response([
-            'msgid' => 100,
-            'msg' => '验证器验证失败！',
-            'errs' => $validator->errors(),
-            'data' => [],
-        ]) : false;
-    }
-
-
-    public function datagridCollectalbumcatalog(Request $request)
-    {
-        // 先不验证
-        // $res = $this->datagridMyalbumcatalog_validate($request);
-        // if ($res) {
-        //     return $res;
-        // }
-        // 101.
-        // $uids = Auth::user()->users()->pluck('uuid');
-        // >=200
-        // $albumid = $request->albumid;
-        $albumid = $request->albumid;
-        $records = DB::table('categories', 'cat')
-            ->leftJoin('catarticles as ca', 'ca.categoryid', '=', 'cat.id')
-            ->leftJoin('articles as art', 'art.id', '=', 'ca.articleid')
-            ->rightJoin('users as u', 'u.uuid', '=', 'art.creatoruuid')
-            ->where('ca.categoryid', $albumid)
-            ->whereNotNull('art.title');
-        $records = $records
-            ->select([
-                'art.id as id',
-                'u.realname as creator',
-                'art.title',
-                'cat.name as category',
-                'art.filesize',
-                'art.modifytime',
-            ])
-            ->orderBy('ca.rank','asc')
-            ->distinct()
-            ->get();
-        
-        return response([
-            'msgid' => $records->count() == 0 ? 201 : 200,
-            // 'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
-            'msg' => $records->count(),
-            'errs' => [],
-            'data' => $records,
-        ]);
-    }
-    /**
-     * 验证器
-     */
-    public function datagridCollectalbumcatalog_validate(Request $request)
     {
         $rules = [
             'orgid' => [
@@ -715,9 +779,7 @@ class CategoryController extends Controller
         // >=200
         try {
             $albumids = $request->albumids;
-            Debugbar::info($albumids);
             $user = Auth::user();
-            Debugbar::info($user);
             $user->favoriteAlbum()->detach($albumids);
             $issuccess = true;
         } catch (Exception $e) {

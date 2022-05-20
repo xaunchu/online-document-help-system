@@ -1,43 +1,28 @@
-/* 查看 */
+/* 我的 */
 import 'default-passive-events';
 import { Layout as LayoutDHX } from "dhx-suite-package";
 import { Sidebar as SidebarDHX } from "dhx-suite-package";
-import { LayoutMinepersonal } from './layoutMinepersonal';
-import { LayoutMinearticles } from './layoutMinearticles';
-import { LayoutMinemyalbums } from './layoutMinemyalbums';
-import { LayoutMinecollectalbums } from './layoutMinecollectalbums';
-import { LayoutMinetrees } from './layoutMinetrees';
-import { LayoutMinesubmit } from './layoutMinesubmit';
+import { layoutMinePersonal } from './layoutMinePersonal';
+import { layoutMineArticles } from './layoutMineArticles';
+import { layoutMineAlbums } from './layoutMineAlbums';
+import { layoutMineTrees } from './layoutMineTrees';
+import { layoutMineSubmit } from './layoutMineSubmit';
 
-var LayoutMine = ({
-    layoutMine: null,
+var LayoutMineManager = ({
+    // 0
+    layoutMineManager: null,
+    // 1
     sidebarTopics: null,
-    layoutMinepersonal: null,
-    layoutMinearticles: null,
-    layoutMinemyalbums: null,
-    layoutMinecollectalbums: null,
-    layoutMinetrees: null,
-    layoutMinesubmit: null,
     init(){
-        // layout
-        this.layoutMine = this.layoutMine_create()
-        // child layout
-        this.layoutMinepersonal = LayoutMinepersonal.init()
-        this.layoutMinearticles = LayoutMinearticles.init()
-        this.layoutMinemyalbums = LayoutMinemyalbums.init()
-        this.layoutMinecollectalbums = LayoutMinecollectalbums.init()
-        this.layoutMinetrees  = LayoutMinetrees.init()
-        this.layoutMinesubmit = LayoutMinesubmit.init()
-        // sidebarTopics
-        this.sidebarTopics = this.sidebarTopics_create()
-        this.sidebarTopics_event()
-        this.layoutMine.getCell("sidebarMine").attach(this.sidebarTopics)
-        return this.layoutMine;
+        this.layoutMineManager = this.layoutMineManager_create()
+        this.layoutMineManager_event()
+        this.layoutMineManager_reload()
+        return this.layoutMineManager;
     },
     reload(){
-
+        layoutMinePersonal.reload()
     },
-    layoutMine_create() {
+    layoutMineManager_create() {
         var mylayout = new LayoutDHX(null, {
             type: "none",
             rows:[
@@ -57,6 +42,16 @@ var LayoutMine = ({
         });
         return mylayout;
     },
+    layoutMineManager_event() {
+
+    },
+    layoutMineManager_reload() {
+        // sidebarTopics
+        this.sidebarTopics = this.sidebarTopics_create()
+        this.sidebarTopics_event()
+        this.sidebarTopics_reload()
+        this.layoutMineManager.getCell("sidebarMine").attach(this.sidebarTopics)
+    },
     sidebarTopics_create(){
         var mysidebar = new SidebarDHX(null, {
             css: "dhx_widget--border_right",
@@ -74,25 +69,19 @@ var LayoutMine = ({
                     icon: "iconfont icon-geren"
                 },
                 {
-                    id: "myarticles",
-                    value: "我的文章",
+                    id: "articles",
+                    value: "文章",
                     icon: "iconfont icon-wenzhang2",
                 },
                 {
-                    id: "myalbums",
-                    value: "我的文集",
+                    id: "albums",
+                    value: "文集",
                     icon: "iconfont icon-jihe",
-                },
-                {
-                    id: "collectalbums",
-                    value: "收藏文集",
-                    icon: "iconfont icon-jihe1",
                 },
                 {
                     id: "mytrees",
                     value: "类别树",
                     icon: "iconfont icon-tree",
-                    // disabled: true
                 },
                 {
                     id: "submit",
@@ -113,7 +102,7 @@ var LayoutMine = ({
         var that = this;
         var myevents = this.sidebarTopics.events;
         that.sidebarTopics.select("personalhomepage");
-        that.layoutMine.getCell("layoutMineright").attach(this.layoutMinepersonal);
+        that.layoutMineManager.getCell("layoutMineright").attach(layoutMinePersonal);
         myevents.on("click", function (id) {
             if(id!="toggle"){
                 that.sidebarTopics.select(id)
@@ -127,41 +116,37 @@ var LayoutMine = ({
                         : "dxi dxi-chevron-double-left";
                     break;
                 case "personalhomepage":
-                    LayoutMinepersonal.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinepersonal);
+                    // LayoutMinePersonal.reload() // 以前的代码import整个类，这是调用刷新的接口
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMinePersonal);
                     break;
-                case "myarticles":
-                    LayoutMinearticles.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinearticles);
+                case "articles":
+                    // LayoutMineArticles.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineArticles);
                     break;
-                case "myalbums":
-                    LayoutMinemyalbums.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinemyalbums);
-                    break;
-                case "collectalbums":
-                    LayoutMinecollectalbums.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinecollectalbums);
+                case "albums":
+                    // LayoutMineAlbums.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineAlbums);
                     break;
                 case "mytrees":
-                    LayoutMinetrees.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinetrees);
+                    // LayoutMinetrees.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineTrees);
                     break;
                 case "submit":
-                    LayoutMinesubmit.reload()
-                    that.layoutMine.getCell("layoutMineright").attach(that.layoutMinesubmit);
+                    // LayoutMinesubmit.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineSubmit);
                     break;
                 default:
                     that.select(id);
             }
         });
-        
-        myevents.on("Load", function (id){
-            that.layoutMine.getCell("layoutMineright").attach(layoutMinepersonal);
-        })
+    },
+    sidebarTopics_reload(){
+
     },
 })
 
+var layoutMineManager = LayoutMineManager.init()
 
 export{
-    LayoutMine,
+    layoutMineManager,
 }
