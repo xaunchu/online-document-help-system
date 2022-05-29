@@ -20,7 +20,7 @@ class MemoController extends Controller
 {
     public function memoSave(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -30,10 +30,9 @@ class MemoController extends Controller
         // >=200
         $memo = new Memo();
         $content = $request->content;
-        
-        $lines = explode("\n", $content);
-        if(strlen($lines[0])<60){
 
+        $lines = explode("\n", $content);
+        if(strlen($lines[0])<80){
             $memo->name = $lines[0];
             $content = substr($content, strlen($lines[0]) + 1);
         }
@@ -44,7 +43,7 @@ class MemoController extends Controller
         $memo->modifytime = time();
         $success = $memo->save();
 
-        
+
         return response([
             'msgid' => $success == 0 ? 201 : 200,
             'msg' => $success ? '便签已保存！' : '便签保存失败！',
@@ -72,7 +71,7 @@ class MemoController extends Controller
 
     public function memoEdit(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -83,7 +82,7 @@ class MemoController extends Controller
         $memo = Memo::find($request->id);
         $memo->name = $request->name;
         $success = $memo->save();
-        
+
         return response([
             'msgid' => $success == 0 ? 201 : 200,
             'msg' => $success ? '便签已更新！' : '便签更新失败！',
@@ -103,7 +102,7 @@ class MemoController extends Controller
     }
     public function memoSettop(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -116,7 +115,7 @@ class MemoController extends Controller
         $memo->istop = $request->settop? 'y' : 'n';
         Debugbar::info($memo->istop);
         $success = $memo->save();
-        
+
         return response([
             'msgid' => $success == 0 ? 201 : 200,
             'msg' => $success ? '便签已更新！' : '便签更新失败！',
@@ -137,7 +136,7 @@ class MemoController extends Controller
 
     public function dataDataviewMymemos(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -159,7 +158,7 @@ class MemoController extends Controller
     }
     public function memoDelete(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -183,9 +182,18 @@ class MemoController extends Controller
         ]);
     }
 
-    
+
     public function test(Request $request){
-        // return $collectedids = Auth::user()->favoriteAlbum->pluck('id');
-        return $collectedids = Auth::user()->category->pluck('id');
+        $article = Article::find($request->articleid);
+        if($article->creatoruuid == Auth::user()->uuid){
+            return response([
+                'msgid' => 101,
+                'msg' => '不能收藏自己的文章',
+                'errs' => [],
+                'data' => 0
+            ]);
+        }else{
+            return 0;
+        }
     }
 }

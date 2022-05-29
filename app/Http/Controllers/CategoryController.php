@@ -17,7 +17,7 @@ class CategoryController extends Controller
 {
     public function album(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -63,7 +63,7 @@ class CategoryController extends Controller
         ->where('isenable', 'y')
         ->where('type', 'album')
         ->orderByDesc('id')->get();
-        
+
         return response([
             'msgid' => $albums->count() == 0 ? 201 : 200,
             'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
@@ -78,7 +78,7 @@ class CategoryController extends Controller
         ->where('type', 'album')
         ->where('creatoruuid', '=', Auth::user()->uuid)
         ->orderByDesc('id')->get();
-        
+
         return response([
             'msgid' => $albums->count() == 0 ? 201 : 200,
             'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
@@ -89,7 +89,7 @@ class CategoryController extends Controller
 
     public function albumPreview(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -128,6 +128,8 @@ class CategoryController extends Controller
             $clickNum = $article->click->count();
             // 获取点赞数
             $likeNum = $article->like->count();
+            // 获取收藏数
+            $favoriteNum = $article->collector()->count();
             // 获取引用数
             $citeNum = $article->category->where("type", "album")->count();
             // 获取评论数
@@ -153,6 +155,7 @@ class CategoryController extends Controller
                 'modifytime' => $modifytime,
                 'clickNum' => $clickNum,
                 'likeNum' => $likeNum,
+                'favoriteNum' => $favoriteNum,
                 'citeNum' => $citeNum,
                 'commentNum' => $commentNum,
             ]);
@@ -189,7 +192,7 @@ class CategoryController extends Controller
         ->where('creatoruuid', '!=', Auth::user()->uuid)
         ->whereNotIn('id', $collectedids)
         ->orderByDesc('id')->get();
-        
+
         return response([
             'msgid' => $albums->count() == 0 ? 201 : 200,
             'msg' => $albums->count() == 0 ? '没有匹配记录！' : '获取文章成功！',
@@ -209,7 +212,7 @@ class CategoryController extends Controller
      *  200. 获取类别树成功，且非空。
      *  201. 没有可管理的类别。
      */
-    
+
     public function datatreeFullcategories(Request $request)
     {
         // 我的所有身份
@@ -232,15 +235,15 @@ class CategoryController extends Controller
                 'data' => [],
             ]);
         }
-        
+
         // 200
-        // 
+        //
         $topcategories = Category::select('*')
             // ->whereIn('id', $ids)
             ->whereNull('fid')
             ->where('type', '=', 'category')
             ->get();
-        
+
         // 最顶层节点
         $nodes_topcategory = new Collection();
         $topcategories->each(function ($topcategory) use (&$nodes_topcategory) {
@@ -296,7 +299,7 @@ class CategoryController extends Controller
      */
     public function datagridSubcategories(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridSubcategories_validate($request);
         // if ($res) {
         //     return $res;
@@ -305,9 +308,9 @@ class CategoryController extends Controller
         $categoryid = $request->categoryid;
         // $keywords = strlen($request->keywords) > 32 ? substr($request->keywords, 0, 32) : $request->keywords;
         // $keywords = explode(" ", $keywords);
-        // $records = DB::table('categories', 'cat')
-        //     ->leftJoin('users as u', 'cat.adminuuid', '=', 'u.id')
-        //     ->where('cat.fid', $categoryid);
+        $categories = Category::all()
+        ->where('fid', $categoryid)
+        ->values()->all();
         // // 将空格分隔的关键字逐个以“与”的方式加入条件
         // foreach ($keywords as $keyword) {
         //     $keyword = trim($keyword);
@@ -320,65 +323,18 @@ class CategoryController extends Controller
         //         });
         //     }
         // }
-        $articles = Category::find($categoryid)->article;
+        $success = true;
         return response([
-            'msgid' => $articles->count() == 0 ? 201 : 200,
-            'msg' => $articles->count() == 0 ? '没有匹配记录！' : '获取子类别数据成功！',
+            'msgid' => $success == 0 ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取子类别数据成功',
             'errs' => [],
-            'data' => $articles,
+            'data' => $categories,
         ]);
     }
-    /**
-     * 验证器
-     */
-    // private function datagridSubcategories_validate(Request $request)
-    // {
-    //     $rules = [
-    //         'categoryid' => [
-    //             'required', // 1.必须传入参数
-    //             'integer', // 2. 整数
-    //             function ($attribute, $categoryid, $fail) {
-    //                 // 3. 类别存在
-    //                 $category = Category::find($categoryid);
-    //                 if (!$category->exists()) {
-    //                     $fail('类别不存在！');
-    //                     return;
-    //                 }
-    //                 // 4.“我”是管理员
-    //                 if (!Auth::user()
-    //                     ->users()
-    //                     ->pluck('id')
-    //                     ->contains($category->adminuid)) {
-    //                     $fail('无权管理他人的类别！');
-    //                     return;
-    //                 }
-    //                 // 5. 类别启用
-    //                 if ($category->isenable != 'y') {
-    //                     $fail('类别被禁用，无权查看！');
-    //                     return;
-    //                 }
-    //             }
-    //         ],
-    //     ];
-    //     $messages = [
-    //         'categoryid.required' => '未传入参数（:attribute）！',
-    //         'categoryid.integer' => '类别编号必须是整数！',
-    //     ];
-    //     $attributes = [
-    //         'categoryid' => '类别编号',
-    //     ];
-    //     $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-    //     return $validator->fails() ? response([
-    //         'msgid' => 100,
-    //         'msg' => '验证器验证失败！',
-    //         'errs' => $validator->errors(),
-    //         'data' => [],
-    //     ]) : false;
-    // }
 
     public function datagridMyalbums(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -465,7 +421,7 @@ class CategoryController extends Controller
 
     public function datagridAlbumcatalog(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -493,7 +449,7 @@ class CategoryController extends Controller
             ->orderBy('ca.rank','asc')
             ->distinct()
             ->get();
-        
+
         return response([
             'msgid' => $records->count() == 0 ? 201 : 200,
             'msg' => $records->count() == 0 ? '没有匹配记录！' : '获取文章数据成功！',
@@ -501,57 +457,10 @@ class CategoryController extends Controller
             'data' => $records,
         ]);
     }
-    /**
-     * 验证器
-     */
-    public function datagridAlbumcatalog_validate(Request $request)
-    {
-        $rules = [
-            'orgid' => [
-                'required', // 1.必须传入参数
-                'integer', // 2. 整数
-                function ($attribute, $orgid, $fail) {
-                    // 3. 类别存在
-                    $org = Category::find($orgid);
-                    if (!$org->exists()) {
-                        $fail('类别不存在！');
-                        return;
-                    }
-                    // 4.“我”是管理员
-                    if (!Auth::user()
-                        ->users()
-                        ->pluck('id')
-                        ->contains($org->adminuid)) {
-                        $fail('无权管理他人的类别！');
-                        return;
-                    }
-                    // 5. 类别启用
-                    if ($org->isenable != 'y') {
-                        $fail('类别被禁用，无权查看！');
-                        return;
-                    }
-                }
-            ],
-        ];
-        $messages = [
-            'orgid.required' => '未传入参数（:attribute）！',
-            'orgid.integer' => '类别编号必须是整数！',
-        ];
-        $attributes = [
-            'orgid' => '类别编号',
-        ];
-        $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-        return $validator->fails() ? response([
-            'msgid' => 100,
-            'msg' => '验证器验证失败！',
-            'errs' => $validator->errors(),
-            'data' => [],
-        ]) : false;
-    }
 
     public function myalbumNew(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -564,9 +473,9 @@ class CategoryController extends Controller
         $remark = $request->remark;
         $isenable = $isprivate ? 'n' : 'y';
         try {
-            $album = Category::create(array('name' => $albumname, 
-            'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n', 
-            'type' => 'album', 'rank' => 0, 'isenable' => $isenable, 
+            $album = Category::create(array('name' => $albumname,
+            'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n',
+            'type' => 'album', 'rank' => 0, 'isenable' => $isenable,
             'remark' => $remark,
             'creatoruuid' => Auth::user()->uuid,
             'modifieruuid' => Auth::user()->uuid,
@@ -579,7 +488,7 @@ class CategoryController extends Controller
         }
         return response([
             'msgid' => $issuccess ? 200 : 201,
-            'msg' => $issuccess ? '新建文集成功' : '新建文集失败！',
+            'msg' => $issuccess ? '文集新建成功' : '文集新建失败！',
             'errs' => [],
             'data' => [],
         ]);
@@ -587,7 +496,7 @@ class CategoryController extends Controller
 
     public function myalbumDelete(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -608,14 +517,14 @@ class CategoryController extends Controller
         }
         return response([
             'msgid' => $issuccess ? 200 : 201,
-            'msg' => $issuccess ? '文集已成功！' : '删除文集失败！',
+            'msg' => $issuccess ? '文集删除成功！' : '文集删除失败！',
             'errs' => [],
             'data' => [],
         ]);
     }
     public function myalbumDiscard(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -640,7 +549,7 @@ class CategoryController extends Controller
 
     public function myalbumAdd(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -667,7 +576,7 @@ class CategoryController extends Controller
 
     public function myalbumcatalogDelete(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;
@@ -695,7 +604,7 @@ class CategoryController extends Controller
 
     public function datagridCollectalbums(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridCollectalbums_validate($request);
         // if ($res) {
         //     return $res;
@@ -719,57 +628,51 @@ class CategoryController extends Controller
         ]);
     }
 
-    /**
-     * 验证器 参考
-     */
-    public function datagridCollectalbums_validate(Request $request)
+    public function datagridAlbums(Request $request)
     {
-        $rules = [
-            'orgid' => [
-                'required', // 1.必须传入参数
-                'integer', // 2. 整数
-                function ($attribute, $orgid, $fail) {
-                    // 3. 类别存在
-                    $org = Category::find($orgid);
-                    if (!$org->exists()) {
-                        $fail('类别不存在！');
-                        return;
-                    }
-                    // 4.“我”是管理员
-                    if (!Auth::user()
-                        ->users()
-                        ->pluck('id')
-                        ->contains($org->adminuid)) {
-                        $fail('无权管理他人的类别！');
-                        return;
-                    }
-                    // 5. 类别启用
-                    if ($org->isenable != 'y') {
-                        $fail('类别被禁用，无权查看！');
-                        return;
-                    }
-                }
-            ],
-        ];
-        $messages = [
-            'orgid.required' => '未传入参数（:attribute）！',
-            'orgid.integer' => '类别编号必须是整数！',
-        ];
-        $attributes = [
-            'orgid' => '类别编号',
-        ];
-        $validator = Validator::make($request->all(), $rules, $messages, $attributes);
-        return $validator->fails() ? response([
-            'msgid' => 100,
-            'msg' => '验证器验证失败！',
-            'errs' => $validator->errors(),
-            'data' => [],
-        ]) : false;
-    }
+        // 验证
+        // $res = $this->datagridMyalbums_validate($request);
+        // if ($res) {
+        //     return $res;
+        // }
+        // 101.
+        // $uids = Auth::user()->users()->pluck('uuid');
+        // >=200
+        $albums = Category::with('creator')
+        ->where('creatoruuid', Auth::user()->uuid)
+        ->where('type', 'album')
+        ->orderByDesc('createtime')
+        ->get();
 
+        $albums->each(function ($item, $key) {
+            $item['isMine'] = true;
+            return $item;
+        });
+        $collectAlbums = Category::with('creator')
+        ->whereHas('collector', function ($query) {
+            $query->where('creatoruuid', Auth::user()->uuid);
+        })
+        ->where('type', 'album')
+        ->orderByDesc('createtime')
+        ->get();
+        $collectAlbums->each(function ($item, $key) {
+            $item['isMine'] = false;
+            return $item;
+        });
+        // 连接
+        $albums = $albums->push($collectAlbums)->flatten();
+        $success = true;
+
+        return response([
+            'msgid' => $success ? 201 : 200,
+            'msg' => $success == 0 ? '没有匹配记录！' : '获取文集数据成功！',
+            'errs' => [],
+            'data' => $albums,
+        ]);
+    }
     public function collectalbumDelete(Request $request)
     {
-        // 先不验证
+        // 验证
         // $res = $this->datagridMyalbumcatalog_validate($request);
         // if ($res) {
         //     return $res;

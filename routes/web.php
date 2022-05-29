@@ -22,12 +22,12 @@ use Illuminate\Support\Facades\View;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('app');
 })->middleware('logincheck');
 
-// 查看文章、公开文集
-Route::get('/view', function () {
-    return view('welcome');
+// 公开查看文章
+Route::get('/view/{id}', function ($id) {
+    return view('article', ['id' => $id]);
 });
 Route::get('/article', [ArticleController::class, 'article'])->middleware('logincheck');
 Route::get('/articles', [ArticleController::class, 'articles'])->middleware('logincheck');
@@ -44,30 +44,33 @@ Route::middleware('logincheck')->prefix('rank')->group((function(){
 Route::get('/articleProperties',[ArticleController::class,'articleProperties'])->middleware('logincheck');
 Route::post('/articleClick',[ArticleController::class,'articleClick'])->middleware('logincheck');
 Route::post('/articleLike',[ArticleController::class,'articleLike'])->middleware('logincheck');
-Route::post('/articleCite',[ArticleController::class,'articleCite'])->middleware('logincheck');
+Route::post('/articleFavorite',[ArticleController::class,'articleFavorite'])->middleware('logincheck');
 Route::post('/articleComment',[ArticleController::class,'articleComment'])->middleware('logincheck');
 
 // “类别”功能标签下的页面
 Route::middleware('logincheck')->prefix('categories')->group((function(){
     Route::get('/datatreeFullcategories',[CategoryController::class,'datatreeFullcategories']);
     Route::get('/datagridSubcategories',[CategoryController::class,'datagridSubcategories']);
-    Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
+    Route::get('/datagridArticlesOfCategory',[ArticleController::class,'datagridArticlesOfCategory']);
 }));
 
 // “我的”功能标签下的页面
 Route::middleware('logincheck')->prefix('mine')->group((function(){
-    // personal
+    // Personal
     Route::post('/memoSave',[MemoController::class,'memoSave']);
     Route::post('/memoEdit',[MemoController::class,'memoEdit']);
     Route::post('/memoSettop',[MemoController::class,'memoSettop']);
     Route::get('/dataDataviewMymemos',[MemoController::class,'dataDataviewMymemos']);
     Route::delete('/memoDelete',[MemoController::class,'memoDelete']);
-    // myarticle
+    // Article
     Route::get('/datagridMyarticles',[ArticleController::class,'datagridMyarticles']);
     Route::get('/datagridCollectarticles',[ArticleController::class,'datagridCollectarticles']);
+    Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
     Route::delete('/articlesDelete',[ArticleController::class,'articlesDelete']);
-    // myalbums
+    // Albums
     Route::get('/myAlbums',[CategoryController::class,'myAlbums']);
+    Route::get('/datagridAlbums',[CategoryController::class,'datagridAlbums']);
+    Route::get('/datagridArticlesNotInclude',[ArticleController::class,'datagridArticlesNotInclude']);
     Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
     Route::get('/datagridAlbumcatalog',[CategoryController::class,'datagridAlbumcatalog']);
     Route::get('/albumPreview', [CategoryController::class, 'albumPreview'])->middleware('logincheck');
@@ -83,7 +86,7 @@ Route::middleware('logincheck')->prefix('mine')->group((function(){
     Route::post('/collectAlbumNewCollect',[CategoryController::class,'collectAlbumNewCollect']);
     Route::post('/collectArticleAddTo',[CategoryController::class,'myalbumAdd']);
     // categorytree
-    Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
+    Route::get('/datagridArticlesTree',[ArticleController::class,'datagridArticlesTree']);
     // submit
     Route::post('/articleSubmit',[ArticleController::class,'articleSubmit']);
 }));
@@ -110,10 +113,11 @@ Route::get('/users/getinfo', function () {
         [
             'msgid' => Auth::check() ? 200 : 201, 'msg' => Auth::check() ? '获取用户信息成功！' : '获取用户信息失败！',
             'errs' => [],
-            'data' => [ 'realname' => Auth::check() ? Auth::user()->realname : '未登录',
-            'name' => Auth::check() ? Auth::user()->name : '',
-            'tagzhname' => Auth::check() ? Auth::user()->tagzhname : '',
-            'url' => ('APP_DEBUG') ? '' : env('MIX_SERVER_URL'),
+            'data' => [
+                'realname' => Auth::check() ? Auth::user()->realname : '未登录',
+                'name' => Auth::check() ? Auth::user()->name : '',
+                'tagzhname' => Auth::check() ? Auth::user()->tagzhname : '',
+                'url' => ('APP_DEBUG') ? '' : env('MIX_SERVER_URL'),
         ],
     ]);
 });

@@ -16,3 +16,9 @@ mix.js('resources/js/app.js', 'public/js')
         //
     ])
     .vue();
+
+mix.js('resources/js/article.js', 'public/js')
+    .postCss('resources/css/article.css', 'public/css', [
+        //
+    ])
+    .vue();

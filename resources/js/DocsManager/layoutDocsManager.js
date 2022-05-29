@@ -1,6 +1,7 @@
 /* 查看 */
 import {
     Layout as LayoutDHX,
+    Tabbar as TabbarDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
 
@@ -8,12 +9,15 @@ import { marked } from 'marked';
 
 var LayoutDocsManager = ({
     layoutDocsManager: null,
+    tabbarPart: null,
+    layoutDocsOverview: null,
+    layoutDocsSubmit: null,
     init(){
         // layoutDocs
         this.layoutDocsManager = this.layoutDocsManager_create();
         this.layoutDocsManager_event();
         this.layoutDocsManager_reload();
-        return this.layoutDiscoveryManager;
+        return this.layoutDocsManager;
     },
     reload(){
 
@@ -21,15 +25,9 @@ var LayoutDocsManager = ({
     layoutDocsManager_create(){
         var mylayout = new LayoutDHX(null, {
             type: "line",
-            rows:[
+            cols:[
                 {
-                    id: "htmlTheArticle",
-                    header: "提交引导",
-                    width: "100%",
-                    height: "100%",
-                    resizable: true,
-                    collapsable: true,
-                    html: "sdasdadsd"
+                    id: "tabbarPart",
                 },
             ]
         });
@@ -39,19 +37,83 @@ var LayoutDocsManager = ({
 
     },
     layoutDocsManager_reload(){
-        // var that = this;
-        // AjaxDHX.get("/article", {articleid: 14})
-        // .then(function (res) {
-        //     var title = res.data["title"]
-        //     var content = res.data["content"]
-        //     var fullHtml =  "<div class='title'>" + marked.parse(title) + "</div>" +
-        //     "<div class='lookup'>" + marked.parse(content) + "</div>"
-        //     that.layoutDocsManager.getCell("htmlTheArticle").attachHTML(fullHtml)
-        // })
-        // .catch(function (err) {
-        //     console.log(err);
-        // });
+        this.tabbarPart = this.tabbarPart_create()
+        this.tabbarPart_event()
+        this.tabbarPart_reload()
+        this.layoutDocsManager.getCell("tabbarPart").attach(this.tabbarPart)
     },
+    tabbarPart_create(){
+        var mytabbar = new TabbarDHX(null, {
+            mode: "left",
+            activeTab: "layoutDocsOverview",
+            views: [
+                {   id:"layoutDocsOverview", tab: "概览" },
+                {   id:"layoutDocsSubmit", tab: "上传文件" },
+            ]
+        });
+        return mytabbar;
+    },
+    tabbarPart_event(){
+
+    },
+    tabbarPart_reload(){
+        this.layoutDocsOverview = this.layoutDocsOverview_create()
+        this.layoutDocsOverview_event()
+        this.layoutDocsOverview_reload()
+        this.tabbarPart.getCell("layoutDocsOverview").attach(this.layoutDocsOverview);
+        this.layoutDocsSubmit = this.layoutDocsSubmit_create()
+        this.layoutDocsSubmit_event()
+        this.layoutDocsSubmit_reload()
+        this.tabbarPart.getCell("layoutDocsSubmit").attach(this.layoutDocsSubmit);
+    },
+    layoutDocsOverview_create(){
+        var mylayout = new LayoutDHX(null, {
+            cols: [{
+                id: "htmlTheDocs",
+                resizable: true,
+                padding: 20,
+            }]
+        })
+        return mylayout;
+    },
+    layoutDocsOverview_event(){
+
+    },
+    layoutDocsOverview_reload(){
+        var that = this;
+        var title = "<p>认识在线文档帮助系统</p>"
+        var content = "<div> 在线文档帮助系统是一个无门槛的，人人都能上传文档的系统，你可以上传自己的文章用以供自己或他人查看，别人或许可从中得到帮助。"
+        var fullHtml =  "<div class='title'>" + marked.parse(title) + "</div>" +
+        "<div class='lookup'>" + marked.parse(content) + "</div>"
+        that.layoutDocsOverview.getCell("htmlTheDocs").attachHTML(fullHtml)
+    },
+    layoutDocsSubmit_create(){
+        var mylayout = new LayoutDHX(null, {
+            cols: [{
+                id: "htmlTheDocs",
+                resizable: true,
+                padding: 20,
+            }]
+        })
+        return mylayout;
+    },
+    layoutDocsSubmit_event(){
+
+    },
+    layoutDocsSubmit_reload(){
+        var that = this;
+        AjaxDHX.get("/article", {articleid: 14})
+        .then(function (res) {
+            var title = res.data["title"]
+            var content = res.data["content"]
+            var fullHtml =  "<div class='title'>" + marked.parse(title) + "</div>" +
+            "<div class='lookup'>" + marked.parse(content) + "</div>"
+            that.layoutDocsSubmit.getCell("htmlTheDocs").attachHTML(fullHtml)
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    }
 })
 
 var layoutDocsManager = LayoutDocsManager.init();

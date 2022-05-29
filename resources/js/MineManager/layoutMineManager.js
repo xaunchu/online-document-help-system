@@ -5,7 +5,7 @@ import { Sidebar as SidebarDHX } from "dhx-suite-package";
 import { layoutMinePersonal } from './layoutMinePersonal';
 import { layoutMineArticles } from './layoutMineArticles';
 import { layoutMineAlbums } from './layoutMineAlbums';
-import { layoutMineTrees } from './layoutMineTrees';
+import { layoutMineCategories } from './layoutMineCategories';
 import { layoutMineSubmit } from './layoutMineSubmit';
 
 var LayoutMineManager = ({
@@ -64,7 +64,7 @@ var LayoutMineManager = ({
                     css: "dhx_widget--border_bottom"
                 },
                 {
-                    id: "personalhomepage",
+                    id: "personal",
                     value: "个人",
                     icon: "iconfont icon-geren"
                 },
@@ -79,7 +79,7 @@ var LayoutMineManager = ({
                     icon: "iconfont icon-jihe",
                 },
                 {
-                    id: "mytrees",
+                    id: "categories",
                     value: "类别树",
                     icon: "iconfont icon-tree",
                 },
@@ -101,7 +101,7 @@ var LayoutMineManager = ({
     sidebarTopics_event(){
         var that = this;
         var myevents = this.sidebarTopics.events;
-        that.sidebarTopics.select("personalhomepage");
+        that.sidebarTopics.select("personal");
         that.layoutMineManager.getCell("layoutMineright").attach(layoutMinePersonal);
         myevents.on("click", function (id) {
             if(id!="toggle"){
@@ -115,7 +115,7 @@ var LayoutMineManager = ({
                         ? "dxi dxi-chevron-double-right"
                         : "dxi dxi-chevron-double-left";
                     break;
-                case "personalhomepage":
+                case "personal":
                     // LayoutMinePersonal.reload() // 以前的代码import整个类，这是调用刷新的接口
                     that.layoutMineManager.getCell("layoutMineright").attach(layoutMinePersonal);
                     break;
@@ -127,9 +127,9 @@ var LayoutMineManager = ({
                     // LayoutMineAlbums.reload()
                     that.layoutMineManager.getCell("layoutMineright").attach(layoutMineAlbums);
                     break;
-                case "mytrees":
-                    // LayoutMinetrees.reload()
-                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineTrees);
+                case "categories":
+                    // LayoutMineCategories.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineCategories);
                     break;
                 case "submit":
                     // LayoutMinesubmit.reload()
