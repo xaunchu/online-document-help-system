@@ -170,7 +170,7 @@ var LayoutCategoriesManager = ({
         var that = this;
         var mytree = this.treeFullcategories;
         var data = mytree.data;
-        AjaxDHX.get("/categories/datatreeFullcategories")
+        AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
         .then(function (res) {
             switch (res.msgid) {
                 case 200: // 正常获取数据
@@ -276,7 +276,7 @@ var LayoutCategoriesManager = ({
         // } else {
         //     keywords = "";
         // }
-        AjaxDHX.get("/categories/datagridArticlesOfCategory", {
+        AjaxDHX.get("/CategoriesManager/datagridArticles", {
             categoryid: categoryid,
             keywords: "",
         })
@@ -379,9 +379,8 @@ var LayoutCategoriesManager = ({
         // } else {
         //     keywords = "";
         // }
-        AjaxDHX.get("/categories/datagridSubcategories", {
+        AjaxDHX.get("/CategoriesManager/datagridSubcategories", {
             categoryid: categoryid,
-            // keywords: keywords,
             keywords: "",
         })
         .then(function (res) {

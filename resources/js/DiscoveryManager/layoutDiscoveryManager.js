@@ -62,7 +62,6 @@ var LayoutDiscoveryManager = ({
     // 2.2
     sidebarTheArticle: null,
     uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
-    uniqueSelection: null, // 暂存此时唯一选中的selection，计划用于切换tabbar切换时的自动选中（难以实现）
     init(){
         // layoutDiscoveryManager
         this.layoutDiscoveryManager = this.layoutDiscoveryManager_create();
@@ -237,7 +236,7 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLatest_reload(){
         var that = this;
-        AjaxDHX.get("/articles", {criteria: "latest", isRank: 1})
+        AjaxDHX.get("/articles", {criteria: "latest", isRank: 1, keywords:""})
         .then(function(res){
             that.gridArticlesLatest.data.parse(res.data)
         })
@@ -270,7 +269,7 @@ var LayoutDiscoveryManager = ({
         // gridArticlesResult
         this.gridArticlesResult = this.gridArticlesResult_create()
         this.gridArticlesResult_event()
-        this.gridArticlesResult_reload()
+        this.gridArticlesResult_reload('latest', '')
         this.layoutArticlesSearch.getCell("gridArticlesResult").attach(this.gridArticlesResult)
     },
     toolbarArticlesSearch_create() {
@@ -331,7 +330,6 @@ var LayoutDiscoveryManager = ({
             if( id=="latest"|| id=="like"|| id=="cite"|| id=="read"|| id=="comment"){
                 var criteria = id;
                 var keywords = document.querySelector("[data-dhx-id=search]").value;
-                // that.gridArticlesResult.data.removeAll()
                 that.gridArticlesResult_reload(criteria, keywords);
             }
         });
@@ -389,10 +387,10 @@ var LayoutDiscoveryManager = ({
             that.cancelOtherSelect(that.gridArticlesResult)
         });
     },
-    gridArticlesResult_reload(criteria="latest", keywords=""){
+    gridArticlesResult_reload(criteria, keywords){
         // 默认为加载最新的，无关键字
         var that = this;
-        AjaxDHX.get("/articles", {criteria: criteria, keywords: keywords})
+        AjaxDHX.get("/articles", {criteria: criteria, isRank: 0, keywords: keywords})
         .then(function(res){
             that.gridArticlesResult.data.parse(res.data)
         })
@@ -509,7 +507,7 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesRead_reload(){
         var that = this;
-        AjaxDHX.get("/articles", {criteria: "read", isRank: 1})
+        AjaxDHX.get("/articles", {criteria: "read", isRank: 1, keywords: ''})
         .then(function(res){
             that.gridArticlesRead.data.parse(res.data)
         })
@@ -587,7 +585,7 @@ var LayoutDiscoveryManager = ({
     gridArticlesLiked_reload(){
         var that = this;
 
-        AjaxDHX.get("/articles", {criteria: "like", isRank: 1})
+        AjaxDHX.get("/articles", {criteria: "like", isRank: 1, keywords: ''})
         .then(function(res){
             that.gridArticlesLiked.data.parse(res.data)
         })
@@ -663,7 +661,7 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesCited_reload(){
         var that = this;
-        AjaxDHX.get("/articles", {criteria: "cite", isRank: 1})
+        AjaxDHX.get("/articles", {criteria: "cite", isRank: 1, keywords: ''})
         .then(function(res){
             that.gridArticlesCited.data.parse(res.data)
         })
@@ -849,7 +847,6 @@ var LayoutDiscoveryManager = ({
                 }
             }
         });
-        this.uniqueSelection = object.selection;
     },
     getSelectedIds(object) {
         var ids = [];

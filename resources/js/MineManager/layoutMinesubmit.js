@@ -171,7 +171,7 @@ var LayoutMineSubmit = ({
                     css: "bg_white",
                     label: "上传文件帮助：",
                     helpMessage: "上传图片或视频，单击右侧列表以复制链接，把它粘贴在文本框需要的位置即可（目前还不支持在线预览）",
-                    target: "/uploadMedia"
+                    target: "/MineManager/uploadMedia"
                 },
             ],
         });
@@ -265,9 +265,9 @@ var LayoutMineSubmit = ({
                     buttons: ["关闭"],
                 });
             }
-            AjaxDHX.post("/mine/articleSubmit", {
+            AjaxDHX.post("/MineManager/articleSubmit", {
                 content: content,
-                title: title,
+                name: title,
                 articleid: articleid,
                 _token: that.getCSRF(),
             }).then(function(res){

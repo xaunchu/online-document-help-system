@@ -2,13 +2,38 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\MemoController;
-use App\Http\Controllers\MediaController;
+use Illuminate\Support\Facades\View;
+
+use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
+
+use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
+
+use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
+use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
+use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
+
+use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
+
+use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MGridArticlesController;
+use App\Http\Controllers\MineManager\MineArticles\ArticleDeleteController;
+
+use App\Http\Controllers\MineManager\MineAlbums\GridAlbumsController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumPreviewController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumCreateController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumDeleteController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumDiscardController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogAddController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogDeleteController;
+
+use App\Http\Controllers\MineManager\MineCategories\GridArticlesController as MCGridArticlesController;
+
+use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
+use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
+
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
-use Illuminate\Support\Facades\View;
+
+use App\Http\Controllers\TestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,70 +54,54 @@ Route::get('/', function () {
 Route::get('/view/{id}', function ($id) {
     return view('article', ['id' => $id]);
 });
-Route::get('/article', [ArticleController::class, 'article'])->middleware('logincheck');
-Route::get('/articles', [ArticleController::class, 'articles'])->middleware('logincheck');
-Route::get('/album', [CategoryController::class, 'album'])->middleware('logincheck');
-Route::get('/albums', [CategoryController::class, 'albums'])->middleware('logincheck');
-// 文章排行
-Route::middleware('logincheck')->prefix('rank')->group((function(){
-    Route::get('/articlesOrderByLike',[ArticleController::class,'articlesOrderByLike']);
-    Route::get('/articlesOrderByCite',[ArticleController::class,'articlesOrderByCite']);
-    Route::get('/articlesOrderByClick',[ArticleController::class,'articlesOrderByClick']);
-    Route::get('/articlesOrderByComment',[ArticleController::class,'articlesOrderByComment']);
-}));
+Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');
+Route::get('/article', [CArticleController::class, 'action'])->middleware('logincheck');
+
 // 文章操作
-Route::get('/articleProperties',[ArticleController::class,'articleProperties'])->middleware('logincheck');
-Route::post('/articleClick',[ArticleController::class,'articleClick'])->middleware('logincheck');
-Route::post('/articleLike',[ArticleController::class,'articleLike'])->middleware('logincheck');
-Route::post('/articleFavorite',[ArticleController::class,'articleFavorite'])->middleware('logincheck');
-Route::post('/articleComment',[ArticleController::class,'articleComment'])->middleware('logincheck');
+Route::get('/articleProperties',[CArticleController::class,'properties'])->middleware('logincheck');
+Route::post('/articleClick',[CArticleController::class,'click'])->middleware('logincheck');
+Route::post('/articleLike',[CArticleController::class,'like'])->middleware('logincheck');
+Route::post('/articleFavorite',[CArticleController::class,'favorite'])->middleware('logincheck');
+Route::post('/articleComment',[CArticleController::class,'comment'])->middleware('logincheck');
 
 // “类别”功能标签下的页面
-Route::middleware('logincheck')->prefix('categories')->group((function(){
-    Route::get('/datatreeFullcategories',[CategoryController::class,'datatreeFullcategories']);
-    Route::get('/datagridSubcategories',[CategoryController::class,'datagridSubcategories']);
-    Route::get('/datagridArticlesOfCategory',[ArticleController::class,'datagridArticlesOfCategory']);
+Route::middleware('logincheck')->prefix('CategoriesManager')->group((function(){
+    Route::get('/datatreeFullcategories',[TreeFullCategoriesController::class,'action']);
+    Route::get('/datagridArticles',[CGridArticlesController::class,'action']);
+    Route::get('/datagridSubcategories',[GridSubCategoriesController::class,'action']);
 }));
 
 // “我的”功能标签下的页面
-Route::middleware('logincheck')->prefix('mine')->group((function(){
+Route::middleware('logincheck')->prefix('MineManager')->group((function(){
     // Personal
-    Route::post('/memoSave',[MemoController::class,'memoSave']);
-    Route::post('/memoEdit',[MemoController::class,'memoEdit']);
-    Route::post('/memoSettop',[MemoController::class,'memoSettop']);
-    Route::get('/dataDataviewMymemos',[MemoController::class,'dataDataviewMymemos']);
-    Route::delete('/memoDelete',[MemoController::class,'memoDelete']);
-    // Article
-    Route::get('/datagridMyarticles',[ArticleController::class,'datagridMyarticles']);
-    Route::get('/datagridCollectarticles',[ArticleController::class,'datagridCollectarticles']);
-    Route::get('/datagridArticles',[ArticleController::class,'datagridArticles']);
-    Route::delete('/articlesDelete',[ArticleController::class,'articlesDelete']);
+    Route::get('/dataDataviewMymemos',[MMemoController::class,'action']);
+    Route::post('/memoSave',[MMemoController::class,'save']);
+    Route::post('/memoEdit',[MMemoController::class,'edit']);
+    Route::post('/memoSetTop',[MMemoController::class,'setTop']);
+    Route::delete('/memoDelete',[MMemoController::class,'delete']);
+    // Articles
+    Route::get('/datagridArticles',[MGridArticlesController::class,'action']);
+    Route::delete('/articlesDelete',[ArticleDeleteController::class,'action']);
     // Albums
-    Route::get('/myAlbums',[CategoryController::class,'myAlbums']);
-    Route::get('/datagridAlbums',[CategoryController::class,'datagridAlbums']);
-    Route::get('/datagridArticlesNotInclude',[ArticleController::class,'datagridArticlesNotInclude']);
-    Route::get('/datagridMyalbums',[CategoryController::class,'datagridMyalbums']);
-    Route::get('/datagridAlbumcatalog',[CategoryController::class,'datagridAlbumcatalog']);
-    Route::get('/albumPreview', [CategoryController::class, 'albumPreview'])->middleware('logincheck');
-    Route::post('/myalbumNew',[CategoryController::class,'myalbumNew']);
-    Route::post('/myalbumcatalogAdd',[CategoryController::class,'myalbumAdd']);
-    Route::delete('/myalbumDelete',[CategoryController::class,'myalbumDelete']);
-    Route::delete('/myalbumDiscard',[CategoryController::class,'myalbumDiscard']);
-    Route::delete('/myalbumcatalogDelete',[CategoryController::class,'myalbumcatalogDelete']);
-    // collectalbums
-    Route::get('/othersAlbums', [CategoryController::class, 'othersAlbums']);
-    Route::get('/datagridCollectalbums',[CategoryController::class,'datagridCollectalbums']);
-    Route::get('/datagridCollectalbumcatalog',[CategoryController::class,'datagridCollectalbumcatalog']);
-    Route::post('/collectAlbumNewCollect',[CategoryController::class,'collectAlbumNewCollect']);
-    Route::post('/collectArticleAddTo',[CategoryController::class,'myalbumAdd']);
+    // 左侧
+    Route::get('/datagridAlbums',[GridAlbumsController::class,'action']);
+    Route::post('/myalbumNew',[AlbumCreateController::class,'action']);
+    Route::delete('/myalbumDelete',[AlbumDeleteController::class,'action']);
+    Route::delete('/myalbumDiscard',[AlbumDiscardController::class,'action']);
+    // 右侧1
+    Route::get('/datagridAlbumcatalog',[GridAlbumCatalogController::class,'action']);
+    Route::get('/datagridArticlesNotInclude',[GridArticlesNotIncludeController::class,'action']);
+    Route::post('/myalbumcatalogAdd',[AlbumCatalogAddController::class,'action']);
+    Route::delete('/myalbumcatalogDelete',[AlbumCatalogDeleteController::class,'action']);
+    // 右侧2
+    Route::get('/albumPreview', [AlbumPreviewController::class, 'action']);
     // categorytree
-    Route::get('/datagridArticlesTree',[ArticleController::class,'datagridArticlesTree']);
+    Route::get('/datagridArticlesTree',[MCGridArticlesController::class,'action']);
     // submit
-    Route::post('/articleSubmit',[ArticleController::class,'articleSubmit']);
+    Route::post('/articleSubmit',[ArticleSubmitController::class,'action']);
+    Route::post('/uploadMedia', [MediaUploadController::class, 'action']);
 }));
 
-//上传图片
-Route::post('/uploadMedia', [MediaController::class, 'uploadMedia'])->middleware('logincheck');
 
 // 返回认证系统主⻚
 Route::get('/xauth', function () {
@@ -122,6 +131,4 @@ Route::get('/users/getinfo', function () {
     ]);
 });
 
-
-Route::get('/validate_test', [ArticleController::class, 'validate_test']);
-Route::get('/test', [MemoController::class, 'test']);
+Route::get('/test', [TestController::class, 'test']);

@@ -263,7 +263,7 @@ var LayoutMineArticles = ({
     },
     gridArticles_reload() {
         var that = this;
-        AjaxDHX.get("/mine/datagridArticles", {})
+        AjaxDHX.get("/MineManager/datagridArticles", {})
         .then(function (res) {
             switch (res.msgid) {
                 case 100: // 验证器未通过
@@ -456,7 +456,7 @@ var LayoutMineArticles = ({
     },
     articlesDelete(articleids){
         var that = this;
-        AjaxDHX.delete("/mine/articlesDelete", {
+        AjaxDHX.delete("/MineManager/articlesDelete", {
             articleids: articleids,
             _token: that.getCSRF(),
         }).then(function(res){

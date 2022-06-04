@@ -163,7 +163,6 @@ var LayoutMinePersonal = ({
                 {
                     id: "chartMinepersonal",
                     tab: "统计图",
-                    // html: "<div id='chartcontainer' style='height: 100%' ><iframe align = 'center' width = '100%' height = '100%' src = '/assets/mine/echarts/personaldata.html'></iframe></div> "
                 },
                 {
                     id: "thumb",
@@ -306,12 +305,12 @@ var LayoutMinePersonal = ({
                                     icon: "dxi dxi-rotate-right"
                                 },
                                 {
-                                    id: "settop",
+                                    id: "setTop",
                                     value: "置顶",
                                     icon: "dxi dxi-format-vertical-align-top"
                                 },
                                 {
-                                    id: "unsettop",
+                                    id: "unsetTop",
                                     value: "取消置顶",
                                     icon: "dxi dxi-format-vertical-align-bottom"
                                 },
@@ -358,14 +357,14 @@ var LayoutMinePersonal = ({
                 case "clear":
                     document.getElementById('memotext').value = "";
                     break;
-                case "settop":
+                case "setTop":
                     var memoid = that.dataviewMymemos.getFocus();
                     if (memoid == undefined || memoid.length == 0) {
                         break;
                     } else{
-                        AjaxDHX.post("mine/memoSettop",{
-                            id: memoid,
-                            settop: 1,
+                        AjaxDHX.post("mine/memoSetTop",{
+                            memoid: memoid,
+                            setTop: 1,
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
@@ -373,14 +372,14 @@ var LayoutMinePersonal = ({
                         })
                     }
                     break;
-                case "unsettop":
+                case "unsetTop":
                     var memoid = that.dataviewMymemos.getFocus();
                     if (memoid == undefined || memoid.length == 0) {
                         break;
                     } else{
-                        AjaxDHX.post("mine/memoSettop",{
-                            id: memoid,
-                            settop: 0,
+                        AjaxDHX.post("mine/memoSetTop",{
+                            memoid: memoid,
+                            setTop: 0,
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
@@ -409,9 +408,9 @@ var LayoutMinePersonal = ({
         var that = this;
         var myevents = this.dataDataviewMymemos.events;
         myevents.on("afterEditEnd", function(value){
-            var id = that.dataviewMymemos.getFocus();
-            AjaxDHX.post("/mine/memoEdit",{
-                id: id,
+            var memoid = that.dataviewMymemos.getFocus();
+            AjaxDHX.post("/MineManager/memoEdit",{
+                memoid: memoid,
                 name: value,
                 _token: that.getCSRF()
             }).then(function(res){
@@ -421,8 +420,8 @@ var LayoutMinePersonal = ({
     },
     dataviewMymemos_reload() {
         var that = this;
-        AjaxDHX.get("/mine/dataDataviewMymemos", {})
-        .then(function (res) {
+        AjaxDHX.get("/MineManager/dataDataviewMymemos", {})
+        .then(function(res) {
             switch (res.msgid) {
             case 100: // 验证器未通过
                 var field;
@@ -447,7 +446,7 @@ var LayoutMinePersonal = ({
     },
     memoSave(content){
         var that = this;
-        AjaxDHX.post("/mine/memoSave",{
+        AjaxDHX.post("/MineManager/memoSave",{
             content: content,
             _token: that.getCSRF()
         }).then(function(res){
@@ -460,7 +459,7 @@ var LayoutMinePersonal = ({
     },
     memoDelete(memoid){
         var that = this;
-        AjaxDHX.delete("/mine/memoDelete", {
+        AjaxDHX.delete("/MineManager/memoDelete", {
             memoid: memoid,
             _token: that.getCSRF(),
         }).then(function(res){

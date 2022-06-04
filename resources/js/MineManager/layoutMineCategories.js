@@ -93,7 +93,7 @@ var LayoutMineCategories = ({
             name: "我的文章",
         };
         dataset.push(obj);
-        // AjaxDHX.get("/mine/mycategories", {})
+        // AjaxDHX.get("/MineManager/mycategories", {})
         // .then(function(res){
 
         // })
@@ -144,7 +144,7 @@ var LayoutMineCategories = ({
     },
     gridArticlesCategories_reload(categoryid){
         var that = this;
-        AjaxDHX.get("/mine/datagridArticlesTree",{categoryid: categoryid})
+        AjaxDHX.get("/MineManager/datagridArticlesTree",{categoryid: categoryid})
         .then(function(res){
             that.datagridArticlesCategories.parse(res.data);
         })

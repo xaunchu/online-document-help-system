@@ -387,7 +387,7 @@ var LayoutMineAlbums = ({
     },
     gridAlbums_reload(newValue = ""){
         var that = this;
-        AjaxDHX.get("/mine/datagridAlbums", {})
+        AjaxDHX.get("/MineManager/datagridAlbums", {})
         .then(function (res) {
             switch (res.msgid) {
                 case 100: // 验证器未通过
@@ -568,7 +568,7 @@ var LayoutMineAlbums = ({
     },
     gridAlbumcatalog_reload(albumid){
         var that = this;
-        AjaxDHX.get("/mine/datagridAlbumcatalog", {albumid: albumid})
+        AjaxDHX.get("/MineManager/datagridAlbumcatalog", {albumid: albumid})
         .then(function (res) {
             switch (res.msgid) {
                 case 100: // 验证器未通过
@@ -672,7 +672,7 @@ var LayoutMineAlbums = ({
                 });
             }
             var isprivate = that.formAlbumNew.getItem("checkbox").getValue();
-            AjaxDHX.post("/mine/myalbumNew", {
+            AjaxDHX.post("/MineManager/myalbumNew", {
                 albumname: albumname,
                 isprivate: isprivate,
                 remark: remark,
@@ -764,7 +764,7 @@ var LayoutMineAlbums = ({
         this.formArticleAdd.getItem("button").events.on("click", function(){
             var albumid = that.gridAlbums.selection.getCell().row.id;
             var articleids = that.getSelectedIds(that.gridFormArticles)
-            AjaxDHX.post("/mine/myalbumcatalogAdd", {
+            AjaxDHX.post("/MineManager/myalbumcatalogAdd", {
                 albumid: albumid,
                 articleids: articleids,
                 _token: that.getCSRF(),
@@ -851,7 +851,7 @@ var LayoutMineAlbums = ({
     gridFormArticles_reload() {
         var that = this;
         var albumid = that.gridAlbums.selection.getCell().row.id;
-        AjaxDHX.get("/mine/datagridArticlesNotInclude", {albumid: albumid})
+        AjaxDHX.get("/MineManager/datagridArticlesNotInclude", {albumid: albumid})
         .then(function (res) {
             switch (res.msgid) {
                 case 100: // 验证器未通过
@@ -878,7 +878,7 @@ var LayoutMineAlbums = ({
         var that = this;
         object.getCell("htmlTheArticle").attachHTML("");
         var fullHtml = ""
-        AjaxDHX.get("/mine/albumPreview", {albumid: albumid})
+        AjaxDHX.get("/MineManager/albumPreview", {albumid: albumid})
         .then(function(res){
             let albumDescription = "<div style='padding: 0; overflow:hidden'><table  style='text-align: center;' width=80%>" +
                 "<tr>" +
@@ -922,7 +922,7 @@ var LayoutMineAlbums = ({
     },
     myalbumDelete(albumid) {
         var that = this;
-        AjaxDHX.delete("/mine/myalbumDelete", {
+        AjaxDHX.delete("/MineManager/myalbumDelete", {
             albumid: albumid,
             _token: that.getCSRF(),
         })
@@ -961,7 +961,7 @@ var LayoutMineAlbums = ({
     },
     myalbumDiscard(albumid) {
         var that = this;
-        AjaxDHX.delete("/mine/myalbumDiscard", {
+        AjaxDHX.delete("/MineManager/myalbumDiscard", {
             albumid: albumid,
             _token: that.getCSRF(),
         })
@@ -1000,7 +1000,7 @@ var LayoutMineAlbums = ({
     },
     myalbumcatalogDelete(albumid, articleids){
         var that = this;
-        AjaxDHX.delete("/mine/myalbumcatalogDelete", {
+        AjaxDHX.delete("/MineManager/myalbumcatalogDelete", {
             albumid: albumid,
             articleids: articleids,
             _token: that.getCSRF(),

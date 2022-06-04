@@ -1,41 +1,107 @@
-function rTime(date) {
-    // 将输入的日期格式化成json格式 “2021-07-19T11:11:55.000Z”
-    var date = new Date(date).toJSON();
-    // 将输入的日期格式化成中国标准时间 “Mon Jul 19 2021 11:11:55 GMT+0800 (中国标准时间)”
-    var date = new Date(date);
-    var y = date.getFullYear();
-    var m = date.getMonth() + 1;
-    m = m < 10 ? ('0' + m) : m;
-    var d = date.getDate();
-    d = d < 10 ? ('0' + d) : d;
-    var h = date.getHours();
-    var minute = date.getMinutes();
-    minute = minute < 10 ? ('0' + minute) : minute;
-    var second = date.getSeconds();
-    second = second < 10 ? ('0' + second) : second;
-    var Time = y + '-' + m + '-' + d + ' '+ h +':'+ minute + ':' + second;
-    return Time
-}
+import {
+    DataCollection,
+    Layout as LayoutDHX,
+    TreeCollection,
+    TreeGridCollection,
+    Tabbar as TabbarDHX,
+    Toolbar as ToolbarDHX,
+    Grid as GridDHX,
+    Tree as TreeDHX,
+    Window as WindowDHX,
+    Form as FormDHX,
+    Combobox as ComboboxDHX,
+    TreeGrid as TreegridDHX,
+    alert as AlertDHX,
+    confirm as ConfirmDHX,
+    message as MessageDHX,
+    tooltip as TooltipDHX,
+    ajax as AjaxDHX,
+    awaitRedraw as AwaitRedrawDHX,
+} from "dhx-suite-package";
 
-function relativeTime(time) {
-    var timestamp = new Date(time).getTime();
-    var timestampNow = new Date().getTime();
-    var relativeTime = (timestampNow - timestamp) / 1000;
-    if(relativeTime < 60){
-        relativeTime = "刚刚"
-    }else if(relativeTime < 3600){
-        relativeTime = Math.floor(relativeTime/60) + "分钟前"
-    }else if(relativeTime <= 86400){
-        relativeTime = Math.floor(relativeTime/3600) + "小时前"
-    }else if(relativeTime < 2595600){
-        relativeTime = Math.floor(relativeTime/86400) + "天前"
-    }else{
-        relativeTime = time.split(" ")[0];
-    }
-    return relativeTime;
-}
+var Helpers = ({
+    getSelectedId_tree(mytree) {
+        return mytree.selection ? mytree.selection.getId() : null;
+    },
+    getSelectedItem_tree(mytree) {
+        return mytree.selection ? mytree.selection.getItem() : null;
+    },
+    getSelectedIds_grid(mygrid) {
+        var ids = [];
+        var cells = mygrid.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            ids.push(cells[i].row.id);
+        }
+        return ids;
+    },
+    selectRows_grid(mygrid, rowids) {
+        mygrid.selection.removeCell();
+        for (var i = 0; i < rowids.length; i++) {
+            mygrid.selection.setCell(rowids[i], null, true);
+        }
+    },
+    selectDefaultRows_grid(mygrid, datagrid) {
+        var rowids = [];
+        var selectedIds = this.getSelectedIds_grid(mygrid);
+        for (var i = 0; i < selectedIds.length; i++) {
+            if (datagrid.exists(selectedIds[i])) {
+                rowids.push(selectedIds[i]);
+            }
+        }
+        if (rowids.length == 0 && datagrid.getLength() > 0) {
+            // 默认选中的为空，则选中第1条
+            rowids.push(datagrid.getId(0));
+        }
 
-export{
-    relativeTime,
-    rTime
-}
+        if (rowids.length > 0) {
+            this.selectRows_grid(mygrid, rowids);
+        }
+    },
+    getInputValue_toolbar(mytoolbar, itemid, maxlength) {
+        var keywords;
+        keywords = mytoolbar.getState(itemid);
+        if (keywords) {
+            if (keywords.length > maxlength) {
+                keywords = keywords.substr(0, maxlength);
+                MessageDHX({
+                    text: "搜索关键字最大" + maxlength + "个字符，超过部分被忽略！",
+                    expire: 1000,
+                });
+            }
+        } else {
+            keywords = "";
+        }
+        return keywords;
+    },
+    messageX(text, header, expire) {
+        var config = { text: text };
+        config.expire = arguments[2] ? arguments[2] : 1000;
+        if (arguments[1]) {
+            config.header = header;
+        }
+        MessageDHX(config);
+    },
+    alertX(text, header, buttons) {
+        var config = {
+            text: text,
+        };
+        config.buttons = arguments[2] ? arguments[2] : ["关闭"];
+        if (arguments[1]) {
+            config.header = header;
+        }
+        AlertDHX(config);
+    },
+    alertValidateErrors(errs) {
+        var field;
+        for (field in errs) {
+            this.alertX(errs[field].join(""), field);
+        }
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
+    },
+});
+
+export {
+    Helpers
+};
