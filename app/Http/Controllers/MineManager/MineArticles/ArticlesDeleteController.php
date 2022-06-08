@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
-use Barryvdh\Debugbar\Facades\Debugbar;
 
 class ArticlesDeleteController extends ModuleMineManagerController
 {
@@ -49,16 +48,11 @@ class ArticlesDeleteController extends ModuleMineManagerController
             foreach($articleids as $articleid){
                 $articleid = $articleid;
                 $article = Article::find($articleid);
-                Debugbar::info($article);
                 // 自己的文章：删除
                 if($article->creatoruuid == Auth::user()->uuid){
-                    Debugbar::info("1");
                     $article->isdeleted = 'y';
-                    Debugbar::info("2");
                     $article->save();
-                    Debugbar::info("3");
                     $article->category()->detach();
-                    Debugbar::info("4");
                 }
                 // 收藏的文章：取消收藏
                 else{
