@@ -1,21 +1,19 @@
 /* 文章 */
-import 'default-passive-events';
 import { DataCollection,
     Layout as LayoutDHX,
     TreeCollection,
     Toolbar as ToolbarDHX,
     Grid as GridDHX,
     Popup as PopupDHX,
-    Sidebar as SidebarDHX } from "dhx-suite-package";
-import {
+    Sidebar as SidebarDHX,
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
 import { marked } from 'marked';
-import { layoutMineManager } from "./layoutMineManager";
-import { layoutMineSubmit } from './layoutMineSubmit';
+import { layoutMineManager, sidebarTopics } from "./layoutMineManager";
+import { layoutMineSubmit, submitForm, editorForm } from './layoutMineSubmit';
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
@@ -50,16 +48,17 @@ var LayoutMineArticles = ({
             type: "line",
             cols:[
                 {
+                    header: "文章",
                     resizable: true,
                     collapsable: true,
-                    header: "文章",
+                    type: "none",
                     rows: [
                         {
                             id: "toolbarMyarticles"
                         },
                         {
                             id: "gridArticles"
-                        }
+                        },
                     ]
                 },
                 {
@@ -205,16 +204,17 @@ var LayoutMineArticles = ({
                     id: "cntr",
                     header: [{ text: "No.", align: "left" }],
                     align: "center",
+                    sortable: false,
                     template: function (text, row, col) {
                         return that.datagridArticles.getIndex(row.id) + 1;
                     },
                 },
                 {
-                    width: 30,
+                    width: 40,
                     id: "user",
                     header: [{ text: "U", align: "center" }],
                     align: "center",
-                    sortable:false,
+                    sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
                         return row.isMine? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
@@ -230,17 +230,29 @@ var LayoutMineArticles = ({
                         return row.title
                     },
                 },
+                // {
+                //     width: 75,
+                //     id: "createtime",
+                //     header: [{ text: "发布日期", align: "center" }],
+                //     align: "center",
+                //     template: function (text, row, col) {
+                //         return that.getDateFromNow(row.createtime)
+                //     },
+                // },
                 {
                     width: 75,
-                    id: "createtime",
-                    header: [{ text: "创建日期", align: "center" }],
+                    id: "modifytime",
+                    sortable: false,
+                    header: [{ text: "编辑日期", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime)
+                        return that.getDateFromNow(row.modifytime)
                     },
                 },
             ],
         });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
     gridArticles_event(){
@@ -443,13 +455,13 @@ var LayoutMineArticles = ({
         that.toolbarMyarticles.events.on("click", function (id) {
             switch (id) {
                 case "modify": // todo
-                    // LayoutMine.sidebarTopics.select("submit")
-                    // layoutMineManager.getCell("layoutMineright").attach(layoutMinesubmit);
-                    // LayoutMinesubmit.submitForm.getItem('articleid').setValue(articleid);
-                    // LayoutMinesubmit.submitForm.getItem('title').setValue(title);
-                    // LayoutMinesubmit.editorForm.getItem("textareaEditor").setValue(contentOrigin);
-                    // layoutMinesubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
-                    // "<div class='lookup'>" + marked.parse(contentOrigin) + "</div>")
+                    sidebarTopics.select("submit")
+                    layoutMineManager.getCell("layoutMineright").attach(layoutMineSubmit);
+                    submitForm.getItem('articleid').setValue(articleid);
+                    submitForm.getItem('title').setValue(title);
+                    editorForm.getItem("textareaEditor").setValue(contentOrigin);
+                    layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
+                    "<div class='lookup'>" + marked.parse(contentOrigin) + "</div>")
                     break;
             }
         });

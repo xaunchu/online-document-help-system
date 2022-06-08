@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
 
-class GridAlbumsController extends ModuleMineManagerController
+class GridArticlesNotIncludeController extends ModuleMineManagerController
 {
     /** 构造函数
      */

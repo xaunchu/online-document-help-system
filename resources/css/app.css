@@ -60,11 +60,15 @@
     animation: opacity .4s ease-in-out forwards;
 }
 
+.item_popup img{
+    max-width:20px;
+    max-height:10px;
+}
 
 ::-webkit-scrollbar {
 /* 滚动条整体样式 */
 /* 高宽分别对应横竖滚动条的尺寸 */
-width : 6px;  
+width : 6px;
 height: 4px;
 background   : #f4f4f4;
 border: none;

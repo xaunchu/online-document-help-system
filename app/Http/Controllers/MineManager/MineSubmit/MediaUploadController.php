@@ -47,51 +47,39 @@ class MediaUploadController extends ModuleMineManagerController
         try{
             $time = $req->createtime;
             $articleid = $req->articleid;
-            $file = $req->file('simplevault');
-            $allowedMimeTypes = array("image/jpeg", "image/png", "image/gif", "image/svg-xml", "video/mp4", "video/x-msvideo", "video/quicktime");
-            $name = $file->getClientOriginalName();
-            $size = $file->getSize();
-            $article = Article::find($articleid);
-            $article->filesize += $size;
-            $article->save();
-            $mime_type = $file->getMimeType();
-            $extension = $file->extension();
-            $errors = $file->getError();
-            $tmp_name = $file->getPathname();
+            $files = $req->file('simplevault');
+            if(!is_array($files)){
+                $files = [$files];
+            }
+            foreach($files as $file){
+                $name = $file->getClientOriginalName();
+                $size = $file->getSize();
+                $article = Article::find($articleid);
+                $article->filesize += $size;
+                $article->save();
+                $tmp_name = $file->getPathname();
 
-            if (in_array($mime_type, $allowedMimeTypes))
-            {
-                if ($errors > 0)
+                $time_list = explode("-",$time);
+                $year = $time_list[0];
+                $month = $time_list[1];
+                $id = $articleid;
+                // 文件存放位置
+                $dir = Storage::path("public".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR);
+                Debugbar::info($dir);
+                // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
+                if (!file_exists($dir)){
+                    mkdir($dir, 0777, true);
+                }
+                // 判断当期目录下的 $dir 目录是否存在该文件
+                if (file_exists($name))
                 {
-                    echo("错误：". $errors);
+                    // $name 文件已经存在。;
                 }
                 else
                 {
-                    $time_list = explode("-",$time);
-                    $year = $time_list[0];
-                    $month = $time_list[1];
-                    $id = $articleid;
-                    // 文件存放位置
-                    $dir = Storage::path("public".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR);
-                    // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
-                    if (!file_exists($dir)){
-                        mkdir($dir, 0777, true);
-                    }
-                    // 判断当期目录下的 $dir 目录是否存在该文件
-                    if (file_exists($name))
-                    {
-                        echo($name . " 文件已经存在。 ");
-                    }
-                    else
-                    {
-                        move_uploaded_file($tmp_name, $dir.$name);
-                        echo("文件存储在: " . $dir.$name);
-                    }
+                    // 文件存储在: $dir.$name
+                    move_uploaded_file($tmp_name, $dir.$name);
                 }
-            }
-            else
-            {
-                echo "非法的文件格式";
             }
             $success = true;
         }catch(Exception $e){

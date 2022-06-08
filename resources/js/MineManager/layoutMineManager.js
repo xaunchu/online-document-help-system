@@ -146,7 +146,9 @@ var LayoutMineManager = ({
 })
 
 var layoutMineManager = LayoutMineManager.init()
+var sidebarTopics = LayoutMineManager.sidebarTopics
 
 export{
     layoutMineManager,
+    sidebarTopics
 }

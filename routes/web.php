@@ -15,9 +15,11 @@ use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSu
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 
 use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MGridArticlesController;
-use App\Http\Controllers\MineManager\MineArticles\ArticleDeleteController;
+use App\Http\Controllers\MineManager\MineArticles\ArticlesDeleteController;
 
 use App\Http\Controllers\MineManager\MineAlbums\GridAlbumsController;
+use App\Http\Controllers\MineManager\MineAlbums\GridAlbumCatalogController;
+use App\Http\Controllers\MineManager\MineAlbums\GridArticlesNotIncludeController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumPreviewController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCreateController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumDeleteController;
@@ -81,7 +83,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function(){
     Route::delete('/memoDelete',[MMemoController::class,'delete']);
     // Articles
     Route::get('/datagridArticles',[MGridArticlesController::class,'action']);
-    Route::delete('/articlesDelete',[ArticleDeleteController::class,'action']);
+    Route::delete('/articlesDelete',[ArticlesDeleteController::class,'action']);
     // Albums
     // 左侧
     Route::get('/datagridAlbums',[GridAlbumsController::class,'action']);

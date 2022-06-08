@@ -182,9 +182,10 @@ export default {
                     {   id:"layoutCategoriesManager", tab: "类别" },
                     {   id:"layoutMineManager", tab: "我的" },
                     {   id:"layoutDocsManager", tab: "帮助" },
-                    {   id:"layoutAboutUs", tab: "关于我们" },
+                    // {   id:"layoutAboutUs", tab: "关于我们" },
                 ]
             });
+            mytabbar.hide()
             return mytabbar;
         },
         tabbarContainer_event(){
@@ -219,7 +220,7 @@ export default {
             this.tabbarContainer.getCell("layoutCategoriesManager").attach(layoutCategoriesManager);
             this.tabbarContainer.getCell("layoutMineManager").attach(layoutMineManager);
             this.tabbarContainer.getCell("layoutDocsManager").attach(layoutDocsManager);
-            this.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
+            // this.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
         },
     },
     beforeDestroy() {

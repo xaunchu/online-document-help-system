@@ -17,13 +17,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
 
-class GridAlbumsController extends ModuleMineManagerController
+class GridAlbumCatalogController extends ModuleMineManagerController
 {
     /** 构造函数
      */
     public function __construct()
     {
-        parent::__construct(201, '我的文集的内容的目录');
+        parent::__construct(201, '我的文集的内容目录');
     }
     /**
      * “我”可能以1种角色看到我的：

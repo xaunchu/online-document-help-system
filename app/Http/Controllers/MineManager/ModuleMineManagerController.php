@@ -27,7 +27,7 @@ class ModuleMineManagerController extends ModuleController
         $this->operationname = $operationname;
     }
 
-    /********** content 便签内容 **********/
+    /********** content 便签内容、文章内容 **********/
     /** content.available[1-3]
      *
      * 1. 必须
@@ -38,7 +38,7 @@ class ModuleMineManagerController extends ModuleController
     {
         // 1. 必须
         if (!$req->has('content')) {
-            return $this->respond_arghas(1, '便签内容');
+            return $this->respond_arghas(1, '内容');
         }
         $rules = [
             'content' => [
@@ -46,7 +46,7 @@ class ModuleMineManagerController extends ModuleController
                 'required',
                 function ($attribute, $content, $fail) {
                     if(!is_string($content)){
-                        $fail('3|便签内容必须是字符串');
+                        $fail('3|内容必须是字符串');
                     }
                 },
             ],
@@ -55,7 +55,7 @@ class ModuleMineManagerController extends ModuleController
             'content.required' => '2|参数（:attribute）不能为空！',
         ];
         $attributes = [
-            'content' => '便签内容',
+            'content' => '内容',
         ];
         $validator = Validator::make($req->all(), $rules, $messages, $attributes);
         if ($validator->fails()) {
@@ -341,11 +341,11 @@ class ModuleMineManagerController extends ModuleController
     protected function validate_articleids_available(Request $req)
     {
         // 1. 必须
-        if (!$req->has('articleid')) {
+        if (!$req->has('articleids')) {
             return $this->respond_arghas(1, '文章编号集合');
         }
         $rules = [
-            'articleid' => [
+            'articleids' => [
                 // 2. 非空
                 'required',
                 function ($attribute, $articleids, $fail) {
@@ -356,8 +356,8 @@ class ModuleMineManagerController extends ModuleController
                                 return;
                             }
                             // 3.2 是整数
-                            if (is_int($articleid)) {
-                                $fail('3.2|文章编号必须是整数！');
+                            if (gettype($articleid)!='integer') {
+                                $fail('3.2|文章编号必须是整数！传入的是'.gettype($articleid));
                                 return;
                             }
                             // 3.3. 文章存在
@@ -759,6 +759,7 @@ class ModuleMineManagerController extends ModuleController
      *
      * 1. 必须
      * 2. 格式正确
+     *   不过这是系统自动的返回值
      */
     protected function validate_createtime_available(Request $req)
     {
@@ -767,7 +768,73 @@ class ModuleMineManagerController extends ModuleController
             return $this->respond_arghas(1, '创建时间');
         }
         // 2
+        $rules = [
+            'createtime' => [
+                'bail',
+                function ($attribute, $createtime, $fail) {
+                    if (!is_string($createtime)) {
+                        $fail('2|时间格式不正确！');
+                        return;
+                    }
+                },
+            ],
+        ];
+        $messages = [];
+        $attributes = [
+            'createtime' => '类别编号',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+        // 通过验证
+        return false;
+    }
 
+    /********** file 文件 **********/
+    /** file.available[1-2]
+     *
+     * 1. 文件类型正确
+     * 2. 其他错误
+     */
+    protected function validate_file_available(Request $req)
+    {
+        // 1
+        if (!$req->has('simplevault')) {
+            return $this->respond_arghas(1, '文件');
+        }
+        // 2
+        $rules = [
+            'simplevault' => [
+                'bail',
+                function ($attribute, $simplevault, $fail) {
+                    $files = $simplevault;
+                    foreach($files as $file){
+                        $mime_type = $file->getMimeType();
+                        $allowedMimeTypes = array("image/jpeg", "image/png", "image/gif", "image/svg-xml", "video/mp4", "video/x-msvideo", "video/quicktime");
+                        if (!in_array($mime_type, $allowedMimeTypes))
+                        {
+                            $fail('1|不支持的文件格式');
+                            return;
+                        }
+                        $errors = $file->getError();
+                        if ($errors > 0)
+                        {
+                            $fail("2|错误：". $errors);
+                            return;
+                        }
+                    }
+                },
+            ],
+        ];
+        $messages = [];
+        $attributes = [
+            'simplevault' => '文件二进制',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
         // 通过验证
         return false;
     }

@@ -4,6 +4,7 @@ import {
     Tabbar as TabbarDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
+import { layoutAboutUs } from '../AboutUs/layoutAboutUs';
 
 import { marked } from 'marked';
 
@@ -47,8 +48,11 @@ var LayoutDocsManager = ({
             mode: "left",
             activeTab: "layoutDocsOverview",
             views: [
-                {   id:"layoutDocsOverview", tab: "概览" },
-                {   id:"layoutDocsSubmit", tab: "上传文件" },
+                {   id:"layoutDocsOverview", tab: "简介" },
+                {   id:"layoutDocsSubmit", tab: "上传文件指导" },
+                {   id:"layoutDocsIllustrate", tab: "系统说明" },
+                {   id:"layoutDocsSupport", tab: "技术支持" },
+                {   id:"layoutDocsAboutUs", tab: "关于我们" },
             ]
         });
         return mytabbar;
@@ -65,6 +69,8 @@ var LayoutDocsManager = ({
         this.layoutDocsSubmit_event()
         this.layoutDocsSubmit_reload()
         this.tabbarPart.getCell("layoutDocsSubmit").attach(this.layoutDocsSubmit);
+        this.tabbarPart.getCell("layoutDocsSupport").attachHTML("<div class='support'>csecnu@student.ecnu.edu.cn</div>");
+        this.tabbarPart.getCell("layoutDocsAboutUs").attach(layoutAboutUs);
     },
     layoutDocsOverview_create(){
         var mylayout = new LayoutDHX(null, {

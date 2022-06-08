@@ -66,8 +66,8 @@ var LayoutMineAlbums = ({
             cols: [
                 {
                     header: "文集",
-                    collapsable: true,
                     resizable: true,
+                    collapsable: true,
                     type: "none",
                     rows: [{
                             id: "toolbarAlbums"
@@ -86,6 +86,7 @@ var LayoutMineAlbums = ({
                 },
             ]
         });
+
         return mylayout;
     },
     layoutMineAlbums_event(){
@@ -326,7 +327,7 @@ var LayoutMineAlbums = ({
                     id: "cntr",
                     header: [{ text: "No.", align: "left" }],
                     align: "center",
-                    sortable:false,
+                    sortable: false,
                     template: function (text, row, col) {
                         return that.datagridAlbums.getIndex(row.id) + 1;
                     },
@@ -336,7 +337,7 @@ var LayoutMineAlbums = ({
                     id: "user",
                     header: [{ text: "U", align: "center" }],
                     align: "center",
-                    sortable:false,
+                    sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
                         return row.isMine? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
@@ -357,7 +358,7 @@ var LayoutMineAlbums = ({
                     width: 75,
                     id: "createtime",
                     sortable: false,
-                    header: [{ text: "详细", align: "left" }],
+                    header: [{ text: "创建日期", align: "center" }],
                     align: "center",
                     template: function(text, row, col){
                         return that.getDateFromNow(row.createtime);
