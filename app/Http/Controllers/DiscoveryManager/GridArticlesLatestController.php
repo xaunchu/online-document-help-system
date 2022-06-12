@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers\DiscoveryManager;
+
+use App\Models\Article;
+use Illuminate\Http\Request;
+
+class GridArticlesLatestController extends ModuleDiscoveryManagerController
+{
+    /**
+     * Class constructor.
+     */
+    public function __construct()
+    {
+        parent::__construct(102, '最新文章列表');
+    }
+    public function action(Request $req)
+    {
+        // <200
+        if ($res = $this->action_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        $articles = Article::select([
+            'id',
+            'title',
+            'createtime',
+        ])
+        ->where('isdeleted','n')
+        ->orderBy('createtime','desc')
+        ->limit(20)
+        ->get();
+        return $this->respond_process(
+            200,
+            '获取最新文章成功！',
+            'success',
+            $articles
+        );
+    }
+    private function action_validate(Request $req)
+    {
+        // 通过验证
+        return false;
+    }
+}

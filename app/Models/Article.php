@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -51,6 +52,7 @@ class Article extends Model
 {
     use HasFactory;
     protected $dateFormat = "U";
+    public $timestamps = false;
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $fillable = [
@@ -60,21 +62,53 @@ class Article extends Model
         'creatoruuid',
         'modifyuuid'
     ];
+    public function htmlContent()
+    {
+        $createtime = Carbon::createFromTimestamp($this->createtime);
+        $media_path = implode(DIRECTORY_SEPARATOR, [
+            'storage',
+            'media',
+            $createtime->year,
+            $createtime->month,
+            $this->id,
+            '',
+        ]);
+        $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
+        return $content;
+    }
     // 包含它自己的类别及引用（cite）到它的文集
-    public function category(){
+    public function category()
+    {
+        return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
+    }
+    public function categories()
+    {
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
     }
 
     public function creator()
     {
-        return $this->belongsTo('App\Models\User','creatoruuid', 'uuid');
+        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
     }
-
-    public function collector(){
+    /**
+     * 获得创建者列表
+     * 
+     * 因为users.id使用的是身份编号，creatoruuid是自然人编号。在users表中可能有多条记录与之对应。
+     */
+    public function creators()
+    {
+        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
+    }
+    public function collector()
+    {
         return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
     }
 
     public function click()
+    {
+        return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
+    }
+    public function clicks()
     {
         return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
     }
@@ -83,13 +117,25 @@ class Article extends Model
     {
         return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
     }
+    public function likes()
+    {
+        return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
+    }
 
     public function comment()
     {
         return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
     }
+    public function comments()
+    {
+        return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
+    }
 
     public function keyword()
+    {
+        return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
+    }
+    public function keywords()
     {
         return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
     }
