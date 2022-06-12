@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\View;
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
 
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
@@ -34,7 +35,7 @@ use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
-
+use App\Http\Controllers\DiscoveryManager\HtmlTheArticleController;
 use App\Http\Controllers\TestController;
 
 /*
@@ -56,65 +57,75 @@ Route::get('/', function () {
 Route::get('/view/{id}', function ($id) {
     return view('article', ['id' => $id]);
 });
+
 Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');
 Route::get('/article', [CArticleController::class, 'action'])->middleware('logincheck');
 
 // 文章操作
-Route::get('/articleProperties',[CArticleController::class,'properties'])->middleware('logincheck');
-Route::post('/articleClick',[CArticleController::class,'click'])->middleware('logincheck');
-Route::post('/articleLike',[CArticleController::class,'like'])->middleware('logincheck');
-Route::post('/articleFavorite',[CArticleController::class,'favorite'])->middleware('logincheck');
-Route::post('/articleComment',[CArticleController::class,'comment'])->middleware('logincheck');
+Route::get('/articleProperties', [CArticleController::class, 'properties'])->middleware('logincheck');
+Route::post('/articleClick', [CArticleController::class, 'click'])->middleware('logincheck');
+Route::post('/articleLike', [CArticleController::class, 'like'])->middleware('logincheck');
+Route::post('/articleFavorite', [CArticleController::class, 'favorite'])->middleware('logincheck');
+Route::post('/articleComment', [CArticleController::class, 'comment'])->middleware('logincheck');
+// 1. 发现
+Route::prefix('DiscoveryManager')->group(function () {
+    // 最新文章
+    Route::prefix("GridArticlesLatest")->group(function () {
+        Route::get("action", [GridArticlesLatestController::class, "action"]);
+    });
+    // 文章内容
+    Route::prefix('HtmlTheArticle')->group(function () {
+        Route::get('action', [HtmlTheArticleController::class, 'action']);
+    });
+});
 
-// “类别”功能标签下的页面
-Route::middleware('logincheck')->prefix('CategoriesManager')->group((function(){
-    Route::get('/datatreeFullcategories',[TreeFullCategoriesController::class,'action']);
-    Route::get('/datagridArticles',[CGridArticlesController::class,'action']);
-    Route::get('/datagridSubcategories',[GridSubCategoriesController::class,'action']);
+// 2. 类别
+Route::middleware('logincheck')->prefix('CategoriesManager')->group((function () {
+    Route::get('/datatreeFullcategories', [TreeFullCategoriesController::class, 'action']);
+    Route::get('/datagridArticles', [CGridArticlesController::class, 'action']);
+    Route::get('/datagridSubcategories', [GridSubCategoriesController::class, 'action']);
 }));
 
-// “我的”功能标签下的页面
-Route::middleware('logincheck')->prefix('MineManager')->group((function(){
+// 3. 我的
+Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // Personal
-    Route::get('/dataDataviewMymemos',[MMemoController::class,'action']);
-    Route::post('/memoSave',[MMemoController::class,'save']);
-    Route::post('/memoEdit',[MMemoController::class,'edit']);
-    Route::post('/memoSetTop',[MMemoController::class,'setTop']);
-    Route::delete('/memoDelete',[MMemoController::class,'delete']);
+    Route::get('/dataDataviewMymemos', [MMemoController::class, 'action']);
+    Route::post('/memoSave', [MMemoController::class, 'save']);
+    Route::post('/memoEdit', [MMemoController::class, 'edit']);
+    Route::post('/memoSetTop', [MMemoController::class, 'setTop']);
+    Route::delete('/memoDelete', [MMemoController::class, 'delete']);
     // Articles
-    Route::get('/datagridArticles',[MGridArticlesController::class,'action']);
-    Route::delete('/articlesDelete',[ArticlesDeleteController::class,'action']);
+    Route::get('/datagridArticles', [MGridArticlesController::class, 'action']);
+    Route::delete('/articlesDelete', [ArticlesDeleteController::class, 'action']);
     // Albums
     // 左侧
-    Route::get('/datagridAlbums',[GridAlbumsController::class,'action']);
-    Route::post('/myalbumNew',[AlbumCreateController::class,'action']);
-    Route::delete('/myalbumDelete',[AlbumDeleteController::class,'action']);
-    Route::delete('/myalbumDiscard',[AlbumDiscardController::class,'action']);
+    Route::get('/datagridAlbums', [GridAlbumsController::class, 'action']);
+    Route::post('/myalbumNew', [AlbumCreateController::class, 'action']);
+    Route::delete('/myalbumDelete', [AlbumDeleteController::class, 'action']);
+    Route::delete('/myalbumDiscard', [AlbumDiscardController::class, 'action']);
     // 右侧1
-    Route::get('/datagridAlbumcatalog',[GridAlbumCatalogController::class,'action']);
-    Route::get('/datagridArticlesNotInclude',[GridArticlesNotIncludeController::class,'action']);
-    Route::post('/myalbumcatalogAdd',[AlbumCatalogAddController::class,'action']);
-    Route::delete('/myalbumcatalogDelete',[AlbumCatalogDeleteController::class,'action']);
+    Route::get('/datagridAlbumcatalog', [GridAlbumCatalogController::class, 'action']);
+    Route::get('/datagridArticlesNotInclude', [GridArticlesNotIncludeController::class, 'action']);
+    Route::post('/myalbumcatalogAdd', [AlbumCatalogAddController::class, 'action']);
+    Route::delete('/myalbumcatalogDelete', [AlbumCatalogDeleteController::class, 'action']);
     // 右侧2
     Route::get('/albumPreview', [AlbumPreviewController::class, 'action']);
     // categorytree
-    Route::get('/datagridArticlesTree',[MCGridArticlesController::class,'action']);
+    Route::get('/datagridArticlesTree', [MCGridArticlesController::class, 'action']);
     // submit
-    Route::post('/articleSubmit',[ArticleSubmitController::class,'action']);
+    Route::post('/articleSubmit', [ArticleSubmitController::class, 'action']);
     Route::post('/uploadMedia', [MediaUploadController::class, 'action']);
 }));
 
 
 // 返回认证系统主⻚
 Route::get('/xauth', function () {
-    if (!env('APP_DEBUG'))
-    {
-        return redirect(env('MIX_SERVER_URL') );
+    if (!env('APP_DEBUG')) {
+        return redirect(env('MIX_SERVER_URL'));
     }
     return redirect('/');
 });
-Route::prefix('secret')->group(function ()
-{
+Route::prefix('secret')->group(function () {
     Route::get('login/{jwt}', [ClientAuthLoginController::class, 'action']);
     Route::get('logout/{jwt}', [ClientAuthLogoutController::class, 'action']);
 });
@@ -129,8 +140,9 @@ Route::get('/users/getinfo', function () {
                 'name' => Auth::check() ? Auth::user()->name : '',
                 'tagzhname' => Auth::check() ? Auth::user()->tagzhname : '',
                 'url' => ('APP_DEBUG') ? '' : env('MIX_SERVER_URL'),
-        ],
-    ]);
+            ],
+        ]
+    );
 });
 
 Route::get('/test', [TestController::class, 'test']);
