@@ -92,6 +92,7 @@ var LayoutDiscoveryManager = ({
                         {
                             id: "htmlTheArticle",
                             padding: 20,
+                            css:"articlebody",
                         },
                         {
                             id: "sidebarTheArticle",

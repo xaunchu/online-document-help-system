@@ -83,3 +83,7 @@ background   : #999999;
 border-radius: 2px;
 background   : transparent;
 }
+
+.articlebody {
+    overflow: auto;
+}
