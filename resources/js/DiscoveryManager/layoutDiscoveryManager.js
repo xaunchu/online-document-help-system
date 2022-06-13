@@ -87,7 +87,7 @@ var LayoutDiscoveryManager = ({
                     ]
                 },
                 {
-                    // resizable: true,
+                    resizable: true,
                     cols: [
                         {
                             id: "htmlTheArticle",
