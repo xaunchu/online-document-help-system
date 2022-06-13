@@ -58,6 +58,7 @@ var LayoutDiscoveryManager = ({
     // 2.2
     sidebarTheArticle: null,
     uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
+    // uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
     init() {
         this.layoutDiscoveryManager = this.layoutDiscoveryManager_create();
         this.layoutDiscoveryManager_event();
@@ -128,7 +129,7 @@ var LayoutDiscoveryManager = ({
             .getCell("sidebarTheArticle")
             .attach(this.sidebarTheArticle);
     },
-    // 1 
+    // 1
     // 1.1
     tabbarRanks1_create() {
         var mytabbar = new TabbarDHX(null, {
@@ -169,7 +170,7 @@ var LayoutDiscoveryManager = ({
             .getCell("layoutArticlesSearch")
             .attach(this.layoutArticlesSearch)
     },
-    // 1.1.1 
+    // 1.1.1
     layoutArticlesLatest_create() {
         var that = this;
         var mylayout = new LayoutDHX(null, {
@@ -238,8 +239,8 @@ var LayoutDiscoveryManager = ({
         var myevents = this.gridArticlesLatest.events;
         myevents.on("cellClick", function (row) {
             // that.gridArticlesLatest.selection.setCell(row);
-            // that.reloadDetail(that.layoutDiscoveryManager, row.id);
             that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id)
             // that.cancelOtherSelect(that.gridArticlesLatest)
         });
     },
@@ -414,7 +415,7 @@ var LayoutDiscoveryManager = ({
         var myevents = this.gridArticlesResult.events;
         myevents.on("cellClick", function (row) {
             that.gridArticlesResult.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
+            that.htmlTheArticle_reload(row.id);
             that.cancelOtherSelect(that.gridArticlesResult)
         });
     },
@@ -536,7 +537,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -557,7 +558,7 @@ var LayoutDiscoveryManager = ({
         var myevents = this.gridArticlesRead.events;
         myevents.on("cellClick", function (row) {
             that.gridArticlesRead.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
+            that.htmlTheArticle_reload(row.id);
             that.cancelOtherSelect(that.gridArticlesRead)
         });
     },
@@ -585,7 +586,7 @@ var LayoutDiscoveryManager = ({
         this.gridArticlesLiked_reload()
         this.layoutArticlesLiked.getCell("gridArticlesLiked").attach(this.gridArticlesLiked);
     },
-    // 1.2.2.1 
+    // 1.2.2.1
     gridArticlesLiked_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
@@ -615,7 +616,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -637,7 +638,7 @@ var LayoutDiscoveryManager = ({
         var myevents = this.gridArticlesLiked.events;
         myevents.on("cellClick", function (row) {
             that.gridArticlesLiked.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
+            that.htmlTheArticle_reload(row.id);
             that.cancelOtherSelect(that.gridArticlesLiked)
         });
     },
@@ -694,7 +695,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -715,7 +716,7 @@ var LayoutDiscoveryManager = ({
         var myevents = this.gridArticlesCited.events;
         myevents.on("cellClick", function (row) {
             that.gridArticlesCited.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
+            that.htmlTheArticle_reload(row.id);
             that.cancelOtherSelect(that.gridArticlesCited)
         });
     },
@@ -725,6 +726,8 @@ var LayoutDiscoveryManager = ({
     htmlTheArticle_event() { },
     htmlTheArticle_reload(articleid) {
         var that = this;
+        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+        this.uniqueArticleid = articleid; // 全局变量，暂存此时打开的文章id
         AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
             articleid: articleid
         }).then(function (res) {
@@ -760,11 +763,6 @@ var LayoutDiscoveryManager = ({
                     value: "点赞",
                     icon: "iconfont icon-dianzan"
                 },
-                // {
-                //     id: "articleReward",
-                //     value: "投币",
-                //     icon: "iconfont icon-toubi"
-                // },
                 {
                     id: "articleFavorite",
                     value: "收藏",
@@ -882,37 +880,6 @@ var LayoutDiscoveryManager = ({
             }
         });
     },
-    reloadDetail(object, id) {
-        var that = this;
-        object.getCell("htmlTheArticle").attachHTML("");
-        this.uniqueArticleid = id; // 全局变量，暂存此时打开的文章id
-        var articleid = id;
-        this.sidebarTheArticle_reload(articleid)
-        var title = "";
-        var content = "";
-        var fullHtml = "";
-        AjaxDHX.get("/article", {
-            articleid: articleid
-        }).then(function (res) {
-            title = res.data["title"]
-            content = res.data["content"]
-            let description = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-                "<tr>" +
-                "<td><i class='iconfont icon-zuozhe'></i> " + res.data['author'] + "</td>" +
-                "<td><i class='iconfont icon-shijian'></i> " + that.getDateFromNow(res.data["createtime"]) + "</td>" +
-                "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-                "<td><i class='iconfont icon-yinyong1'></i> " + res.data['citeNum'] + "</td>" +
-                "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-                // "<td><i class='iconfont icon-fabu'></i> " + that.getDateFromNow(res.data["modifytime"]) + "</td>" +
-                "</tr></table></div>";
-            fullHtml = fullHtml + "<div class='title'>" + marked.parse(title) + "</div>" +
-                "<div class='description'>" + marked.parse(description) + "</div>" +
-                "<div class='lookup'>" + marked.parse(content) + "</div>"
-            object.getCell("htmlTheArticle").attachHTML(fullHtml)
-        }).catch(function (err) {
-            console.log(err);
-        });
-    },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];
         objectList.forEach(element => {
@@ -930,9 +897,6 @@ var LayoutDiscoveryManager = ({
             ids.push(cells[i].row.id);
         }
         return ids;
-    },
-    getDateFromNow(dateUTC) {
-        return dayjs(dateUTC).fromNow();
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

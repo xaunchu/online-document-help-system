@@ -77,6 +77,7 @@ class Article extends Model
         return $content;
     }
     // 包含它自己的类别及引用（cite）到它的文集
+    // todo
     public function category()
     {
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
@@ -85,20 +86,21 @@ class Article extends Model
     {
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
     }
-
+    // todo
     public function creator()
     {
         return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
     }
     /**
      * 获得创建者列表
-     * 
+     *
      * 因为users.id使用的是身份编号，creatoruuid是自然人编号。在users表中可能有多条记录与之对应。
      */
     public function creators()
     {
-        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
+        return $this->belongsToMany('App\Models\User', 'creatoruuid', 'uuid');
     }
+    // todo favorites
     public function collector()
     {
         return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
