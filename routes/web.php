@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\View;
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesLikedController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesCitedController;
 
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
@@ -72,6 +76,22 @@ Route::prefix('DiscoveryManager')->group(function () {
     // 最新文章
     Route::prefix("GridArticlesLatest")->group(function () {
         Route::get("action", [GridArticlesLatestController::class, "action"]);
+    });
+    // 查找文章
+    Route::prefix("GridArticlesResult")->group(function () {
+        Route::get("action", [GridArticlesResultController::class, "action"]);
+    });
+    // 最多阅读文章
+    Route::prefix("GridArticlesRead")->group(function () {
+        Route::get("action", [GridArticlesReadController::class, "action"]);
+    });
+    // 最多点赞文章
+    Route::prefix("GridArticlesLiked")->group(function () {
+        Route::get("action", [GridArticlesLikedController::class, "action"]);
+    });
+    // 最多引用文章
+    Route::prefix("GridArticlesCited")->group(function () {
+        Route::get("action", [GridArticlesCitedController::class, "action"]);
     });
     // 文章内容
     Route::prefix('HtmlTheArticle')->group(function () {

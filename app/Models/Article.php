@@ -98,7 +98,7 @@ class Article extends Model
      */
     public function creators()
     {
-        return $this->belongsToMany('App\Models\User', 'creatoruuid', 'uuid');
+        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
     }
     // todo favorites
     public function collector()

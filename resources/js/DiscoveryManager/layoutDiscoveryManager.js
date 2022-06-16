@@ -238,10 +238,10 @@ var LayoutDiscoveryManager = ({
         var that = this;
         var myevents = this.gridArticlesLatest.events;
         myevents.on("cellClick", function (row) {
-            // that.gridArticlesLatest.selection.setCell(row);
+            that.gridArticlesLatest.selection.setCell(row);
             that.htmlTheArticle_reload(row.id);
             that.sidebarTheArticle_reload(row.id)
-            // that.cancelOtherSelect(that.gridArticlesLatest)
+            that.cancelOtherSelect(that.gridArticlesLatest)
         });
     },
     gridArticlesLatest_reload() {
@@ -351,7 +351,8 @@ var LayoutDiscoveryManager = ({
             },
             {
                 type: "title",
-                value: "排序方式："
+                icon: "<i id='myalbum_detail', class='dxi dxi-view-sequential'></i>",
+                value: ""
             },
             {
                 id: "criteria",
@@ -416,13 +417,14 @@ var LayoutDiscoveryManager = ({
         myevents.on("cellClick", function (row) {
             that.gridArticlesResult.selection.setCell(row);
             that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id)
             that.cancelOtherSelect(that.gridArticlesResult)
         });
     },
     gridArticlesResult_reload(criteria, keywords) {
         // 默认为加载最新的，无关键字
         var that = this;
-        AjaxDHX.get("/articles", { criteria: criteria, isRank: 0, keywords: keywords })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesResult/action", { criteria: criteria, keywords: keywords })
             .then(function (res) {
                 that.gridArticlesResult.data.parse(res.data)
             })
@@ -548,10 +550,18 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesRead_reload() {
         var that = this;
-        AjaxDHX.get("/articles", { criteria: "read", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesRead.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesRead/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesRead.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesRead_event() {
         var that = this;
@@ -559,8 +569,12 @@ var LayoutDiscoveryManager = ({
         myevents.on("cellClick", function (row) {
             that.gridArticlesRead.selection.setCell(row);
             that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id)
             that.cancelOtherSelect(that.gridArticlesRead)
         });
+    },
+    getSelectedIds_gridArticlesRead() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesRead);
     },
     // 1.2.2
     layoutArticlesLiked_create() {
@@ -627,11 +641,18 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLiked_reload() {
         var that = this;
-
-        AjaxDHX.get("/articles", { criteria: "like", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesLiked.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesLiked/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesLiked.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesLiked_event() {
         var that = this;
@@ -639,8 +660,12 @@ var LayoutDiscoveryManager = ({
         myevents.on("cellClick", function (row) {
             that.gridArticlesLiked.selection.setCell(row);
             that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id)
             that.cancelOtherSelect(that.gridArticlesLiked)
         });
+    },
+    getSelectedIds_gridArticlesLiked() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesLiked);
     },
     // 1.2.3
     layoutArticlesCited_create() {
@@ -706,10 +731,18 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesCited_reload() {
         var that = this;
-        AjaxDHX.get("/articles", { criteria: "cite", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesCited.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesCited/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesCited.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesCited_event() {
         var that = this;
@@ -717,8 +750,12 @@ var LayoutDiscoveryManager = ({
         myevents.on("cellClick", function (row) {
             that.gridArticlesCited.selection.setCell(row);
             that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id)
             that.cancelOtherSelect(that.gridArticlesCited)
         });
+    },
+    getSelectedIds_gridArticlesCited() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesCited);
     },
     // 2
     // 2.1
@@ -759,6 +796,11 @@ var LayoutDiscoveryManager = ({
             collapsed: true,
             data: [
                 {
+                    // 暂存此时打开的文章
+                    id: "articleid",
+                    value: ""
+                },
+                {
                     id: "articleLike",
                     value: "点赞",
                     icon: "iconfont icon-dianzan"
@@ -772,12 +814,16 @@ var LayoutDiscoveryManager = ({
                     id: "articleShare",
                     value: "分享",
                     icon: "iconfont icon-fenxiang"
-
                 },
                 {
                     id: "articleComment",
                     value: "评论",
                     icon: "iconfont icon-pinglun"
+                },
+                {
+                    id: "articleModify",
+                    value: "修改",
+                    icon: "iconfont icon-xiugai"
                 },
                 {
                     type: "spacer"
@@ -789,26 +835,8 @@ var LayoutDiscoveryManager = ({
                 }
             ]
         });
+        mysidebar.hide("articleid")
         return mysidebar;
-    },
-    sidebarTheArticle_reload(articleid) {
-        var that = this;
-        AjaxDHX.get("/articleProperties", { articleid: articleid })
-            .then(function (res) {
-                if (res.data['isLike'] == 1) {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
-                    that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
-                } else {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
-                    that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
-                }
-                if (res.data['isFavorite'] == 1) {
-                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
-                } else {
-                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
-                }
-                that.sidebarTheArticle.paint();
-            })
     },
     sidebarTheArticle_event() {
         var that = this;
@@ -874,11 +902,47 @@ var LayoutDiscoveryManager = ({
                 case "articleComment":
                     break;
                 case "articleModify":
+                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value
+                    that.windowArticleModify_reload(articleid)
                     break;
                 case "articleDownload":
                     break;
             }
         });
+    },
+    sidebarTheArticle_reload(articleid) {
+        var that = this;
+        that.sidebarTheArticle.data.getItem("articleid").value = articleid;
+        AjaxDHX.get("/articleProperties", { articleid: articleid })
+        .then(function (res) {
+            if (res.data['isLike'] == 1) {
+                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+                that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
+            } else {
+                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+                that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
+            }
+            if (res.data['isFavorite'] == 1) {
+                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
+            } else {
+                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
+            }
+            if (res.data['isMine'] == 1) {
+                that.sidebarTheArticle.show("articleModify")
+            } else {
+                that.sidebarTheArticle.hide("articleModify")
+            }
+            that.sidebarTheArticle.paint();
+        })
+    },
+    windowArticleModify_create(){
+
+    },
+    windowArticleModify_event(){
+
+    },
+    windowArticleModify_reload(articleid){
+
     },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];
