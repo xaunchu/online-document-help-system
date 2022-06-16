@@ -111,46 +111,6 @@ class ModuleMineManagerController extends ModuleController
         return false;
     }
 
-    /********** setTop 置顶/取消置顶 **********/
-    /** setTop.available[1-3]
-     *
-     * 1. 必须
-     * 2. 非空
-     * 3. 必须是 0 或 1
-     */
-    protected function validate_setTop_available(Request $req)
-    {
-        // 1
-        if (!$req->has('setTop')) {
-            return $this->respond_arghas(1, '置顶/取消置顶');
-        }
-        $rules = [
-            'setTop' => [
-                'bail',
-                // 2
-                'required',
-                function ($attribute, $isRank, $fail) {
-                    // 3
-                    if (!in_array($isRank, [0, 1])){
-                        $fail('3|置顶/取消置顶必须为整数 0 或 1！');
-                        return;
-                    }
-                },
-            ],
-        ];
-        $messages = [
-            'setTop.required' => '2|参数（:attribute）不能为空！',
-            'setTop.between' => '3|参数（:attribute）长度必须是1-255字符！',
-        ];
-        $attributes = [
-            'setTop' => '置顶/取消置顶',
-        ];
-        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
-        if ($validator->fails()) {
-            return $this->respond_validate($validator->errors());
-        }
-    }
-
     /********** memeoid 便签编号 **********/
     /** memoid.available[1-5]
      *

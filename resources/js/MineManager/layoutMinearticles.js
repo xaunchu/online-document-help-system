@@ -14,6 +14,7 @@ import { DataCollection,
 import { marked } from 'marked';
 import { layoutMineManager, sidebarTopics } from "./layoutMineManager";
 import { layoutMineSubmit, submitForm, editorForm } from './layoutMineSubmit';
+import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
@@ -230,15 +231,6 @@ var LayoutMineArticles = ({
                         return row.title
                     },
                 },
-                // {
-                //     width: 75,
-                //     id: "createtime",
-                //     header: [{ text: "发布日期", align: "center" }],
-                //     align: "center",
-                //     template: function (text, row, col) {
-                //         return that.getDateFromNow(row.createtime)
-                //     },
-                // },
                 {
                     width: 75,
                     id: "modifytime",
@@ -270,27 +262,23 @@ var LayoutMineArticles = ({
                 that.toolbarMyarticles.disable("modify")
             }
             let articleid = row.id;
-            that.reloadDetail(that.layoutMineArticles, articleid);
+            that.htmlTheArticle_reload(articleid);
+            that.sidebarTheArticle_reload(articleid);
         });
     },
     gridArticles_reload() {
         var that = this;
-        AjaxDHX.get("/MineManager/datagridArticles", {})
+        AjaxDHX.get("/MineManager/GridArticles/action", {})
         .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                        AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
-                            buttons: ["关闭"],
-                        });
-                    }
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
                     that.datagridArticles.parse(res.data)
+                    that.selectDefaultRows_gridArticles()
+                    break;
+                case "warning":
+                    break;
+                case "error":
                     break;
             }
         })
@@ -298,21 +286,23 @@ var LayoutMineArticles = ({
             console.log(err);
         });
     },
+    selectDefaultRows_gridArticles() {
+        Helpers.selectDefaultRows_grid(this.gridArticles);
+    },
     sidebarTheArticle_create() {
         var that = this;
         var mysidebar = new SidebarDHX(null, {
                 collapsed: true,
                 data: [
                     {
+                        id: "articleid",
+                        value: "",
+                    },
+                    {
                         id: "articleLike",
                         value: "点赞",
                         icon: "iconfont icon-dianzan"
                     },
-                    // {
-                    //     id: "articleReward",
-                    //     value: "点着玩儿",
-                    //     icon: "iconfont icon-toubi"
-                    // },
                     {
                         id: "articleFavorite",
                         value: "收藏",
@@ -330,6 +320,11 @@ var LayoutMineArticles = ({
                         icon: "iconfont icon-pinglun"
                     },
                     {
+                        id: "articleModify",
+                        value: "修改",
+                        icon: "iconfont icon-xiugai"
+                    },
+                    {
                         type: "spacer"
                     },
                     {
@@ -339,6 +334,8 @@ var LayoutMineArticles = ({
                     }
                 ]
         });
+        mysidebar.hide("articleid")
+        mysidebar.hide("articleModify")
         return mysidebar;
     },
     sidebarTheArticle_event(){
@@ -365,14 +362,6 @@ var LayoutMineArticles = ({
                         }
                     })
                     break;
-                // case "articleReward":
-                //     if(that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-toubi"){
-                //         that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-toubi1"
-                //     }else{
-                //         that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-toubi"
-                //     }
-                //     that.sidebarTheArticle.paint();
-                //     break;
                 case "articleFavorite":
                     that.sidebarTheArticle.data.getItem(id).icon =
                     (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-shoucang") ?
@@ -398,6 +387,8 @@ var LayoutMineArticles = ({
                     break;
                 case "articleComment":
                     break;
+                case "articleModify":
+                    break;
                 case "articleDownload":
                     break;
             }
@@ -419,51 +410,42 @@ var LayoutMineArticles = ({
             }else{
                 that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
             }
+            if (res.data['isMine'] == 1) {
+                that.sidebarTheArticle.show("articleModify")
+            } else {
+                that.sidebarTheArticle.hide("articleModify")
+            }
             that.sidebarTheArticle.paint();
         })
     },
-    reloadDetail: function (object, id) {
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload(articleid) {
         var that = this;
-        var articleid = id;
-        this.sidebarTheArticle_reload(articleid)
-        var title = "";
-        var content = "";
-        var contentOrigin = "";
-        var fullHtml = "";
-        AjaxDHX.get("/article", {articleid: articleid})
-        .then(function (res) {
-            title = res.data["title"]
-            content = res.data["content"]
-            contentOrigin = res.data["contentOrigin"] // 文章原始内容（未更改mediapath，用于文章修改)
-            let description = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-            "<tr>" +
-            "<td><i class='iconfont icon-zuozhe'></i> " + res.data['author'] + "</td>" +
-            "<td><i class='iconfont icon-shijian'></i> " + that.getDateFromNow(res.data["createtime"]) + "</td>" +
-            "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-            "<td><i class='iconfont icon-yinyong1'></i> " + res.data['citeNum'] + "</td>" +
-            "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-            // "<td><i class='iconfont icon-fabu'></i> " + that.getDateFromNow(res.data["modifytime"]) + "</td>" +
-            "</tr></table></div>";
-            fullHtml = fullHtml + "<div class='title'>" + marked.parse(title) + "</div>" +
-            "<div class='description'>" + marked.parse(description) + "</div>" +
-            "<div class='lookup'>" + marked.parse(content) + "</div>"
-            object.getCell("htmlTheArticle").attachHTML(fullHtml)
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
-        that.toolbarMyarticles.events.on("click", function (id) {
-            switch (id) {
-                case "modify": // todo
-                    sidebarTopics.select("submit")
-                    layoutMineManager.getCell("layoutMineright").attach(layoutMineSubmit);
-                    submitForm.getItem('articleid').setValue(articleid);
-                    submitForm.getItem('title').setValue(title);
-                    editorForm.getItem("textareaEditor").setValue(contentOrigin);
-                    layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
-                    "<div class='lookup'>" + marked.parse(contentOrigin) + "</div>")
+        that.layoutMineArticles.getCell("htmlTheArticle").attachHTML("")
+        this.sidebarTheArticle.data.getItem("articleid").value = articleid;
+        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+            articleid: articleid
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+                    that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(
+                        "<div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
+                    );
                     break;
             }
+        }).catch(function (err) {
+            console.log(err);
         });
     },
     articlesDelete(articleids){

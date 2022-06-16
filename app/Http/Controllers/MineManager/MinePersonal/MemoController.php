@@ -241,7 +241,11 @@ class MemoController extends ModuleMineManagerController
 
         // >=200
         $memo = Memo::find($req->memoid);
-        $memo->istop = $req->setTop? 'y' : 'n';
+        if($memo->istop == 'y'){
+            $memo->istop = 'n';
+        }else{
+            $memo->istop = 'y';
+        };
         $success = $memo->save();
 
         if ($success) {
@@ -281,10 +285,6 @@ class MemoController extends ModuleMineManagerController
         }
         // memoid.controllable
         if ($res = $this->validate_memoid_controllable($req)) {
-            return $res;
-        }
-        // setTop.available
-        if ($res = $this->validate_setTop_available($req)) {
             return $res;
         }
         // 通过验证

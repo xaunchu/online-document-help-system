@@ -390,26 +390,24 @@ var LayoutMineAlbums = ({
         var that = this;
         AjaxDHX.get("/MineManager/datagridAlbums", {})
         .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                        AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
-                            buttons: ["关闭"],
-                        });
-                    }
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
                     that.datagridAlbums.parse(res.data);
+                    that.selectDefaultRows_gridAlbums();
+                    break;
+                case "warning":
+                    break;
+                case "error":
                     break;
             }
         })
         .catch(function (err) {
             console.log(err);
         });
+    },
+    selectDefaultRows_gridAlbums() {
+        Helpers.selectDefaultRows_grid(this.gridAlbums);
     },
     paginationAlbums_create(){
         var mypagination = new PaginationDHX(null, {

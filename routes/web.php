@@ -108,14 +108,16 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
-    // Personal
+    // 个人
     Route::get('/dataDataviewMymemos', [MMemoController::class, 'action']);
     Route::post('/memoSave', [MMemoController::class, 'save']);
     Route::post('/memoEdit', [MMemoController::class, 'edit']);
     Route::post('/memoSetTop', [MMemoController::class, 'setTop']);
     Route::delete('/memoDelete', [MMemoController::class, 'delete']);
-    // Articles
-    Route::get('/datagridArticles', [MGridArticlesController::class, 'action']);
+    // 文章
+    Route::prefix("GridArticles")->group(function () {
+        Route::get("action", [MGridArticlesController::class, 'action']);
+    });
     Route::delete('/articlesDelete', [ArticlesDeleteController::class, 'action']);
     // Albums
     // 左侧

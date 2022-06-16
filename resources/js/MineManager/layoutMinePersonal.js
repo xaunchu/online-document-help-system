@@ -17,15 +17,21 @@ import {
 function templateMemos(item) {
     item.value = item.name;
     let template = "";
+    if(item.istop == 'y'){
+        template += "<div style='background: #eeeeee;'>"
+    }
     if(item.name != null){
         template += "<div><h3 style='margin: 0; display: inline; white-space:pre-wrap; font-family: 黑体'>" + item.name + "</h3></div>";
     }
     template += "<p style='margin: 0; display: inline; white-space:pre-wrap; font: 15px 黑体'>" + item.content + "</p>";
+    if(item.istop == 'y'){
+        template += "</div>"
+    }
     return template;
 }
 
 var LayoutMinePersonal = ({
-    // 0
+    // 01
     layoutMinePersonal: null,
     // 1
     toptoolbar: null,
@@ -79,20 +85,24 @@ var LayoutMinePersonal = ({
                             collapsable: false,
                             rows:[
                                 {
-                                    type: "none",
                                     id: "ribbonMinepersonal",
                                     height:"content",
                                     width: "content",
                                 },
                                 {
                                     id: "addcontext",
+                                    header: "开始记录",
                                     height: "content",
                                     width: "100%",
-                                    html: "<div class='memo'><textarea id='memotext' rows='10' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"
+                                    collapsable: true,
+                                    collapsed: true,
+                                    align: "start",
+                                    html: "<div class='memo'><textarea id='memotext' rows='12' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"
                                 },
                                 {
                                     id: "dataviewMymemos",
-                                    width: "100%"
+                                    width: "100%",
+                                    height:"content",
                                 }
                             ]
                         }
@@ -309,11 +319,6 @@ var LayoutMinePersonal = ({
                                     value: "置顶",
                                     icon: "dxi dxi-format-vertical-align-top"
                                 },
-                                {
-                                    id: "unsetTop",
-                                    value: "取消置顶",
-                                    icon: "dxi dxi-format-vertical-align-bottom"
-                                },
                             ]
                         }
                     ]
@@ -362,24 +367,8 @@ var LayoutMinePersonal = ({
                     if (memoid == undefined || memoid.length == 0) {
                         break;
                     } else{
-                        AjaxDHX.post("mine/memoSetTop",{
+                        AjaxDHX.post("MineManager/memoSetTop",{
                             memoid: memoid,
-                            setTop: 1,
-                            _token: that.getCSRF(),
-                        })
-                        .then(function(res){
-                            that.dataviewMymemos_reload();
-                        })
-                    }
-                    break;
-                case "unsetTop":
-                    var memoid = that.dataviewMymemos.getFocus();
-                    if (memoid == undefined || memoid.length == 0) {
-                        break;
-                    } else{
-                        AjaxDHX.post("mine/memoSetTop",{
-                            memoid: memoid,
-                            setTop: 0,
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
