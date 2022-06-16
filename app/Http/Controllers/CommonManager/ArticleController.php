@@ -131,6 +131,7 @@ class ArticleController extends ModuleCommonManagerController
             $isLike = $article->like()->where('creatoruuid', Auth::user()->uuid)->count();
             $isClick = $article->click()->where('creatoruuid', Auth::user()->uuid)->count();
             $isFavorite = $article->collector()->where('creatoruuid', Auth::user()->uuid)->count();
+            $isMine = $article->creatoruuid == Auth::user()->uuid ? 1 : 0;
             $success = true;
         }catch(Exception $e){
             $success = false;
@@ -142,7 +143,8 @@ class ArticleController extends ModuleCommonManagerController
             'data' => [
                 'isLike' => $isLike,
                 'isFavorite' => $isFavorite,
-                'isClick' => $isClick
+                'isClick' => $isClick,
+                'isMine' => $isMine
             ]
         ]);
     }
