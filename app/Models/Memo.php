@@ -34,6 +34,7 @@ class Memo extends Model
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $dateFormat = "U";
+    public $timestamps = false;
 
     public function user(){
         return $this->belongsTo('App\Models\User', 'creatoruuid', 'id');

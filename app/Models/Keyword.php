@@ -33,10 +33,11 @@ class Keyword extends Model
 {
     use HasFactory;
     protected $dateFormat = "U";
+    public $timestamps = false;
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $guarded = ['id'];
-    
+
     public function article(){
         return  $this->belongsToMany('App\Models\Article', 'artkws', 'keywordid', 'articleid', 'id');
     }

@@ -15,7 +15,6 @@ import {
 
 
 function templateMemos(item) {
-    item.value = item.name;
     let template = "";
     if(item.istop == 'y'){
         template += "<div style='background: #eeeeee;'>"
@@ -96,7 +95,6 @@ var LayoutMinePersonal = ({
                                     width: "100%",
                                     collapsable: true,
                                     collapsed: true,
-                                    align: "start",
                                     html: "<div class='memo'><textarea id='memotext' rows='12' placeholder=\"记录此刻的想法...\" required style='padding: 8px; line-height:2.0; border: none; resize: none; vertical-align: middle; width: 100%; font: 16px 等线;'></textarea>"
                                 },
                                 {
@@ -286,45 +284,79 @@ var LayoutMinePersonal = ({
         var myribbon = new RibbonDHX(null, {
             css: "dhx_widget--bg_white",
             data: [
+                // {
+                //     type: "block",
+                //     id: "fileBlock",
+                //     items: [
+                //         {
+                //             type: "block",
+                //             direction: "row",
+                //             items: [
+                //                 {
+                //                     id: "memoid",
+                //                     value: "",
+                //                 },
+                //                 {
+                //                     id: "save",
+                //                     value: "保存",
+                //                     icon: "dxi dxi-content-save"
+                //                 },
+                //                 {
+                //                     id: "clear",
+                //                     value: "清空",
+                //                     icon: "dxi dxi-close-circle"
+                //                 },
+                //                 {
+                //                     id: "delete",
+                //                     value: "删除",
+                //                     icon: "dxi dxi-delete"
+                //                 },
+                //                 {
+                //                     id: "refresh",
+                //                     value: "刷新",
+                //                     icon: "dxi dxi-rotate-right"
+                //                 },
+                //                 {
+                //                     id: "setTop",
+                //                     value: "置顶",
+                //                     icon: "dxi dxi-format-vertical-align-top"
+                //                 },
+                //             ]
+                //         }
+                //     ]
+                // }
                 {
-                    type: "block",
-                    id: "fileBlock",
-                    items: [
-                        {
-                            type: "block",
-                            direction: "row",
-                            items: [
-                                {
-                                    id: "save",
-                                    value: "保存",
-                                    icon: "dxi dxi-content-save"
-                                },
-                                {
-                                    id: "clear",
-                                    value: "清空",
-                                    icon: "dxi dxi-close-circle"
-                                },
-                                {
-                                    id: "delete",
-                                    value: "删除",
-                                    icon: "dxi dxi-delete"
-                                },
-                                {
-                                    id: "refresh",
-                                    value: "刷新",
-                                    icon: "dxi dxi-rotate-right"
-                                },
-                                {
-                                    id: "setTop",
-                                    value: "置顶",
-                                    icon: "dxi dxi-format-vertical-align-top"
-                                },
-                            ]
-                        }
-                    ]
-                }
+                    id: "memoid",
+                    value: "",
+                },
+                {
+                    id: "save",
+                    value: "保存",
+                    icon: "dxi dxi-content-save"
+                },
+                {
+                    id: "clear",
+                    value: "清空",
+                    icon: "dxi dxi-close-circle"
+                },
+                {
+                    id: "delete",
+                    value: "删除",
+                    icon: "dxi dxi-delete"
+                },
+                {
+                    id: "refresh",
+                    value: "刷新",
+                    icon: "dxi dxi-rotate-right"
+                },
+                {
+                    id: "setTop",
+                    value: "置顶",
+                    icon: "dxi dxi-format-vertical-align-top"
+                },
             ]
         });
+        myribbon.hide("memoid");
         return myribbon;
     },
     ribbonMinepersonal_event(){
@@ -367,7 +399,7 @@ var LayoutMinePersonal = ({
                     if (memoid == undefined || memoid.length == 0) {
                         break;
                     } else{
-                        AjaxDHX.post("MineManager/memoSetTop",{
+                        AjaxDHX.post("MineManager/DataviewMymemos/memoSetTop",{
                             memoid: memoid,
                             _token: that.getCSRF(),
                         })
@@ -385,9 +417,8 @@ var LayoutMinePersonal = ({
     dataviewMymemos_create(){
         var mydataview = new DataViewDHX(null, {
             css: "dhx_widget--borderd",
-            itemsInRow: 1,
+            itemsInRow: 2,
             gap: 5,
-            editable: true,
             data: this.dataDataviewMymemos,
             template: templateMemos
         })
@@ -396,20 +427,27 @@ var LayoutMinePersonal = ({
     dataviewMymemos_event(){
         var that = this;
         var myevents = this.dataDataviewMymemos.events;
-        myevents.on("afterEditEnd", function(value){
-            var memoid = that.dataviewMymemos.getFocus();
-            AjaxDHX.post("/MineManager/memoEdit",{
-                memoid: memoid,
-                name: value,
-                _token: that.getCSRF()
-            }).then(function(res){
-                that.dataviewMymemos_reload()
-            })
-        });
+        // myevents.on("afterEditEnd", function(value){
+        //     var memoid = that.dataviewMymemos.getFocusItem();
+        //     AjaxDHX.post("/MineManager/DataviewMymemos/memoEdit",{
+        //         memoid: memoid,
+        //         name: value,
+        //         _token: that.getCSRF()
+        //     }).then(function(res){
+        //         that.dataviewMymemos_reload()
+        //     })
+        // });
+        myevents.on("doubleClick", function(id, e){
+            that.layoutMinePersonal.getCell("addcontext").expand();
+            that.ribbonMinepersonal.setState({"save": "保存修改", "memoid": id});
+            console.log(that.ribbonMinepersonal.getState())
+            var item = that.dataviewMymemos.getFocusItem()
+            document.getElementById('memotext').value = item.name + "\n" + item.content;
+        })
     },
     dataviewMymemos_reload() {
         var that = this;
-        AjaxDHX.get("/MineManager/dataDataviewMymemos", {})
+        AjaxDHX.get("/MineManager/DataviewMymemos/action", {})
         .then(function(res) {
             switch (res.msgid) {
             case 100: // 验证器未通过
@@ -435,7 +473,7 @@ var LayoutMinePersonal = ({
     },
     memoSave(content){
         var that = this;
-        AjaxDHX.post("/MineManager/memoSave",{
+        AjaxDHX.post("/MineManager/DataviewMymemos/memoSave",{
             content: content,
             _token: that.getCSRF()
         }).then(function(res){
@@ -448,7 +486,7 @@ var LayoutMinePersonal = ({
     },
     memoDelete(memoid){
         var that = this;
-        AjaxDHX.delete("/MineManager/memoDelete", {
+        AjaxDHX.delete("/MineManager/DataviewMymemos/memoDelete", {
             memoid: memoid,
             _token: that.getCSRF(),
         }).then(function(res){

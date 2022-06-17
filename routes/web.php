@@ -109,34 +109,66 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 // 3. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // 个人
-    Route::get('/dataDataviewMymemos', [MMemoController::class, 'action']);
-    Route::post('/memoSave', [MMemoController::class, 'save']);
-    Route::post('/memoEdit', [MMemoController::class, 'edit']);
-    Route::post('/memoSetTop', [MMemoController::class, 'setTop']);
-    Route::delete('/memoDelete', [MMemoController::class, 'delete']);
+    Route::prefix("DataviewMymemos")->group(function () {
+        Route::get("action", [MMemoController::class, 'action']);
+        Route::get('memo', [MMemoController::class, 'search']);
+        Route::post('memoSave', [MMemoController::class, 'save']);
+        Route::post('memoEdit', [MMemoController::class, 'edit']);
+        Route::post('memoSetTop', [MMemoController::class, 'setTop']);
+        Route::delete('memoDelete', [MMemoController::class, 'delete']);
+    });
     // 文章
     Route::prefix("GridArticles")->group(function () {
         Route::get("action", [MGridArticlesController::class, 'action']);
     });
-    Route::delete('/articlesDelete', [ArticlesDeleteController::class, 'action']);
-    // Albums
-    // 左侧
-    Route::get('/datagridAlbums', [GridAlbumsController::class, 'action']);
-    Route::post('/myalbumNew', [AlbumCreateController::class, 'action']);
-    Route::delete('/myalbumDelete', [AlbumDeleteController::class, 'action']);
-    Route::delete('/myalbumDiscard', [AlbumDiscardController::class, 'action']);
-    // 右侧1
-    Route::get('/datagridAlbumcatalog', [GridAlbumCatalogController::class, 'action']);
-    Route::get('/datagridArticlesNotInclude', [GridArticlesNotIncludeController::class, 'action']);
-    Route::post('/myalbumcatalogAdd', [AlbumCatalogAddController::class, 'action']);
-    Route::delete('/myalbumcatalogDelete', [AlbumCatalogDeleteController::class, 'action']);
-    // 右侧2
-    Route::get('/albumPreview', [AlbumPreviewController::class, 'action']);
-    // categorytree
-    Route::get('/datagridArticlesTree', [MCGridArticlesController::class, 'action']);
-    // submit
-    Route::post('/articleSubmit', [ArticleSubmitController::class, 'action']);
-    Route::post('/uploadMedia', [MediaUploadController::class, 'action']);
+    Route::prefix("ArticlesDelete")->group(function () {
+        Route::get("action", [ArticlesDeleteController::class, 'action']);
+    });
+    // 文集
+    // 左侧文集
+    Route::prefix("GridAlbums")->group(function () {
+        Route::get("action", [GridAlbumsController::class, 'action']);
+    });
+    // 新建文集
+    Route::prefix("AlbumCreate")->group(function () {
+        Route::post("action", [AlbumCreateController::class, 'action']);
+    });
+    // 删除我的文集
+    Route::prefix("AlbumDelete")->group(function () {
+        Route::delete("action", [AlbumDeleteController::class, 'action']);
+    });
+    // 取消收藏别人的文集
+    Route::prefix("AlbumDiscard")->group(function () {
+        Route::delete("action", [AlbumDiscardController::class, 'action']);
+    });
+    // 右侧1文集目录
+    Route::prefix("GridAlbumCatalog")->group(function () {
+        Route::get("action", [GridAlbumCatalogController::class, 'action']);
+    });
+    Route::prefix("GridArticlesNotInclude")->group(function () {
+        Route::get("action", [GridArticlesNotIncludeController::class, 'action']);
+    });
+    Route::prefix("AlbumcatalogAdd")->group(function () {
+        Route::post("action", [AlbumCatalogAddController::class, 'action']);
+    });
+    Route::prefix("AlbumcatalogDelete")->group(function () {
+        Route::delete("action", [AlbumCatalogDeleteController::class, 'action']);
+    });
+    // 右侧2文集预览
+    Route::prefix("AlbumPreview")->group(function () {
+        Route::get("action", [AlbumPreviewController::class, 'action']);
+    });
+    // 类别树
+    Route::prefix("GridArticlesTree")->group(function () {
+        Route::get("action", [MCGridArticlesController::class, 'action']);
+    });
+    // 提交
+    Route::prefix("ArticleSubmit")->group(function () {
+        Route::post("action", [ArticleSubmitController::class, 'action']);
+    });
+    Route::prefix("UploadMedia")->group(function () {
+        Route::post("action", [MediaUploadController::class, 'action']);
+    });
 }));
 
 

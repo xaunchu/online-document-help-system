@@ -26,8 +26,8 @@ var LayoutMineArticles = ({
     // 0
     layoutMineArticles: null,
     // 1
-    toolbarMyarticles: null,
-    datatoolbarMyarticles: new TreeCollection(),
+    toolbarArticles: null,
+    datatoolbarArticles: new TreeCollection(),
     // 2
     gridArticles: null,
     datagridArticles: new DataCollection(),
@@ -41,7 +41,7 @@ var LayoutMineArticles = ({
         return this.layoutMineArticles;
     },
     reload(){
-        this.toolbarMyarticles_reload()
+        this.toolbarArticles_reload()
         this.gridArticles_reload()
     },
     layoutMineArticles_create(){
@@ -55,7 +55,7 @@ var LayoutMineArticles = ({
                     type: "none",
                     rows: [
                         {
-                            id: "toolbarMyarticles"
+                            id: "toolbarArticles"
                         },
                         {
                             id: "gridArticles"
@@ -83,11 +83,11 @@ var LayoutMineArticles = ({
 
     },
     layoutMineArticles_reload(){
-        // toolbarMyarticles
-        this.toolbarMyarticles = this.toolbarMyarticles_create()
-        this.toolbarMyarticles_event()
-        this.toolbarMyarticles_reload()
-        this.layoutMineArticles.getCell("toolbarMyarticles").attach(this.toolbarMyarticles)
+        // toolbarArticles
+        this.toolbarArticles = this.toolbarArticles_create()
+        this.toolbarArticles_event()
+        this.toolbarArticles_reload()
+        this.layoutMineArticles.getCell("toolbarArticles").attach(this.toolbarArticles)
         // gridArticles
         this.gridArticles = this.gridArticles_create()
         this.gridArticles_event()
@@ -98,17 +98,17 @@ var LayoutMineArticles = ({
         this.sidebarTheArticle_event()
         this.layoutMineArticles.getCell("sidebarTheArticle").attach(this.sidebarTheArticle)
     },
-    toolbarMyarticles_create() {
+    toolbarArticles_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
-            data: this.datatoolbarMyarticles,
+            data: this.datatoolbarArticles,
         });
         return mytoolbar;
     },
-    toolbarMyarticles_event() {
+    toolbarArticles_event() {
         var that = this;
-        var myevents = this.toolbarMyarticles.events;
+        var myevents = this.toolbarArticles.events;
         myevents.on("click", function (id, e) {
             var articleids = that.getSelectedIds(that.gridArticles);
             switch (id) {
@@ -155,7 +155,7 @@ var LayoutMineArticles = ({
           }
         });
     },
-    toolbarMyarticles_reload() {
+    toolbarArticles_reload() {
         var mydata = [
             {
                 id: "new",
@@ -190,7 +190,7 @@ var LayoutMineArticles = ({
                 icon: "dxi dxi-magnify",
             },
         ];
-        this.datatoolbarMyarticles.parse(mydata);
+        this.datatoolbarArticles.parse(mydata);
     },
     gridArticles_create() {
         var that = this;
@@ -238,7 +238,7 @@ var LayoutMineArticles = ({
                     header: [{ text: "编辑日期", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.modifytime)
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -254,12 +254,12 @@ var LayoutMineArticles = ({
             var cells = that.gridArticles.selection.getCells()
             if(cells.length == 1){
                 if(cells[0].row.isMine == true){
-                    that.toolbarMyarticles.enable("modify")
+                    that.toolbarArticles.enable("modify")
                 }else{
-                    that.toolbarMyarticles.disable("modify")
+                    that.toolbarArticles.disable("modify")
                 }
             }else{
-                that.toolbarMyarticles.disable("modify")
+                that.toolbarArticles.disable("modify")
             }
             let articleid = row.id;
             that.htmlTheArticle_reload(articleid);
@@ -286,8 +286,11 @@ var LayoutMineArticles = ({
             console.log(err);
         });
     },
+    getSelectedIds_gridArticles() {
+        return Helpers.getSelectedIds_grid(this.gridArticles);
+    },
     selectDefaultRows_gridArticles() {
-        Helpers.selectDefaultRows_grid(this.gridArticles);
+        Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
     },
     sidebarTheArticle_create() {
         var that = this;
@@ -450,7 +453,7 @@ var LayoutMineArticles = ({
     },
     articlesDelete(articleids){
         var that = this;
-        AjaxDHX.delete("/MineManager/articlesDelete", {
+        AjaxDHX.delete("/MineManager/ArticlesDelete/action", {
             articleids: articleids,
             _token: that.getCSRF(),
         }).then(function(res){
@@ -468,9 +471,6 @@ var LayoutMineArticles = ({
             ids.push(cells[i].row.id);
         }
         return ids;
-    },
-    getDateFromNow(dateUTC) {
-        return dayjs(dateUTC).fromNow();
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

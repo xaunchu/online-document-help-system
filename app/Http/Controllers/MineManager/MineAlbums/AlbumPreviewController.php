@@ -10,6 +10,7 @@ use App\Models\Artlike;
 use App\Models\Category;
 use App\Models\User;
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class AlbumPreviewController extends ModuleMineManagerController
      */
     public function __construct()
     {
-        parent::__construct(201, '文章的预览');
+        parent::__construct(201, '文集的预览');
     }
     /**
      * “我”可能以1种角色进行预览：
@@ -83,14 +84,16 @@ class AlbumPreviewController extends ModuleMineManagerController
                 // 获取评论数
                 $commentNum = $article->comment->count();
                 // 获取图片路径
-                $time = $article->createtime;
-                $time_list = explode("-",$time);
-                $year = $time_list[0];
-                $month = $time_list[1];
-                $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid).DIRECTORY_SEPARATOR;
-                $media_path = str_replace('\\', '/', $media_path);
-                $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
-                $content = str_replace('\\', '\\\\', $content);
+                $createtime = Carbon::createFromTimestamp($article->createtime);
+                $media_path = implode(DIRECTORY_SEPARATOR, [
+                    'storage',
+                    'media',
+                    $createtime->year,
+                    $createtime->month,
+                    $article->id,
+                    '',
+                ]);
+                $content = str_replace('{MEDIALABEL}', $media_path, $article->content);
                 array_push($articles, [
                     'id' => $articleid,
                     'title' => $title,

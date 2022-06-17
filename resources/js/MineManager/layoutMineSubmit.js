@@ -193,7 +193,7 @@ var LayoutMineSubmit = ({
                     label: "上传文件帮助：",
                     helpMessage: "上传图片或视频，单击右侧列表以复制链接，把它粘贴在文本框需要的位置即可",
                     singleRequest: true,
-                    target: "/MineManager/uploadMedia"
+                    target: "/MineManager/UploadMedia/action"
                 },
             ],
         });
@@ -314,7 +314,7 @@ var LayoutMineSubmit = ({
                     buttons: ["关闭"],
                 });
             }
-            AjaxDHX.post("/MineManager/articleSubmit", {
+            AjaxDHX.post("/MineManager/ArticleSubmit/action", {
                 content: content,
                 name: title,
                 articleid: articleid,

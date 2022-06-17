@@ -65,7 +65,6 @@ class MediaUploadController extends ModuleMineManagerController
                 $id = $articleid;
                 // 文件存放位置
                 $dir = Storage::path("public".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR);
-                Debugbar::info($dir);
                 // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
                 if (!file_exists($dir)){
                     mkdir($dir, 0777, true);

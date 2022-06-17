@@ -43,6 +43,7 @@ class User extends AuthUser
 {
     use HasFactory;
     protected $dateFormat = "U";
+    public $timestamps = false;
     public function users(){
         return User::where('uuid', $this->uuid)
         ->get();

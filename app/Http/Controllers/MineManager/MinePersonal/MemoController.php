@@ -76,6 +76,50 @@ class MemoController extends ModuleMineManagerController
     }
 
     /**
+     * “我”可能以1种角色查找便签：
+     * 1. 用户。
+     *  可以查找自己的所有便签。
+     *
+     * @return Mix 结果。
+     *  200. 获取便签成功，且非空。
+     */
+    public function search(Request $req)
+    {
+        // <200
+        if ($res = $this->search_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        $memo = Memo::find($req->memoid)->get();
+
+
+        if ($memo->count() != 0) {
+            return $this->respond_process(
+                200,
+                '获取便签数据成功！',
+                'success',
+                $memo,
+                []
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '没有匹配的便签记录！',
+                'warning',
+                [],
+                []
+            );
+        }
+    }
+
+    private function search_validate(Request $req)
+    {
+        // 通过验证
+        return false;
+    }
+
+    /**
      * “我”可能以1种角色保存便签：
      * 1. 用户。
      *  可以保存为自己的便签。

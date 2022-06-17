@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 /**
@@ -58,7 +59,24 @@ class Category extends Model
     const CREATED_AT = 'createtime';
     const UPDATED_AT = 'modifytime';
     protected $dateFormat = "U";
+    public $timestamps = false;
     protected $guarded = ['id'];
+
+    public function htmlContent()
+    {
+        $createtime = Carbon::createFromTimestamp($this->createtime);
+        $media_path = implode(DIRECTORY_SEPARATOR, [
+            'storage',
+            'media',
+            $createtime->year,
+            $createtime->month,
+            $this->id,
+            '',
+        ]);
+        $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
+        return $content;
+    }
+
     public function article(){
         return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
     }
