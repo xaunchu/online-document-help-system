@@ -1,15 +1,16 @@
 /* 我的文集 */
-import { DataCollection, Layout as LayoutDHX } from "dhx-suite-package";
-import { List as ListDHX } from "dhx-suite-package";
-import { Form as FormDHX } from "dhx-suite-package";
-import {
+import { copy } from "clipboard";
+import { DataCollection,
+    Layout as LayoutDHX,
+    List as ListDHX,
+    Form as FormDHX,
+    Window as WindowDHX,
     alert as AlertDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
     i18n as i18nDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
-import { layoutMineManager } from './layoutMineManager';
 
 function template(item) {
     let template = "<div class='list_item'>";
@@ -21,6 +22,8 @@ function template(item) {
 
 var LayoutMineSubmit = ({
     // 0
+    windowArticleSubmit: null,
+    windowArticleModify: null,
     layoutMineSubmit: null,
     // 1.1
     submitForm: null,
@@ -33,10 +36,10 @@ var LayoutMineSubmit = ({
     listFiles: null,
     datalistFiles: new DataCollection(),
     init(){
-        this.layoutMineSubmit = this.layoutMinesubmit_create()
-        this.layoutMinesubmit_event()
-        this.layoutMinesubmit_reload()
-        return this.layoutMineSubmit;
+        this.windowArticleSubmit = this.windowArticleSubmit_create()
+        this.windowArticleSubmit_event()
+        this.windowArticleSubmit_reload()
+        return this.windowArticleSubmit;
     },
     reload(){
         this.submitForm.getItem("title").setValue("")
@@ -46,75 +49,138 @@ var LayoutMineSubmit = ({
         this.datalistFiles.removeAll()
         this.fileForm.getItem("simplevault").clear();
     },
+    windowArticleSubmit_create(){
+        var mywindow = new WindowDHX({
+            title: "提交文章",
+            width: "960",
+            height: "540",
+            resizable: true,
+            movable: true,
+            closable: false,
+            footer: true,
+            modal: true,
+        });
+        mywindow.header.data.add({ type: "spacer" }, 1);
+        mywindow.header.data.add({ icon: "mdi mdi-fullscreen", id: "fullscreen" }, 2);
+        mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 3);
+        mywindow.footer.data.add({ type: "spacer" });
+        mywindow.footer.data.add({
+            type: "button",
+            view: "link",
+            color: "primary",
+            value: "放弃",
+            id: "decline"
+        });
+        mywindow.footer.data.add({
+            type: "button",
+            view: "flat",
+            color: "primary",
+            value: "提交",
+            id: "accept",
+        });
+        mywindow.footer.data.add({ type: "spacer" });
+        return mywindow;
+    },
+    windowArticleSubmit_event(){
+        var that = this;
+        var isFullScreen = false;
+        this.windowArticleSubmit.header.events.on("click", function (id) {
+            if (id == "fullscreen") {
+                if (isFullScreen) {
+                    that.windowArticleSubmit.unsetFullScreen();
+                } else {
+                    that.windowArticleSubmit.setFullScreen();
+                }
+                isFullScreen = !isFullScreen;
+            } else if (id == "close"){
+                that.windowArticleSubmit.hide();
+            }
+        });
+        this.windowArticleSubmit.footer.events.on("click", function (id) {
+            if (id == "decline") {
+                that.windowArticleSubmit.hide();
+            } else if (id == "accept"){
+                that.articleSubmit()
+            }
+        });
+    },
+    windowArticleSubmit_reload(){
+        this.layoutMineSubmit = this.layoutMinesubmit_create()
+        this.layoutMinesubmit_event()
+        this.layoutMinesubmit_reload()
+        this.windowArticleSubmit.attach(this.layoutMineSubmit)
+    },
     layoutMinesubmit_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
-            rows:[
-            {
-                cols: [
-                    {
-                        type: "line",
-                        resizable: true,
-                        rows: [
-                            {
-                                id: "editorForm1",
-                                header: "在线编辑",
-                                resizable: true,
-                                rows:[
-                                    {
-                                        id: "submitForm",
-                                        align: "end",
-                                        padding: "0",
-                                        height: "content",
-                                    },
-                                    {
-                                        id: "editorForm",
-                                    }
-                                ]
-                            },
-                            {
-                                header: "添加附件",
-                                height: "content",
-                                resizable: true,
-                                collapsable: true,
-                                align: "end",
-                                height: "194",
-                                cols: [
-                                    {
-                                        id: "fileForm",
-                                        // width: "275",
-                                        gravity: 1
-                                    },
-                                    {
-                                        id: "submitFiles",
-                                        minWidth: "100px",
-                                        gravity: 4
-                                    }
-                                ]
-                            },
-                        ],
-                    },
-                    {
-                        resizable: true,
-                        header: "预览（仅供参考）",
-                        collapsable: true,
-                        align: "right",
-                        rows:[
-                            {
-                                id: "preview",
-                                padding: "0 20px",
-                            },
-                        ]
+            cols: [
+                {
+                    type: "line",
+                    resizable: true,
+                    rows: [
+                        {
+                            id: "editorForm1",
+                            header: "在线编辑",
+                            resizable: true,
+                            rows:[
+                                {
+                                    id: "submitForm",
+                                    align: "end",
+                                    padding: "0",
+                                    height: "content",
+                                },
+                                {
+                                    id: "editorForm",
+                                }
+                            ]
+                        },
+                        {
+                            header: "添加附件",
+                            height: "content",
+                            resizable: true,
+                            collapsable: true,
+                            align: "end",
+                            height: "194",
+                            cols: [
+                                {
+                                    id: "fileForm",
+                                    // width: "275",
+                                    gravity: 1
+                                },
+                                {
+                                    id: "submitFiles",
+                                    minWidth: "100px",
+                                    gravity: 4
+                                }
+                            ]
+                        },
+                    ],
+                },
+                {
+                    resizable: true,
+                    header: "预览",
+                    collapsable: true,
+                    align: "right",
+                    rows:[
+                        {
+                            id: "preview",
+                            padding: "0 20px",
+                        },
+                    ]
 
-                    },
-                ],
-            }]
+                },
+            ],
         });
         return mylayout;
     },
     layoutMinesubmit_event() {
     },
     layoutMinesubmit_reload() {
+        // submitForm
+        this.submitForm = this.submitForm_create()
+        this.submitForm_event()
+        this.submitForm_reload()
+        this.layoutMineSubmit.getCell("submitForm").attach(this.submitForm)
         // editorForm
         this.editorForm = this.editorForm_create()
         this.editorForm_event()
@@ -130,11 +196,42 @@ var LayoutMineSubmit = ({
         this.listFiles_event()
         this.listFiles_reload()
         this.layoutMineSubmit.getCell("submitFiles").attach(this.listFiles)
-        // submitForm
-        this.submitForm = this.submitForm_create()
-        this.submitForm_event()
-        this.submitForm_reload()
-        this.layoutMineSubmit.getCell("submitForm").attach(this.submitForm)
+    },
+
+    submitForm_create(){
+        var myform = new FormDHX(null, {
+            height: 48,
+            cols: [{
+                id:"title",
+                type: "input",
+                width: "100%",
+                require: true,
+                placeholder:"标题",
+            },
+            {
+                type:"spacer",
+            },
+            {
+                id:"articleid",
+                type: "input",
+                width: "20",
+                placeholder:"id",
+            }]
+        })
+        myform.getItem("articleid").hide();
+        return myform;
+    },
+    submitForm_event(){
+        var that = this;
+        this.submitForm.getItem("title").events.on("input", function(value){
+            var title = that.submitForm.getItem("title").getValue()
+            var content = that.editorForm.getItem("textareaEditor").getValue()
+            that.layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
+            "<div class='lookup'>" + marked.parse(content) + "</div>")
+        })
+    },
+    submitForm_reload(){
+
     },
     editorForm_create(){
         var myform = new FormDHX(null, {
@@ -255,112 +352,6 @@ var LayoutMineSubmit = ({
     fileForm_reload() {
 
     },
-    submitForm_create(){
-        var myform = new FormDHX(null, {
-            height: 48,
-            cols: [{
-                id:"title",
-                type: "input",
-                width: "70%",
-                require: true,
-                placeholder:"标题",
-            },
-            {
-                type:"spacer",
-            },
-            {
-                id:"articleid",
-                type: "input",
-                width: "16%",
-
-                placeholder:"id",
-            },
-            {
-                type:"spacer",
-            },
-            {
-                id:"buttonSubmit",
-                type: "button",
-                value: "提交"
-            }]
-        })
-        myform.getItem("articleid").hide();
-        return myform;
-    },
-    submitForm_event(){
-        var that = this;
-        var titleevents = this.submitForm.getItem("title").events;
-        titleevents.on("input", function(value){
-            var title = that.submitForm.getItem("title").getValue()
-            var content = that.editorForm.getItem("textareaEditor").getValue()
-            that.layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
-            "<div class='lookup'>" + marked.parse(content) + "</div>")
-        })
-        var myevents = this.submitForm.getItem("buttonSubmit").events;
-        myevents.on("click", function(id){
-            var title = that.submitForm.getItem("title").getValue()
-            var articleid = that.submitForm.getItem("articleid").getValue()
-            var content = that.editorForm.getItem("textareaEditor").getValue()
-            if(title.trim() == ''){
-                AlertDHX({
-                    header: "！！包含空字符串",
-                    text: "标题不能为空，请输入标题",
-                    buttons: ["关闭"],
-                });
-            }else if(content.trim() == ''){
-                AlertDHX({
-                    header: "！！包含空字符串",
-                    text: "文章内容不能为空，请输入文章内容",
-                    buttons: ["关闭"],
-                });
-            }
-            AjaxDHX.post("/MineManager/ArticleSubmit/action", {
-                content: content,
-                name: title,
-                articleid: articleid,
-                _token: that.getCSRF(),
-            }).then(function(res){
-                switch (res.msgid) {
-                    case 100: // 验证器未通过
-                        var field;
-                        for (field in res.errs) {
-                            AlertDHX({
-                                header: field,
-                                text: res.errs[field].join(""),
-                                buttons: ["关闭"],
-                            });
-                        }
-                        break;
-                    case 200: // 正常获取数据
-                        that.fileForm.getItem("simplevault").send({
-                            createtime: res.data["article"]["createtime"],
-                            articleid: res.data["article"]["id"],
-                            _token: that.getCSRF(),
-                        })
-                        AlertDHX({
-                            header: res.msg,
-                            text: "文章已提交成功，注意之后不要再重复提交，若需要修改请在「我的文章」标签页中修改",
-                            buttons: ["好的"],
-                            buttonsAlignment: "right"
-                        })
-                        break;
-                    case 201: // 正常获取数据
-                        AlertDHX({
-                            header: res.msg,
-                            text: "文章提交失败，请改变策略再试",
-                            buttons: ["好的"],
-                            buttonsAlignment: "right"
-                        })
-                        break;
-                }
-            }).catch(function (err) {
-                console.log(err);
-            });
-        })
-    },
-    submitForm_reload(){
-
-    },
     listFiles_create(){
         var mylist = new ListDHX(null, {
             dragMode: true,
@@ -399,18 +390,77 @@ var LayoutMineSubmit = ({
     listFiles_reload(){
 
     },
+    articleSubmit(title, content, articleid){
+        var that = this
+        var title = this.submitForm.getItem("title").getValue()
+        var articleid = this.submitForm.getItem("articleid").getValue()
+        var content = this.editorForm.getItem("textareaEditor").getValue()
+        if(title.trim() == ''){
+            AlertDHX({
+                header: "！！包含空字符串",
+                text: "标题不能为空，请输入标题",
+                buttons: ["关闭"],
+            });
+        }else if(content.trim() == ''){
+            AlertDHX({
+                header: "！！包含空字符串",
+                text: "文章内容不能为空，请输入文章内容",
+                buttons: ["关闭"],
+            });
+        }
+        AjaxDHX.post("/MineManager/ArticleSubmit/action", {
+            content: content,
+            name: title,
+            articleid: articleid,
+            _token: that.getCSRF(),
+        }).then(function(res){
+            switch (res.msgid) {
+                case 100: // 验证器未通过
+                    var field;
+                    for (field in res.errs) {
+                        AlertDHX({
+                            header: field,
+                            text: res.errs[field].join(""),
+                            buttons: ["关闭"],
+                        });
+                    }
+                    break;
+                case 200: // 正常获取数据
+                    that.fileForm.getItem("simplevault").send({
+                        createtime: res.data["article"]["createtime"],
+                        articleid: res.data["article"]["id"],
+                        _token: that.getCSRF(),
+                    })
+                    AlertDHX({
+                        header: res.msg,
+                        text: "文章已提交成功，注意之后不要再重复提交，若需要修改请在「我的文章」标签页中修改",
+                        buttons: ["好的"],
+                        buttonsAlignment: "right"
+                    })
+                    break;
+                case 201: // 正常获取数据
+                    AlertDHX({
+                        header: res.msg,
+                        text: "文章提交失败，请改变策略再试",
+                        buttons: ["好的"],
+                        buttonsAlignment: "right"
+                    })
+                    break;
+            }
+        }).catch(function (err) {
+            console.log(err);
+        });
+    },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
 })
 
-var layoutMineSubmit = LayoutMineSubmit.init();
-var submitForm = LayoutMineSubmit.submitForm;
-var editorForm = LayoutMineSubmit.editorForm;
+var windowArticleSubmit = LayoutMineSubmit.init();
+var windowArticleModify = LayoutMineSubmit.windowArticleModify;
 
 
 export{
-    layoutMineSubmit,
-    submitForm,
-    editorForm,
+    windowArticleSubmit,
+    windowArticleModify
 }

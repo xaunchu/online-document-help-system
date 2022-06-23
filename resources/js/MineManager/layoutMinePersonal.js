@@ -94,13 +94,14 @@ var LayoutMinePersonal = ({
                                     id: "formMemoEdit",
                                     header: "开始记录",
                                     height: "300px",
-                                    width: "100%",
+                                    width: "content",
                                     collapsable: true,
                                     collapsed: true,
                                 },
                                 {
                                     id: "dataviewMymemos",
-                                    width: "100%",
+                                    width: "content",
+                                    height:"content",
                                     resizable: true,
                                 }
                             ]

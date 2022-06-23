@@ -35,30 +35,7 @@ export default {
             this.layoutTopcontainer = this.layoutTopcontainer_create(this.$refs.reflayoutTopcontainer);
             this.layoutTopcontainer_event();
             this.layoutTopcontainer_reload();
-            // link to article
-            // var articleid = this.getQueryVariable("articleid")
-            // var keywords = this.getQueryVariable("keywords")
-            // if(articleid!=false || keywords!==false){
-            //     this.viewOfArticle(articleid, keywords)
-            // }
         },
-        // getQueryVariable(variable)
-        // {
-        //     if(window.location.pathname == "/view"){
-        //         var query = window.location.search.substring(1);
-        //         var vars = query.split("&");
-        //         for (var i=0;i<vars.length;i++) {
-        //             var pair = vars[i].split("=");
-        //             if(pair[0] == variable){
-        //                 return pair[1];
-        //             }
-        //         }
-        //         return false;
-        //     }else return false;
-        // },
-        // viewOfArticle(articleid, keywords){
-        //     layoutDiscovery.setViewOfArticle(articleid, keywords)
-        // },
         layoutTopcontainer_create(ref) {
             var mylayout = new LayoutDHX(ref, {
                 type: "line",

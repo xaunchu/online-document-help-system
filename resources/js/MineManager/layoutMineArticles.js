@@ -13,6 +13,7 @@ import { DataCollection,
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
+import { windowArticleSubmit } from "./layoutMineSubmit";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
@@ -111,13 +112,14 @@ var LayoutMineArticles = ({
             var articleids = that.getSelectedIds(that.gridArticles);
             switch (id) {
                 case "new":
-                    var popupArticleNew = new PopupDHX({
-                        css: "dhx_widget--bordered"
-                    })
-                    popupArticleNew.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>\
-                    <i class='iconfont icon-shoucang'> 请在左侧标签栏「提交」中上传文章<br><br>\
-                    <i class='iconfont icon-shoucang1'> 请在上方标签栏「发现」中收藏文章</div>"),
-                    popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
+                    windowArticleSubmit.show()
+                    // var popupArticleNew = new PopupDHX({
+                    //     css: "dhx_widget--bordered"
+                    // })
+                    // popupArticleNew.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>\
+                    // <i class='iconfont icon-shoucang'> 请在左侧标签栏「提交」中上传文章<br><br>\
+                    // <i class='iconfont icon-shoucang1'> 请在上方标签栏「发现」中收藏文章</div>"),
+                    // popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
                     break;
                 case "delete":
                     if(articleids.length != 0){
