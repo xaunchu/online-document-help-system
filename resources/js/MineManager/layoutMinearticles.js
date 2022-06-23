@@ -12,8 +12,6 @@ import { DataCollection,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
 import { marked } from 'marked';
-import { layoutMineManager, sidebarTopics } from "./layoutMineManager";
-import { layoutMineSubmit, submitForm, editorForm } from './layoutMineSubmit';
 import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";

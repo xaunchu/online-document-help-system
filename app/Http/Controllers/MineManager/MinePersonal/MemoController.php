@@ -213,7 +213,14 @@ class MemoController extends ModuleMineManagerController
 
         // >=200
         $memo = Memo::find($req->memoid);
-        $memo->name = $req->name;
+        $content = $req->content;
+
+        $lines = explode("\n", $content);
+        if(strlen($lines[0])<80){
+            $memo->name = $lines[0];
+            $content = substr($content, strlen($lines[0]) + 1);
+        }
+        $memo->content = $content;
         $success = $memo->save();
 
         if ($success) {
@@ -232,7 +239,7 @@ class MemoController extends ModuleMineManagerController
                         'modifytime' => $memo->modifytime,
                     ],
                 ],
-                ['memoid', 'name']
+                ['memoid', 'content']
             );
         } else {
             return $this->respond_process(
@@ -240,7 +247,7 @@ class MemoController extends ModuleMineManagerController
                 '便签更新失败！',
                 'warning',
                 [],
-                ['memoid', 'name']
+                ['memoid', 'content']
             );
         }
     }
@@ -255,8 +262,8 @@ class MemoController extends ModuleMineManagerController
         if ($res = $this->validate_memoid_controllable($req)) {
             return $res;
         }
-        // name.available
-        if ($res = $this->validate_name_available($req)) {
+        // content.available
+        if ($res = $this->validate_content_available($req)) {
             return $res;
         }
         // 通过验证
