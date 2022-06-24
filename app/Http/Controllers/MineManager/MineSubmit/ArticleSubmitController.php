@@ -29,10 +29,7 @@ class ArticleSubmitController extends ModuleMineManagerController
      * “我”可能以1种角色提交：
      * 1. 用户。
      *  可以提交文章为自己的文章。
-     * @param articleid 文章编号，可为空
-     *  不为空时为修改
-     *  articleid.available[1-6]
-     *  articleid.controllable[31]
+     *
      * @param name 文章标题
      *  name.available[1-3]
      * @param content 文章内容
@@ -47,42 +44,11 @@ class ArticleSubmitController extends ModuleMineManagerController
         if ($res = $this->action_validate($req)) {
             return $res;
         }
-        // 若有传入 articleid 参数，则验证
-        if($req->articleid != null){
-            // articleid.available
-            if ($res = $this->validate_articleid_available($req)) {
-                return $res;
-            }
-            // articleid.controllable
-            if ($res = $this->validate_articleid_controllable($req)) {
-                return $res;
-            }
-        }
 
         // >=200
-        // $content = $request->content;
-        // $lines = explode("\n", $content);
-        // $title = $lines[0];
-        // if(strlen($title)>60){
-        //     $title = substr($title, 0, 60);
-        // }
-        // foreach($lines as $line) {
-        //     $matches = [];
-        //     $ptn_title = '/^#\s([^$]+)$/';
-        //     if(preg_match($ptn_title, $line, $matches)){
-        //         $title = $matches[1];
-        //         break;
-        //     }
-        // }
         // 未传入articleid，则新建
-        if($req->articleid == null){
-            $article = new Article();
-            $article->creatoruuid = Auth::user()->uuid;
-        }
-        // 有传入articleid，则修改
-        else{
-            $article = Article::find($req->articleid);
-        }
+        $article = new Article();
+        $article->creatoruuid = Auth::user()->uuid;
         $article->content = $req->content;
         $article->title = $req->name;
         $article->filesize = strlen($req->content);

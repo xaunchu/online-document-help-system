@@ -13,7 +13,7 @@ import { DataCollection,
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
-import { windowArticleSubmit } from "./layoutMineSubmit";
+import { windowArticleSubmit, LayoutMineSubmit } from "./layoutMineSubmit";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
@@ -135,10 +135,10 @@ var LayoutMineArticles = ({
                         })
                     }
                     break;
-                case "addto":
-                    if(articleids.length != 0){
-                        that.articlesAddto(articleids);
-                        console.log("已添加文章" + articleids + "至文集" + "categoryid")
+                case "modify":
+                    if(articleids.length == 1){
+                        LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
+                        windowArticleSubmit.show()
                     }
                     break;
                 case "refresh":

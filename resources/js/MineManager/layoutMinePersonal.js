@@ -18,16 +18,10 @@ import {
 
 function templateMemos(item) {
     let template = "";
-    if(item.istop == 'y'){
-        template += "<div style='background: #eeeeee;'>"
-    }
     if(item.name != null){
         template += "<div><h3 style='margin: 0; display: inline; white-space:pre-wrap; font-family: 黑体'>" + item.name + "</h3></div>";
     }
     template += "<p style='margin: 0; display: inline; white-space:pre-wrap; font: 15px 黑体'>" + item.content + "</p>";
-    if(item.istop == 'y'){
-        template += "</div>"
-    }
     return template;
 }
 
@@ -455,7 +449,7 @@ var LayoutMinePersonal = ({
     },
     dataviewMymemos_create(){
         var mydataview = new DataViewDHX(null, {
-            css: "dhx_widget--borderd",
+            css: "dhx_widget--bordered",
             itemsInRow: 2,
             gap: 5,
             data: this.dataDataviewMymemos,
@@ -501,8 +495,20 @@ var LayoutMinePersonal = ({
                 break;
             case 200: // 正常获取数据
             case 201: // 获取空数据
-                that.dataDataviewMymemos.parse(res.data);
+                that.dataDataviewMymemos.parse(res.data)
+                that.dataDataviewMymemos.map(function (item, i) {
+                    if(item.istop == 'y'){
+                        that.dataDataviewMymemos.update(item.id, {css: "memoTop", template: templateMemos})
+                    }
+                });
                 that.dataviewMymemos.paint();
+                if(that.dataviewMymemos.getFocusItem().istop == 'y'){
+                    that.ribbonMinepersonal.hide("setTop")
+                    that.ribbonMinepersonal.show("setNoTop")
+                }else{
+                    that.ribbonMinepersonal.hide("setNoTop")
+                    that.ribbonMinepersonal.show("setTop")
+                }
                 break;
             }
         })

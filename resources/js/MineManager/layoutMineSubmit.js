@@ -11,6 +11,7 @@ import { DataCollection,
     i18n as i18nDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
+import { Helpers } from "../kinghelpers";
 
 function template(item) {
     let template = "<div class='list_item'>";
@@ -41,28 +42,21 @@ var LayoutMineSubmit = ({
         this.windowArticleSubmit_reload()
         return this.windowArticleSubmit;
     },
-    reload(){
-        this.submitForm.getItem("title").setValue("")
-        this.submitForm.getItem("articleid").setValue("")
-        this.editorForm.getItem("textareaEditor").setValue("")
-        this.layoutMineSubmit.getCell("preview").attachHTML("")
-        this.datalistFiles.removeAll()
-        this.fileForm.getItem("simplevault").clear();
-    },
     windowArticleSubmit_create(){
         var mywindow = new WindowDHX({
-            title: "提交文章",
+            title: "新建文章",
             width: "960",
-            height: "540",
+            height: "630",
             resizable: true,
             movable: true,
             closable: false,
             footer: true,
             modal: true,
         });
-        mywindow.header.data.add({ type: "spacer" }, 1);
-        mywindow.header.data.add({ icon: "mdi mdi-fullscreen", id: "fullscreen" }, 2);
-        mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 3);
+        mywindow.header.data.add({ icon: "dxi dxi-eraser", value: "重新提交", id: "clear" }, 1);
+        mywindow.header.data.add({ type: "spacer" }, 2);
+        mywindow.header.data.add({ icon: "mdi mdi-fullscreen", id: "fullscreen" }, 3);
+        mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 4);
         mywindow.footer.data.add({ type: "spacer" });
         mywindow.footer.data.add({
             type: "button",
@@ -85,32 +79,75 @@ var LayoutMineSubmit = ({
         var that = this;
         var isFullScreen = false;
         this.windowArticleSubmit.header.events.on("click", function (id) {
-            if (id == "fullscreen") {
-                if (isFullScreen) {
-                    that.windowArticleSubmit.unsetFullScreen();
-                } else {
-                    that.windowArticleSubmit.setFullScreen();
-                }
-                isFullScreen = !isFullScreen;
-            } else if (id == "close"){
-                that.windowArticleSubmit.hide();
+            switch(id){
+                case "clear":
+                    that.windowArticleSubmit.header.data.update("title", {value: "新建文章" })
+                    that.windowArticleSubmit.footer.data.update("accept", {value: "提交" })
+                    that.submitForm.getItem("articleid").setValue("")
+                    that.submitForm.getItem("title").setValue("")
+                    that.editorForm.getItem("textareaEditor").setValue("")
+                    that.fileForm.getItem("simplevault").clear();
+                    that.datalistFiles.removeAll()
+                    that.layoutMineSubmit.getCell("preview").attachHTML("")
+                    break;
+                case "fullscreen":
+                    if (isFullScreen) {
+                        that.windowArticleSubmit.unsetFullScreen();
+                    } else {
+                        that.windowArticleSubmit.setFullScreen();
+                    }
+                    isFullScreen = !isFullScreen;
+                    break;
+                case "close":
+                    that.windowArticleSubmit.hide();
+                    break;
             }
         });
         this.windowArticleSubmit.footer.events.on("click", function (id) {
             if (id == "decline") {
                 that.windowArticleSubmit.hide();
             } else if (id == "accept"){
-                that.articleSubmit()
+                var articleid = that.submitForm.getItem("articleid").setValue()
+                if(articleid == ""){
+                    that.articleSubmit()
+                }else{
+                    that.articleModify()
+                }
             }
         });
     },
-    windowArticleSubmit_reload(){
-        this.layoutMineSubmit = this.layoutMinesubmit_create()
-        this.layoutMinesubmit_event()
-        this.layoutMinesubmit_reload()
+    windowArticleSubmit_reload(articleid){
+        var that = this;
+        this.layoutMineSubmit = this.layoutMineSubmit_create()
+        this.layoutMineSubmit_event()
+        this.layoutMineSubmit_reload()
         this.windowArticleSubmit.attach(this.layoutMineSubmit)
+        if(articleid!=undefined){
+            that.windowArticleSubmit.header.data.update("title", {value: "修改文章" })
+            that.windowArticleSubmit.footer.data.update("accept", {value: "保存" })
+            AjaxDHX.get("/MineManager/ArticleModify/original",{articleid: articleid})
+            .then(function(res){
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.submitForm.getItem("articleid").setValue(articleid)
+                        that.submitForm.getItem("title").setValue(res.data['title'])
+                        that.editorForm.getItem("textareaEditor").setValue(res.data['content'])
+                        // todo 文件
+                        // that.fileForm.getItem("simplevault").clear();
+                        // that.datalistFiles.removeAll()
+                        that.layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(res.data['title']) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data['preview']) + "</div>")
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+        }
     },
-    layoutMinesubmit_create() {
+    layoutMineSubmit_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
             cols: [
@@ -173,9 +210,9 @@ var LayoutMineSubmit = ({
         });
         return mylayout;
     },
-    layoutMinesubmit_event() {
+    layoutMineSubmit_event() {
     },
-    layoutMinesubmit_reload() {
+    layoutMineSubmit_reload() {
         // submitForm
         this.submitForm = this.submitForm_create()
         this.submitForm_event()
@@ -202,20 +239,20 @@ var LayoutMineSubmit = ({
         var myform = new FormDHX(null, {
             height: 48,
             cols: [{
-                id:"title",
+                id:"articleid",
                 type: "input",
-                width: "100%",
-                require: true,
-                placeholder:"标题",
+                width: "20",
+                placeholder:"id",
             },
             {
                 type:"spacer",
             },
             {
-                id:"articleid",
+                id:"title",
                 type: "input",
-                width: "20",
-                placeholder:"id",
+                width: "100%",
+                require: true,
+                placeholder:"标题",
             }]
         })
         myform.getItem("articleid").hide();
@@ -344,9 +381,7 @@ var LayoutMineSubmit = ({
                     buttons: ["确认"],
                     buttonsAlignment: "right"
                 })
-                // layoutMineManager.getCell("layoutMineright").attachHTML("<div class='title'>文章已提交成功，注意之后不要再重复提交，若需要修改请在「我的文章」标签页中修改</div>");
             };
-            that.reload()
         });
     },
     fileForm_reload() {
@@ -386,11 +421,10 @@ var LayoutMineSubmit = ({
             console.log("双击查看图片")
         })
     },
-
     listFiles_reload(){
 
     },
-    articleSubmit(title, content, articleid){
+    articleSubmit(){
         var that = this
         var title = this.submitForm.getItem("title").getValue()
         var articleid = this.submitForm.getItem("articleid").getValue()
@@ -414,18 +448,9 @@ var LayoutMineSubmit = ({
             articleid: articleid,
             _token: that.getCSRF(),
         }).then(function(res){
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                        AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
-                            buttons: ["关闭"],
-                        });
-                    }
-                    break;
-                case 200: // 正常获取数据
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
                     that.fileForm.getItem("simplevault").send({
                         createtime: res.data["article"]["createtime"],
                         articleid: res.data["article"]["id"],
@@ -438,13 +463,15 @@ var LayoutMineSubmit = ({
                         buttonsAlignment: "right"
                     })
                     break;
-                case 201: // 正常获取数据
+                case "warning":
                     AlertDHX({
                         header: res.msg,
                         text: "文章提交失败，请改变策略再试",
                         buttons: ["好的"],
                         buttonsAlignment: "right"
                     })
+                    break;
+                case "error":
                     break;
             }
         }).catch(function (err) {
@@ -457,10 +484,9 @@ var LayoutMineSubmit = ({
 })
 
 var windowArticleSubmit = LayoutMineSubmit.init();
-var windowArticleModify = LayoutMineSubmit.windowArticleModify;
 
 
 export{
     windowArticleSubmit,
-    windowArticleModify
+    LayoutMineSubmit
 }

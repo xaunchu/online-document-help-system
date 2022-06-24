@@ -35,6 +35,7 @@ use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogDeleteController;
 use App\Http\Controllers\MineManager\MineCategories\GridArticlesController as MCGridArticlesController;
 
 use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
+use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
@@ -165,6 +166,10 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // 提交
     Route::prefix("ArticleSubmit")->group(function () {
         Route::post("action", [ArticleSubmitController::class, 'action']);
+    });
+    Route::prefix("ArticleModify")->group(function () {
+        Route::get("original", [ArticleModifyController::class, 'original']);
+        Route::post("action", [ArticleModifyController::class, 'action']);
     });
     Route::prefix("UploadMedia")->group(function () {
         Route::post("action", [MediaUploadController::class, 'action']);
