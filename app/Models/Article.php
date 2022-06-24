@@ -65,7 +65,8 @@ class Article extends Model
     public function htmlContent()
     {
         $createtime = Carbon::createFromTimestamp($this->createtime);
-        $media_path = implode(DIRECTORY_SEPARATOR, [
+        // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
+        $media_path = implode('/', [
             'storage',
             'media',
             $createtime->year,

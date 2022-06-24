@@ -46,13 +46,14 @@ class ArticleSubmitController extends ModuleMineManagerController
         }
 
         // >=200
-        // 未传入articleid，则新建
         $article = new Article();
         $article->creatoruuid = Auth::user()->uuid;
+        $article->createtime = time();
         $article->content = $req->content;
         $article->title = $req->name;
         $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
+        $article->modifytime = time();
         $success = $article->save();
 
         if ($success) {

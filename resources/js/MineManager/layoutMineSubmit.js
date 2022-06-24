@@ -108,7 +108,7 @@ var LayoutMineSubmit = ({
                 that.windowArticleSubmit.hide();
             } else if (id == "accept"){
                 var articleid = that.submitForm.getItem("articleid").setValue()
-                if(articleid == ""){
+                if(articleid == undefined){
                     that.articleSubmit()
                 }else{
                     that.articleModify()
