@@ -1,9 +1,9 @@
 require('./bootstrap');
-import Vue from 'vue';
 import main from './components/app.vue';
+import { createApp, h } from "vue";
+import VueHighlightJS from 'vue3-highlightjs'
 
-Vue.config.productionTip = false;
 
-new Vue({
-    render: h => h(main)
-}).$mount('#app');
+createApp({ render: () => h(main) })
+.use(VueHighlightJS)
+.mount('#app');
