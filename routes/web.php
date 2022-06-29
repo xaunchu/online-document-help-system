@@ -123,7 +123,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         Route::get("action", [MGridArticlesController::class, 'action']);
     });
     Route::prefix("ArticlesDelete")->group(function () {
-        Route::get("action", [ArticlesDeleteController::class, 'action']);
+        Route::delete("action", [ArticlesDeleteController::class, 'action']);
     });
     // 文集
     // 左侧文集
