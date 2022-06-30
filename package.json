@@ -16,6 +16,7 @@
         "postcss": "^8.1.14"
     },
     "dependencies": {
+        "@highlightjs/vue-plugin": "^2.1.0",
         "@mdi/font": "^6.2.95",
         "@vue/compiler-sfc": "^3.2.37",
         "babel-plugin-prismjs": "^2.1.0",
@@ -25,6 +26,7 @@
         "dhtmlx-scheduler-commercial": "file:../globalPackages/scheduler_5.3.7_commercial",
         "dhx": "^1.0.3",
         "dhx-suite-package": "file:../globalPackages/suite_7.3.4_individual",
+        "highlight.js": "^11.5.1",
         "marked": "^4.0.12",
         "mix": "^0.0.1",
         "prismjs": "^1.27.0",

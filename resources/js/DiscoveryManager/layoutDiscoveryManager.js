@@ -9,13 +9,31 @@ import {
     ajax as AjaxDHX,
     message as MessageDHX,
 } from "dhx-suite-package";
+import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
+import 'highlight.js/styles/atom-one-dark.css'
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-import { Helpers } from "../kinghelpers";
+
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 
 var LayoutDiscoveryManager = ({
     // 0
@@ -783,6 +801,32 @@ var LayoutDiscoveryManager = ({
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
                         "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
                     );
+
+                    let pres = document.getElementsByTagName('pre')
+                    console.log(pres)
+                    console.log(pres.length)
+                    for(let i=0; i<pres.length; ++i){
+                        console.log(i)
+                        console.log(pres[i])
+                        // let code = pres[i].children;
+                        // console.log(code)
+                        // let html = code.innerText
+                        // console.log(html)
+                        // let size = html.split('\n').length
+                        // console.log(size)
+                    };
+
+                    //插入行数
+                    // let ul = document.createElement('ul')
+                    // for (let i = 1; i <= size; i++) {
+                    //     let li = document.createElement('li')
+                    //     li.innerText = i + ''
+                    //     ul.appendChild(li)
+                    // }
+
+                    // ul.classList.add('hljs-code-number')
+
+                    // document.insertBefore(ul, pre)
                     break;
             }
         }).catch(function (err) {
