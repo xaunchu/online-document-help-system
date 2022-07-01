@@ -802,31 +802,42 @@ var LayoutDiscoveryManager = ({
                         "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
                     );
 
-                    let pres = document.getElementsByTagName('pre')
-                    console.log(pres)
-                    console.log(pres.length)
-                    for(let i=0; i<pres.length; ++i){
-                        console.log(i)
-                        console.log(pres[i])
-                        // let code = pres[i].children;
-                        // console.log(code)
-                        // let html = code.innerText
-                        // console.log(html)
-                        // let size = html.split('\n').length
-                        // console.log(size)
-                    };
+                    setTimeout(function(){
+                        const blocks = document.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
 
-                    //插入行数
-                    // let ul = document.createElement('ul')
-                    // for (let i = 1; i <= size; i++) {
-                    //     let li = document.createElement('li')
-                    //     li.innerText = i + ''
-                    //     ul.appendChild(li)
-                    // }
+                            //插入复制功能
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText;
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
 
-                    // ul.classList.add('hljs-code-number')
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    } , 10 );
 
-                    // document.insertBefore(ul, pre)
                     break;
             }
         }).catch(function (err) {
