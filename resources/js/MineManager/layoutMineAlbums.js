@@ -855,7 +855,6 @@ var LayoutMineAlbums = ({
     htmlTheAlbum_reload(albumid) {
         var that = this;
         that.layoutPreview.getCell("htmlTheAlbum").attachHTML("")
-        // this.uniqueArticleid = articleid; // 全局变量，暂存此时打开的文章id
         AjaxDHX.get("/MineManager/AlbumPreview/action", {albumid: albumid})
         .then(function(res){
             switch (res.type) {

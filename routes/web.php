@@ -58,9 +58,12 @@ Route::get('/', function () {
     return view('app');
 })->middleware('logincheck');
 
-// 公开查看文章
-Route::get('/view/{id}', function ($id) {
-    return view('article', ['id' => $id]);
+// 公开查看
+Route::prefix('view')->group(function () {
+    // 文章
+    Route::get("article/{id}", function ($id) {
+        return view('article', ['id' => $id]);
+    });
 });
 
 Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');

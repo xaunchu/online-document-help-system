@@ -173,7 +173,7 @@ class ArticleController extends ModuleCommonManagerController
         if($isLike == 1){
             $article->like()->where('creatoruuid', Auth::user()->uuid)->delete();
         }else{
-            $article->like()->create(['creatoruuid' => Auth::user()->uuid]);
+            $article->like()->create(['creatoruuid' => Auth::user()->uuid, 'createtime' => time()]);
         }
         return response(['data' =>
             $article->like()->where('creatoruuid', Auth::user()->uuid)->get()->count()

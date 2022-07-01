@@ -75,8 +75,6 @@ var LayoutDiscoveryManager = ({
     // 2.1 htmlTheArticle
     // 2.2
     sidebarTheArticle: null,
-    uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
-    // uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
     init() {
         this.layoutDiscoveryManager = this.layoutDiscoveryManager_create();
         this.layoutDiscoveryManager_event();
@@ -782,7 +780,7 @@ var LayoutDiscoveryManager = ({
     htmlTheArticle_reload(articleid) {
         var that = this;
         that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
-        this.uniqueArticleid = articleid; // 全局变量，暂存此时打开的文章id
+        this.sidebarTheArticle.data.getItem('articleid').value = articleid;
         AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
             articleid: articleid
         }).then(function (res) {
@@ -906,7 +904,7 @@ var LayoutDiscoveryManager = ({
                         (that.sidebarTheArticle.data.getItem(id).value == "点赞") ?
                             "取消点赞" : "点赞"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleLike", { articleid: that.uniqueArticleid, _token: that.getCSRF() })
+                    AjaxDHX.post("/articleLike", { articleid: that.sidebarTheArticle.data.getItem('articleid').value, _token: that.getCSRF() })
                         .then(function (res) {
                             if (res.data == 1) {
                                 that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan1"
@@ -933,7 +931,7 @@ var LayoutDiscoveryManager = ({
                         (that.sidebarTheArticle.data.getItem(id).value == "收藏") ?
                             "取消收藏" : "收藏"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleFavorite", { articleid: that.uniqueArticleid, _token: that.getCSRF() })
+                    AjaxDHX.post("/articleFavorite", { articleid: that.sidebarTheArticle.data.getItem('articleid').value, _token: that.getCSRF() })
                         .then(function (res) {
                             if (res.data == 1) {
                                 that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
@@ -945,14 +943,14 @@ var LayoutDiscoveryManager = ({
                         })
                     break;
                 case "articleShare":
-                    var articleURL = window.location.origin;
+                    var articleURL = window.location.origin + "/view/article/" + that.sidebarTheArticle.data.getItem('articleid').value;
                     navigator.clipboard.writeText(articleURL)
-                        .then(function () {
-                            MessageDHX({
-                                text: "分享链接已复制",
-                                expire: 2000,
-                            });
-                        })
+                    .then(function () {
+                        MessageDHX({
+                            text: "分享链接已复制",
+                            expire: 2000,
+                        });
+                    })
                     break;
                 case "articleComment":
                     break;
