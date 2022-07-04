@@ -252,12 +252,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLatest_event() {
         var that = this;
-        var myevents = this.gridArticlesLatest.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesLatest.selection.setCell(row);
-            that.htmlTheArticle_reload(row.id);
-            that.sidebarTheArticle_reload(row.id)
-            that.cancelOtherSelect(that.gridArticlesLatest)
+        this.gridArticlesLatest.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesLatest, row.id)
         });
     },
     gridArticlesLatest_reload() {
@@ -429,12 +425,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesResult_event() {
         var that = this;
-        var myevents = this.gridArticlesResult.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesResult.selection.setCell(row);
-            that.htmlTheArticle_reload(row.id);
-            that.sidebarTheArticle_reload(row.id)
-            that.cancelOtherSelect(that.gridArticlesResult)
+        this.gridArticlesResult.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesResult, row.id)
         });
     },
     gridArticlesResult_reload(criteria, keywords) {
@@ -581,12 +573,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesRead_event() {
         var that = this;
-        var myevents = this.gridArticlesRead.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesRead.selection.setCell(row);
-            that.htmlTheArticle_reload(row.id);
-            that.sidebarTheArticle_reload(row.id)
-            that.cancelOtherSelect(that.gridArticlesRead)
+        this.gridArticlesRead.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesRead, row.id)
         });
     },
     getSelectedIds_gridArticlesRead() {
@@ -672,12 +660,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLiked_event() {
         var that = this;
-        var myevents = this.gridArticlesLiked.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesLiked.selection.setCell(row);
-            that.htmlTheArticle_reload(row.id);
-            that.sidebarTheArticle_reload(row.id)
-            that.cancelOtherSelect(that.gridArticlesLiked)
+        this.gridArticlesLiked.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesLiked, row.id)
         });
     },
     getSelectedIds_gridArticlesLiked() {
@@ -762,12 +746,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesCited_event() {
         var that = this;
-        var myevents = this.gridArticlesCited.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesCited.selection.setCell(row);
-            that.htmlTheArticle_reload(row.id);
-            that.sidebarTheArticle_reload(row.id)
-            that.cancelOtherSelect(that.gridArticlesCited)
+        this.gridArticlesCited.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesCited, row.id)
         });
     },
     getSelectedIds_gridArticlesCited() {
@@ -996,6 +976,11 @@ var LayoutDiscoveryManager = ({
     },
     windowArticleModify_reload(articleid){
 
+    },
+    articlePreview(grid, id){
+        this.htmlTheArticle_reload(id);
+        this.sidebarTheArticle_reload(id)
+        this.cancelOtherSelect(grid)
     },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];

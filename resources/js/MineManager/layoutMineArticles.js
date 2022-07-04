@@ -10,6 +10,7 @@ import { DataCollection,
     confirm as ConfirmDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
+    awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
@@ -113,13 +114,7 @@ var LayoutMineArticles = ({
             switch (id) {
                 case "new":
                     windowArticleSubmit.show()
-                    // var popupArticleNew = new PopupDHX({
-                    //     css: "dhx_widget--bordered"
-                    // })
-                    // popupArticleNew.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>\
-                    // <i class='iconfont icon-shoucang'> 请在左侧标签栏「提交」中上传文章<br><br>\
-                    // <i class='iconfont icon-shoucang1'> 请在上方标签栏「发现」中收藏文章</div>"),
-                    // popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
+                    LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
                     break;
                 case "delete":
                     if(articleids.length != 0){
@@ -250,20 +245,22 @@ var LayoutMineArticles = ({
     gridArticles_event(){
         var that = this;
         var myevents = this.gridArticles.events;
-        myevents.on("cellClick", function(row, column, e){
-            var cells = that.gridArticles.selection.getCells()
-            if(cells.length == 1){
-                if(cells[0].row.isMine == true){
-                    that.toolbarArticles.enable("modify")
+        myevents.on("beforeSelect", function(row, column, e){
+            AwaitRedrawDHX().then(function() {
+                var cells = that.gridArticles.selection.getCells()
+                console.log(cells)
+                if(cells.length == 1){
+                    if(cells[0].row.isMine == true){
+                        that.toolbarArticles.enable("modify")
+                    }else{
+                        that.toolbarArticles.disable("modify")
+                    }
                 }else{
                     that.toolbarArticles.disable("modify")
                 }
-            }else{
-                that.toolbarArticles.disable("modify")
-            }
-            let articleid = row.id;
-            that.htmlTheArticle_reload(articleid);
-            that.sidebarTheArticle_reload(articleid);
+                that.htmlTheArticle_reload(row.id);
+                that.sidebarTheArticle_reload(row.id);
+            })
         });
     },
     gridArticles_reload() {

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
+use Carbon\Carbon;
 
 class MediaUploadController extends ModuleMineManagerController
 {
@@ -59,12 +60,12 @@ class MediaUploadController extends ModuleMineManagerController
                 $article->save();
                 $tmp_name = $file->getPathname();
 
-                $time_list = explode("-",$time);
-                $year = $time_list[0];
-                $month = $time_list[1];
+                $createtime = Carbon::createFromTimestamp($time);
+                $year = $createtime->year;
+                $month = $createtime->month;
                 $id = $articleid;
                 // 文件存放位置
-                $dir = Storage::path("public".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR);
+                $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
                 // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
                 if (!file_exists($dir)){
                     mkdir($dir, 0777, true);

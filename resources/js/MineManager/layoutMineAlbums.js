@@ -119,7 +119,7 @@ var LayoutMineAlbums = ({
         this.tabbarAlbum_event()
         this.tabbarAlbum_reload()
         this.layoutMineAlbums.getCell("tabbarAlbum").attach(this.tabbarAlbum)
-        // 右侧目录先创建没有数据的框架，数据加载在gridAlbums的click事件中
+        // 右侧目录先创建没有数据的框架，数据加载在gridAlbums的afterSelect事件中
         // toolbarAlbumcatalog
         this.toolbarAlbumcatalog = this.toolbarAlbumcatalog_create()
         this.toolbarAlbumcatalog_event()

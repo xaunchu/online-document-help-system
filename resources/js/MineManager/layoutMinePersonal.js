@@ -449,7 +449,6 @@ var LayoutMinePersonal = ({
     },
     dataviewMymemos_create(){
         var mydataview = new DataViewDHX(null, {
-            css: "dhx_widget--bordered",
             itemsInRow: 2,
             gap: 5,
             data: this.dataDataviewMymemos,

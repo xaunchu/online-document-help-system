@@ -55,7 +55,7 @@ var LayoutMineSubmit = ({
         });
         mywindow.header.data.add({ icon: "dxi dxi-eraser", value: "重新提交", id: "clear" }, 1);
         mywindow.header.data.add({ type: "spacer" }, 2);
-        mywindow.header.data.add({ icon: "mdi mdi-fullscreen", id: "fullscreen" }, 3);
+        mywindow.header.data.add({ icon: "dxi dxi-arrow-expand", id: "fullscreen" }, 3);
         mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 4);
         mywindow.footer.data.add({ type: "spacer" });
         mywindow.footer.data.add({
@@ -92,8 +92,10 @@ var LayoutMineSubmit = ({
                     break;
                 case "fullscreen":
                     if (isFullScreen) {
+                        that.windowArticleSubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-expand"})
                         that.windowArticleSubmit.unsetFullScreen();
                     } else {
+                        that.windowArticleSubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-collapse"})
                         that.windowArticleSubmit.setFullScreen();
                     }
                     isFullScreen = !isFullScreen;
