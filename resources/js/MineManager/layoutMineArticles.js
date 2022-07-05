@@ -21,7 +21,22 @@ import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
-
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 var LayoutMineArticles = ({
     // 0
     layoutMineArticles: null,
@@ -248,7 +263,7 @@ var LayoutMineArticles = ({
         myevents.on("beforeSelect", function(row, column, e){
             AwaitRedrawDHX().then(function() {
                 var cells = that.gridArticles.selection.getCells()
-                console.log(cells)
+                console.log("1", cells)
                 if(cells.length == 1){
                     if(cells[0].row.isMine == true){
                         that.toolbarArticles.enable("modify")
@@ -442,6 +457,41 @@ var LayoutMineArticles = ({
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
                         "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
                     );
+                    AwaitRedrawDHX().then(function() {
+                        const blocks = document.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+
+                            //插入复制功能
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText;
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
                     break;
             }
         }).catch(function (err) {

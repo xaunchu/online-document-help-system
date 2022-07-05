@@ -7,8 +7,16 @@
 </template>
 <script>
 import 'default-passive-events';
-import { ajax as AjaxDHX, DataCollection, message as MessageDHX, TreeCollection } from "dhx-suite-package";
-import { Layout as LayoutDHX, Toolbar as ToolbarDHX, Tabbar as TabbarDHX, Grid as GridDHX} from "dhx-suite-package";
+import { ajax as AjaxDHX,
+    DataCollection,
+    message as MessageDHX,
+    TreeCollection,
+    Layout as LayoutDHX,
+    Toolbar as ToolbarDHX,
+    Tabbar as TabbarDHX,
+    Grid as GridDHX,
+    awaitRedraw as AwaitRedrawDHX
+} from "dhx-suite-package";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
 import dayjs from "dayjs";
@@ -344,7 +352,7 @@ export default {
                             "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
                         );
 
-                        setTimeout(function(){
+                        AwaitRedrawDHX().then(function() {
                             const blocks = document.querySelectorAll('pre code');
                             blocks.forEach((block) => {
                                 hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
@@ -378,8 +386,7 @@ export default {
                                     copy.style.display = "block"
                                 })
                             });
-                        } , 10 );
-
+                        });
                         break;
                 }
             }).catch(function (err) {

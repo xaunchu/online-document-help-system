@@ -14,8 +14,14 @@ import {
     message as MessageDHX,
     ajax as AjaxDHX,
 } from "dhx-suite-package";
+import { Helpers } from "../kinghelpers";
 
-
+document.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        // 阻止默认 ctrl+s 保存事件
+        e.preventDefault()
+    }
+}
 function templateMemos(item) {
     let template = "";
     if(item.name != null){
@@ -282,67 +288,75 @@ var LayoutMinePersonal = ({
 
     },
     ribbonMinepersonal_create(){
-        var myribbon = new RibbonDHX(null, {
+        var myribbon = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             data: [
                 {
-                    type: "block",
-                    direction: "row",
-                    "items": [
-                        {
-                            id: "memoid",
-                            type: "input",
-                            value: "",
-                        },
-                        {
-                            id: "save",
-                            value: "保存",
-                            type: "navItem",
-                            icon: "dxi dxi-content-save"
-                        },
-                        {
-                            id: "edit",
-                            value: "保存修改",
-                            type: "navItem",
-                            icon: "dxi dxi-content-save"
-                        },
-                        {
-                            id: "clear",
-                            value: "重置",
-                            type: "navItem",
-                            icon: "dxi dxi-close-circle"
-                        },
-                        {
-                            id: "delete",
-                            value: "删除",
-                            type: "navItem",
-                            icon: "dxi dxi-delete"
-                        },
-                        {
-                            id: "refresh",
-                            value: "刷新",
-                            type: "navItem",
-                            icon: "dxi dxi-rotate-right"
-                        },
-                        {
-                            id: "setNoTop",
-                            value: "取消置顶",
-                            type: "navItem",
-                            icon: "dxi dxi-format-vertical-align-bottom"
-                        },
-                        {
-                            id: "setTop",
-                            value: "置顶",
-                            type: "navItem",
-                            icon: "dxi dxi-format-vertical-align-top"
-                        },
-                    ]
-                }
+                    type: "spacer"
+                },
+                {
+                    id: "memoid",
+                    type: "input",
+                    value: "",
+                },
+                {
+                    id: "new",
+                    value: "新建",
+                    type: "navItem",
+                    icon: "dxi dxi-plus"
+                },
+                {
+                    id: "edit",
+                    value: "修改",
+                    type: "navItem",
+                    icon: "dxi dxi-pencil"
+                },
+                {
+                    id: "save",
+                    value: "保存",
+                    type: "navItem",
+                    icon: "dxi dxi-content-save"
+                },
+                {
+                    id: "cancel",
+                    value: "取消",
+                    type: "navItem",
+                    icon: "dxi dxi-close"
+                },
+                {
+                    type: "separator"
+                },
+                {
+                    id: "delete",
+                    value: "删除",
+                    type: "navItem",
+                    icon: "dxi dxi-delete"
+                },
+                {
+                    id: "refresh",
+                    value: "刷新",
+                    type: "navItem",
+                    icon: "dxi dxi-rotate-right"
+                },
+                {
+                    id: "setTop",
+                    value: "设为置顶",
+                    type: "navItem",
+                    icon: "dxi dxi-format-vertical-align-top"
+                },
+                {
+                    id: "setNotTop",
+                    value: "取消置顶",
+                    type: "navItem",
+                    icon: "dxi dxi-format-vertical-align-bottom"
+                },
+                {
+                    type: "spacer"
+                },
             ]
         });
         myribbon.hide("memoid");
-        myribbon.hide("edit");
-        myribbon.hide("setNoTop");
+        myribbon.hide("setNotTop");
         return myribbon;
     },
     ribbonMinepersonal_event(){
@@ -350,18 +364,33 @@ var LayoutMinePersonal = ({
         var myevents = this.ribbonMinepersonal.events;
         myevents.on("click", function (id, e) {
             switch(id){
-                case "save":
-                    var content = that.formMemoEdit.getItem("memotext").getValue()
-                    if(content.trim() != ''){
-                        that.memoSave(content);
-                    }
+                case "new":
+                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    that.formMemoEdit.getItem("memotext").setValue("");
+                    that.layoutMinePersonal.getCell("formMemoEdit").expand();
                     break;
                 case "edit":
-                    var memoid = that.ribbonMinepersonal.getState().memoid;
+                    var memoid = that.dataviewMymemos.getFocusItem().id
+                    that.ribbonMinepersonal.setState({"memoid": memoid});
+                    var item = that.dataviewMymemos.getFocusItem()
+                    that.formMemoEdit.getItem("memotext").setValue(item.name + "\n" + item.content);
+                    that.layoutMinePersonal.getCell("formMemoEdit").expand();
+                    break;
+                case "save":
+                    var memoid = that.ribbonMinepersonal.getState().memoid
                     var content = that.formMemoEdit.getItem("memotext").getValue()
                     if(content.trim() != ''){
-                        that.memoEdit(memoid, content);
+                        if(memoid != ""){
+                            that.memoEdit(memoid,content);
+                        }else{
+                            that.memoCreate(content);
+                        }
                     }
+                    break;
+                case "cancel":
+                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    that.formMemoEdit.getItem("memotext").setValue("");
+                    that.layoutMinePersonal.getCell("formMemoEdit").collapse();
                     break;
                 case "refresh":
                     that.dataDataviewMymemos.removeAll();
@@ -384,11 +413,6 @@ var LayoutMinePersonal = ({
                         })
                     }
                     break;
-                case "clear":
-                    that.formMemoEdit.getItem("memotext").setValue("");
-                    that.ribbonMinepersonal.hide("edit")
-                    that.ribbonMinepersonal.show("save")
-                    break;
                 case "setTop":
                     var memoid = that.dataviewMymemos.getFocus();
                     if (memoid == undefined || memoid.length == 0) {
@@ -403,7 +427,7 @@ var LayoutMinePersonal = ({
                         })
                     }
                     break;
-                case "setNoTop":
+                case "setNotTop":
                     var memoid = that.dataviewMymemos.getFocus();
                     if (memoid == undefined || memoid.length == 0) {
                         break;
@@ -442,7 +466,20 @@ var LayoutMinePersonal = ({
         return myform;
     },
     formMemoEdit_event(){
-
+        var that = this;
+        this.formMemoEdit.getItem("memotext").events.on("keydown", function(event) {
+            if ((event.ctrlKey || event.metaKey) && event.key == 's') {
+                var memoid = that.ribbonMinepersonal.getState().memoid
+                var content = that.formMemoEdit.getItem("memotext").getValue()
+                if(content.trim() != ''){
+                    if(memoid != ""){
+                        that.memoEdit(memoid,content);
+                    }else{
+                        that.memoCreate(content);
+                    }
+                }
+            }
+        });
     },
     formMemoEdit_reload(){
 
@@ -462,17 +499,15 @@ var LayoutMinePersonal = ({
         myevents.on("click", function(id, e){
             if(that.dataviewMymemos.getFocusItem().istop == 'y'){
                 that.ribbonMinepersonal.hide("setTop")
-                that.ribbonMinepersonal.show("setNoTop")
+                that.ribbonMinepersonal.show("setNotTop")
             }else{
-                that.ribbonMinepersonal.hide("setNoTop")
+                that.ribbonMinepersonal.hide("setNotTop")
                 that.ribbonMinepersonal.show("setTop")
             }
         });
         myevents.on("doubleClick", function(id, e){
             that.layoutMinePersonal.getCell("formMemoEdit").expand();
             that.ribbonMinepersonal.setState({"memoid": id});
-            that.ribbonMinepersonal.hide("save")
-            that.ribbonMinepersonal.show("edit")
             var item = that.dataviewMymemos.getFocusItem()
             that.formMemoEdit.getItem("memotext").setValue(item.name + "\n" + item.content);
         })
@@ -500,14 +535,6 @@ var LayoutMinePersonal = ({
                         that.dataDataviewMymemos.update(item.id, {css: "memoTop", template: templateMemos})
                     }
                 });
-                that.dataviewMymemos.paint();
-                if(that.dataviewMymemos.getFocusItem().istop == 'y'){
-                    that.ribbonMinepersonal.hide("setTop")
-                    that.ribbonMinepersonal.show("setNoTop")
-                }else{
-                    that.ribbonMinepersonal.hide("setNoTop")
-                    that.ribbonMinepersonal.show("setTop")
-                }
                 break;
             }
         })
@@ -515,17 +542,24 @@ var LayoutMinePersonal = ({
             console.log(err);
         });
     },
-    memoSave(content){
+    memoCreate(content){
         var that = this;
-        AjaxDHX.post("/MineManager/DataviewMymemos/memoSave",{
+        AjaxDHX.post("/MineManager/DataviewMymemos/memoCreate",{
             content: content,
             _token: that.getCSRF()
         }).then(function(res){
-            that.dataviewMymemos_reload()
-            MessageDHX({
-                text: res.msg,
-                expire: 1000
-            })
+            switch (res.type) {
+                case "success":
+                    that.dataviewMymemos_reload()
+                    Helpers.messageX(res.msg);
+                    that.formMemoEdit.getItem("memotext").setValue("");
+                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    break;
+                case "warning":
+                case "error":
+                    Helpers.messageX(res.msg);
+                    break;
+            }
         })
     },
     memoEdit(memoid, content){

@@ -116,7 +116,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     Route::prefix("DataviewMymemos")->group(function () {
         Route::get("action", [MMemoController::class, 'action']);
         Route::get('memo', [MMemoController::class, 'search']);
-        Route::post('memoSave', [MMemoController::class, 'save']);
+        Route::post('memoCreate', [MMemoController::class, 'create']);
         Route::post('memoEdit', [MMemoController::class, 'edit']);
         Route::post('memoSetTop', [MMemoController::class, 'setTop']);
         Route::delete('memoDelete', [MMemoController::class, 'delete']);

@@ -8,6 +8,7 @@ import {
     TreeCollection,
     ajax as AjaxDHX,
     message as MessageDHX,
+    awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
@@ -447,9 +448,6 @@ var LayoutDiscoveryManager = ({
     getSelectedIds_gridArticlesResult() {
         return Helpers.getSelectedIds_grid(this.gridArticlesResult);
     },
-    selectDefaultRows_gridArticlesResult() {
-        Helpers.selectDefaultRows_grid(this.gridArticlesResult);
-    },
     // 1.2
     tabbarRanks2_create() {
         var mytabbar = new TabbarDHX(null, {
@@ -780,7 +778,7 @@ var LayoutDiscoveryManager = ({
                         "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
                     );
 
-                    setTimeout(function(){
+                    AwaitRedrawDHX().then(function() {
                         const blocks = document.querySelectorAll('pre code');
                         blocks.forEach((block) => {
                             hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
@@ -814,8 +812,7 @@ var LayoutDiscoveryManager = ({
                                 copy.style.display = "block"
                             })
                         });
-                    } , 10 );
-
+                    });
                     break;
             }
         }).catch(function (err) {

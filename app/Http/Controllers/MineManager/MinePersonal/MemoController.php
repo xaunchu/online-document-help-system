@@ -130,10 +130,10 @@ class MemoController extends ModuleMineManagerController
      * @return Mix 结果。
      *  200. 返回保存的该条便签。
      */
-    public function save(Request $req)
+    public function create(Request $req)
     {
         // <200
-        if ($res = $this->save_validate($req)) {
+        if ($res = $this->create_validate($req)) {
             return $res;
         }
 
@@ -182,7 +182,7 @@ class MemoController extends ModuleMineManagerController
         }
     }
 
-    private function save_validate(Request $req)
+    private function create_validate(Request $req)
     {
         // content.available
         if ($res = $this->validate_content_available($req)) {

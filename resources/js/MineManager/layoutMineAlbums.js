@@ -13,15 +13,33 @@ import { DataCollection,
     confirm as ConfirmDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
+    awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import 'highlight.js/styles/atom-one-dark.css'
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 
 var LayoutMineAlbums = ({
     // 0
@@ -200,25 +218,7 @@ var LayoutMineAlbums = ({
         return mylayout;
     },
     layoutPreview_event(){
-        var mylayout = new LayoutDHX(null, {
-            type:  "line",
-            rows:[
-            {
-                id: "lookup_content",
-                resizable: true,
-                cols: [
-                    {
-                        id: "htmlTheArticle",
-                        padding: 20,
-                    },
-                    {
-                        id: "lookup_righttool",
-                        width:"content",
-                    }
-                ]
-            }]
-        })
-        return mylayout;
+
     },
     layoutPreview_reload(){
 
@@ -578,7 +578,9 @@ var LayoutMineAlbums = ({
                 case "success":
                     Helpers.messageX(res.msg);
                     that.datagridAlbumcatalog.parse(res.data);
-                    that.selectDefaultRows_gridAlbumcatalog();
+                    AwaitRedrawDHX().then(function() {
+                        that.selectDefaultRows_gridAlbumcatalog();
+                    })
                     break;
                 case "warning":
                     break;
@@ -888,6 +890,41 @@ var LayoutMineAlbums = ({
                         "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div>"
                     }
                     that.layoutPreview.getCell("htmlTheAlbum").attachHTML(fullHtml)
+                    AwaitRedrawDHX().then(function() {
+                        const blocks = document.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+
+                            //插入复制功能
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText;
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
                     break;
             }
         }).catch(function (err) {
