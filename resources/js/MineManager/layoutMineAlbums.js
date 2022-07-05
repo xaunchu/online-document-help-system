@@ -885,13 +885,14 @@ var LayoutMineAlbums = ({
                         // "<td><i class='iconfont icon-fabu'></i> " + dayjs.unix(res.data['articles'][i]["modifytime"]).fromNow() + "</td>" +
                         "</tr></table></div>";
                         fullHtml = fullHtml + "<div class='split'></div>" +
-                        "<div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
+                        "<div class='mine-album'><div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div>"
+                        "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div></div>"
                     }
                     that.layoutPreview.getCell("htmlTheAlbum").attachHTML(fullHtml)
                     AwaitRedrawDHX().then(function() {
-                        const blocks = document.querySelectorAll('pre code');
+                        const module = document.getElementsByClassName("mine-album")[0];
+                        const blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
                             hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符

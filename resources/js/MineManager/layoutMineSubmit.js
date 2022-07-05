@@ -147,6 +147,8 @@ var LayoutMineSubmit = ({
                         break;
                 }
             })
+        }else{
+
         }
     },
     layoutMineSubmit_create() {
@@ -368,6 +370,13 @@ var LayoutMineSubmit = ({
                     that.datalistFiles.remove(item.id)
                 }
             });
+            // 上传
+            console.log("qqq")
+            that.fileForm.getItem("simplevault").send({
+                createtime: res.data["article"]["createtime"],
+                articleid: res.data["article"]["id"],
+                _token: that.getCSRF(),
+            })
         });
         // myevents.on("beforeUploadFile", function(files, value) {
         //     console.log("beforeUploadFile", files, value);

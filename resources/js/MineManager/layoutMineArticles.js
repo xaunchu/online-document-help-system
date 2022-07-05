@@ -263,7 +263,6 @@ var LayoutMineArticles = ({
         myevents.on("beforeSelect", function(row, column, e){
             AwaitRedrawDHX().then(function() {
                 var cells = that.gridArticles.selection.getCells()
-                console.log("1", cells)
                 if(cells.length == 1){
                     if(cells[0].row.isMine == true){
                         that.toolbarArticles.enable("modify")
@@ -453,12 +452,13 @@ var LayoutMineArticles = ({
                         "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
                     that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(
-                        "<div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                        "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
                     );
                     AwaitRedrawDHX().then(function() {
-                        const blocks = document.querySelectorAll('pre code');
+                        const module = document.getElementsByClassName("mine-article")[0];
+                        const blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
                             hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
