@@ -48,7 +48,7 @@ class AlbumCatalogDeleteController extends ModuleMineManagerController
         $articleids = $req->articleids;
         try {
             $album = Category::find($albumid);
-            $album->article()->detach($articleids);
+            $album->articles()->detach($articleids);
             $success = true;
         } catch (Exception $e) {
             $success = false;

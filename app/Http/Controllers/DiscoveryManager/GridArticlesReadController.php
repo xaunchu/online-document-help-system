@@ -23,9 +23,9 @@ class GridArticlesReadController extends ModuleDiscoveryManagerController
         }
 
         // >=200
-        $articles = Article::withCount('click')
+        $articles = Article::withCount('clicks')
         ->where('isdeleted','n')
-        ->orderBy('click_count','desc')
+        ->orderBy('clicks_count','desc')
         ->limit(20)
         // ->select([
         //     'id',

@@ -41,17 +41,17 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Article[] $article
  * @property-read int|null $article_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $collector
- * @property-read int|null $collector_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $favorites
+ * @property-read int|null $favorites_count
  * @property-read \App\Models\User|null $creator
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catclick[] $click
- * @property-read int|null $click_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catcomment[] $comment
- * @property-read int|null $comment_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keyword
- * @property-read int|null $keyword_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catlike[] $like
- * @property-read int|null $like_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catclick[] $clicks
+ * @property-read int|null $clicks_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catcomment[] $comments
+ * @property-read int|null $comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keywords
+ * @property-read int|null $keywords_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Catlike[] $likes
+ * @property-read int|null $likes_count
  */
 class Category extends Model
 {
@@ -77,7 +77,7 @@ class Category extends Model
         return $content;
     }
 
-    public function article(){
+    public function articles(){
         return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
     }
 
@@ -85,30 +85,30 @@ class Category extends Model
         return $this->hasOne('App\Models\User','uuid','adminuuid');
     }
 
-    public function creator(){
+    public function creators(){
         return $this->hasOne('App\Models\User','uuid','creatoruuid');
     }
 
-    public function collector(){
+    public function favorites(){
         return  $this->belongsToMany('App\Models\User', 'catfavorites', 'categoryid', 'creatoruuid', 'id', 'uuid');
     }
 
-    public function click()
+    public function clicks()
     {
         return $this->hasMany('App\Models\Catclick', 'categoryid', 'id');
     }
 
-    public function like()
+    public function likes()
     {
         return $this->hasMany('App\Models\Catlike', 'categoryid', 'id');
     }
 
-    public function comment()
+    public function comments()
     {
         return $this->hasMany('App\Models\Catcomment', 'categoryid', 'id');
     }
 
-    public function keyword()
+    public function keywords()
     {
         return $this->belongsToMany('App\Models\Keyword', 'catkws', 'categoryid', 'keywordid', 'id');
     }

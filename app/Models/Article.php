@@ -32,21 +32,21 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereTitle($value)
  * @mixin \Eloquent
  * @property string $deleted 是否已删除（软删除）
- * @property-read int|null $category_count
+ * @property-read int|null $categories_count
  * @property-read \App\Models\User|null $creator
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereDeleted($value)
  * @property string $isdeleted
  * @method static \Illuminate\Database\Eloquent\Builder|Article whereIsdeleted($value)
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artclick[] $click
- * @property-read int|null $click_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artcomment[] $comment
- * @property-read int|null $comment_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artlike[] $like
- * @property-read int|null $like_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keyword
- * @property-read int|null $keyword_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $collector
- * @property-read int|null $collector_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artclick[] $clicks
+ * @property-read int|null $clicks_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artcomment[] $comments
+ * @property-read int|null $comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artlike[] $likes
+ * @property-read int|null $likes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keywords
+ * @property-read int|null $keywords_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $favorites
+ * @property-read int|null $favorites_count
  */
 class Article extends Model
 {
@@ -62,6 +62,7 @@ class Article extends Model
         'creatoruuid',
         'modifyuuid'
     ];
+
     public function htmlContent()
     {
         $createtime = Carbon::createFromTimestamp($this->createtime);
@@ -77,21 +78,13 @@ class Article extends Model
         $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
         return $content;
     }
+
     // 包含它自己的类别及引用（cite）到它的文集
-    // todo
-    public function category()
-    {
-        return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
-    }
     public function categories()
     {
         return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
     }
-    // todo
-    public function creator()
-    {
-        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
-    }
+
     /**
      * 获得创建者列表
      *
@@ -101,43 +94,27 @@ class Article extends Model
     {
         return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
     }
-    // todo favorites
-    public function collector()
+
+    public function favorites()
     {
         return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
     }
 
-    public function click()
-    {
-        return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
-    }
     public function clicks()
     {
         return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
     }
 
-    public function like()
-    {
-        return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
-    }
     public function likes()
     {
         return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
     }
 
-    public function comment()
-    {
-        return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
-    }
     public function comments()
     {
         return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
     }
 
-    public function keyword()
-    {
-        return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
-    }
     public function keywords()
     {
         return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');

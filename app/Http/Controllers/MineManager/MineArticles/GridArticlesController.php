@@ -64,7 +64,7 @@ class GridArticlesController extends ModuleMineManagerController
             'createtime',
             'modifytime'
         ])
-        ->whereHas('collector', function ($query) {
+        ->whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);
         })->get();
         $collectArticles->each(function ($item, $key) {

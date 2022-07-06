@@ -36,7 +36,8 @@ class Memo extends Model
     protected $dateFormat = "U";
     public $timestamps = false;
 
-    public function user(){
-        return $this->belongsTo('App\Models\User', 'creatoruuid', 'id');
+    public function creators()
+    {
+        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
     }
 }

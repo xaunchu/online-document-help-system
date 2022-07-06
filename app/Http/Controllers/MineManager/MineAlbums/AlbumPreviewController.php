@@ -50,15 +50,15 @@ class AlbumPreviewController extends ModuleMineManagerController
             $album = Category::find($albumid);
             $creator = User::whereUuid($album->creatoruuid)->first()['realname'];
             // 获取点击数
-            $clickNum = $album->click->count();
+            $clickNum = $album->clicks->count();
             // 获取点赞数
-            $likeNum = $album->like->count();
+            $likeNum = $album->likes->count();
             // 获取引用数
-            $collectNum = $album->collector->count();
+            $collectNum = $album->favorites->count();
             // 获取评论数
-            $commentNum = $album->comment->count();
+            $commentNum = $album->comments->count();
             // 获取文章
-            $articleids = $album->article()->withPivot('rank')->orderBy('rank')->pluck('articleid');
+            $articleids = $album->articles()->withPivot('rank')->orderBy('rank')->pluck('articleid');
             $articles = [];
             foreach($articleids as $articleid){
                 $article = Article::find($articleid);
@@ -68,21 +68,21 @@ class AlbumPreviewController extends ModuleMineManagerController
                 $createtime = $article->createtime;
                 $modifytime = $article->modifytime;
                 // 获取类别 todo: 多类别
-                if($article->category->where("type", "category")->count()==0){
+                if($article->categories->where("type", "category")->count()==0){
                     $category = null;
                 }else{
-                    $category = $article->category->where("type", "category")->first()['name'];
+                    $category = $article->categories->where("type", "category")->first()['name'];
                 }
                 // 获取点击数
-                $clickNum = $article->click->count();
+                $clickNum = $article->clicks->count();
                 // 获取点赞数
-                $likeNum = $article->like->count();
+                $likeNum = $article->likes->count();
                 // 获取收藏数
-                $favoriteNum = $article->collector()->count();
+                $favoriteNum = $article->favorites()->count();
                 // 获取引用数
-                $citeNum = $article->category->where("type", "album")->count();
+                $citeNum = $article->categories->where("type", "album")->count();
                 // 获取评论数
-                $commentNum = $article->comment->count();
+                $commentNum = $article->comments->count();
                 // 获取图片路径
                 $createtime = Carbon::createFromTimestamp($article->createtime);
                 $media_path = implode(DIRECTORY_SEPARATOR, [

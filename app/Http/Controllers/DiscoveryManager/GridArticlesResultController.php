@@ -59,11 +59,11 @@ class GridArticlesResultController extends ModuleDiscoveryManagerController
         // todo 分页Pagination
         $criteria = $req->criteria!=null? $req->criteria: "createtime";
         $keywords = array_unique(explode(' ', $req->keywords));
-        $articles = Article::with(['category'=>function($query){
+        $articles = Article::with(['categories'=>function($query){
             return $query->where('type', 'category');
-        }, 'creator'])->withCount(['category as cite_count'=>function($query){
+        }, 'creators'])->withCount(['categories as cites_count'=>function($query){
             return $query->where('type', 'album');
-        }, 'like', 'click', 'comment', 'keyword'])
+        }, 'likes', 'clicks', 'comments', 'keywords'])
         ->where('isdeleted', 'n');
 
         foreach ($keywords as $keyword) {
@@ -79,16 +79,16 @@ class GridArticlesResultController extends ModuleDiscoveryManagerController
                 $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
                 break;
             case "read":
-                $articles = $articles->orderByDesc('click_count');
+                $articles = $articles->orderByDesc('clicks_count');
                 break;
             case "like":
-                $articles = $articles->orderByDesc('like_count');
+                $articles = $articles->orderByDesc('likes_count');
                 break;
             case "cite":
-                $articles = $articles->orderByDesc('cite_count');
+                $articles = $articles->orderByDesc('cites_count');
                 break;
             case "comment":
-                $articles = $articles->orderByDesc('comment_count');
+                $articles = $articles->orderByDesc('comments_count');
                 break;
             default:
                 $articles = $articles->orderByDesc('createtime')->orderByDesc('id');

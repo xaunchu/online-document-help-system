@@ -498,7 +498,7 @@ class ModuleMineManagerController extends ModuleController
                 'bail',
                 function ($attribute, $albumid, $fail) {
                     $album = Category::find($albumid);
-                    if ($album->collector->where('uuid', Auth::user()->uuid)->count() != 0) {
+                    if ($album->favorites->where('uuid', Auth::user()->uuid)->count() != 0) {
                         $fail('31|您不是其收藏者！');
                         return;
                     }

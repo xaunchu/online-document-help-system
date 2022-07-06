@@ -23,7 +23,7 @@ class GridArticlesCitedController extends ModuleDiscoveryManagerController
         }
 
         // >=200
-        $articles = Article::withCount(['category as cites_count' => function($query){
+        $articles = Article::withCount(['categories as cites_count' => function($query){
             return $query->where('type', 'album');
         }])
         ->where('isdeleted','n')

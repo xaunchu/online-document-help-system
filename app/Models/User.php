@@ -49,23 +49,23 @@ class User extends AuthUser
         ->get();
     }
 
-    public function article(){
+    public function articles(){
         return $this->hasMany('App\Models\Article', 'creatoruuid', 'uuid');
     }
 
-    public function category(){
+    public function categories(){
         return $this->hasMany('App\Models\Category', 'creatoruuid', 'uuid');
     }
 
-    public function favoriteAlbum(){
+    public function favoriteAlbums(){
         return $this->belongsToMany('App\Models\Category', 'catfavorites', 'creatoruuid', 'categoryid', 'uuid');
     }
 
-    public function favoriteArticle(){
+    public function favoriteArticles(){
         return $this->belongsToMany('App\Models\Article', 'artfavorites', 'creatoruuid', 'articleid', 'uuid');
     }
 
-    public function memo(){
+    public function memos(){
         return $this->hasMany('App\Models\Memo', 'creatoruuid', 'uuid');
     }
 }
