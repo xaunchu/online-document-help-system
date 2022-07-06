@@ -30,6 +30,7 @@ use App\Http\Controllers\MineManager\MineAlbums\AlbumCreateController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumDeleteController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumDiscardController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogAddController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogRankChangeController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogDeleteController;
 
 use App\Http\Controllers\MineManager\MineCategories\GridArticlesController as MCGridArticlesController;
@@ -152,10 +153,13 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     Route::prefix("GridArticlesNotInclude")->group(function () {
         Route::get("action", [GridArticlesNotIncludeController::class, 'action']);
     });
-    Route::prefix("AlbumcatalogAdd")->group(function () {
+    Route::prefix("AlbumCatalogAdd")->group(function () {
         Route::post("action", [AlbumCatalogAddController::class, 'action']);
     });
-    Route::prefix("AlbumcatalogDelete")->group(function () {
+    Route::prefix("AlbumCatalogRankChange")->group(function () {
+        Route::post("action", [AlbumCatalogRankChangeController::class, 'action']);
+    });
+    Route::prefix("AlbumCatalogDelete")->group(function () {
         Route::delete("action", [AlbumCatalogDeleteController::class, 'action']);
     });
     // 右侧2文集预览
@@ -175,7 +179,8 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         Route::post("action", [ArticleModifyController::class, 'action']);
     });
     Route::prefix("UploadMedia")->group(function () {
-        Route::post("action", [MediaUploadController::class, 'action']);
+        // Route::post("action", [MediaUploadController::class, 'action']);
+        Route::post("action", [MediaUploadController::class, 'test']);
     });
 }));
 

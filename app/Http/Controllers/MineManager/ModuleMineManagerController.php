@@ -798,4 +798,78 @@ class ModuleMineManagerController extends ModuleController
         // 通过验证
         return false;
     }
+
+    /********** start 起始rank **********/
+    /** start.available[1-5]
+     *
+     * 1. 必须
+     * 2. 非空
+     * 3. 整数
+     */
+    protected function validate_start_available(Request $req)
+    {
+        // 1. 必须
+        if (!$req->has('start')) {
+            return $this->respond_arghas(1, '起始rank');
+        }
+        $rules = [
+            'start' => [
+                // 2. 非空
+                'required',
+                // 3. 整数
+                'integer'
+            ],
+        ];
+        $messages = [
+            'start.required' => '2|参数（:attribute）不能为空！',
+            'start.integer' => '3|参数（:attribute）必须是整数！',
+        ];
+        $attributes = [
+            'start' => '起始rank',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+
+        // 通过验证
+        return false;
+    }
+
+    /********** target 目标rank **********/
+    /** target.available[1-5]
+     *
+     * 1. 必须
+     * 2. 非空
+     * 3. 整数
+     */
+    protected function validate_target_available(Request $req)
+    {
+        // 1. 必须
+        if (!$req->has('target')) {
+            return $this->respond_arghas(1, '目标rank');
+        }
+        $rules = [
+            'target' => [
+                // 2. 非空
+                'required',
+                // 3. 整数
+                'integer'
+            ],
+        ];
+        $messages = [
+            'target.required' => '2|参数（:attribute）不能为空！',
+            'target.integer' => '3|参数（:attribute）必须是整数！',
+        ];
+        $attributes = [
+            'target' => '目标rank',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+
+        // 通过验证
+        return false;
+    }
 }

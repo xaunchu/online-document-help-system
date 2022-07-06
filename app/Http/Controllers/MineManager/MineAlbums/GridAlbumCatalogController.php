@@ -59,6 +59,7 @@ class GridAlbumCatalogController extends ModuleMineManagerController
                 'art.filesize',
                 'art.createtime',
                 'art.modifytime',
+                'ca.rank'
             ])
             ->orderBy('ca.rank','asc')
             ->distinct()

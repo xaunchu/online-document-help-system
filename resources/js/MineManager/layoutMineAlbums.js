@@ -526,6 +526,7 @@ var LayoutMineAlbums = ({
             keyNavigation: true,
             data: this.datagridAlbumcatalog,
             dragMode: 'both',
+            dragItem: "both",
             columns: [
                 {
                     width: 40,
@@ -565,9 +566,21 @@ var LayoutMineAlbums = ({
         return mygrid;
     },
     gridAlbumcatalog_event(){
+        var that = this;
         var myevents = this.gridAlbumcatalog.events;
         myevents.on("afterRowDrag", function(data, events) {
-            console.log(data) // todo
+            let albumid = that.gridAlbums.selection.getCell().row.id;
+            let start = that.datagridAlbumcatalog.getItem(data.start).rank
+            if(data.target != null){
+                let target;
+                if(data.target[0] != 'u'){
+                    target = that.datagridAlbumcatalog.getItem(data.target).rank
+                }else{
+                    target = 2147483647; // 数据库int最大值
+                }
+                that.myalbumcatalogRankChange(albumid, start, target)
+            }else{
+            }
         });
     },
     gridAlbumcatalog_reload(albumid){
@@ -576,13 +589,12 @@ var LayoutMineAlbums = ({
         .then(function (res) {
             switch (res.type) {
                 case "success":
+                case "warning": // 为空
                     Helpers.messageX(res.msg);
                     that.datagridAlbumcatalog.parse(res.data);
                     AwaitRedrawDHX().then(function() {
                         that.selectDefaultRows_gridAlbumcatalog();
                     })
-                    break;
-                case "warning":
                     break;
                 case "error":
                     break;
@@ -757,7 +769,7 @@ var LayoutMineAlbums = ({
         this.formArticleAdd.getItem("button").events.on("click", function(){
             var albumid = that.gridAlbums.selection.getCell().row.id;
             var articleids = that.getSelectedIds(that.gridFormArticles)
-            AjaxDHX.post("/MineManager/AlbumcatalogAdd/action", {
+            AjaxDHX.post("/MineManager/AlbumCatalogAdd/action", {
                 albumid: albumid,
                 articleids: articleids,
                 _token: that.getCSRF(),
@@ -986,9 +998,33 @@ var LayoutMineAlbums = ({
             console.log(err);
         });
     },
+    myalbumcatalogRankChange(albumid, start, target){
+        var that = this;
+        AjaxDHX.post("/MineManager/AlbumCatalogRankChange/action", {
+            albumid: albumid,
+            start: start,
+            target: target,
+            _token: that.getCSRF(),
+        })
+        .then(function (res) {
+            switch (res.type) {
+                case "success":
+                    // Helpers.messageX(res.msg);
+                    that.gridAlbumcatalog_reload(albumid);
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
     myalbumcatalogDelete(albumid, articleids){
         var that = this;
-        AjaxDHX.delete("/MineManager/AlbumcatalogDelete/action", {
+        AjaxDHX.delete("/MineManager/AlbumCatalogDelete/action", {
             albumid: albumid,
             articleids: articleids,
             _token: that.getCSRF(),

@@ -13,8 +13,6 @@ import { layoutCategoriesManager } from '../CategoriesManager/layoutCategoriesMa
 import { layoutDiscoveryManager } from '../DiscoveryManager/layoutDiscoveryManager';
 import { layoutMineManager } from '../MineManager/layoutMineManager'
 import { layoutDocsManager } from '../DocsManager/layoutDocsManager'
-import { layoutAboutUs } from '../AboutUs/layoutAboutUs';
-
 
 
 export default {

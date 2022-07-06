@@ -64,7 +64,9 @@ class MediaUploadController extends ModuleMineManagerController
                 $year = $createtime->year;
                 $month = $createtime->month;
                 $id = $articleid;
-                // 文件存放位置
+                // 最终文件存放位置
+                // $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
+                // 临时文件存放位置
                 $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
                 // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
                 if (!file_exists($dir)){
@@ -126,5 +128,72 @@ class MediaUploadController extends ModuleMineManagerController
         }
         // 通过验证
         return false;
+    }
+
+    public function test(Request $req)
+    {
+        try{
+            $time = $req->createtime;
+            $articleid = $req->articleid;
+            $files = $req->file('simplevault');
+            if(!is_array($files)){
+                $files = [$files];
+            }
+            foreach($files as $file){
+                $name = $file->getClientOriginalName();
+                $size = $file->getSize();
+                $article = Article::find($articleid);
+                $article->filesize += $size;
+                $article->save();
+                $tmp_name = $file->getPathname();
+                echo($tmp_name);
+
+                $createtime = Carbon::createFromTimestamp($time);
+                $year = $createtime->year;
+                $month = $createtime->month;
+                $id = $articleid;
+                // 最终文件存放位置
+                // $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
+                // 临时文件存放位置
+                $temp_token = $time;
+                $dir = Storage::path("public/media/default/".$temp_token."/");
+                // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
+                if (!file_exists($dir)){
+                    mkdir($dir, 0777, true);
+                }
+                // 判断当期目录下的 $dir 目录是否存在该文件
+                if (file_exists($name))
+                {
+                    // $name 文件已经存在。;
+                }
+                else
+                {
+                    // 文件存储在: $dir.$name
+                    move_uploaded_file($tmp_name, $dir.$name);
+                }
+            }
+            $success = true;
+        }catch(Exception $e){
+            $success = false;
+            echo($e);
+        }
+
+        if ($success) {
+            return $this->respond_process(
+                200,
+                '文件上传成功！',
+                'success',
+                [],
+                []
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '文件上传失败、文章提交失败！',
+                'warning',
+                [],
+                []
+            );
+        }
     }
 }

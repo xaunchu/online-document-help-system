@@ -49,10 +49,16 @@ class GridArticlesNotIncludeController extends ModuleMineManagerController
         $uids = Auth::user()->users()->pluck('uuid');
         $articles = Article::with(['category'=>function($query){
             $query->where('type', 'category');
-        }, 'creator'])
+        }, 'creator'])->select([
+            'id',
+            'title',
+            'createtime',
+            'modifytime'
+        ])
         ->where('isdeleted', 'n')
         ->whereIn('creatoruuid', $uids)
         ->orderByDesc('modifytime')->get();
+
         $articles->each(function ($item, $key) {
             $item['isMine'] = true;
             return $item;
@@ -70,8 +76,7 @@ class GridArticlesNotIncludeController extends ModuleMineManagerController
         // 文集内包含的文章（需要排除）
         $includeArticlesIds = Category::find($req->albumid)->article()->pluck('articleid')->toArray();
         $articles = $articles->whereNotIn('id', $includeArticlesIds)->values()->all();
-
-        if ($articles->count() != 0) {
+        if (count($articles) != 0) {
             return $this->respond_process(
                 200,
                 '获取文章成功！',
