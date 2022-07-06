@@ -16,10 +16,10 @@ class HtmlTheArticleController extends ModuleDiscoveryManagerController
     }
     /**
      * 获取要查看的文章信息
-     * 
+     *
      * @param Integer $articleid 文章编号
      * @return Mix 结果。返回字段包括：
-     *      1. articles.id 
+     *      1. articles.id
      *      2. articles.title
      *      3. articles.content
      *      4. articles.creatoruuid

@@ -10,23 +10,39 @@ import { DataCollection,
     confirm as ConfirmDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
+    awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
-import { layoutMineManager, sidebarTopics } from "./layoutMineManager";
-import { layoutMineSubmit, submitForm, editorForm } from './layoutMineSubmit';
+import { Helpers } from "../kinghelpers";
+import { windowArticleSubmit, LayoutMineSubmit } from "./layoutMineSubmit";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
-
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 var LayoutMineArticles = ({
     // 0
     layoutMineArticles: null,
     // 1
-    toolbarMyarticles: null,
-    datatoolbarMyarticles: new TreeCollection(),
+    toolbarArticles: null,
+    datatoolbarArticles: new TreeCollection(),
     // 2
     gridArticles: null,
     datagridArticles: new DataCollection(),
@@ -40,7 +56,7 @@ var LayoutMineArticles = ({
         return this.layoutMineArticles;
     },
     reload(){
-        this.toolbarMyarticles_reload()
+        this.toolbarArticles_reload()
         this.gridArticles_reload()
     },
     layoutMineArticles_create(){
@@ -54,7 +70,7 @@ var LayoutMineArticles = ({
                     type: "none",
                     rows: [
                         {
-                            id: "toolbarMyarticles"
+                            id: "toolbarArticles"
                         },
                         {
                             id: "gridArticles"
@@ -82,11 +98,11 @@ var LayoutMineArticles = ({
 
     },
     layoutMineArticles_reload(){
-        // toolbarMyarticles
-        this.toolbarMyarticles = this.toolbarMyarticles_create()
-        this.toolbarMyarticles_event()
-        this.toolbarMyarticles_reload()
-        this.layoutMineArticles.getCell("toolbarMyarticles").attach(this.toolbarMyarticles)
+        // toolbarArticles
+        this.toolbarArticles = this.toolbarArticles_create()
+        this.toolbarArticles_event()
+        this.toolbarArticles_reload()
+        this.layoutMineArticles.getCell("toolbarArticles").attach(this.toolbarArticles)
         // gridArticles
         this.gridArticles = this.gridArticles_create()
         this.gridArticles_event()
@@ -97,28 +113,23 @@ var LayoutMineArticles = ({
         this.sidebarTheArticle_event()
         this.layoutMineArticles.getCell("sidebarTheArticle").attach(this.sidebarTheArticle)
     },
-    toolbarMyarticles_create() {
+    toolbarArticles_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
-            data: this.datatoolbarMyarticles,
+            data: this.datatoolbarArticles,
         });
         return mytoolbar;
     },
-    toolbarMyarticles_event() {
+    toolbarArticles_event() {
         var that = this;
-        var myevents = this.toolbarMyarticles.events;
+        var myevents = this.toolbarArticles.events;
         myevents.on("click", function (id, e) {
             var articleids = that.getSelectedIds(that.gridArticles);
             switch (id) {
                 case "new":
-                    var popupArticleNew = new PopupDHX({
-                        css: "dhx_widget--bordered"
-                    })
-                    popupArticleNew.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>\
-                    <i class='iconfont icon-shoucang'> 请在左侧标签栏「提交」中上传文章<br><br>\
-                    <i class='iconfont icon-shoucang1'> 请在上方标签栏「发现」中收藏文章</div>"),
-                    popupArticleNew.show(document.querySelector("[data-dhx-id=new]"))
+                    windowArticleSubmit.show()
+                    LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
                     break;
                 case "delete":
                     if(articleids.length != 0){
@@ -134,10 +145,10 @@ var LayoutMineArticles = ({
                         })
                     }
                     break;
-                case "addto":
-                    if(articleids.length != 0){
-                        that.articlesAddto(articleids);
-                        console.log("已添加文章" + articleids + "至文集" + "categoryid")
+                case "modify":
+                    if(articleids.length == 1){
+                        LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
+                        windowArticleSubmit.show()
                     }
                     break;
                 case "refresh":
@@ -154,7 +165,7 @@ var LayoutMineArticles = ({
           }
         });
     },
-    toolbarMyarticles_reload() {
+    toolbarArticles_reload() {
         var mydata = [
             {
                 id: "new",
@@ -189,7 +200,7 @@ var LayoutMineArticles = ({
                 icon: "dxi dxi-magnify",
             },
         ];
-        this.datatoolbarMyarticles.parse(mydata);
+        this.datatoolbarArticles.parse(mydata);
     },
     gridArticles_create() {
         var that = this;
@@ -230,15 +241,6 @@ var LayoutMineArticles = ({
                         return row.title
                     },
                 },
-                // {
-                //     width: 75,
-                //     id: "createtime",
-                //     header: [{ text: "发布日期", align: "center" }],
-                //     align: "center",
-                //     template: function (text, row, col) {
-                //         return that.getDateFromNow(row.createtime)
-                //     },
-                // },
                 {
                     width: 75,
                     id: "modifytime",
@@ -246,7 +248,7 @@ var LayoutMineArticles = ({
                     header: [{ text: "编辑日期", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.modifytime)
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -258,39 +260,36 @@ var LayoutMineArticles = ({
     gridArticles_event(){
         var that = this;
         var myevents = this.gridArticles.events;
-        myevents.on("cellClick", function(row, column, e){
-            var cells = that.gridArticles.selection.getCells()
-            if(cells.length == 1){
-                if(cells[0].row.isMine == true){
-                    that.toolbarMyarticles.enable("modify")
+        myevents.on("beforeSelect", function(row, column, e){
+            AwaitRedrawDHX().then(function() {
+                var cells = that.gridArticles.selection.getCells()
+                if(cells.length == 1){
+                    if(cells[0].row.isMine == true){
+                        that.toolbarArticles.enable("modify")
+                    }else{
+                        that.toolbarArticles.disable("modify")
+                    }
                 }else{
-                    that.toolbarMyarticles.disable("modify")
+                    that.toolbarArticles.disable("modify")
                 }
-            }else{
-                that.toolbarMyarticles.disable("modify")
-            }
-            let articleid = row.id;
-            that.reloadDetail(that.layoutMineArticles, articleid);
+                that.htmlTheArticle_reload(row.id);
+                that.sidebarTheArticle_reload(row.id);
+            })
         });
     },
     gridArticles_reload() {
         var that = this;
-        AjaxDHX.get("/MineManager/datagridArticles", {})
+        AjaxDHX.get("/MineManager/GridArticles/action", {})
         .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                        AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
-                            buttons: ["关闭"],
-                        });
-                    }
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
                     that.datagridArticles.parse(res.data)
+                    that.selectDefaultRows_gridArticles()
+                    break;
+                case "warning":
+                    break;
+                case "error":
                     break;
             }
         })
@@ -298,21 +297,26 @@ var LayoutMineArticles = ({
             console.log(err);
         });
     },
+    getSelectedIds_gridArticles() {
+        return Helpers.getSelectedIds_grid(this.gridArticles);
+    },
+    selectDefaultRows_gridArticles() {
+        Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
+    },
     sidebarTheArticle_create() {
         var that = this;
         var mysidebar = new SidebarDHX(null, {
                 collapsed: true,
                 data: [
                     {
+                        id: "articleid",
+                        value: "",
+                    },
+                    {
                         id: "articleLike",
                         value: "点赞",
                         icon: "iconfont icon-dianzan"
                     },
-                    // {
-                    //     id: "articleReward",
-                    //     value: "点着玩儿",
-                    //     icon: "iconfont icon-toubi"
-                    // },
                     {
                         id: "articleFavorite",
                         value: "收藏",
@@ -330,6 +334,11 @@ var LayoutMineArticles = ({
                         icon: "iconfont icon-pinglun"
                     },
                     {
+                        id: "articleModify",
+                        value: "修改",
+                        icon: "iconfont icon-xiugai"
+                    },
+                    {
                         type: "spacer"
                     },
                     {
@@ -339,6 +348,8 @@ var LayoutMineArticles = ({
                     }
                 ]
         });
+        mysidebar.hide("articleid")
+        mysidebar.hide("articleModify")
         return mysidebar;
     },
     sidebarTheArticle_event(){
@@ -365,14 +376,6 @@ var LayoutMineArticles = ({
                         }
                     })
                     break;
-                // case "articleReward":
-                //     if(that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-toubi"){
-                //         that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-toubi1"
-                //     }else{
-                //         that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-toubi"
-                //     }
-                //     that.sidebarTheArticle.paint();
-                //     break;
                 case "articleFavorite":
                     that.sidebarTheArticle.data.getItem(id).icon =
                     (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-shoucang") ?
@@ -398,6 +401,8 @@ var LayoutMineArticles = ({
                     break;
                 case "articleComment":
                     break;
+                case "articleModify":
+                    break;
                 case "articleDownload":
                     break;
             }
@@ -419,56 +424,83 @@ var LayoutMineArticles = ({
             }else{
                 that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
             }
+            if (res.data['isMine'] == 1) {
+                that.sidebarTheArticle.show("articleModify")
+            } else {
+                that.sidebarTheArticle.hide("articleModify")
+            }
             that.sidebarTheArticle.paint();
         })
     },
-    reloadDetail: function (object, id) {
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload(articleid) {
         var that = this;
-        var articleid = id;
-        this.sidebarTheArticle_reload(articleid)
-        var title = "";
-        var content = "";
-        var contentOrigin = "";
-        var fullHtml = "";
-        AjaxDHX.get("/article", {articleid: articleid})
-        .then(function (res) {
-            title = res.data["title"]
-            content = res.data["content"]
-            contentOrigin = res.data["contentOrigin"] // 文章原始内容（未更改mediapath，用于文章修改)
-            let description = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-            "<tr>" +
-            "<td><i class='iconfont icon-zuozhe'></i> " + res.data['author'] + "</td>" +
-            "<td><i class='iconfont icon-shijian'></i> " + that.getDateFromNow(res.data["createtime"]) + "</td>" +
-            "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-            "<td><i class='iconfont icon-yinyong1'></i> " + res.data['citeNum'] + "</td>" +
-            "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-            // "<td><i class='iconfont icon-fabu'></i> " + that.getDateFromNow(res.data["modifytime"]) + "</td>" +
-            "</tr></table></div>";
-            fullHtml = fullHtml + "<div class='title'>" + marked.parse(title) + "</div>" +
-            "<div class='description'>" + marked.parse(description) + "</div>" +
-            "<div class='lookup'>" + marked.parse(content) + "</div>"
-            object.getCell("htmlTheArticle").attachHTML(fullHtml)
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
-        that.toolbarMyarticles.events.on("click", function (id) {
-            switch (id) {
-                case "modify": // todo
-                    sidebarTopics.select("submit")
-                    layoutMineManager.getCell("layoutMineright").attach(layoutMineSubmit);
-                    submitForm.getItem('articleid').setValue(articleid);
-                    submitForm.getItem('title').setValue(title);
-                    editorForm.getItem("textareaEditor").setValue(contentOrigin);
-                    layoutMineSubmit.getCell("preview").attachHTML("<div class='title'>" + marked.parse(title) + "</div>" +
-                    "<div class='lookup'>" + marked.parse(contentOrigin) + "</div>")
+        that.layoutMineArticles.getCell("htmlTheArticle").attachHTML("")
+        this.sidebarTheArticle.data.getItem("articleid").value = articleid;
+        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+            articleid: articleid
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+                    that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(
+                        "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
+                    );
+                    AwaitRedrawDHX().then(function() {
+                        const module = document.getElementsByClassName("mine-article")[0];
+                        const blocks = module.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+
+                            //插入复制功能
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText;
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
                     break;
             }
+        }).catch(function (err) {
+            console.log(err);
         });
     },
     articlesDelete(articleids){
         var that = this;
-        AjaxDHX.delete("/MineManager/articlesDelete", {
+        AjaxDHX.delete("/MineManager/ArticlesDelete/action", {
             articleids: articleids,
             _token: that.getCSRF(),
         }).then(function(res){
@@ -486,9 +518,6 @@ var LayoutMineArticles = ({
             ids.push(cells[i].row.id);
         }
         return ids;
-    },
-    getDateFromNow(dateUTC) {
-        return dayjs(dateUTC).fromNow();
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

@@ -7,14 +7,40 @@
 </template>
 <script>
 import 'default-passive-events';
-import { ajax as AjaxDHX, DataCollection, message as MessageDHX, TreeCollection } from "dhx-suite-package";
-import { Layout as LayoutDHX, Toolbar as ToolbarDHX, Tabbar as TabbarDHX, Grid as GridDHX} from "dhx-suite-package";
+import { ajax as AjaxDHX,
+    DataCollection,
+    message as MessageDHX,
+    TreeCollection,
+    Layout as LayoutDHX,
+    Toolbar as ToolbarDHX,
+    Tabbar as TabbarDHX,
+    Grid as GridDHX,
+    awaitRedraw as AwaitRedrawDHX
+} from "dhx-suite-package";
+import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
+import 'highlight.js/styles/atom-one-dark.css'
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 
 export default {
     name: "layoutTopcontainer",
@@ -81,12 +107,10 @@ export default {
         },
         toolbarBrand_event() {
             var that = this;
-            var myevents = this.toolbarBrand.events;
-            myevents.on("click", function (id, e) {
-                        console.log("asd")
+            this.toolbarBrand.events.on("click", function (id, e) {
+                console.log(id)
                 switch(id){
-                    case "docs":
-                        console.log("asd")
+                    case "gohome":
                         window.open("/")
                         break;
                 }
@@ -101,8 +125,13 @@ export default {
                 {
                     id: "docs",
                     type: "title",
-                    html: "<div style='font-size: 23px;cursor: pointer; font-weight: 500;'>在线文档帮助系统</div>"
+                    html: "<div style='font-size: 23px;cursor: pointer; font-weight: 500;' onclick=window.open('/')>在线文档帮助系统</div>"
                 },
+                // {
+                //     id: "gohome",
+                //     type: "button",
+                //     value: "Go"
+                // },
                 {
                     type: "spacer",
                 },
@@ -193,25 +222,25 @@ export default {
                         icon: "iconfont icon-qingchu",
                         value:"清除"
                     },
-                    {
-                        type: "spacer",
-                    },
-                    {
-                        type: "title",
-                        value: "排序方式："
-                    },
-                    {
-                        id:"criteria",
-                        type: "selectButton",
-                        value: "最新",
-                        items: [
-                            { value: "最新", id: "latest" },
-                            { value: "点赞", id: "like" },
-                            { value: "收藏", id: "cite" },
-                            { value: "阅读", id: "read" },
-                            { value: "评论", id: "comment" },
-                        ]
-                    },
+                    // {
+                    //     type: "spacer",
+                    // },
+                    // {
+                    //     type: "title",
+                    //     value: "排序方式："
+                    // },
+                    // {
+                    //     id:"criteria",
+                    //     type: "selectButton",
+                    //     value: "最新",
+                    //     items: [
+                    //         { value: "最新", id: "latest" },
+                    //         { value: "点赞", id: "like" },
+                    //         { value: "收藏", id: "cite" },
+                    //         { value: "阅读", id: "read" },
+                    //         { value: "评论", id: "comment" },
+                    //     ]
+                    // },
                 ],
             });
             return mytoolbar;
@@ -256,7 +285,7 @@ export default {
                         width: 30,
                         id: "cntr",
                         noHeader: true,
-                        header: [{text: "No.", align: "left"}],
+                        header: [{ text: "No.", align: "left" }],
                         align: "center",
                         sortable: false,
                         template: function (text, row, col) {
@@ -275,7 +304,7 @@ export default {
                         header: [{ text: "发布于", align: "center" }],
                         align: "center",
                         template: function (text, row, col) {
-                            return that.getDateFromNow(row.createtime);
+                            return dayjs.unix(text).fromNow();
                         },
                     },
                 ],
@@ -289,53 +318,89 @@ export default {
             var myevents = this.gridArticlesResult.events;
             myevents.on("cellClick", function (row) {
                 that.gridArticlesResult.selection.setCell(row);
-                that.reloadDetail(that.layoutDiscoveryManager, row.id);
+                that.htmlTheArticle_reload(row.id);
             });
         },
         gridArticlesResult_reload(criteria="latest", keywords=""){
             var that = this;
-            AjaxDHX.get("/articles", {criteria: criteria, keywords: keywords})
-            .then(function(res){
+            AjaxDHX.get("/DiscoveryManager/GridArticlesResult/action", { criteria: criteria, keywords: keywords })
+            .then(function (res) {
                 that.gridArticlesResult.data.parse(res.data)
             })
         },
-        reloadDetail(object, id) {
+        htmlTheArticle_create() { },
+        htmlTheArticle_event() { },
+        htmlTheArticle_reload(articleid) {
             var that = this;
-            object.getCell("htmlTheArticle").attachHTML("");
-            this.uniqueArticleid = id; // 全局变量，暂存此时打开的文章id
-            var articleid = id;
-            var title = "";
-            var content = "";
-            var fullHtml = "";
-            AjaxDHX.get("/article", {articleid: articleid})
-            .then(function (res) {
-                title = res.data["title"]
-                content = res.data["content"]
-                let description = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-                "<tr>" +
-                "<td><i class='iconfont icon-zuozhe'></i> " + res.data['author'] + "</td>" +
-                "<td><i class='iconfont icon-shijian'></i> " + that.getDateFromNow(res.data["createtime"]) + "</td>" +
-                "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-                "<td><i class='iconfont icon-yinyong1'></i> " + res.data['citeNum'] + "</td>" +
-                "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-                "</tr></table></div>";
-                fullHtml = fullHtml + "<div class='title'>" + marked.parse(title) + "</div>" +
-                "<div class='description'>" + marked.parse(description) + "</div>" +
-                "<div class='lookup'>" + marked.parse(content) + "</div>"
-                object.getCell("htmlTheArticle").attachHTML(fullHtml)
-            })
-            .catch(function (err) {
+            that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+            AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+                articleid: articleid
+            }).then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                            "<tr>" +
+                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                            "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                            "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                            "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                            "</tr></table></div>";
+                        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(
+                            "<div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                            "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                            "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
+                        );
+
+                        AwaitRedrawDHX().then(function() {
+                            const blocks = document.querySelectorAll('pre code');
+                            blocks.forEach((block) => {
+                                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                                block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                                block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+
+                                //插入复制功能
+                                let copy = document.createElement('div')
+                                copy.classList.add('hljs-copy')
+                                copy.innerText = '复制'
+                                //添加点击事件
+                                copy.addEventListener('click', () => {
+                                    let textarea = document.createElement('textarea')
+                                    document.body.appendChild(textarea);
+                                    textarea.setAttribute('readonly', 'readonly')
+                                    textarea.value = block.innerText;
+                                    textarea.select();
+                                    navigator.clipboard.writeText(textarea.value)
+                                    copy.innerText = '复制成功'
+                                    document.body.removeChild(textarea);
+                                })
+
+                                block.style.position = "relative";
+                                block.appendChild(copy)
+                                //鼠标移入显示复制按钮
+                                block.addEventListener('mouseout', () => {
+                                    copy.innerText = '复制';
+                                    copy.style.display = "none";
+                                })
+                                block.addEventListener('mouseover', () => {
+                                    copy.style.display = "block"
+                                })
+                            });
+                        });
+                        break;
+                }
+            }).catch(function (err) {
                 console.log(err);
             });
         },
         setViewOfArticle(articleid, keywords=""){
             var that = this;
             if(articleid != false){
-                AjaxDHX.get("/article", {articleid: articleid})
+                AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {articleid: articleid})
                 .then(function(res){
                     that.datagridArticlesResult.removeAll()
                     that.datagridArticlesResult.parse([res.data])
-                    that.reloadDetail(that.layoutDiscoveryManager, articleid)
+                    that.htmlTheArticle_reload(articleid)
                 })
             }else{
                 this.gridArticlesResult_reload("latest", keywords)

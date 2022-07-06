@@ -1,9 +1,6 @@
 require('./bootstrap');
-import Vue from 'vue';
 import main from './components/article.vue';
+import { createApp, h } from "vue";
 
-Vue.config.productionTip = false;
-
-new Vue({
-    render: h => h(main)
-}).$mount('#article');
+createApp({ render: () => h(main) })
+.mount('#article');

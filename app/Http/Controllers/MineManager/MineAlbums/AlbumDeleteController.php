@@ -48,7 +48,7 @@ class AlbumDeleteController extends ModuleMineManagerController
         try {
             $album = Category::find($albumid);
             if($album->creatoruuid == Auth::user()->uuid){
-                $album->article()->detach();
+                $album->articles()->detach();
                 $album->delete();
             }
             $success = true;

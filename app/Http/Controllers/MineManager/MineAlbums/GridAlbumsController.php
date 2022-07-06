@@ -42,7 +42,7 @@ class GridAlbumsController extends ModuleMineManagerController
 
         // >=200
         // 我的文集
-        $albums = Category::with('creator')
+        $albums = Category::with('creators')
         ->where('creatoruuid', Auth::user()->uuid)
         ->where('type', 'album')
         ->orderByDesc('createtime')
@@ -52,8 +52,8 @@ class GridAlbumsController extends ModuleMineManagerController
             $item['isMine'] = true;
             return $item;
         });
-        $collectAlbums = Category::with('creator')
-        ->whereHas('collector', function ($query) {
+        $collectAlbums = Category::with('creators')
+        ->whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);
         })
         ->where('type', 'album')

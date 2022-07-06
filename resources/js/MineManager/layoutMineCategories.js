@@ -144,7 +144,7 @@ var LayoutMineCategories = ({
     },
     gridArticlesCategories_reload(categoryid){
         var that = this;
-        AjaxDHX.get("/MineManager/datagridArticlesTree",{categoryid: categoryid})
+        AjaxDHX.get("/MineManager/GridArticlesTree/action",{categoryid: categoryid})
         .then(function(res){
             that.datagridArticlesCategories.parse(res.data);
         })

@@ -45,11 +45,11 @@ class GridArticlesController extends ModuleMineManagerController
         // >=200
         $categoryid = $req->categoryid;
         if($categoryid == '0'){ // 未分类
-            $articles = Article::whereDoesntHave('category', function ($query) {
+            $articles = Article::whereDoesntHave('categories', function ($query) {
                 $query->where('type', '=', 'category');
-            })->with(['category', 'creator'])->where('isdeleted', 'n')->get();
+            })->with(['categories', 'creators'])->where('isdeleted', 'n')->get();
         }else{
-            $articles = Category::find($categoryid)->article;
+            $articles = Category::find($categoryid)->articles;
         }
 
         if ($articles->count() != 0) {

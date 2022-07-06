@@ -108,7 +108,7 @@ var LayoutDocsManager = ({
     },
     layoutDocsSubmit_reload(){
         var that = this;
-        AjaxDHX.get("/article", {articleid: 14})
+        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {articleid: 14})
         .then(function (res) {
             var title = res.data["title"]
             var content = res.data["content"]

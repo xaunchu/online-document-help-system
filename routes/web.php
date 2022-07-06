@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\View;
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesLikedController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesCitedController;
 
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
@@ -26,11 +30,13 @@ use App\Http\Controllers\MineManager\MineAlbums\AlbumCreateController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumDeleteController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumDiscardController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogAddController;
+use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogRankChangeController;
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogDeleteController;
 
 use App\Http\Controllers\MineManager\MineCategories\GridArticlesController as MCGridArticlesController;
 
 use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
+use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
@@ -53,9 +59,12 @@ Route::get('/', function () {
     return view('app');
 })->middleware('logincheck');
 
-// 公开查看文章
-Route::get('/view/{id}', function ($id) {
-    return view('article', ['id' => $id]);
+// 公开查看
+Route::prefix('view')->group(function () {
+    // 文章
+    Route::get("article/{id}", function ($id) {
+        return view('article', ['id' => $id]);
+    });
 });
 
 Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');
@@ -73,6 +82,22 @@ Route::prefix('DiscoveryManager')->group(function () {
     Route::prefix("GridArticlesLatest")->group(function () {
         Route::get("action", [GridArticlesLatestController::class, "action"]);
     });
+    // 查找文章
+    Route::prefix("GridArticlesResult")->group(function () {
+        Route::get("action", [GridArticlesResultController::class, "action"]);
+    });
+    // 最多阅读文章
+    Route::prefix("GridArticlesRead")->group(function () {
+        Route::get("action", [GridArticlesReadController::class, "action"]);
+    });
+    // 最多点赞文章
+    Route::prefix("GridArticlesLiked")->group(function () {
+        Route::get("action", [GridArticlesLikedController::class, "action"]);
+    });
+    // 最多引用文章
+    Route::prefix("GridArticlesCited")->group(function () {
+        Route::get("action", [GridArticlesCitedController::class, "action"]);
+    });
     // 文章内容
     Route::prefix('HtmlTheArticle')->group(function () {
         Route::get('action', [HtmlTheArticleController::class, 'action']);
@@ -88,33 +113,75 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
-    // Personal
-    Route::get('/dataDataviewMymemos', [MMemoController::class, 'action']);
-    Route::post('/memoSave', [MMemoController::class, 'save']);
-    Route::post('/memoEdit', [MMemoController::class, 'edit']);
-    Route::post('/memoSetTop', [MMemoController::class, 'setTop']);
-    Route::delete('/memoDelete', [MMemoController::class, 'delete']);
-    // Articles
-    Route::get('/datagridArticles', [MGridArticlesController::class, 'action']);
-    Route::delete('/articlesDelete', [ArticlesDeleteController::class, 'action']);
-    // Albums
-    // 左侧
-    Route::get('/datagridAlbums', [GridAlbumsController::class, 'action']);
-    Route::post('/myalbumNew', [AlbumCreateController::class, 'action']);
-    Route::delete('/myalbumDelete', [AlbumDeleteController::class, 'action']);
-    Route::delete('/myalbumDiscard', [AlbumDiscardController::class, 'action']);
-    // 右侧1
-    Route::get('/datagridAlbumcatalog', [GridAlbumCatalogController::class, 'action']);
-    Route::get('/datagridArticlesNotInclude', [GridArticlesNotIncludeController::class, 'action']);
-    Route::post('/myalbumcatalogAdd', [AlbumCatalogAddController::class, 'action']);
-    Route::delete('/myalbumcatalogDelete', [AlbumCatalogDeleteController::class, 'action']);
-    // 右侧2
-    Route::get('/albumPreview', [AlbumPreviewController::class, 'action']);
-    // categorytree
-    Route::get('/datagridArticlesTree', [MCGridArticlesController::class, 'action']);
-    // submit
-    Route::post('/articleSubmit', [ArticleSubmitController::class, 'action']);
-    Route::post('/uploadMedia', [MediaUploadController::class, 'action']);
+    // 个人
+    Route::prefix("DataviewMymemos")->group(function () {
+        Route::get("action", [MMemoController::class, 'action']);
+        Route::get('memo', [MMemoController::class, 'search']);
+        Route::post('memoCreate', [MMemoController::class, 'create']);
+        Route::post('memoEdit', [MMemoController::class, 'edit']);
+        Route::post('memoSetTop', [MMemoController::class, 'setTop']);
+        Route::delete('memoDelete', [MMemoController::class, 'delete']);
+    });
+    // 文章
+    Route::prefix("GridArticles")->group(function () {
+        Route::get("action", [MGridArticlesController::class, 'action']);
+    });
+    Route::prefix("ArticlesDelete")->group(function () {
+        Route::delete("action", [ArticlesDeleteController::class, 'action']);
+    });
+    // 文集
+    // 左侧文集
+    Route::prefix("GridAlbums")->group(function () {
+        Route::get("action", [GridAlbumsController::class, 'action']);
+    });
+    // 新建文集
+    Route::prefix("AlbumCreate")->group(function () {
+        Route::post("action", [AlbumCreateController::class, 'action']);
+    });
+    // 删除我的文集
+    Route::prefix("AlbumDelete")->group(function () {
+        Route::delete("action", [AlbumDeleteController::class, 'action']);
+    });
+    // 取消收藏别人的文集
+    Route::prefix("AlbumDiscard")->group(function () {
+        Route::delete("action", [AlbumDiscardController::class, 'action']);
+    });
+    // 右侧1文集目录
+    Route::prefix("GridAlbumCatalog")->group(function () {
+        Route::get("action", [GridAlbumCatalogController::class, 'action']);
+    });
+    Route::prefix("GridArticlesNotInclude")->group(function () {
+        Route::get("action", [GridArticlesNotIncludeController::class, 'action']);
+    });
+    Route::prefix("AlbumCatalogAdd")->group(function () {
+        Route::post("action", [AlbumCatalogAddController::class, 'action']);
+    });
+    Route::prefix("AlbumCatalogRankChange")->group(function () {
+        Route::post("action", [AlbumCatalogRankChangeController::class, 'action']);
+    });
+    Route::prefix("AlbumCatalogDelete")->group(function () {
+        Route::delete("action", [AlbumCatalogDeleteController::class, 'action']);
+    });
+    // 右侧2文集预览
+    Route::prefix("AlbumPreview")->group(function () {
+        Route::get("action", [AlbumPreviewController::class, 'action']);
+    });
+    // 类别树
+    Route::prefix("GridArticlesTree")->group(function () {
+        Route::get("action", [MCGridArticlesController::class, 'action']);
+    });
+    // 提交
+    Route::prefix("ArticleSubmit")->group(function () {
+        Route::post("action", [ArticleSubmitController::class, 'action']);
+    });
+    Route::prefix("ArticleModify")->group(function () {
+        Route::get("original", [ArticleModifyController::class, 'original']);
+        Route::post("action", [ArticleModifyController::class, 'action']);
+    });
+    Route::prefix("UploadMedia")->group(function () {
+        // Route::post("action", [MediaUploadController::class, 'action']);
+        Route::post("action", [MediaUploadController::class, 'test']);
+    });
 }));
 
 

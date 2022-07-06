@@ -54,21 +54,21 @@ class ArticleController extends ModuleCommonManagerController
             $createtime = $article->createtime;
             $modifytime = $article->modifytime;
             // 获取类别 todo: 多类别
-            if($article->category->where("type", "category")->count()==0){
+            if($article->categories->where("type", "category")->count()==0){
                 $category = null;
             }else{
-                $category = $article->category->where("type", "category")->first()['name'];
+                $category = $article->categories->where("type", "category")->first()['name'];
             }
             // 获取点击数
-            $clickNum = $article->click->count();
+            $clickNum = $article->clicks->count();
             // 获取点赞数
-            $likeNum = $article->like->count();
+            $likeNum = $article->likes->count();
             // 获取收藏数
-            $favoriteNum = $article->collector->count();
+            $favoriteNum = $article->favorites->count();
             // 获取引用数
-            $citeNum = $article->category->where("type", "album")->count();
+            $citeNum = $article->categories->where("type", "album")->count();
             // 获取评论数
-            $commentNum = $article->comment->count();
+            $commentNum = $article->comments->count();
             // 获取图片路径
             $time = $article->createtime;
             $time_list = explode("-",$time);
@@ -128,9 +128,10 @@ class ArticleController extends ModuleCommonManagerController
         // >=200
         try{
             $article = Article::find($req->articleid);
-            $isLike = $article->like()->where('creatoruuid', Auth::user()->uuid)->count();
-            $isClick = $article->click()->where('creatoruuid', Auth::user()->uuid)->count();
-            $isFavorite = $article->collector()->where('creatoruuid', Auth::user()->uuid)->count();
+            $isLike = $article->likes()->where('creatoruuid', Auth::user()->uuid)->count();
+            $isClick = $article->clicks()->where('creatoruuid', Auth::user()->uuid)->count();
+            $isFavorite = $article->favorites()->where('creatoruuid', Auth::user()->uuid)->count();
+            $isMine = $article->creatoruuid == Auth::user()->uuid ? 1 : 0;
             $success = true;
         }catch(Exception $e){
             $success = false;
@@ -142,7 +143,8 @@ class ArticleController extends ModuleCommonManagerController
             'data' => [
                 'isLike' => $isLike,
                 'isFavorite' => $isFavorite,
-                'isClick' => $isClick
+                'isClick' => $isClick,
+                'isMine' => $isMine
             ]
         ]);
     }
@@ -155,8 +157,8 @@ class ArticleController extends ModuleCommonManagerController
 
         // >=200
         $article = Article::find($req->articleid);
-        $article->click()->firstOrCreate(['creatoruuid' => Auth::user()->uuid]);
-        return $article->click;
+        $article->clicks()->firstOrCreate(['creatoruuid' => Auth::user()->uuid]);
+        return $article->clicks;
     }
 
     public function like(Request $req){
@@ -167,14 +169,14 @@ class ArticleController extends ModuleCommonManagerController
 
         // >=200
         $article = Article::find($req->articleid);
-        $isLike = $article->like()->where('creatoruuid', Auth::user()->uuid)->get()->count();
+        $isLike = $article->likes()->where('creatoruuid', Auth::user()->uuid)->get()->count();
         if($isLike == 1){
-            $article->like()->where('creatoruuid', Auth::user()->uuid)->delete();
+            $article->likes()->where('creatoruuid', Auth::user()->uuid)->delete();
         }else{
-            $article->like()->create(['creatoruuid' => Auth::user()->uuid]);
+            $article->likes()->create(['creatoruuid' => Auth::user()->uuid, 'createtime' => time()]);
         }
         return response(['data' =>
-            $article->like()->where('creatoruuid', Auth::user()->uuid)->get()->count()
+            $article->likes()->where('creatoruuid', Auth::user()->uuid)->get()->count()
         ]);
     }
 
@@ -195,11 +197,11 @@ class ArticleController extends ModuleCommonManagerController
                     'data' => 0
                 ]);
             }else{
-                $isFavorite = $article->collector()->where('creatoruuid', Auth::user()->uuid)->get()->count();
+                $isFavorite = $article->favorites()->where('creatoruuid', Auth::user()->uuid)->get()->count();
                 if($isFavorite == 1){
-                    Auth::user()->favoriteArticle()->detach($req->articleid);
+                    Auth::user()->favoriteArticles()->detach($req->articleid);
                 }else{
-                    Auth::user()->favoriteArticle()->attach($req->articleid, ["createtime" => time()]);
+                    Auth::user()->favoriteArticles()->attach($req->articleid, ["createtime" => time()]);
                 }
                 $success = true;
             }
@@ -210,7 +212,7 @@ class ArticleController extends ModuleCommonManagerController
             'msgid' => $success ? 201 : 200,
             'msg' => $success ? '文章收藏/取消收藏成功': "文章收藏/取消收藏失败！",
             'errs' => [],
-            'data' => $article->collector()->where('creatoruuid', Auth::user()->uuid)->get()->count()
+            'data' => $article->favorites()->where('creatoruuid', Auth::user()->uuid)->get()->count()
         ]);
     }
 
@@ -234,6 +236,7 @@ class ArticleController extends ModuleCommonManagerController
         return false;
     }
 
+    // 自己的
     // public function myarticles(Request $req)
     // {
     //     // <200
@@ -243,9 +246,9 @@ class ArticleController extends ModuleCommonManagerController
 
     //     // >=200
     //     $uids = Auth::user()->users()->pluck('uuid');
-    //     $articles = Article::with(['category'=>function($query){
+    //     $articles = Article::with(['categories'=>function($query){
     //         $query->where('type', 'category');
-    //     }, 'creator'])
+    //     }, 'creators'])
     //     ->where('isdeleted', 'n')
     //     ->whereIn('creatoruuid', $uids)
     //     ->orderByDesc('modifytime')->get();
@@ -258,6 +261,7 @@ class ArticleController extends ModuleCommonManagerController
     //     ]);
     // }
 
+    // 收藏的
     // public function favoritearticles(Request $req)
     // {
     //     // <200
@@ -266,19 +270,19 @@ class ArticleController extends ModuleCommonManagerController
     //     }
 
     //     // >=200
-    //     // $articles = Article::with(['collector'=>function($query){
+    //     // $articles = Article::with(['favorites'=>function($query){
     //     //     $query->where('creatoruuid', Auth::user()->uuid);
-    //     // }, 'creator'])
+    //     // }, 'creators'])
     //     // ->where('isdeleted', 'n')
-    //     // ->has('creator')
+    //     // ->has('creators')
     //     // ->orderByDesc('createtime')
     //     // ->get();
-    //     $articles = Article::whereHas('collector', function ($query) {
+    //     $articles = Article::whereHas('favorites', function ($query) {
     //         $query->where('creatoruuid', Auth::user()->uuid);
     //     })->get();
 
     //     // 返回数组，以便DataCollection.parse()方法调用
-    //     // $articles = array_values($articles->where('collector', '!=', '[]')->all());
+    //     // $articles = array_values($articles->where('favorites', '!=', '[]')->all());
     //     $success = true;
 
     //     return response([

@@ -76,6 +76,50 @@ class MemoController extends ModuleMineManagerController
     }
 
     /**
+     * “我”可能以1种角色查找便签：
+     * 1. 用户。
+     *  可以查找自己的所有便签。
+     *
+     * @return Mix 结果。
+     *  200. 获取便签成功，且非空。
+     */
+    public function search(Request $req)
+    {
+        // <200
+        if ($res = $this->search_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        $memo = Memo::find($req->memoid)->get();
+
+
+        if ($memo->count() != 0) {
+            return $this->respond_process(
+                200,
+                '获取便签数据成功！',
+                'success',
+                $memo,
+                []
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '没有匹配的便签记录！',
+                'warning',
+                [],
+                []
+            );
+        }
+    }
+
+    private function search_validate(Request $req)
+    {
+        // 通过验证
+        return false;
+    }
+
+    /**
      * “我”可能以1种角色保存便签：
      * 1. 用户。
      *  可以保存为自己的便签。
@@ -86,10 +130,10 @@ class MemoController extends ModuleMineManagerController
      * @return Mix 结果。
      *  200. 返回保存的该条便签。
      */
-    public function save(Request $req)
+    public function create(Request $req)
     {
         // <200
-        if ($res = $this->save_validate($req)) {
+        if ($res = $this->create_validate($req)) {
             return $res;
         }
 
@@ -138,7 +182,7 @@ class MemoController extends ModuleMineManagerController
         }
     }
 
-    private function save_validate(Request $req)
+    private function create_validate(Request $req)
     {
         // content.available
         if ($res = $this->validate_content_available($req)) {
@@ -169,7 +213,14 @@ class MemoController extends ModuleMineManagerController
 
         // >=200
         $memo = Memo::find($req->memoid);
-        $memo->name = $req->name;
+        $content = $req->content;
+
+        $lines = explode("\n", $content);
+        if(strlen($lines[0])<80){
+            $memo->name = $lines[0];
+            $content = substr($content, strlen($lines[0]) + 1);
+        }
+        $memo->content = $content;
         $success = $memo->save();
 
         if ($success) {
@@ -188,7 +239,7 @@ class MemoController extends ModuleMineManagerController
                         'modifytime' => $memo->modifytime,
                     ],
                 ],
-                ['memoid', 'name']
+                ['memoid', 'content']
             );
         } else {
             return $this->respond_process(
@@ -196,7 +247,7 @@ class MemoController extends ModuleMineManagerController
                 '便签更新失败！',
                 'warning',
                 [],
-                ['memoid', 'name']
+                ['memoid', 'content']
             );
         }
     }
@@ -211,8 +262,8 @@ class MemoController extends ModuleMineManagerController
         if ($res = $this->validate_memoid_controllable($req)) {
             return $res;
         }
-        // name.available
-        if ($res = $this->validate_name_available($req)) {
+        // content.available
+        if ($res = $this->validate_content_available($req)) {
             return $res;
         }
         // 通过验证
@@ -241,7 +292,11 @@ class MemoController extends ModuleMineManagerController
 
         // >=200
         $memo = Memo::find($req->memoid);
-        $memo->istop = $req->setTop? 'y' : 'n';
+        if($memo->istop == 'y'){
+            $memo->istop = 'n';
+        }else{
+            $memo->istop = 'y';
+        };
         $success = $memo->save();
 
         if ($success) {
@@ -281,10 +336,6 @@ class MemoController extends ModuleMineManagerController
         }
         // memoid.controllable
         if ($res = $this->validate_memoid_controllable($req)) {
-            return $res;
-        }
-        // setTop.available
-        if ($res = $this->validate_setTop_available($req)) {
             return $res;
         }
         // 通过验证

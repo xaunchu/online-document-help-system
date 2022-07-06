@@ -46,7 +46,7 @@ class AlbumDiscardController extends ModuleMineManagerController
         // >=200
         $albumid = $req->albumid;
         try {
-            Auth::user()->favoriteAlbum()->detach($albumid);
+            Auth::user()->favoriteAlbums()->detach($albumid);
             $success = true;
         } catch (Exception $e) {
             $success = false;

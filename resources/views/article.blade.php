@@ -13,7 +13,8 @@
     <!-- Styles -->
     <style>
         html,
-        body {
+        body,
+        #article {
             width: 100%;
             height: 100%;
             margin: 0px;

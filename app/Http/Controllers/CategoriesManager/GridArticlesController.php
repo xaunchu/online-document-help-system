@@ -47,7 +47,7 @@ class GridArticlesController extends ModuleCategoriesManagerController
 
         // >=200
         $category = Category::find($req->categoryid);
-        $articles = $category->article()->with('creator')->get();
+        $articles = $category->articles()->with('creators')->get();
 
         if ($articles->isNotEmpty()) {
             return $this->respond_process(

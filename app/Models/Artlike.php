@@ -26,6 +26,7 @@ class Artlike extends Model
     use HasFactory;
     protected $guarded = ['id'];
     protected $dateFormat = "U";
+    public $timestamps = false;
     const CREATED_AT = 'createtime';
     const UPDATED_AT = null;
 }

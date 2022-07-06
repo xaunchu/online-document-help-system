@@ -52,11 +52,11 @@ class ArticlesDeleteController extends ModuleMineManagerController
                 if($article->creatoruuid == Auth::user()->uuid){
                     $article->isdeleted = 'y';
                     $article->save();
-                    $article->category()->detach();
+                    $article->categories()->detach();
                 }
                 // 收藏的文章：取消收藏
                 else{
-                    Auth::user()->favoriteArticle()->detach($articleid);
+                    Auth::user()->favoriteArticles()->detach($articleid);
                 }
             }
             $success = true;

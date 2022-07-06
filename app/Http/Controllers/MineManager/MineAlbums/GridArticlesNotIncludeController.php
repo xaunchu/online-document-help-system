@@ -47,18 +47,24 @@ class GridArticlesNotIncludeController extends ModuleMineManagerController
         // >=200
         // 我的文集
         $uids = Auth::user()->users()->pluck('uuid');
-        $articles = Article::with(['category'=>function($query){
+        $articles = Article::with(['categories'=>function($query){
             $query->where('type', 'category');
-        }, 'creator'])
+        }, 'creators'])->select([
+            'id',
+            'title',
+            'createtime',
+            'modifytime'
+        ])
         ->where('isdeleted', 'n')
         ->whereIn('creatoruuid', $uids)
         ->orderByDesc('modifytime')->get();
+
         $articles->each(function ($item, $key) {
             $item['isMine'] = true;
             return $item;
         });
         // 收藏文章
-        $collectArticles = Article::whereHas('collector', function ($query) {
+        $collectArticles = Article::whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);
         })->get();
         $collectArticles->each(function ($item, $key) {
@@ -68,10 +74,9 @@ class GridArticlesNotIncludeController extends ModuleMineManagerController
         // 连接
         $articles = $articles->push($collectArticles)->flatten();
         // 文集内包含的文章（需要排除）
-        $includeArticlesIds = Category::find($req->albumid)->article()->pluck('articleid')->toArray();
+        $includeArticlesIds = Category::find($req->albumid)->articles()->pluck('articleid')->toArray();
         $articles = $articles->whereNotIn('id', $includeArticlesIds)->values()->all();
-
-        if ($articles->count() != 0) {
+        if (count($articles) != 0) {
             return $this->respond_process(
                 200,
                 '获取文章成功！',

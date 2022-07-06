@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
 
-class GridArticlesController extends ModuleDiscoveryManagerController
+class GridArticlesResultController extends ModuleDiscoveryManagerController
 {
     /** 构造函数
      */
@@ -33,10 +33,6 @@ class GridArticlesController extends ModuleDiscoveryManagerController
      * @param String $criteria 排序标准。
      *  排序标准包括：最新、阅读、点赞、引用、评论
      *  criteria.available[1-5]
-     *
-     * @param String $criteria 是否排序。
-     *  0 或 1
-     *  criteria.available[1-3]
      *
      * @param String $keywords 关键字。
      *  关键字查询的字段包括：文章名称、作者姓名、文章关键词。
@@ -62,14 +58,12 @@ class GridArticlesController extends ModuleDiscoveryManagerController
         // cite 根据引用数排序
         // todo 分页Pagination
         $criteria = $req->criteria!=null? $req->criteria: "createtime";
-        // 如果是排行榜单（isRank==1)，则限制20条
-        $isRank = $req->isRank;
         $keywords = array_unique(explode(' ', $req->keywords));
-        $articles = Article::with(['category'=>function($query){
+        $articles = Article::with(['categories'=>function($query){
             return $query->where('type', 'category');
-        }, 'creator'])->withCount(['category as cite_count'=>function($query){
+        }, 'creators'])->withCount(['categories as cites_count'=>function($query){
             return $query->where('type', 'album');
-        }, 'like', 'click', 'comment', 'keyword'])
+        }, 'likes', 'clicks', 'comments', 'keywords'])
         ->where('isdeleted', 'n');
 
         foreach ($keywords as $keyword) {
@@ -85,26 +79,23 @@ class GridArticlesController extends ModuleDiscoveryManagerController
                 $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
                 break;
             case "read":
-                $articles = $articles->orderByDesc('click_count');
+                $articles = $articles->orderByDesc('clicks_count');
                 break;
             case "like":
-                $articles = $articles->orderByDesc('like_count');
+                $articles = $articles->orderByDesc('likes_count');
                 break;
             case "cite":
-                $articles = $articles->orderByDesc('cite_count');
+                $articles = $articles->orderByDesc('cites_count');
                 break;
             case "comment":
-                $articles = $articles->orderByDesc('comment_count');
+                $articles = $articles->orderByDesc('comments_count');
                 break;
             default:
-                // $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
+                $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
                 break;
         }
-        if($isRank){
-            $articles = $articles->limit(20)->get();
-        }else{
-            $articles = $articles->limit(100)->get();
-        }
+
+        $articles = $articles->limit(100)->get();
 
         if ($articles->isNotEmpty()) {
             return $this->respond_process(
@@ -112,7 +103,7 @@ class GridArticlesController extends ModuleDiscoveryManagerController
                 '获取文章数据成功！',
                 'success',
                 $articles,
-                ['criteria', 'isRank', 'keywords']
+                ['criteria', 'keywords']
             );
         } else {
             return $this->respond_process(
@@ -120,7 +111,7 @@ class GridArticlesController extends ModuleDiscoveryManagerController
                 '没有匹配的文章记录！',
                 'warning',
                 [],
-                ['criteria', 'isRank', 'keywords']
+                ['criteria', 'keywords']
             );
         }
     }
@@ -128,10 +119,6 @@ class GridArticlesController extends ModuleDiscoveryManagerController
     {
         // criteria.available
         if ($res = $this->validate_criteria_available($req)) {
-            return $res;
-        }
-        // isRank.available
-        if ($res = $this->validate_isRank_available($req)) {
             return $res;
         }
         // keywords.available[1-2]

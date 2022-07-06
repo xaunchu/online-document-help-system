@@ -45,10 +45,12 @@ class GridArticlesController extends ModuleMineManagerController
 
         // >=200
         // 我的文章
-        $articles = Article::with(['category'=>function($query){
-            $query->where('type', 'category');
-        }, 'creator'])
-        ->where('isdeleted', 'n')
+        $articles = Article::select([
+            'id',
+            'title',
+            'createtime',
+            'modifytime'
+        ])->where('isdeleted', 'n')
         ->whereIn('creatoruuid', $uids)
         ->orderByDesc('modifytime')->get();
         $articles->each(function ($item, $key) {
@@ -56,9 +58,13 @@ class GridArticlesController extends ModuleMineManagerController
             return $item;
         });
         // 收藏文章
-        $collectArticles = Article::with(['category'=>function($query){
-            $query->where('type', 'category');
-        }, 'creator'])->whereHas('collector', function ($query) {
+        $collectArticles = Article::select([
+            'id',
+            'title',
+            'createtime',
+            'modifytime'
+        ])
+        ->whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);
         })->get();
         $collectArticles->each(function ($item, $key) {

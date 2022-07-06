@@ -8,14 +8,33 @@ import {
     TreeCollection,
     ajax as AjaxDHX,
     message as MessageDHX,
+    awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
+import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
+import 'highlight.js/styles/atom-one-dark.css'
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-import { Helpers } from "../kinghelpers";
+
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const hljs = require('highlight.js');
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: false,
+    sanitize: false,
+    smartLists: true,
+    smartypants: true,
+    xhtml: false
+});
 
 var LayoutDiscoveryManager = ({
     // 0
@@ -57,7 +76,6 @@ var LayoutDiscoveryManager = ({
     // 2.1 htmlTheArticle
     // 2.2
     sidebarTheArticle: null,
-    uniqueArticleid: null, // 暂存此时唯一打开的文章id，用于工具栏点击
     init() {
         this.layoutDiscoveryManager = this.layoutDiscoveryManager_create();
         this.layoutDiscoveryManager_event();
@@ -87,7 +105,7 @@ var LayoutDiscoveryManager = ({
                     ]
                 },
                 {
-                    // resizable: true,
+                    resizable: true,
                     cols: [
                         {
                             id: "htmlTheArticle",
@@ -128,7 +146,7 @@ var LayoutDiscoveryManager = ({
             .getCell("sidebarTheArticle")
             .attach(this.sidebarTheArticle);
     },
-    // 1 
+    // 1
     // 1.1
     tabbarRanks1_create() {
         var mytabbar = new TabbarDHX(null, {
@@ -169,7 +187,7 @@ var LayoutDiscoveryManager = ({
             .getCell("layoutArticlesSearch")
             .attach(this.layoutArticlesSearch)
     },
-    // 1.1.1 
+    // 1.1.1
     layoutArticlesLatest_create() {
         var that = this;
         var mylayout = new LayoutDHX(null, {
@@ -235,12 +253,8 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLatest_event() {
         var that = this;
-        var myevents = this.gridArticlesLatest.events;
-        myevents.on("cellClick", function (row) {
-            // that.gridArticlesLatest.selection.setCell(row);
-            // that.reloadDetail(that.layoutDiscoveryManager, row.id);
-            that.htmlTheArticle_reload(row.id);
-            // that.cancelOtherSelect(that.gridArticlesLatest)
+        this.gridArticlesLatest.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesLatest, row.id)
         });
     },
     gridArticlesLatest_reload() {
@@ -350,7 +364,8 @@ var LayoutDiscoveryManager = ({
             },
             {
                 type: "title",
-                value: "排序方式："
+                icon: "<i id='myalbum_detail', class='dxi dxi-view-sequential'></i>",
+                value: ""
             },
             {
                 id: "criteria",
@@ -411,17 +426,14 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesResult_event() {
         var that = this;
-        var myevents = this.gridArticlesResult.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesResult.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
-            that.cancelOtherSelect(that.gridArticlesResult)
+        this.gridArticlesResult.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesResult, row.id)
         });
     },
     gridArticlesResult_reload(criteria, keywords) {
         // 默认为加载最新的，无关键字
         var that = this;
-        AjaxDHX.get("/articles", { criteria: criteria, isRank: 0, keywords: keywords })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesResult/action", { criteria: criteria, keywords: keywords })
             .then(function (res) {
                 that.gridArticlesResult.data.parse(res.data)
             })
@@ -435,9 +447,6 @@ var LayoutDiscoveryManager = ({
     },
     getSelectedIds_gridArticlesResult() {
         return Helpers.getSelectedIds_grid(this.gridArticlesResult);
-    },
-    selectDefaultRows_gridArticlesResult() {
-        Helpers.selectDefaultRows_grid(this.gridArticlesResult);
     },
     // 1.2
     tabbarRanks2_create() {
@@ -536,7 +545,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -547,19 +556,27 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesRead_reload() {
         var that = this;
-        AjaxDHX.get("/articles", { criteria: "read", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesRead.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesRead/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesRead.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesRead_event() {
         var that = this;
-        var myevents = this.gridArticlesRead.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesRead.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
-            that.cancelOtherSelect(that.gridArticlesRead)
+        this.gridArticlesRead.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesRead, row.id)
         });
+    },
+    getSelectedIds_gridArticlesRead() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesRead);
     },
     // 1.2.2
     layoutArticlesLiked_create() {
@@ -585,7 +602,7 @@ var LayoutDiscoveryManager = ({
         this.gridArticlesLiked_reload()
         this.layoutArticlesLiked.getCell("gridArticlesLiked").attach(this.gridArticlesLiked);
     },
-    // 1.2.2.1 
+    // 1.2.2.1
     gridArticlesLiked_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
@@ -615,7 +632,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -626,20 +643,27 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesLiked_reload() {
         var that = this;
-
-        AjaxDHX.get("/articles", { criteria: "like", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesLiked.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesLiked/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesLiked.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesLiked_event() {
         var that = this;
-        var myevents = this.gridArticlesLiked.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesLiked.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
-            that.cancelOtherSelect(that.gridArticlesLiked)
+        this.gridArticlesLiked.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesLiked, row.id)
         });
+    },
+    getSelectedIds_gridArticlesLiked() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesLiked);
     },
     // 1.2.3
     layoutArticlesCited_create() {
@@ -694,7 +718,7 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "发布于", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.getDateFromNow(row.createtime);
+                        return dayjs.unix(text).fromNow();
                     },
                 },
             ],
@@ -705,19 +729,27 @@ var LayoutDiscoveryManager = ({
     },
     gridArticlesCited_reload() {
         var that = this;
-        AjaxDHX.get("/articles", { criteria: "cite", isRank: 1, keywords: '' })
-            .then(function (res) {
-                that.gridArticlesCited.data.parse(res.data)
-            })
+        AjaxDHX.get("/DiscoveryManager/GridArticlesCited/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesCited.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
     gridArticlesCited_event() {
         var that = this;
-        var myevents = this.gridArticlesCited.events;
-        myevents.on("cellClick", function (row) {
-            that.gridArticlesCited.selection.setCell(row);
-            that.reloadDetail(that.layoutDiscoveryManager, row.id);
-            that.cancelOtherSelect(that.gridArticlesCited)
+        this.gridArticlesCited.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesCited, row.id)
         });
+    },
+    getSelectedIds_gridArticlesCited() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesCited);
     },
     // 2
     // 2.1
@@ -725,6 +757,8 @@ var LayoutDiscoveryManager = ({
     htmlTheArticle_event() { },
     htmlTheArticle_reload(articleid) {
         var that = this;
+        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+        this.sidebarTheArticle.data.getItem('articleid').value = articleid;
         AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
             articleid: articleid
         }).then(function (res) {
@@ -739,10 +773,46 @@ var LayoutDiscoveryManager = ({
                         "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
                     that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(
-                        "<div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                        "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div>"
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
                     );
+
+                    AwaitRedrawDHX().then(function() {
+                        const module = document.getElementsByClassName("discovery")[0];
+                        const blocks = module.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+
+                            //插入复制功能
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText.substr(0, block.innerText.length - 3);
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
                     break;
             }
         }).catch(function (err) {
@@ -756,15 +826,15 @@ var LayoutDiscoveryManager = ({
             collapsed: true,
             data: [
                 {
+                    // 暂存此时打开的文章
+                    id: "articleid",
+                    value: ""
+                },
+                {
                     id: "articleLike",
                     value: "点赞",
                     icon: "iconfont icon-dianzan"
                 },
-                // {
-                //     id: "articleReward",
-                //     value: "投币",
-                //     icon: "iconfont icon-toubi"
-                // },
                 {
                     id: "articleFavorite",
                     value: "收藏",
@@ -774,12 +844,16 @@ var LayoutDiscoveryManager = ({
                     id: "articleShare",
                     value: "分享",
                     icon: "iconfont icon-fenxiang"
-
                 },
                 {
                     id: "articleComment",
                     value: "评论",
                     icon: "iconfont icon-pinglun"
+                },
+                {
+                    id: "articleModify",
+                    value: "修改",
+                    icon: "iconfont icon-xiugai"
                 },
                 {
                     type: "spacer"
@@ -791,26 +865,8 @@ var LayoutDiscoveryManager = ({
                 }
             ]
         });
+        mysidebar.hide("articleid")
         return mysidebar;
-    },
-    sidebarTheArticle_reload(articleid) {
-        var that = this;
-        AjaxDHX.get("/articleProperties", { articleid: articleid })
-            .then(function (res) {
-                if (res.data['isLike'] == 1) {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
-                    that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
-                } else {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
-                    that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
-                }
-                if (res.data['isFavorite'] == 1) {
-                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
-                } else {
-                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
-                }
-                that.sidebarTheArticle.paint();
-            })
     },
     sidebarTheArticle_event() {
         var that = this;
@@ -825,7 +881,7 @@ var LayoutDiscoveryManager = ({
                         (that.sidebarTheArticle.data.getItem(id).value == "点赞") ?
                             "取消点赞" : "点赞"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleLike", { articleid: that.uniqueArticleid, _token: that.getCSRF() })
+                    AjaxDHX.post("/articleLike", { articleid: that.sidebarTheArticle.data.getItem('articleid').value, _token: that.getCSRF() })
                         .then(function (res) {
                             if (res.data == 1) {
                                 that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan1"
@@ -852,7 +908,7 @@ var LayoutDiscoveryManager = ({
                         (that.sidebarTheArticle.data.getItem(id).value == "收藏") ?
                             "取消收藏" : "收藏"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleFavorite", { articleid: that.uniqueArticleid, _token: that.getCSRF() })
+                    AjaxDHX.post("/articleFavorite", { articleid: that.sidebarTheArticle.data.getItem('articleid').value, _token: that.getCSRF() })
                         .then(function (res) {
                             if (res.data == 1) {
                                 that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
@@ -864,54 +920,64 @@ var LayoutDiscoveryManager = ({
                         })
                     break;
                 case "articleShare":
-                    var articleURL = window.location.origin;
+                    var articleURL = window.location.origin + "/view/article/" + that.sidebarTheArticle.data.getItem('articleid').value;
                     navigator.clipboard.writeText(articleURL)
-                        .then(function () {
-                            MessageDHX({
-                                text: "分享链接已复制",
-                                expire: 2000,
-                            });
-                        })
+                    .then(function () {
+                        MessageDHX({
+                            text: "分享链接已复制",
+                            expire: 2000,
+                        });
+                    })
                     break;
                 case "articleComment":
                     break;
                 case "articleModify":
+                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value
+                    that.windowArticleModify_reload(articleid)
                     break;
                 case "articleDownload":
                     break;
             }
         });
     },
-    reloadDetail(object, id) {
+    sidebarTheArticle_reload(articleid) {
         var that = this;
-        object.getCell("htmlTheArticle").attachHTML("");
-        this.uniqueArticleid = id; // 全局变量，暂存此时打开的文章id
-        var articleid = id;
-        this.sidebarTheArticle_reload(articleid)
-        var title = "";
-        var content = "";
-        var fullHtml = "";
-        AjaxDHX.get("/article", {
-            articleid: articleid
-        }).then(function (res) {
-            title = res.data["title"]
-            content = res.data["content"]
-            let description = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-                "<tr>" +
-                "<td><i class='iconfont icon-zuozhe'></i> " + res.data['author'] + "</td>" +
-                "<td><i class='iconfont icon-shijian'></i> " + that.getDateFromNow(res.data["createtime"]) + "</td>" +
-                "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-                "<td><i class='iconfont icon-yinyong1'></i> " + res.data['citeNum'] + "</td>" +
-                "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-                // "<td><i class='iconfont icon-fabu'></i> " + that.getDateFromNow(res.data["modifytime"]) + "</td>" +
-                "</tr></table></div>";
-            fullHtml = fullHtml + "<div class='title'>" + marked.parse(title) + "</div>" +
-                "<div class='description'>" + marked.parse(description) + "</div>" +
-                "<div class='lookup'>" + marked.parse(content) + "</div>"
-            object.getCell("htmlTheArticle").attachHTML(fullHtml)
-        }).catch(function (err) {
-            console.log(err);
-        });
+        that.sidebarTheArticle.data.getItem("articleid").value = articleid;
+        AjaxDHX.get("/articleProperties", { articleid: articleid })
+        .then(function (res) {
+            if (res.data['isLike'] == 1) {
+                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+                that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
+            } else {
+                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+                that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
+            }
+            if (res.data['isFavorite'] == 1) {
+                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
+            } else {
+                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
+            }
+            if (res.data['isMine'] == 1) {
+                that.sidebarTheArticle.show("articleModify")
+            } else {
+                that.sidebarTheArticle.hide("articleModify")
+            }
+            that.sidebarTheArticle.paint();
+        })
+    },
+    windowArticleModify_create(){
+
+    },
+    windowArticleModify_event(){
+
+    },
+    windowArticleModify_reload(articleid){
+
+    },
+    articlePreview(grid, id){
+        this.htmlTheArticle_reload(id);
+        this.sidebarTheArticle_reload(id)
+        this.cancelOtherSelect(grid)
     },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];
@@ -930,9 +996,6 @@ var LayoutDiscoveryManager = ({
             ids.push(cells[i].row.id);
         }
         return ids;
-    },
-    getDateFromNow(dateUTC) {
-        return dayjs(dateUTC).fromNow();
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

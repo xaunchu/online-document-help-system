@@ -111,46 +111,6 @@ class ModuleMineManagerController extends ModuleController
         return false;
     }
 
-    /********** setTop 置顶/取消置顶 **********/
-    /** setTop.available[1-3]
-     *
-     * 1. 必须
-     * 2. 非空
-     * 3. 必须是 0 或 1
-     */
-    protected function validate_setTop_available(Request $req)
-    {
-        // 1
-        if (!$req->has('setTop')) {
-            return $this->respond_arghas(1, '置顶/取消置顶');
-        }
-        $rules = [
-            'setTop' => [
-                'bail',
-                // 2
-                'required',
-                function ($attribute, $isRank, $fail) {
-                    // 3
-                    if (!in_array($isRank, [0, 1])){
-                        $fail('3|置顶/取消置顶必须为整数 0 或 1！');
-                        return;
-                    }
-                },
-            ],
-        ];
-        $messages = [
-            'setTop.required' => '2|参数（:attribute）不能为空！',
-            'setTop.between' => '3|参数（:attribute）长度必须是1-255字符！',
-        ];
-        $attributes = [
-            'setTop' => '置顶/取消置顶',
-        ];
-        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
-        if ($validator->fails()) {
-            return $this->respond_validate($validator->errors());
-        }
-    }
-
     /********** memeoid 便签编号 **********/
     /** memoid.available[1-5]
      *
@@ -538,7 +498,7 @@ class ModuleMineManagerController extends ModuleController
                 'bail',
                 function ($attribute, $albumid, $fail) {
                     $album = Category::find($albumid);
-                    if ($album->collector->where('uuid', Auth::user()->uuid)->count() != 0) {
+                    if ($album->favorites->where('uuid', Auth::user()->uuid)->count() != 0) {
                         $fail('31|您不是其收藏者！');
                         return;
                     }
@@ -835,6 +795,80 @@ class ModuleMineManagerController extends ModuleController
         if ($validator->fails()) {
             return $this->respond_validate($validator->errors());
         }
+        // 通过验证
+        return false;
+    }
+
+    /********** start 起始rank **********/
+    /** start.available[1-5]
+     *
+     * 1. 必须
+     * 2. 非空
+     * 3. 整数
+     */
+    protected function validate_start_available(Request $req)
+    {
+        // 1. 必须
+        if (!$req->has('start')) {
+            return $this->respond_arghas(1, '起始rank');
+        }
+        $rules = [
+            'start' => [
+                // 2. 非空
+                'required',
+                // 3. 整数
+                'integer'
+            ],
+        ];
+        $messages = [
+            'start.required' => '2|参数（:attribute）不能为空！',
+            'start.integer' => '3|参数（:attribute）必须是整数！',
+        ];
+        $attributes = [
+            'start' => '起始rank',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+
+        // 通过验证
+        return false;
+    }
+
+    /********** target 目标rank **********/
+    /** target.available[1-5]
+     *
+     * 1. 必须
+     * 2. 非空
+     * 3. 整数
+     */
+    protected function validate_target_available(Request $req)
+    {
+        // 1. 必须
+        if (!$req->has('target')) {
+            return $this->respond_arghas(1, '目标rank');
+        }
+        $rules = [
+            'target' => [
+                // 2. 非空
+                'required',
+                // 3. 整数
+                'integer'
+            ],
+        ];
+        $messages = [
+            'target.required' => '2|参数（:attribute）不能为空！',
+            'target.integer' => '3|参数（:attribute）必须是整数！',
+        ];
+        $attributes = [
+            'target' => '目标rank',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+
         // 通过验证
         return false;
     }

@@ -6,7 +6,6 @@ import { layoutMinePersonal } from './layoutMinePersonal';
 import { layoutMineArticles } from './layoutMineArticles';
 import { layoutMineAlbums } from './layoutMineAlbums';
 import { layoutMineCategories } from './layoutMineCategories';
-import { layoutMineSubmit } from './layoutMineSubmit';
 
 var LayoutMineManager = ({
     // 0
@@ -84,11 +83,6 @@ var LayoutMineManager = ({
                     icon: "iconfont icon-tree",
                 },
                 {
-                    id: "submit",
-                    value: "提交",
-                    icon: "iconfont icon-tijiao"
-                },
-                {
                     id: "custom",
                     value: "个性化",
                     icon: "iconfont icon-gexinghua",
@@ -130,10 +124,6 @@ var LayoutMineManager = ({
                 case "categories":
                     // LayoutMineCategories.reload()
                     that.layoutMineManager.getCell("layoutMineright").attach(layoutMineCategories);
-                    break;
-                case "submit":
-                    // LayoutMinesubmit.reload()
-                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineSubmit);
                     break;
                 default:
                     that.select(id);

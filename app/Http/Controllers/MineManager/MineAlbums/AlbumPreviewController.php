@@ -10,6 +10,7 @@ use App\Models\Artlike;
 use App\Models\Category;
 use App\Models\User;
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class AlbumPreviewController extends ModuleMineManagerController
      */
     public function __construct()
     {
-        parent::__construct(201, '文章的预览');
+        parent::__construct(201, '文集的预览');
     }
     /**
      * “我”可能以1种角色进行预览：
@@ -49,15 +50,15 @@ class AlbumPreviewController extends ModuleMineManagerController
             $album = Category::find($albumid);
             $creator = User::whereUuid($album->creatoruuid)->first()['realname'];
             // 获取点击数
-            $clickNum = $album->click->count();
+            $clickNum = $album->clicks->count();
             // 获取点赞数
-            $likeNum = $album->like->count();
+            $likeNum = $album->likes->count();
             // 获取引用数
-            $collectNum = $album->collector->count();
+            $collectNum = $album->favorites->count();
             // 获取评论数
-            $commentNum = $album->comment->count();
+            $commentNum = $album->comments->count();
             // 获取文章
-            $articleids = $album->article()->withPivot('rank')->orderBy('rank')->pluck('articleid');
+            $articleids = $album->articles()->withPivot('rank')->orderBy('rank')->pluck('articleid');
             $articles = [];
             foreach($articleids as $articleid){
                 $article = Article::find($articleid);
@@ -67,30 +68,32 @@ class AlbumPreviewController extends ModuleMineManagerController
                 $createtime = $article->createtime;
                 $modifytime = $article->modifytime;
                 // 获取类别 todo: 多类别
-                if($article->category->where("type", "category")->count()==0){
+                if($article->categories->where("type", "category")->count()==0){
                     $category = null;
                 }else{
-                    $category = $article->category->where("type", "category")->first()['name'];
+                    $category = $article->categories->where("type", "category")->first()['name'];
                 }
                 // 获取点击数
-                $clickNum = $article->click->count();
+                $clickNum = $article->clicks->count();
                 // 获取点赞数
-                $likeNum = $article->like->count();
+                $likeNum = $article->likes->count();
                 // 获取收藏数
-                $favoriteNum = $article->collector()->count();
+                $favoriteNum = $article->favorites()->count();
                 // 获取引用数
-                $citeNum = $article->category->where("type", "album")->count();
+                $citeNum = $article->categories->where("type", "album")->count();
                 // 获取评论数
-                $commentNum = $article->comment->count();
+                $commentNum = $article->comments->count();
                 // 获取图片路径
-                $time = $article->createtime;
-                $time_list = explode("-",$time);
-                $year = $time_list[0];
-                $month = $time_list[1];
-                $media_path = url("storage".DIRECTORY_SEPARATOR."media".DIRECTORY_SEPARATOR.$year.DIRECTORY_SEPARATOR.$month.DIRECTORY_SEPARATOR.$articleid).DIRECTORY_SEPARATOR;
-                $media_path = str_replace('\\', '/', $media_path);
-                $content = str_replace('{MEDIALABEL}', $media_path, $contentOrigin);
-                $content = str_replace('\\', '\\\\', $content);
+                $createtime = Carbon::createFromTimestamp($article->createtime);
+                $media_path = implode(DIRECTORY_SEPARATOR, [
+                    'storage',
+                    'media',
+                    $createtime->year,
+                    $createtime->month,
+                    $article->id,
+                    '',
+                ]);
+                $content = str_replace('{MEDIALABEL}', $media_path, $article->content);
                 array_push($articles, [
                     'id' => $articleid,
                     'title' => $title,

@@ -29,13 +29,13 @@ class CategoryController extends ModuleCommonManagerController
         $album = Category::find($albumid);
         $creator = User::whereUuid($album->creatoruuid)->first()['realname'];
         // 获取点击数
-        $clickNum = $album->click->count();
+        $clickNum = $album->clicks->count();
         // 获取点赞数
-        $likeNum = $album->like->count();
+        $likeNum = $album->likes->count();
         // 获取引用数
-        $collectNum = $album->collector->count();
+        $collectNum = $album->favorites->count();
         // 获取评论数
-        $commentNum = $album->comment->count();
+        $commentNum = $album->comments->count();
         $success = true;
         return response([
             'msgid' => $success ? 201 : 200,
@@ -59,7 +59,7 @@ class CategoryController extends ModuleCommonManagerController
     }
     public function albums(Request $request)
     {
-        $albums = Category::with(['creator'])
+        $albums = Category::with(['creators'])
         ->where('isenable', 'y')
         ->where('type', 'album')
         ->orderByDesc('id')->get();
@@ -73,7 +73,7 @@ class CategoryController extends ModuleCommonManagerController
     }
     public function myAlbums(Request $request)
     {
-        $albums = Category::with(['creator'])
+        $albums = Category::with(['creators'])
         ->where('isenable', 'y')
         ->where('type', 'album')
         ->where('creatoruuid', '=', Auth::user()->uuid)
@@ -89,8 +89,8 @@ class CategoryController extends ModuleCommonManagerController
 
     public function othersAlbums(Request $request)
     {
-        $collectedids = Auth::user()->favoriteAlbum()->pluck('categoryid');
-        $albums = Category::with(['creator'])
+        $collectedids = Auth::user()->favoriteAlbums()->pluck('categoryid');
+        $albums = Category::with(['creators'])
         ->where('isenable', 'y')
         ->where('type', 'album')
         ->where('creatoruuid', '!=', Auth::user()->uuid)
@@ -115,7 +115,7 @@ class CategoryController extends ModuleCommonManagerController
         // 101.
         $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $albums = Category::with('creator')
+        $albums = Category::with('creators')
         ->where('creatoruuid', Auth::user()->uuid)
         ->where('type', 'album')
         ->orderByDesc('createtime')
@@ -179,7 +179,7 @@ class CategoryController extends ModuleCommonManagerController
     public function collectAlbumNewCollect(Request $request){
         try{
             $albumids = $request->albumids;
-            Auth::user()->favoriteAlbum()->attach($albumids, ['createtime' => time()]);
+            Auth::user()->favoriteAlbums()->attach($albumids, ['createtime' => time()]);
             $success = true;
         }catch (Exception $e) {
             $success = false;
@@ -246,7 +246,7 @@ class CategoryController extends ModuleCommonManagerController
         try {
             $album = Category::find($albumid);
             if($album->creatoruuid == Auth::user()->uuid){
-                $album->article()->detach();
+                $album->articles()->detach();
                 $album->delete();
             }
             $issuccess = true;
@@ -272,7 +272,7 @@ class CategoryController extends ModuleCommonManagerController
         // >=200
         $albumid = $request->albumid;
         try {
-            Auth::user()->favoriteAlbum()->detach($albumid);
+            Auth::user()->favoriteAlbums()->detach($albumid);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -299,7 +299,7 @@ class CategoryController extends ModuleCommonManagerController
         $articleids = $request->articleids;
         try {
             $album = Category::find($albumid);
-            $album->article()->attach($articleids, ["createtime" => time(), "rank" => 0]);
+            $album->articles()->attach($articleids, ["createtime" => time(), "rank" => 0]);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -326,7 +326,7 @@ class CategoryController extends ModuleCommonManagerController
         $articleids = $request->articleids;
         try {
             $album = Category::find($albumid);
-            $album->article()->detach($articleids);
+            $album->articles()->detach($articleids);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;
@@ -350,13 +350,13 @@ class CategoryController extends ModuleCommonManagerController
         // 101.
         $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $albums = Category::with(['collector'=>function($query){
+        $albums = Category::with(['favorites'=>function($query){
             return $query->where('creatoruuid', '=', Auth::user()->uuid);
-        }, 'creator'])
+        }, 'creators'])
         ->where('type', 'album')
         ->orderByDesc('createtime')
         ->get();
-        $albums = array_values($albums->where('collector', '!=', '[]')->all());
+        $albums = array_values($albums->where('favorites', '!=', '[]')->all());
         $success = true;
         return response([
             'msgid' => $success ? 201 : 200,
@@ -376,7 +376,7 @@ class CategoryController extends ModuleCommonManagerController
         // 101.
         // $uids = Auth::user()->users()->pluck('uuid');
         // >=200
-        $albums = Category::with('creator')
+        $albums = Category::with('creators')
         ->where('creatoruuid', Auth::user()->uuid)
         ->where('type', 'album')
         ->orderByDesc('createtime')
@@ -386,8 +386,8 @@ class CategoryController extends ModuleCommonManagerController
             $item['isMine'] = true;
             return $item;
         });
-        $collectAlbums = Category::with('creator')
-        ->whereHas('collector', function ($query) {
+        $collectAlbums = Category::with('creators')
+        ->whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);
         })
         ->where('type', 'album')
@@ -421,7 +421,7 @@ class CategoryController extends ModuleCommonManagerController
         try {
             $albumids = $request->albumids;
             $user = Auth::user();
-            $user->favoriteAlbum()->detach($albumids);
+            $user->favoriteAlbums()->detach($albumids);
             $issuccess = true;
         } catch (Exception $e) {
             $issuccess = false;

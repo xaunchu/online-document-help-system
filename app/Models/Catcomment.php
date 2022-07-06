@@ -31,4 +31,5 @@ class Catcomment extends Model
     const CREATED_AT = 'createtime';
     const UPDATED_AT = null;
     protected $dateFormat = "U";
+    public $timestamps = false;
 }

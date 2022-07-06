@@ -48,7 +48,9 @@ class AlbumCatalogAddController extends ModuleMineManagerController
         $articleids = $req->articleids;
         try {
             $album = Category::find($albumid);
-            $album->article()->attach($articleids, ["createtime" => time(), "rank" => 0]);
+            $rank = DB::table('catarticles')->where('categoryid', '=', $albumid)->max('rank');
+            $rank = $rank != null ? $rank : 0;
+            $album->articles()->attach($articleids, ["createtime" => time(), "rank" => $rank + 1]);
             $success = true;
         } catch (Exception $e) {
             $success = false;
