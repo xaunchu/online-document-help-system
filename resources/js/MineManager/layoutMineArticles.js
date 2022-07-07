@@ -451,23 +451,29 @@ var LayoutMineArticles = ({
                         "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
                         "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
-                    that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(
-                        "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                    var html = "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
-                    );
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
+                    // 添加行号（在attachHTML前）
+                    var module = document.createElement("div");
+                    module.innerHTML = html;
+                    var blocks = module.querySelectorAll('pre code');
+                    blocks.forEach((block) => {
+                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+                    });
+                    that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
                     AwaitRedrawDHX().then(function() {
-                        const module = document.getElementsByClassName("mine-article")[0];
-                        const blocks = module.querySelectorAll('pre code');
+                        var module = document.getElementsByClassName("mine-article")[0];
+                        var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
-                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-
-                            //插入复制功能
                             let copy = document.createElement('div')
                             copy.classList.add('hljs-copy')
                             copy.innerText = '复制'
+                            block.style.position = "relative";
+                            block.appendChild(copy)
                             //添加点击事件
                             copy.addEventListener('click', () => {
                                 let textarea = document.createElement('textarea')
@@ -479,9 +485,6 @@ var LayoutMineArticles = ({
                                 copy.innerText = '复制成功'
                                 document.body.removeChild(textarea);
                             })
-
-                            block.style.position = "relative";
-                            block.appendChild(copy)
                             //鼠标移入显示复制按钮
                             block.addEventListener('mouseout', () => {
                                 copy.innerText = '复制';

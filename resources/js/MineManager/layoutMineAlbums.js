@@ -52,14 +52,14 @@ var LayoutMineAlbums = ({
     datagridAlbums: new DataCollection(),
     // 2
     tabbarAlbum: null,
-    layoutCatalog: null,
-    layoutPreview: null,
+    layoutAlbumCatalog: null,
+    layoutAlbumPreview: null,
     // 2.1.1
-    toolbarAlbumcatalog: null,
-    datatoolbarAlbumcatalog: new TreeCollection(),
+    toolbarAlbumCatalog: null,
+    datatoolbarAlbumCatalog: new TreeCollection(),
     // 2.1.2
-    gridAlbumcatalog: null,
-    datagridAlbumcatalog: new DataCollection(),
+    gridAlbumCatalog: null,
+    datagridAlbumCatalog: new DataCollection(),
     formAlbumNew: null,
     formArticleAdd: null,
     datagridFormArticles: new DataCollection(),
@@ -77,7 +77,7 @@ var LayoutMineAlbums = ({
     reload(){
         this.toolbarAlbums_reload()
         this.gridAlbums_reload()
-        this.toolbarAlbumcatalog_reload()
+        this.toolbarAlbumCatalog_reload()
     },
     layoutMineAlbums_create(){
         var mylayout = new LayoutDHX(null, {
@@ -127,29 +127,29 @@ var LayoutMineAlbums = ({
         this.paginationAlbums_reload()
         this.layoutMineAlbums.getCell("paginationAlbums").attach(this.paginationAlbums)
         // tabbarAlbum
-        this.layoutCatalog = this.layoutCatalog_create()
-        this.layoutCatalog_event()
-        this.layoutCatalog_reload()
-        this.layoutPreview = this.layoutPreview_create()
-        this.layoutPreview_event()
-        this.layoutPreview_reload()
+        this.layoutAlbumCatalog = this.layoutAlbumCatalog_create()
+        this.layoutAlbumCatalog_event()
+        this.layoutAlbumCatalog_reload()
+        this.layoutAlbumPreview = this.layoutAlbumPreview_create()
+        this.layoutAlbumPreview_event()
+        this.layoutAlbumPreview_reload()
         this.tabbarAlbum = this.tabbarAlbum_create()
         this.tabbarAlbum_event()
         this.tabbarAlbum_reload()
         this.layoutMineAlbums.getCell("tabbarAlbum").attach(this.tabbarAlbum)
         // 右侧目录先创建没有数据的框架，数据加载在gridAlbums的afterSelect事件中
-        // toolbarAlbumcatalog
-        this.toolbarAlbumcatalog = this.toolbarAlbumcatalog_create()
-        this.toolbarAlbumcatalog_event()
-        this.toolbarAlbumcatalog_reload()
-        this.layoutCatalog.getCell("toolbarAlbumcatalog").attach(this.toolbarAlbumcatalog)
-        // gridAlbumcatalog
-        this.gridAlbumcatalog = this.gridAlbumcatalog_create()
-        this.gridAlbumcatalog_event()
-        this.layoutCatalog.getCell("gridAlbumcatalog").attach(this.gridAlbumcatalog)
-        this.paginationAlbumcatalog = this.paginationAlbumcatalog_create()
-        this.paginationAlbumcatalog_event()
-        this.layoutCatalog.getCell("paginationAlbumcatalog").attach(this.paginationAlbumcatalog)
+        // toolbarAlbumCatalog
+        this.toolbarAlbumCatalog = this.toolbarAlbumCatalog_create()
+        this.toolbarAlbumCatalog_event()
+        this.toolbarAlbumCatalog_reload()
+        this.layoutAlbumCatalog.getCell("toolbarAlbumCatalog").attach(this.toolbarAlbumCatalog)
+        // gridAlbumCatalog
+        this.gridAlbumCatalog = this.gridAlbumCatalog_create()
+        this.gridAlbumCatalog_event()
+        this.layoutAlbumCatalog.getCell("gridAlbumCatalog").attach(this.gridAlbumCatalog)
+        this.paginationAlbumCatalog = this.paginationAlbumCatalog_create()
+        this.paginationAlbumCatalog_event()
+        this.layoutAlbumCatalog.getCell("paginationAlbumCatalog").attach(this.paginationAlbumCatalog)
     },
     tabbarAlbum_create(){
         var that = this;
@@ -171,32 +171,32 @@ var LayoutMineAlbums = ({
     },
     tabbarAlbum_reload(){
         var mytabbar = this.tabbarAlbum
-        mytabbar.getCell("Catalog").attach(this.layoutCatalog)
-        mytabbar.getCell("Preview").attach(this.layoutPreview)
+        mytabbar.getCell("Catalog").attach(this.layoutAlbumCatalog)
+        mytabbar.getCell("Preview").attach(this.layoutAlbumPreview)
     },
-    layoutCatalog_create(){
+    layoutAlbumCatalog_create(){
         var mylayout = new LayoutDHX(null, {
             type: "none",
             rows: [{
-                    id: "toolbarAlbumcatalog"
+                    id: "toolbarAlbumCatalog"
                 },
                 {
-                    id: "gridAlbumcatalog"
+                    id: "gridAlbumCatalog"
                 },
                 {
-                    id: "paginationAlbumcatalog"
+                    id: "paginationAlbumCatalog"
                 }
             ],
         })
         return mylayout;
     },
-    layoutCatalog_event(){
+    layoutAlbumCatalog_event(){
 
     },
-    layoutCatalog_reload(){
+    layoutAlbumCatalog_reload(){
 
     },
-    layoutPreview_create(){
+    layoutAlbumPreview_create(){
         var mylayout = new LayoutDHX(null, {
             type:  "line",
             rows:[
@@ -217,10 +217,10 @@ var LayoutMineAlbums = ({
         })
         return mylayout;
     },
-    layoutPreview_event(){
+    layoutAlbumPreview_event(){
 
     },
-    layoutPreview_reload(){
+    layoutAlbumPreview_reload(){
 
     },
     toolbarAlbums_create() {
@@ -266,11 +266,11 @@ var LayoutMineAlbums = ({
                     break;
                 case "refresh":
                     that.datagridAlbums.removeAll()
-                    that.datagridAlbumcatalog.removeAll()
+                    that.datagridAlbumCatalog.removeAll()
                     that.gridAlbums_reload();
                     if(that.gridAlbums.selection.getCell()!=undefined){
                         var albumid = that.gridAlbums.selection.getCell().row.id;
-                        that.gridAlbumcatalog_reload(albumid);
+                        that.gridAlbumCatalog_reload(albumid);
                         that.htmlTheAlbum_reload(albumid)
                     }
                     break;
@@ -379,13 +379,13 @@ var LayoutMineAlbums = ({
             var albumid = row.id
             var albumIsMine = row.isMine
             if(albumIsMine){
-                that.toolbarAlbumcatalog.enable("add")
-                that.toolbarAlbumcatalog.enable("delete")
+                that.toolbarAlbumCatalog.enable("add")
+                that.toolbarAlbumCatalog.enable("delete")
             }else{
-                that.toolbarAlbumcatalog.disable("add")
-                that.toolbarAlbumcatalog.disable("delete")
+                that.toolbarAlbumCatalog.disable("add")
+                that.toolbarAlbumCatalog.disable("delete")
             }
-            that.gridAlbumcatalog_reload(albumid);
+            that.gridAlbumCatalog_reload(albumid);
             that.htmlTheAlbum_reload(albumid)
         });
     },
@@ -426,19 +426,19 @@ var LayoutMineAlbums = ({
     paginationAlbums_reload(){
 
     },
-    toolbarAlbumcatalog_create() {
+    toolbarAlbumCatalog_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
-            data: this.datatoolbarAlbumcatalog,
+            data: this.datatoolbarAlbumCatalog,
         });
         return mytoolbar;
     },
-    toolbarAlbumcatalog_event() {
+    toolbarAlbumCatalog_event() {
         var that = this;
-        var myevents = this.toolbarAlbumcatalog.events;
+        var myevents = this.toolbarAlbumCatalog.events;
         myevents.on("click", function (id, e) {
-            var articleids = that.getSelectedIds(that.gridAlbumcatalog);
+            var articleids = that.getSelectedIds(that.gridAlbumCatalog);
             switch (id) {
                 case "add":
                     if(that.gridAlbums.selection.getCell() == undefined){
@@ -464,15 +464,15 @@ var LayoutMineAlbums = ({
                         })
                         .then(function(id){
                             if(id){
-                                that.myalbumcatalogDelete(albumid, articleids);
+                                that.myAlbumCatalogDelete(albumid, articleids);
                             }
                         })
                     }
                     break;
                 case "refresh":
                     var albumid = that.gridAlbums.selection.getCell().row.id;
-                    that.datagridAlbumcatalog.removeAll();
-                    that.gridAlbumcatalog_reload(albumid);
+                    that.datagridAlbumCatalog.removeAll();
+                    that.gridAlbumCatalog_reload(albumid);
                     break;
             }
         });
@@ -480,13 +480,13 @@ var LayoutMineAlbums = ({
             switch (id) {
                 case "keywords":
                     var albumid = that.gridAlbums.selection.getCell().row.id;
-                    that.gridAlbumcatalog_reload(albumid);
+                    that.gridAlbumCatalog_reload(albumid);
                     // that.htmlTheAlbum_reload(albumid)
                     break;
             }
         });
     },
-    toolbarAlbumcatalog_reload() {
+    toolbarAlbumCatalog_reload() {
         var that = this;
         var mydata = [
             {
@@ -517,14 +517,14 @@ var LayoutMineAlbums = ({
                 icon: "dxi dxi-magnify",
             },
         ];
-        that.datatoolbarAlbumcatalog.parse(mydata);
+        that.datatoolbarAlbumCatalog.parse(mydata);
     },
-    gridAlbumcatalog_create(){
+    gridAlbumCatalog_create(){
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
             keyNavigation: true,
-            data: this.datagridAlbumcatalog,
+            data: this.datagridAlbumCatalog,
             dragMode: 'both',
             dragItem: "both",
             columns: [
@@ -534,7 +534,7 @@ var LayoutMineAlbums = ({
                     header: [{ text: "No.", align: "left" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return that.datagridAlbumcatalog.getIndex(row.id) + 1;
+                        return that.datagridAlbumCatalog.getIndex(row.id) + 1;
                 },
                 },
                 {
@@ -565,25 +565,25 @@ var LayoutMineAlbums = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridAlbumcatalog_event(){
+    gridAlbumCatalog_event(){
         var that = this;
-        var myevents = this.gridAlbumcatalog.events;
+        var myevents = this.gridAlbumCatalog.events;
         myevents.on("afterRowDrag", function(data, events) {
             let albumid = that.gridAlbums.selection.getCell().row.id;
-            let start = that.datagridAlbumcatalog.getItem(data.start).rank
+            let start = that.datagridAlbumCatalog.getItem(data.start).rank
             if(data.target != null){
                 let target;
                 if(data.target[0] != 'u'){
-                    target = that.datagridAlbumcatalog.getItem(data.target).rank
+                    target = that.datagridAlbumCatalog.getItem(data.target).rank
                 }else{
                     target = 2147483647; // 数据库int最大值
                 }
-                that.myalbumcatalogRankChange(albumid, start, target)
+                that.myAlbumCatalogRankChange(albumid, start, target)
             }else{
             }
         });
     },
-    gridAlbumcatalog_reload(albumid){
+    gridAlbumCatalog_reload(albumid){
         var that = this;
         AjaxDHX.get("/MineManager/GridAlbumCatalog/action", {albumid: albumid})
         .then(function (res) {
@@ -591,9 +591,9 @@ var LayoutMineAlbums = ({
                 case "success":
                 case "warning": // 为空
                     Helpers.messageX(res.msg);
-                    that.datagridAlbumcatalog.parse(res.data);
+                    that.datagridAlbumCatalog.parse(res.data);
                     AwaitRedrawDHX().then(function() {
-                        that.selectDefaultRows_gridAlbumcatalog();
+                        that.selectDefaultRows_gridAlbumCatalog();
                     })
                     break;
                 case "error":
@@ -604,21 +604,21 @@ var LayoutMineAlbums = ({
             console.log(err);
         });
     },
-    selectDefaultRows_gridAlbumcatalog() {
-        Helpers.selectDefaultRows_grid(this.gridAlbumcatalog, this.datagridAlbumcatalog);
+    selectDefaultRows_gridAlbumCatalog() {
+        Helpers.selectDefaultRows_grid(this.gridAlbumCatalog, this.datagridAlbumCatalog);
     },
-    paginationAlbumcatalog_create(){
+    paginationAlbumCatalog_create(){
         var mypagination = new PaginationDHX(null, {
             css: "dhx_widget--no-border_top",
-            data: this.gridAlbumcatalog.data
+            data: this.gridAlbumCatalog.data
         });
         mypagination.setPageSize(20)
         return mypagination;
     },
-    paginationAlbumcatalog_event(){
+    paginationAlbumCatalog_event(){
 
     },
-    paginationAlbumcatalog_reload(){
+    paginationAlbumCatalog_reload(){
 
     },
     popupAlbumNew_create(){
@@ -778,7 +778,7 @@ var LayoutMineAlbums = ({
                 switch (res.type) {
                     case "success":
                         Helpers.messageX(res.msg);
-                        that.gridAlbumcatalog_reload(albumid);
+                        that.gridAlbumCatalog_reload(albumid);
                         that.popupArticleAdd.hide();
                         break;
                     case "warning":
@@ -868,12 +868,12 @@ var LayoutMineAlbums = ({
     htmlTheAlbum_event() { },
     htmlTheAlbum_reload(albumid) {
         var that = this;
-        that.layoutPreview.getCell("htmlTheAlbum").attachHTML("")
+        that.layoutAlbumPreview.getCell("htmlTheAlbum").attachHTML("")
         AjaxDHX.get("/MineManager/AlbumPreview/action", {albumid: albumid})
         .then(function(res){
             switch (res.type) {
                 case "success":
-                    var fullHtml = "";
+                    var fullHtml = "<div class='mine-album'>";
                     let barinfoAlbum = "<div style='padding: 0; overflow:hidden'><table  style='text-align: center;' width=80%>" +
                         "<tr>" +
                         "<td><i class='iconfont icon-zuozhe'></i> " + res.data['creator'] + "</td>" +
@@ -897,23 +897,31 @@ var LayoutMineAlbums = ({
                         // "<td><i class='iconfont icon-fabu'></i> " + dayjs.unix(res.data['articles'][i]["modifytime"]).fromNow() + "</td>" +
                         "</tr></table></div>";
                         fullHtml = fullHtml + "<div class='split'></div>" +
-                        "<div class='mine-album'><div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
+                        "<div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div></div>"
+                        "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div>"
                     }
-                    that.layoutPreview.getCell("htmlTheAlbum").attachHTML(fullHtml)
+                    fullHtml = fullHtml + "/<div>"
+                    // 添加行号（在attachHTML前）
+                    var module = document.createElement("div");
+                    module.innerHTML = fullHtml;
+                    var blocks = module.querySelectorAll('pre code');
+                    blocks.forEach((block) => {
+                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+                    });
+                    that.layoutAlbumPreview.getCell("htmlTheAlbum").attachHTML(module.innerHTML);
+                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
                     AwaitRedrawDHX().then(function() {
-                        const module = document.getElementsByClassName("mine-album")[0];
-                        const blocks = module.querySelectorAll('pre code');
+                        var module = document.getElementsByClassName("mine-album")[0];
+                        var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
-                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-
-                            //插入复制功能
                             let copy = document.createElement('div')
                             copy.classList.add('hljs-copy')
                             copy.innerText = '复制'
+                            block.style.position = "relative";
+                            block.appendChild(copy)
                             //添加点击事件
                             copy.addEventListener('click', () => {
                                 let textarea = document.createElement('textarea')
@@ -925,9 +933,6 @@ var LayoutMineAlbums = ({
                                 copy.innerText = '复制成功'
                                 document.body.removeChild(textarea);
                             })
-
-                            block.style.position = "relative";
-                            block.appendChild(copy)
                             //鼠标移入显示复制按钮
                             block.addEventListener('mouseout', () => {
                                 copy.innerText = '复制';
@@ -963,7 +968,7 @@ var LayoutMineAlbums = ({
                 case "success":
                     Helpers.messageX(res.msg);
                     that.datagridAlbums.remove(albumid);
-                    that.datagridAlbumcatalog.removeAll();
+                    that.datagridAlbumCatalog.removeAll();
                     break;
                 case "warning":
                     break;
@@ -986,7 +991,7 @@ var LayoutMineAlbums = ({
                 case "success":
                     Helpers.messageX(res.msg);
                     that.datagridAlbums.remove(albumid);
-                    that.datagridAlbumcatalog.removeAll();
+                    that.datagridAlbumCatalog.removeAll();
                     break;
                 case "warning":
                     break;
@@ -998,7 +1003,7 @@ var LayoutMineAlbums = ({
             console.log(err);
         });
     },
-    myalbumcatalogRankChange(albumid, start, target){
+    myAlbumCatalogRankChange(albumid, start, target){
         var that = this;
         AjaxDHX.post("/MineManager/AlbumCatalogRankChange/action", {
             albumid: albumid,
@@ -1010,7 +1015,7 @@ var LayoutMineAlbums = ({
             switch (res.type) {
                 case "success":
                     // Helpers.messageX(res.msg);
-                    that.gridAlbumcatalog_reload(albumid);
+                    that.gridAlbumCatalog_reload(albumid);
                     break;
                 case "warning":
                     break;
@@ -1022,7 +1027,7 @@ var LayoutMineAlbums = ({
             console.log(err);
         });
     },
-    myalbumcatalogDelete(albumid, articleids){
+    myAlbumCatalogDelete(albumid, articleids){
         var that = this;
         AjaxDHX.delete("/MineManager/AlbumCatalogDelete/action", {
             albumid: albumid,
@@ -1033,7 +1038,7 @@ var LayoutMineAlbums = ({
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
-                    that.datagridAlbumcatalog.remove(articleids);
+                    that.datagridAlbumCatalog.remove(articleids);
                     break;
                 case "warning":
                     break;
