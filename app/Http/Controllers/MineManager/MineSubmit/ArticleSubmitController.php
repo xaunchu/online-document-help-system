@@ -30,8 +30,8 @@ class ArticleSubmitController extends ModuleMineManagerController
      * 1. 用户。
      *  可以提交文章为自己的文章。
      *
-     * @param name 文章标题
-     *  name.available[1-3]
+     * @param title 文章标题
+     *  title.available[1-3]
      * @param content 文章内容
      *  content.available[1-2]
      * @return Mix 结果。
@@ -40,7 +40,7 @@ class ArticleSubmitController extends ModuleMineManagerController
     public function action(Request $req)
     {
         // <200
-        // 验证 name 和 content
+        // 验证 title 和 content
         if ($res = $this->action_validate($req)) {
             return $res;
         }
@@ -50,7 +50,7 @@ class ArticleSubmitController extends ModuleMineManagerController
         $article->creatoruuid = Auth::user()->uuid;
         $article->createtime = time();
         $article->content = $req->content;
-        $article->title = $req->name;
+        $article->title = $req->title;
         $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
         $article->modifytime = time();
@@ -88,8 +88,8 @@ class ArticleSubmitController extends ModuleMineManagerController
 
     private function action_validate(Request $req)
     {
-        // name.available
-        if ($res = $this->validate_name_available($req)) {
+        // title.available
+        if ($res = $this->validate_title_available($req)) {
             return $res;
         }
         // content.available

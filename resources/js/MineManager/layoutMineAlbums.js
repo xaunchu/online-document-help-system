@@ -839,6 +839,8 @@ var LayoutMineAlbums = ({
                 },
             ],
         });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
     gridFormArticles_event(){

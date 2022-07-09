@@ -14,7 +14,7 @@ import { DataCollection,
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
-import { windowArticleSubmit, LayoutMineSubmit } from "./layoutMineSubmit";
+import { windowArticleSubmit, LayoutMineSubmit, windowArticleModify, LayoutMineModify } from "./layoutMineSubmit";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
@@ -128,8 +128,8 @@ var LayoutMineArticles = ({
             var articleids = that.getSelectedIds(that.gridArticles);
             switch (id) {
                 case "new":
+                    LayoutMineSubmit.windowArticleSubmit_reload()
                     windowArticleSubmit.show()
-                    LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
                     break;
                 case "delete":
                     if(articleids.length != 0){
@@ -147,8 +147,8 @@ var LayoutMineArticles = ({
                     break;
                 case "modify":
                     if(articleids.length == 1){
-                        LayoutMineSubmit.windowArticleSubmit_reload(articleids[0])
-                        windowArticleSubmit.show()
+                        LayoutMineModify.windowArticleModify_reload(articleids[0])
+                        windowArticleModify.show()
                     }
                     break;
                 case "refresh":
@@ -171,7 +171,6 @@ var LayoutMineArticles = ({
                 id: "new",
                 icon: "dxi dxi-plus",
                 value: "新建",
-                count: 0,
             },
             {
                 id: "delete",

@@ -27,6 +27,51 @@ class ModuleMineManagerController extends ModuleController
         $this->operationname = $operationname;
     }
 
+    /********** title 文章标题 **********/
+    /** title.available[1-4]
+     *
+     * 1. 必须
+     * 2. 非空
+     * 3. 长度1-255
+     * 4. 字符串
+     */
+    protected function validate_title_available(Request $req)
+    {
+        // 1. 必须
+        if (!$req->has('title')) {
+            return $this->respond_arghas(1, '便签标题');
+        }
+        $rules = [
+            'title' => [
+                // 2. 非空
+                'required',
+                // 3. 1-255
+                'between:1,255',
+                function ($attribute, $title, $fail) {
+                    // 4
+                    if(!is_string($title)){
+                        $fail('4|文章标题必须是字符串');
+                        return;
+                    }
+                },
+            ],
+        ];
+        $messages = [
+            'title.required' => '2|参数（:attribute）不能为空！',
+            'title.between' => '3|参数（:attribute）长度必须是1-255字符！',
+        ];
+        $attributes = [
+            'title' => '文章标题',
+        ];
+        $validator = Validator::make($req->all(), $rules, $messages, $attributes);
+        if ($validator->fails()) {
+            return $this->respond_validate($validator->errors());
+        }
+
+        // 通过验证
+        return false;
+    }
+
     /********** content 便签内容、文章内容 **********/
     /** content.available[1-3]
      *

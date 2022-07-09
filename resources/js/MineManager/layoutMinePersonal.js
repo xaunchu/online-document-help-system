@@ -6,7 +6,6 @@ import { DataCollection,
     Tabbar as TabbarDHX,
     Toolbar as ToolbarDHX,
     DataView as DataViewDHX,
-    Ribbon as RibbonDHX,
     Chart as ChartDHX } from "dhx-suite-package";
 import {
     alert as AlertDHX,
@@ -44,7 +43,7 @@ var LayoutMinePersonal = ({
     chartMinepersonal: null,
     // 2.2 cellCol2
     // 2.2.1
-    ribbonMinepersonal: null,
+    toolbarMinepersonal: null,
     // 2.2.3
     dataviewMymemos: null,
     dataDataviewMymemos: new DataCollection(),
@@ -86,7 +85,7 @@ var LayoutMinePersonal = ({
                             collapsable: false,
                             rows:[
                                 {
-                                    id: "ribbonMinepersonal",
+                                    id: "toolbarMinepersonal",
                                     height:"content",
                                     width: "content",
                                 },
@@ -126,11 +125,11 @@ var LayoutMinePersonal = ({
         this.tabbarMinepersonal_event()
         this.tabbarMinepersonal_reload()
         this.layoutMinePersonal.getCell("tabbarMinepersonal").attach(this.tabbarMinepersonal)
-        /// ribbonMinepersonal
-        this.ribbonMinepersonal = this.ribbonMinepersonal_create()
-        this.ribbonMinepersonal_event()
-        this.ribbonMinepersonal_reload()
-        this.layoutMinePersonal.getCell("ribbonMinepersonal").attach(this.ribbonMinepersonal)
+        /// toolbarMinepersonal
+        this.toolbarMinepersonal = this.toolbarMinepersonal_create()
+        this.toolbarMinepersonal_event()
+        this.toolbarMinepersonal_reload()
+        this.layoutMinePersonal.getCell("toolbarMinepersonal").attach(this.toolbarMinepersonal)
         /// formMemoEdit
         this.formMemoEdit = this.formMemoEdit_create()
         this.formMemoEdit_event()
@@ -287,8 +286,8 @@ var LayoutMinePersonal = ({
     chartMinepersonal_reload(){
 
     },
-    ribbonMinepersonal_create(){
-        var myribbon = new ToolbarDHX(null, {
+    toolbarMinepersonal_create(){
+        var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             data: [
                 {
@@ -355,29 +354,29 @@ var LayoutMinePersonal = ({
                 },
             ]
         });
-        myribbon.hide("memoid");
-        myribbon.hide("setNotTop");
-        return myribbon;
+        mytoolbar.hide("memoid");
+        mytoolbar.hide("setNotTop");
+        return mytoolbar;
     },
-    ribbonMinepersonal_event(){
+    toolbarMinepersonal_event(){
         var that = this;
-        var myevents = this.ribbonMinepersonal.events;
+        var myevents = this.toolbarMinepersonal.events;
         myevents.on("click", function (id, e) {
             switch(id){
                 case "new":
-                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    that.toolbarMinepersonal.setState({"memoid": ""});
                     that.formMemoEdit.getItem("memotext").setValue("");
                     that.layoutMinePersonal.getCell("formMemoEdit").expand();
                     break;
                 case "edit":
                     var memoid = that.dataviewMymemos.getFocusItem().id
-                    that.ribbonMinepersonal.setState({"memoid": memoid});
+                    that.toolbarMinepersonal.setState({"memoid": memoid});
                     var item = that.dataviewMymemos.getFocusItem()
                     that.formMemoEdit.getItem("memotext").setValue(item.name + "\n" + item.content);
                     that.layoutMinePersonal.getCell("formMemoEdit").expand();
                     break;
                 case "save":
-                    var memoid = that.ribbonMinepersonal.getState().memoid
+                    var memoid = that.toolbarMinepersonal.getState().memoid
                     var content = that.formMemoEdit.getItem("memotext").getValue()
                     if(content.trim() != ''){
                         if(memoid != ""){
@@ -388,7 +387,7 @@ var LayoutMinePersonal = ({
                     }
                     break;
                 case "cancel":
-                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    that.toolbarMinepersonal.setState({"memoid": ""});
                     that.formMemoEdit.getItem("memotext").setValue("");
                     that.layoutMinePersonal.getCell("formMemoEdit").collapse();
                     break;
@@ -444,7 +443,7 @@ var LayoutMinePersonal = ({
             }
         });
     },
-    ribbonMinepersonal_reload(){
+    toolbarMinepersonal_reload(){
 
     },
     formMemoEdit_create(){
@@ -469,7 +468,7 @@ var LayoutMinePersonal = ({
         var that = this;
         this.formMemoEdit.getItem("memotext").events.on("keydown", function(event) {
             if ((event.ctrlKey || event.metaKey) && event.key == 's') {
-                var memoid = that.ribbonMinepersonal.getState().memoid
+                var memoid = that.toolbarMinepersonal.getState().memoid
                 var content = that.formMemoEdit.getItem("memotext").getValue()
                 if(content.trim() != ''){
                     if(memoid != ""){
@@ -498,16 +497,16 @@ var LayoutMinePersonal = ({
         var myevents = this.dataDataviewMymemos.events;
         myevents.on("click", function(id, e){
             if(that.dataviewMymemos.getFocusItem().istop == 'y'){
-                that.ribbonMinepersonal.hide("setTop")
-                that.ribbonMinepersonal.show("setNotTop")
+                that.toolbarMinepersonal.hide("setTop")
+                that.toolbarMinepersonal.show("setNotTop")
             }else{
-                that.ribbonMinepersonal.hide("setNotTop")
-                that.ribbonMinepersonal.show("setTop")
+                that.toolbarMinepersonal.hide("setNotTop")
+                that.toolbarMinepersonal.show("setTop")
             }
         });
         myevents.on("doubleClick", function(id, e){
             that.layoutMinePersonal.getCell("formMemoEdit").expand();
-            that.ribbonMinepersonal.setState({"memoid": id});
+            that.toolbarMinepersonal.setState({"memoid": id});
             var item = that.dataviewMymemos.getFocusItem()
             that.formMemoEdit.getItem("memotext").setValue(item.name + "\n" + item.content);
         })
@@ -553,7 +552,7 @@ var LayoutMinePersonal = ({
                     that.dataviewMymemos_reload()
                     Helpers.messageX(res.msg);
                     that.formMemoEdit.getItem("memotext").setValue("");
-                    that.ribbonMinepersonal.setState({"memoid": ""});
+                    that.toolbarMinepersonal.setState({"memoid": ""});
                     break;
                 case "warning":
                 case "error":

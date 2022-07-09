@@ -33,8 +33,8 @@ class ArticleModifyController extends ModuleMineManagerController
      *  不为空时为修改
      *  articleid.available[1-6]
      *  articleid.controllable[31]
-     * @param name 文章标题
-     *  name.available[1-3]
+     * @param title 文章标题
+     *  title.available[1-3]
      * @param content 文章内容
      *  content.available[1-2]
      * @return Mix 结果。
@@ -50,7 +50,7 @@ class ArticleModifyController extends ModuleMineManagerController
         // >=200
         $article = Article::find($req->articleid);
         $article->content = $req->content;
-        $article->title = $req->name;
+        $article->title = $req->title;
         $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
         $success = $article->save();
@@ -58,7 +58,7 @@ class ArticleModifyController extends ModuleMineManagerController
         if ($success) {
             return $this->respond_process(
                 200,
-                '文章修改成功！',
+                '文章保存成功',
                 'success',
                 [
                     'article' => [
@@ -77,7 +77,7 @@ class ArticleModifyController extends ModuleMineManagerController
         } else {
             return $this->respond_process(
                 201,
-                '文章修改失败！',
+                '文章保存失败',
                 'warning',
                 [],
                 []
@@ -95,8 +95,8 @@ class ArticleModifyController extends ModuleMineManagerController
         if ($res = $this->validate_articleid_controllable($req)) {
             return $res;
         }
-        // name.available
-        if ($res = $this->validate_name_available($req)) {
+        // title.available
+        if ($res = $this->validate_title_available($req)) {
             return $res;
         }
         // content.available
@@ -135,7 +135,9 @@ class ArticleModifyController extends ModuleMineManagerController
                 '文章内容获取成功！',
                 'success',
                 [
+                    'articleid' => $article->id,
                     'title' => $article->title,
+                    'createtime' => $article->createtime,
                     'content' => $article->content,
                     'preview' => $article->htmlContent(),
                 ],
