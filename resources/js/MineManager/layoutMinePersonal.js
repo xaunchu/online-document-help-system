@@ -422,7 +422,17 @@ var LayoutMinePersonal = ({
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
-                            that.dataviewMymemos_reload();
+                            switch (res.type) {
+                                case "success":
+                                    that.dataviewMymemos_reload();
+                                    that.toolbarMinepersonal.hide("setTop")
+                                    that.toolbarMinepersonal.show("setNotTop")
+                                    break;
+                                case "warning":
+                                case "error":
+                                    Helpers.messageX(res.msg);
+                                    break;
+                            }
                         })
                     }
                     break;
@@ -436,7 +446,17 @@ var LayoutMinePersonal = ({
                             _token: that.getCSRF(),
                         })
                         .then(function(res){
-                            that.dataviewMymemos_reload();
+                            switch (res.type) {
+                                case "success":
+                                    that.dataviewMymemos_reload();
+                                    that.toolbarMinepersonal.hide("setNotTop")
+                                    that.toolbarMinepersonal.show("setTop")
+                                    break;
+                                case "warning":
+                                case "error":
+                                    Helpers.messageX(res.msg);
+                                    break;
+                            }
                         })
                     }
                     break;
@@ -515,26 +535,19 @@ var LayoutMinePersonal = ({
         var that = this;
         AjaxDHX.get("/MineManager/DataviewMymemos/action", {})
         .then(function(res) {
-            switch (res.msgid) {
-            case 100: // 验证器未通过
-                var field;
-                for (field in res.errs) {
-                    AlertDHX({
-                        header: field,
-                        text: res.errs[field].join(""),
-                        buttons: ["关闭"],
+            switch (res.type) {
+                case "success":
+                    that.dataDataviewMymemos.parse(res.data)
+                    that.dataDataviewMymemos.map(function (item, i) {
+                        if(item.istop == 'y'){
+                            that.dataDataviewMymemos.update(item.id, {css: "memoTop", template: templateMemos})
+                        }
                     });
-                }
-                break;
-            case 200: // 正常获取数据
-            case 201: // 获取空数据
-                that.dataDataviewMymemos.parse(res.data)
-                that.dataDataviewMymemos.map(function (item, i) {
-                    if(item.istop == 'y'){
-                        that.dataDataviewMymemos.update(item.id, {css: "memoTop", template: templateMemos})
-                    }
-                });
-                break;
+                    break;
+                case "warning":
+                case "error":
+                    Helpers.messageX(res.msg);
+                    break;
             }
         })
         .catch(function (err) {
