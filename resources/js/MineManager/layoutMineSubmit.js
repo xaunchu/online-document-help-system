@@ -13,6 +13,7 @@ import { DataCollection,
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
+const hljs = require('highlight.js');
 
 function template(item) {
     let template = "<div class='list_item'>";

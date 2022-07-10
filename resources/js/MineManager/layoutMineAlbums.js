@@ -23,11 +23,11 @@ import 'highlight.js/styles/atom-one-dark.css'
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
     highlight: function(code, lang) {
-        const hljs = require('highlight.js');
         const language = hljs.getLanguage(lang) ? lang : 'bash';
         return hljs.highlight(code, { language }).value;
     },
