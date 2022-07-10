@@ -800,7 +800,7 @@ var LayoutDiscoveryManager = ({
                                 let textarea = document.createElement('textarea')
                                 document.body.appendChild(textarea);
                                 textarea.setAttribute('readonly', 'readonly')
-                                textarea.value = block.innerText;
+                                textarea.value = block.innerText.substr(0, block.innerText.length - 2);
                                 textarea.select();
                                 navigator.clipboard.writeText(textarea.value)
                                 copy.innerText = '复制成功'
