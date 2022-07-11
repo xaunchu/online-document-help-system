@@ -14,6 +14,19 @@ import { DataCollection,
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
 const hljs = require('highlight.js');
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function(code, lang) {
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: true,
+    smartLists: true,
+    smartypants: true,
+});
 
 function template(item) {
     let template = "<div class='list_item'>";

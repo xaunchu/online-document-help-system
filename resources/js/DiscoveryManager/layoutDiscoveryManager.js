@@ -29,11 +29,9 @@ marked.setOptions({
     langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
     pedantic: false,
     gfm: true,
-    breaks: false,
-    sanitize: false,
+    breaks: true,
     smartLists: true,
     smartypants: true,
-    xhtml: false
 });
 
 var LayoutDiscoveryManager = ({
