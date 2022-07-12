@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
+use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
@@ -75,7 +76,11 @@ Route::get('/articleProperties', [CArticleController::class, 'properties'])->mid
 Route::post('/articleClick', [CArticleController::class, 'click'])->middleware('logincheck');
 Route::post('/articleLike', [CArticleController::class, 'like'])->middleware('logincheck');
 Route::post('/articleFavorite', [CArticleController::class, 'favorite'])->middleware('logincheck');
-Route::post('/articleComment', [CArticleController::class, 'comment'])->middleware('logincheck');
+Route::prefix("DataviewArticleComment")->group(function () {
+    Route::get("action", [DataviewArticleCommentController::class, "action"]);
+    Route::get("comment", [DataviewArticleCommentController::class, "comment"]);
+    Route::post("create", [DataviewArticleCommentController::class, "create"]);
+});
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
     // 最新文章

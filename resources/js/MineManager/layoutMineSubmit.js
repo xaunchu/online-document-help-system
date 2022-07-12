@@ -277,7 +277,7 @@ var LayoutMineSubmit = ({
             padding: "0px",
             rows: [
                 {
-                    css: "bg_gray",
+                    css: "textareaEditor",
                     name: "textareaEditor",
                     type: "textarea",
                     placeholder: "在此开始...",
@@ -617,7 +617,6 @@ var LayoutMineModify = ({
             if (id == "decline") {
                 that.windowArticleModify.hide();
             } else if (id == "accept"){
-                var articleid = that.submitForm.getItem("articleid").setValue()
                 that.articleModify()
             }
         });
@@ -796,7 +795,7 @@ var LayoutMineModify = ({
             padding: "0px",
             rows: [
                 {
-                    css: "bg_gray",
+                    css: "textareaEditor",
                     name: "textareaEditor",
                     type: "textarea",
                     placeholder: "在此开始...",

@@ -14,6 +14,7 @@ use SebastianBergmann\Type\TypeName;
 use App\Models\User;
 use App\Models\Article;
 use App\Models\Artclick;
+use App\Models\Artcomment;
 use App\Models\Artlike;
 use App\Models\Category;
 
@@ -21,7 +22,7 @@ class TestController extends Controller
 {
     public function test()
     {
-        return Category::find(26)->collector->where('uuid', Auth::user()->uuid);
+        return $artcomment = Artcomment::find(1);
         // return Auth::user()->uuid;
     }
 }

@@ -32,4 +32,9 @@ class Artcomment extends Model
     const UPDATED_AT = null;
     protected $dateFormat = "U";
     public $timestamps = false;
+
+    public function creators()
+    {
+        return $this->belongsTo('App\Models\User', 'createuuid', 'uuid');
+    }
 }

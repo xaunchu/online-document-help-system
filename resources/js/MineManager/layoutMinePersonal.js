@@ -473,7 +473,7 @@ var LayoutMinePersonal = ({
             padding: "0px",
             rows: [
                 {
-                    css: "bg_gray",
+                    css: "bg_gray textareaEditor",
                     name: "memotext",
                     type: "textarea",
                     placeholder: "记录此刻的想法...",

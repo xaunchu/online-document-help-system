@@ -131,7 +131,9 @@ class ArticleController extends ModuleCommonManagerController
             $isLike = $article->likes()->where('creatoruuid', Auth::user()->uuid)->count();
             $isClick = $article->clicks()->where('creatoruuid', Auth::user()->uuid)->count();
             $isFavorite = $article->favorites()->where('creatoruuid', Auth::user()->uuid)->count();
+            $commentCount = $article->comments()->where('createuuid', Auth::user()->uuid)->count();
             $isMine = $article->creatoruuid == Auth::user()->uuid ? 1 : 0;
+            $author = User::whereUuid($article->creatoruuid)->first()['realname'];
             $success = true;
         }catch(Exception $e){
             $success = false;
@@ -144,7 +146,9 @@ class ArticleController extends ModuleCommonManagerController
                 'isLike' => $isLike,
                 'isFavorite' => $isFavorite,
                 'isClick' => $isClick,
-                'isMine' => $isMine
+                'isMine' => $isMine,
+                'commentCount' => $commentCount,
+                'author' => $author
             ]
         ]);
     }
@@ -214,16 +218,6 @@ class ArticleController extends ModuleCommonManagerController
             'errs' => [],
             'data' => $article->favorites()->where('creatoruuid', Auth::user()->uuid)->get()->count()
         ]);
-    }
-
-    public function comment(Request $req){
-        // <200
-        if ($res = $this->action_validate($req)) {
-            return $res;
-        }
-
-        // >=200
-        $article = Article::find($req->articleid);
     }
 
     private function action_validate(Request $req)
