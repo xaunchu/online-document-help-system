@@ -41,14 +41,31 @@ marked.setOptions({
 });
 
 function templateComments(item) {
-    let template = "<div class='comment'><div class='comment-creator'>" + item.creators['realname'] + "</div>" +
+    let template = "<div class='comment'><div class='comment-creator'>" + item.creator + "</div>" +
     "<span class='comment-content'>" + item.content + "</span>" +
-    "<div class='comment-info'><span class='comment-time'>" + dayjs.unix(item.createtime).fromNow() + "</span>" +
-    // "<span class='comment-nreplies'>" + item.replies_count  + "n条回复>></span>" +
-    "<span class='comment-nreplies'>n条回复>></span>" +
-    "<span class='comment-button-right'><span class='comment-delete' commentid="+ item.id +">删除</span>" +
-    "<span class='comment-reply' commentid="+ item.id +">回复</span></span>" + "</div>" +
+    "<div class='comment-info'><span class='comment-time'>" + dayjs.unix(item.createtime).fromNow() + "</span>";
+    if(item.reply_count > 0){
+        template += "<span class='comment-nreplies' commentid="+ item.id +">" + item.reply_count + "条回复>></span>";
+    }
+    template += "<span class='comment-button-right'>";
+    if(item.isMine == 1){
+        template += "<span class='comment-delete' commentid="+ item.id +">删除</span>"
+    }
+    template += "<span class='comment-reply' commentid="+ item.id +" creator="+ item.creator +">回复</span></span>" + "</div>" +
     "</div>";
+    // 回复————子评论
+    // template += "<div class='reply'><div class='comment-creator'>" + item.reply.creator + "</div>" +
+    // "<span class='comment-content'>" + item.reply.content + "</span>" +
+    // "<div class='comment-info'><span class='comment-time'>" + dayjs.unix(item.reply.createtime).fromNow() + "</span>";
+    // if(item.reply.reply_count > 0){
+    //     template += "<span class='comment-nreplies' commentid="+ item.reply.id +">" + item.reply.reply_count + "条回复>></span>";
+    // }
+    // template += "<span class='comment-button-right'>";
+    // if(item.reply.isMine == 1){
+    //     template += "<span class='comment-delete' commentid="+ item.reply.id +">删除</span>"
+    // }
+    // template += "<span class='comment-reply' commentid="+ item.reply.id +">回复</span></span>" + "</div>" +
+    // "</div>";
     return template;
 }
 
@@ -1035,7 +1052,7 @@ var LayoutDiscoveryManager = ({
     layoutArticleComment_create(){
         var mylayout = new LayoutDHX(null, {
             width: 400,
-            height: 800,
+            height: 967,
             type: "line",
             rows:[
                 {
@@ -1073,38 +1090,24 @@ var LayoutDiscoveryManager = ({
                 {
                     type: "spacer"
                 },
-                {id: "currentButton",
-                type: "selectButton",
-                value: "1",
-                items: [
-                    {
-                        value: "1",
-                        hotkey: "alt+1"
-                    },
-                    {
-                        value: "2",
-                        hotkey: "alt+2"
-                    },
-                    {
-                        value: "3",
-                        hotkey: "alt+3"
-                    },
-                    {
-                        value: "4",
-                        hotkey: "alt+4"
-                    }
-                ]},
                 {
-                    id: "criteria",
-                    type: "selectButton",
+                    id: "order",
+                    type: "button",
                     value: "最新",
-                    css: "selectButton",
-                    items: [
-                        { value: "最新", id: "latest" },
-                        { value: "最早", id: "earliest" },
-                        { value: "只看作者", id: "justauthor" },
-                    ]
+                    multiClick: true,
+                    view: 'link',
                 },
+                // {
+                //     id: "criteria",
+                //     type: "selectButton",
+                //     value: "最新",
+                //     css: "selectButton",
+                //     items: [
+                //         { value: "the loooooooong button", id: "latest" },
+                //         { value: "the loooooooonger button", id: "earliest" },
+                //         // { value: "the loooooooongest button", id: "justauthor" },
+                //     ]
+                // },
             ]
         });
         return mytoolbar;
@@ -1120,13 +1123,27 @@ var LayoutDiscoveryManager = ({
                         placeholder: '回复此文章（作者@'+ that.sidebarTheArticle.data.getItem('author').value + "） : "
                     });
                     break;
-                case "criteria":
-                    if (id == "latest" || id == "earliest" || id == "justauthor") {
-                        var criteria = id;
-                        console.log(id)
-                        // that.dataviewArticleComment_reload(criteria);
+                case "order":
+                    if(that.toolbarArticleComment.data._order[2]['value'] == "最新"){
+                        that.toolbarArticleComment.data._order[2]['value'] = "最早"
+                        that.toolbarArticleComment.paint()
+                        that.dataDataviewArticleComment.sort({
+                            rule: (a, b) => a.createtime > b.createtime ? 1 : (a.createtime < b.createtime ? -1 : 0)
+                        },{smartSorting: true});
+                    }else{
+                        that.toolbarArticleComment.data._order[2]['value'] = "最新"
+                        that.toolbarArticleComment.paint()
+                        that.dataDataviewArticleComment.sort({
+                            rule: (a, b) => a.createtime > b.createtime ? -1 : (a.createtime < b.createtime ? 1 : 0)
+                        },{smartSorting: true});
                     }
-                    break;
+                // case "criteria":
+                //     if (id == "latest" || id == "earliest" || id == "justauthor") {
+                //         var criteria = id;
+                //         console.log(id)
+                //         // that.dataviewArticleComment_reload(criteria);
+                //     }
+                //     break;
             }
         });
     },
@@ -1157,26 +1174,22 @@ var LayoutDiscoveryManager = ({
                 case "success":
                     that.dataDataviewArticleComment.parse(res.data)
                     AwaitRedrawDHX().then(function() {
+                        document.querySelectorAll('.comment-nreplies').forEach(element => {
+                            element.addEventListener('click', function(){
+                                console.log(element.getAttribute('commentid'))
+                            });
+                        })
                         document.querySelectorAll('.comment-delete').forEach(element => {
                             element.addEventListener('click', function(){
-                                // ConfirmDHX({
-                                //     header: "确认删除?",
-                                //     text: "确定要删除此评论吗？",
-                                //     buttons: ["取消", "确认"],
-                                // }).then(function(id){
-                                    // if(id){
-                                        that.commentDelete(element.getAttribute('commentid'));
-                                    // }
-                                // })
+                                that.commentDelete(element.getAttribute('commentid'));
                             });
                         })
                         document.querySelectorAll('.comment-reply').forEach(element => {
                             element.addEventListener('click', function(){
-                                let commentid = element.getAttribute('commentid')
-                                that.formArticleComment.getItem("commentid").setValue(commentid)
+                                that.formArticleComment.getItem("commentid").setValue(element.getAttribute('commentid'))
                                 var item = that.dataviewArticleComment.getFocusItem()
                                 that.formArticleComment.getItem('content').setProperties({
-                                    placeholder: '回复 @'+ item.creators.realname + " : "
+                                    placeholder: '回复 @'+ element.getAttribute('creator') + " : "
                                 });
                             });
                         })
@@ -1239,10 +1252,13 @@ var LayoutDiscoveryManager = ({
             AjaxDHX.post("/DataviewArticleComment/create", {
                 articleid: articleid,
                 commentid: commentid,
-                content: content
+                content: content,
+                _token: that.getCSRF()
             })
             .then(function(res){
-                console.log(res)
+                var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
+                that.dataviewArticleComment_reload(articleid)
+                that.sidebarTheArticle_reload(articleid)
             })
         })
     },
@@ -1250,7 +1266,25 @@ var LayoutDiscoveryManager = ({
 
     },
     commentDelete(commentid){
-        console.log(commentid)
+        var that = this;
+        AjaxDHX.delete("/DataviewArticleComment/delete", {
+            commentid: commentid,
+            _token: that.getCSRF()
+        })
+        .then(function(res){
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
+                    that.dataviewArticleComment_reload(articleid)
+                    that.sidebarTheArticle_reload(articleid)
+                    break;
+                case "warning":
+                case "error":
+                    Helpers.messageX(res.msg);
+                    break;
+            }
+        })
     },
     articlePreview(grid, id){
         this.htmlTheArticle_reload(id);

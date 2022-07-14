@@ -181,7 +181,7 @@ element.style {
     position: absolute;
     overflow: hidden;
     top: 36px;
-    right: 9.5px;
+    right: 10px;
 }
 .sidebar_count .dhx_navbar-count--color_danger {
     background-color: #ffffff;

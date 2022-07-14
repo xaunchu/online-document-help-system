@@ -80,6 +80,7 @@ Route::prefix("DataviewArticleComment")->group(function () {
     Route::get("action", [DataviewArticleCommentController::class, "action"]);
     Route::get("comment", [DataviewArticleCommentController::class, "comment"]);
     Route::post("create", [DataviewArticleCommentController::class, "create"]);
+    Route::delete("delete", [DataviewArticleCommentController::class, "delete"]);
 });
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {

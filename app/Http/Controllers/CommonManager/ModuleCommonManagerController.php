@@ -180,7 +180,7 @@ class ModuleCommonManagerController extends ModuleController
                 'bail',
                 function ($attribute, $commentid, $fail) {
                     $comment = Artcomment::find($commentid);
-                    if ($comment->creatoruuid == Auth::User()->uuid) {
+                    if ($comment->createuuid == Auth::User()->uuid) {
                         // 自己的
                     } else {
                         $fail('31|普通私有评论，而您不是其作者，无权控制！');

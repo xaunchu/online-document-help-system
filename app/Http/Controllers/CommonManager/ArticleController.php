@@ -131,7 +131,7 @@ class ArticleController extends ModuleCommonManagerController
             $isLike = $article->likes()->where('creatoruuid', Auth::user()->uuid)->count();
             $isClick = $article->clicks()->where('creatoruuid', Auth::user()->uuid)->count();
             $isFavorite = $article->favorites()->where('creatoruuid', Auth::user()->uuid)->count();
-            $commentCount = $article->comments()->where('createuuid', Auth::user()->uuid)->count();
+            $commentCount = $article->comments()->count();
             $isMine = $article->creatoruuid == Auth::user()->uuid ? 1 : 0;
             $author = User::whereUuid($article->creatoruuid)->first()['realname'];
             $success = true;

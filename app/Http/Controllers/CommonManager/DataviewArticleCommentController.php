@@ -46,11 +46,30 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
 
         // >=200
         try{
-            $artcomment = Artcomment::with('creators')
+            $artcomments = Artcomment::with('creators')
             ->where('articleid', $req->articleid)
             ->where('fid', null)
             ->orderByDesc('createtime')
             ->get();
+            $records = new Collection();
+            $artcomments->each(function ($artcomment) use ($records) {
+                // dd($artcomment);
+                if (!$records->has($artcomment->id)) {
+                    $records->put($artcomment->id, [
+                        'id' => $artcomment->id,
+                        'fid' => $artcomment->fid,
+                        'articleid' => $artcomment->articleid,
+                        'content' => $artcomment->content,
+                        'createuuid' => $artcomment->createuuid,
+                        'createtime' => $artcomment->createtime,
+                        'creator' => $artcomment->creators->realname,
+                        'reply_count' => Artcomment::where('fid', $artcomment->id)->count(),
+                        'isMine' => $artcomment->createuuid == Auth::user()->uuid ? 1 : 0,
+                        'replies' => Artcomment::where('fid', $artcomment->id)->count(),
+                    ]);
+                }
+            });
+            $records = $records->values()->all();
             $success = true;
         } catch (Exception $e) {
             $success = false;
@@ -62,7 +81,7 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
                 200,
                 '获取文章评论成功！',
                 'success',
-                $artcomment,
+                $records,
                 ['articleid']
             );
         } else {
@@ -166,7 +185,7 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
      *  content.available[1-5]
      *
      * @return Mix 结果。
-     *  200. 返回保存的该条便签。
+     *  200. 返回保存的该条评论。
      */
     public function create(Request $req)
     {
@@ -204,7 +223,7 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
         } else {
             return $this->respond_process(
                 201,
-                '便签保存失败！',
+                '评论保存失败！',
                 'warning',
                 [],
                 ['content']
@@ -218,12 +237,75 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
         if ($res = $this->validate_articleid_available($req)) {
             return $res;
         }
+        if($req->commentid != null){
+            // commentid.available
+            if ($res = $this->validate_commentid_available($req)) {
+                return $res;
+            }
+        }
+        // content.available
+        if ($res = $this->validate_content_available($req)) {
+            return $res;
+        }
+        // 通过验证
+        return false;
+    }
+
+    /**
+     * “我”可能以1种角色删除评论：
+     * 1. 用户。
+     *  可以删除自己创建评论。
+     *
+     * @param String $commentid 评论编号。
+     *  commentid.available[1-5]
+     *  commentid.controllable[31]
+     *
+     * @return Mix 结果。
+     *  200. 返回保存的该条评论。
+     */
+    public function delete(Request $req)
+    {
+        // <200
+        if ($res = $this->delete_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        try{
+            $comment = Artcomment::find($req->commentid);
+            $comment->delete();
+            $success = true;
+        } catch (Exception $e) {
+            $success = false;
+        }
+
+        if ($success) {
+            return $this->respond_process(
+                200,
+                '评论删除成功！',
+                'success',
+                [],
+                ['commentid']
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '评论删除失败！',
+                'warning',
+                [],
+                ['commentid']
+            );
+        }
+    }
+
+    private function delete_validate(Request $req)
+    {
         // commentid.available
         if ($res = $this->validate_commentid_available($req)) {
             return $res;
         }
-        // content.available
-        if ($res = $this->validate_content_available($req)) {
+        // commentid.controllable
+        if ($res = $this->validate_commentid_controllable($req)) {
             return $res;
         }
         // 通过验证
