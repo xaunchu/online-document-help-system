@@ -46,6 +46,11 @@ var LayoutMineArticles = ({
     datagridArticles: new DataCollection(),
     // 3
     sidebarTheArticle: null,
+    popupArticleKeywords: null,
+    layoutArticleKeywords: null,
+    toolbarArticleKeywords: null,
+    gridArticleKeywords: null,
+    datagridArticleKeywords: new DataCollection(),
     init(){
         // layoutMineArticles
         this.layoutMineArticles = this.layoutMineArticles_create()
@@ -110,6 +115,13 @@ var LayoutMineArticles = ({
         this.sidebarTheArticle = this.sidebarTheArticle_create()
         this.sidebarTheArticle_event()
         this.layoutMineArticles.getCell("sidebarTheArticle").attach(this.sidebarTheArticle)
+        this.popupArticleKeywords = this.popupArticleKeywords_create()
+        this.popupArticleKeywords_event()
+        this.popupArticleKeywords_reload()
+        this.layoutArticleKeywords = this.layoutArticleKeywords_create()
+        this.layoutArticleKeywords_event()
+        this.layoutArticleKeywords_reload()
+        this.popupArticleKeywords.attach(this.layoutArticleKeywords)
     },
     toolbarArticles_create() {
         var mytoolbar = new ToolbarDHX(null, {
@@ -331,6 +343,12 @@ var LayoutMineArticles = ({
                         icon: "iconfont icon-pinglun"
                     },
                     {
+                        id: "articleKeywords",
+                        value: "关键字",
+                        // icon: "iconfont icon-guanjianci"
+                        icon: "dxi dxi-link-variant"
+                    },
+                    {
                         id: "articleModify",
                         value: "修改",
                         icon: "iconfont icon-xiugai"
@@ -396,6 +414,17 @@ var LayoutMineArticles = ({
                     break;
                 case "articleShare":
                     break;
+                case "articleKeywords":
+                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
+                    that.layoutArticleKeywords_reload()
+                    that.popupArticleKeywords.show(document.querySelector("[data-dhx-id=articleKeywords]"), {
+                        centering: true,
+                        auto: true,
+                        mode: "left",
+                        indent: 0
+                    });
+                    that.popupArticleKeywords.hide()
+                    break;
                 case "articleComment":
                     break;
                 case "articleModify":
@@ -427,6 +456,121 @@ var LayoutMineArticles = ({
                 that.sidebarTheArticle.hide("articleModify")
             }
             that.sidebarTheArticle.paint();
+        })
+    },
+    popupArticleKeywords_create(){
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    popupArticleKeywords_event(){
+
+    },
+    popupArticleKeywords_reload(){
+
+    },
+    layoutArticleKeywords_create(){
+        var mylayout = new LayoutDHX(null, {
+            width: 200,
+            height: 300,
+            type: "line",
+            rows:[
+                {
+                    id: "toolbarArticleKeywords",
+                    height: 'content',
+                },
+                {
+                    id: "gridArticleKeywords"
+                },
+            ]
+        })
+        return mylayout;
+    },
+    layoutArticleKeywords_event(){
+
+    },
+    layoutArticleKeywords_reload(){
+        this.toolbarArticleKeywords = this.toolbarArticleKeywords_create()
+        this.toolbarArticleKeywords_event()
+        this.toolbarArticleKeywords_reload()
+        this.layoutArticleKeywords.getCell('toolbarArticleKeywords').attach(this.toolbarArticleKeywords)
+        this.gridArticleKeywords = this.gridArticleKeywords_create()
+        this.gridArticleKeywords_event()
+        this.gridArticleKeywords_reload()
+        this.layoutArticleKeywords.getCell('gridArticleKeywords').attach(this.gridArticleKeywords)
+    },
+    toolbarArticleKeywords_create(){
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
+            navigationType: "pointer",
+            data: [
+                {
+                    id: "new",
+                    icon: "dxi dxi-plus",
+                    value: "添加",
+                    count: 0,
+                    size: 'small'
+                },
+                {
+                    type: 'spacer'
+                },
+                {
+                    id: "delete",
+                    value: "删除",
+                    icon: "dxi dxi-delete",
+                    size: 'small'
+                },
+            ],
+        });
+        return mytoolbar;
+    },
+    toolbarArticleKeywords_event(){
+
+    },
+    toolbarArticleKeywords_reload(){
+
+    },
+    gridArticleKeywords_create(){
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            multiselection: true,
+            data: this.datagridArticleKeywords,
+            columns: [
+                {
+                    id: "name",
+                    header: [{ text: "关键字", align: "center" }],
+                    align: "left",
+                    sortable: false,
+                    autoWidth: true,
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticleKeywords_event(){
+
+    },
+    gridArticleKeywords_reload(){
+        var that = this;
+        var articleid = this.sidebarTheArticle.data.getItem("articleid").value;
+        AjaxDHX.get("/GridArticleKeywords/action", {articleid: articleid})
+        .then(function(res){
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.datagridArticleKeywords.parse(res.data)
+                    console.log(that.datagridArticleKeywords)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
         })
     },
     htmlTheArticle_create() { },

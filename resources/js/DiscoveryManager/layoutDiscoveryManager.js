@@ -1052,7 +1052,8 @@ var LayoutDiscoveryManager = ({
     layoutArticleComment_create(){
         var mylayout = new LayoutDHX(null, {
             width: 400,
-            height: 967,
+            height: 600,
+            // height: 967,
             type: "line",
             rows:[
                 {

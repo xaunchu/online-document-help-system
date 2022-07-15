@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\View;
 
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
+use App\Http\Controllers\CommonManager\GridArticleKeywords;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
@@ -81,6 +82,11 @@ Route::prefix("DataviewArticleComment")->group(function () {
     Route::get("comment", [DataviewArticleCommentController::class, "comment"]);
     Route::post("create", [DataviewArticleCommentController::class, "create"]);
     Route::delete("delete", [DataviewArticleCommentController::class, "delete"]);
+});
+Route::prefix("GridArticleKeywords")->group(function () {
+    Route::get("action", [GridArticleKeywords::class, "action"]);
+    Route::post("create", [GridArticleKeywords::class, "create"]);
+    Route::delete("delete", [GridArticleKeywords::class, "delete"]);
 });
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
