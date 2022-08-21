@@ -67,7 +67,7 @@ class Article extends Model
     {
         $createtime = Carbon::createFromTimestamp($this->createtime);
         // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
-        $media_path = implode('/', [
+        $media_path = '/' . implode('/', [
             'storage',
             'media',
             $createtime->year,
