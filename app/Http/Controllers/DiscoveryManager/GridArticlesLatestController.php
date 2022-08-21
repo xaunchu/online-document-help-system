@@ -27,10 +27,13 @@ class GridArticlesLatestController extends ModuleDiscoveryManagerController
             'title',
             'createtime',
         ])
-        ->where('isdeleted','n')
-        ->orderBy('createtime','desc')
-        ->limit(20)
-        ->get();
+            ->where([
+                ['isdeleted', 'n'],
+                ['status', 'confirmed'],
+            ])
+            ->orderBy('createtime', 'desc')
+            ->limit(20)
+            ->get();
         return $this->respond_process(
             200,
             '获取最新文章成功！',

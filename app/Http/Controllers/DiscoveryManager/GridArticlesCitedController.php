@@ -23,18 +23,22 @@ class GridArticlesCitedController extends ModuleDiscoveryManagerController
         }
 
         // >=200
-        $articles = Article::withCount(['categories as cites_count' => function($query){
-            return $query->where('type', 'album');
-        }])
-        ->where('isdeleted','n')
-        ->orderBy('cites_count','desc')
-        ->limit(20)
-        // ->select([
-        //     'id',
-        //     'title',
-        //     'createtime',
-        // ])
-        ->get();
+        $articles = Article
+            ::withCount(['categories as cites_count' => function ($query) {
+                return $query->where('type', 'album');
+            }])
+            ->where([
+                ['isdeleted', 'n'],
+                ['status', 'confirmed'],
+            ])
+            ->orderBy('cites_count', 'desc')
+            ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
+            ->get();
         return $this->respond_process(
             200,
             '获取最新文章成功！',

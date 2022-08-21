@@ -24,15 +24,18 @@ class GridArticlesReadController extends ModuleDiscoveryManagerController
 
         // >=200
         $articles = Article::withCount('clicks')
-        ->where('isdeleted','n')
-        ->orderBy('clicks_count','desc')
-        ->limit(20)
-        // ->select([
-        //     'id',
-        //     'title',
-        //     'createtime',
-        // ])
-        ->get();
+            ->where([
+                ['isdeleted', 'n'],
+                ['status', 'confirmed'],
+            ])
+            ->orderBy('clicks_count', 'desc')
+            ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
+            ->get();
         return $this->respond_process(
             200,
             '获取最新文章成功！',

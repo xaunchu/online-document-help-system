@@ -57,14 +57,17 @@ class GridArticlesResultController extends ModuleDiscoveryManagerController
         // comment 根据评论数排序
         // cite 根据引用数排序
         // todo 分页Pagination
-        $criteria = $req->criteria!=null? $req->criteria: "createtime";
+        $criteria = $req->criteria != null ? $req->criteria : "createtime";
         $keywords = array_unique(explode(' ', $req->keywords));
-        $articles = Article::with(['categories'=>function($query){
+        $articles = Article::with(['categories' => function ($query) {
             return $query->where('type', 'category');
-        }, 'creators'])->withCount(['categories as cites_count'=>function($query){
+        }, 'creators'])->withCount(['categories as cites_count' => function ($query) {
             return $query->where('type', 'album');
         }, 'likes', 'clicks', 'comments', 'keywords'])
-        ->where('isdeleted', 'n');
+            ->where([
+                ['isdeleted', 'n'],
+                ['status', 'confirmed'],
+            ]);
 
         foreach ($keywords as $keyword) {
             $keyword = trim($keyword);
@@ -74,7 +77,7 @@ class GridArticlesResultController extends ModuleDiscoveryManagerController
                 });
             }
         }
-        switch($criteria){
+        switch ($criteria) {
             case "latest":
                 $articles = $articles->orderByDesc('createtime')->orderByDesc('id');
                 break;

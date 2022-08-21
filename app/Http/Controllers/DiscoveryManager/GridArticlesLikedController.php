@@ -24,15 +24,18 @@ class GridArticlesLikedController extends ModuleDiscoveryManagerController
 
         // >=200
         $articles = Article::withCount('likes')
-        ->where('isdeleted','n')
-        ->orderBy('likes_count','desc')
-        ->limit(20)
-        // ->select([
-        //     'id',
-        //     'title',
-        //     'createtime',
-        // ])
-        ->get();
+            ->where([
+                ['isdeleted', 'n'],
+                ['status', 'confirmed'],
+            ])
+            ->orderBy('likes_count', 'desc')
+            ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
+            ->get();
         return $this->respond_process(
             200,
             '获取最新文章成功！',
