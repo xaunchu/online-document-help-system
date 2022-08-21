@@ -28,7 +28,7 @@ const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
-    highlight: function(code, lang) {
+    highlight: function (code, lang) {
         const language = hljs.getLanguage(lang) ? lang : 'bash';
         return hljs.highlight(code, { language }).value;
     },
@@ -42,17 +42,17 @@ marked.setOptions({
 
 function templateComments(item) {
     let template = "<div class='comment'><div class='comment-creator'>" + item.creator + "</div>" +
-    "<span class='comment-content'>" + item.content + "</span>" +
-    "<div class='comment-info'><span class='comment-time'>" + dayjs.unix(item.createtime).fromNow() + "</span>";
-    if(item.reply_count > 0){
-        template += "<span class='comment-nreplies' commentid="+ item.id +">" + item.reply_count + "条回复>></span>";
+        "<span class='comment-content'>" + item.content + "</span>" +
+        "<div class='comment-info'><span class='comment-time'>" + dayjs.unix(item.createtime).fromNow() + "</span>";
+    if (item.reply_count > 0) {
+        template += "<span class='comment-nreplies' commentid=" + item.id + ">" + item.reply_count + "条回复>></span>";
     }
     template += "<span class='comment-button-right'>";
-    if(item.isMine == 1){
-        template += "<span class='comment-delete' commentid="+ item.id +">删除</span>"
+    if (item.isMine == 1) {
+        template += "<span class='comment-delete' commentid=" + item.id + ">删除</span>"
     }
-    template += "<span class='comment-reply' commentid="+ item.id +" creator="+ item.creator +">回复</span></span>" + "</div>" +
-    "</div>";
+    template += "<span class='comment-reply' commentid=" + item.id + " creator=" + item.creator + ">回复</span></span>" + "</div>" +
+        "</div>";
     // 回复————子评论
     // template += "<div class='reply'><div class='comment-creator'>" + item.reply.creator + "</div>" +
     // "<span class='comment-content'>" + item.reply.content + "</span>" +
@@ -828,8 +828,8 @@ var LayoutDiscoveryManager = ({
                         "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
                     var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
-                    "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                    "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
+                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
                     // 添加行号（在attachHTML前）
                     var module = document.createElement("div");
                     module.innerHTML = html;
@@ -841,7 +841,7 @@ var LayoutDiscoveryManager = ({
                     });
                     that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
                     // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-                    AwaitRedrawDHX().then(function() {
+                    AwaitRedrawDHX().then(function () {
                         var module = document.getElementsByClassName("discovery")[0];
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
@@ -978,13 +978,17 @@ var LayoutDiscoveryManager = ({
                     break;
                 case "articleShare":
                     var articleURL = window.location.origin + "/view/article/" + that.sidebarTheArticle.data.getItem('articleid').value;
-                    navigator.clipboard.writeText(articleURL)
-                    .then(function () {
-                        MessageDHX({
-                            text: "分享链接已复制",
-                            expire: 2000,
-                        });
-                    })
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(articleURL)
+                            .then(function () {
+                                MessageDHX({
+                                    text: "分享链接已复制",
+                                    expire: 2000,
+                                });
+                            });
+                    } else {
+                        window.open(articleURL, '_blank');
+                    }
                     break;
                 case "articleComment":
                     var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
@@ -1014,48 +1018,48 @@ var LayoutDiscoveryManager = ({
         var that = this;
         that.sidebarTheArticle.data.getItem("articleid").value = articleid;
         AjaxDHX.get("/articleProperties", { articleid: articleid })
-        .then(function (res) {
-            if (res.data['isLike'] == 1) {
-                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
-                that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
-            } else {
-                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
-                that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
-            }
-            if (res.data['isFavorite'] == 1) {
-                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
-            } else {
-                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
-            }
-            if (res.data['isMine'] == 1) {
-                that.sidebarTheArticle.show("articleModify")
-            } else {
-                that.sidebarTheArticle.hide("articleModify")
-            }
-            that.sidebarTheArticle.data.getItem('articleComment').count = res.data['commentCount']
-            that.sidebarTheArticle.data.getItem('author').value = res.data['author']
-            that.sidebarTheArticle.paint();
-        })
+            .then(function (res) {
+                if (res.data['isLike'] == 1) {
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+                    that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
+                } else {
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+                    that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
+                }
+                if (res.data['isFavorite'] == 1) {
+                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
+                } else {
+                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
+                }
+                if (res.data['isMine'] == 1) {
+                    that.sidebarTheArticle.show("articleModify")
+                } else {
+                    that.sidebarTheArticle.hide("articleModify")
+                }
+                that.sidebarTheArticle.data.getItem('articleComment').count = res.data['commentCount']
+                that.sidebarTheArticle.data.getItem('author').value = res.data['author']
+                that.sidebarTheArticle.paint();
+            })
     },
-    popupArticleComment_create(){
+    popupArticleComment_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupArticleComment_event(){
+    popupArticleComment_event() {
 
     },
-    popupArticleComment_reload(){
+    popupArticleComment_reload() {
 
     },
-    layoutArticleComment_create(){
+    layoutArticleComment_create() {
         var mylayout = new LayoutDHX(null, {
             width: 400,
             height: 600,
             // height: 967,
             type: "line",
-            rows:[
+            rows: [
                 {
                     id: "toolbarArticleComment",
                     height: 54,
@@ -1071,15 +1075,15 @@ var LayoutDiscoveryManager = ({
         })
         return mylayout;
     },
-    layoutArticleComment_event(){
+    layoutArticleComment_event() {
 
     },
-    layoutArticleComment_reload(){
+    layoutArticleComment_reload() {
         // TODO：自适应大小
         this.popupArticleComment.height = window.innerHeight
         this.layoutArticleComment.height = window.innerHeight
     },
-    toolbarArticleComment_create(){
+    toolbarArticleComment_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             data: [
@@ -1113,30 +1117,30 @@ var LayoutDiscoveryManager = ({
         });
         return mytoolbar;
     },
-    toolbarArticleComment_event(){
+    toolbarArticleComment_event() {
         var that = this;
         var myevents = this.toolbarArticleComment.events;
         myevents.on("click", function (id, e) {
-            switch(id){
+            switch (id) {
                 case "reply-article":
                     that.formArticleComment.getItem("commentid").setValue(null)
                     that.formArticleComment.getItem('content').setProperties({
-                        placeholder: '回复此文章（作者@'+ that.sidebarTheArticle.data.getItem('author').value + "） : "
+                        placeholder: '回复此文章（作者@' + that.sidebarTheArticle.data.getItem('author').value + "） : "
                     });
                     break;
                 case "order":
-                    if(that.toolbarArticleComment.data._order[2]['value'] == "最新"){
+                    if (that.toolbarArticleComment.data._order[2]['value'] == "最新") {
                         that.toolbarArticleComment.data._order[2]['value'] = "最早"
                         that.toolbarArticleComment.paint()
                         that.dataDataviewArticleComment.sort({
                             rule: (a, b) => a.createtime > b.createtime ? 1 : (a.createtime < b.createtime ? -1 : 0)
-                        },{smartSorting: true});
-                    }else{
+                        }, { smartSorting: true });
+                    } else {
                         that.toolbarArticleComment.data._order[2]['value'] = "最新"
                         that.toolbarArticleComment.paint()
                         that.dataDataviewArticleComment.sort({
                             rule: (a, b) => a.createtime > b.createtime ? -1 : (a.createtime < b.createtime ? 1 : 0)
-                        },{smartSorting: true});
+                        }, { smartSorting: true });
                     }
                 // case "criteria":
                 //     if (id == "latest" || id == "earliest" || id == "justauthor") {
@@ -1148,10 +1152,10 @@ var LayoutDiscoveryManager = ({
             }
         });
     },
-    toolbarArticleComment_reload(){
+    toolbarArticleComment_reload() {
 
     },
-    dataviewArticleComment_create(){
+    dataviewArticleComment_create() {
         var mydataview = new DataViewDHX(null, {
             gap: 5,
             data: this.dataDataviewArticleComment,
@@ -1159,54 +1163,54 @@ var LayoutDiscoveryManager = ({
         })
         return mydataview;
     },
-    dataviewArticleComment_event(){
+    dataviewArticleComment_event() {
         var that = this;
         var myevents = this.dataviewArticleComment.events;
-        myevents.on("click", function(id, e){
+        myevents.on("click", function (id, e) {
         });
-        myevents.on("doubleClick", function(id, e){
+        myevents.on("doubleClick", function (id, e) {
         })
     },
     dataviewArticleComment_reload(articleid) {
         var that = this;
-        AjaxDHX.get("/DataviewArticleComment/action", {articleid: articleid})
-        .then(function(res) {
-            switch (res.type) {
-                case "success":
-                    that.dataDataviewArticleComment.parse(res.data)
-                    AwaitRedrawDHX().then(function() {
-                        document.querySelectorAll('.comment-nreplies').forEach(element => {
-                            element.addEventListener('click', function(){
-                                console.log(element.getAttribute('commentid'))
-                            });
-                        })
-                        document.querySelectorAll('.comment-delete').forEach(element => {
-                            element.addEventListener('click', function(){
-                                that.commentDelete(element.getAttribute('commentid'));
-                            });
-                        })
-                        document.querySelectorAll('.comment-reply').forEach(element => {
-                            element.addEventListener('click', function(){
-                                that.formArticleComment.getItem("commentid").setValue(element.getAttribute('commentid'))
-                                var item = that.dataviewArticleComment.getFocusItem()
-                                that.formArticleComment.getItem('content').setProperties({
-                                    placeholder: '回复 @'+ element.getAttribute('creator') + " : "
+        AjaxDHX.get("/DataviewArticleComment/action", { articleid: articleid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        that.dataDataviewArticleComment.parse(res.data)
+                        AwaitRedrawDHX().then(function () {
+                            document.querySelectorAll('.comment-nreplies').forEach(element => {
+                                element.addEventListener('click', function () {
+                                    console.log(element.getAttribute('commentid'))
                                 });
-                            });
+                            })
+                            document.querySelectorAll('.comment-delete').forEach(element => {
+                                element.addEventListener('click', function () {
+                                    that.commentDelete(element.getAttribute('commentid'));
+                                });
+                            })
+                            document.querySelectorAll('.comment-reply').forEach(element => {
+                                element.addEventListener('click', function () {
+                                    that.formArticleComment.getItem("commentid").setValue(element.getAttribute('commentid'))
+                                    var item = that.dataviewArticleComment.getFocusItem()
+                                    that.formArticleComment.getItem('content').setProperties({
+                                        placeholder: '回复 @' + element.getAttribute('creator') + " : "
+                                    });
+                                });
+                            })
                         })
-                    })
-                    break;
-                case "warning":
-                case "error":
-                    Helpers.messageX(res.msg);
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+                        break;
+                    case "warning":
+                    case "error":
+                        Helpers.messageX(res.msg);
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    formArticleComment_create(){
+    formArticleComment_create() {
         var myform = new FormDHX(null, {
             height: 120,
             cols: [{
@@ -1227,7 +1231,7 @@ var LayoutDiscoveryManager = ({
                 width: "316",
                 height: "100",
                 require: true,
-                placeholder:"发一条友善的评论",
+                placeholder: "发一条友善的评论",
             },
             {
                 type: "spacer",
@@ -1244,9 +1248,9 @@ var LayoutDiscoveryManager = ({
         myform.getItem("commentid").hide();
         return myform;
     },
-    formArticleComment_event(){
+    formArticleComment_event() {
         var that = this;
-        this.formArticleComment.getItem("commentsubmit").events.on("click", function(){
+        this.formArticleComment.getItem("commentsubmit").events.on("click", function () {
             var articleid = that.formArticleComment.getItem('articleid').getValue()
             var commentid = that.formArticleComment.getItem('commentid').getValue()
             var content = that.formArticleComment.getItem('content').getValue()
@@ -1256,38 +1260,38 @@ var LayoutDiscoveryManager = ({
                 content: content,
                 _token: that.getCSRF()
             })
-            .then(function(res){
-                var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
-                that.dataviewArticleComment_reload(articleid)
-                that.sidebarTheArticle_reload(articleid)
-            })
+                .then(function (res) {
+                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
+                    that.dataviewArticleComment_reload(articleid)
+                    that.sidebarTheArticle_reload(articleid)
+                })
         })
     },
-    formArticleComment_reload(){
+    formArticleComment_reload() {
 
     },
-    commentDelete(commentid){
+    commentDelete(commentid) {
         var that = this;
         AjaxDHX.delete("/DataviewArticleComment/delete", {
             commentid: commentid,
             _token: that.getCSRF()
         })
-        .then(function(res){
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
-                    that.dataviewArticleComment_reload(articleid)
-                    that.sidebarTheArticle_reload(articleid)
-                    break;
-                case "warning":
-                case "error":
-                    Helpers.messageX(res.msg);
-                    break;
-            }
-        })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        var articleid = that.sidebarTheArticle.data.getItem("articleid").value;
+                        that.dataviewArticleComment_reload(articleid)
+                        that.sidebarTheArticle_reload(articleid)
+                        break;
+                    case "warning":
+                    case "error":
+                        Helpers.messageX(res.msg);
+                        break;
+                }
+            })
     },
-    articlePreview(grid, id){
+    articlePreview(grid, id) {
         this.htmlTheArticle_reload(id);
         this.sidebarTheArticle_reload(id)
         this.cancelOtherSelect(grid)
