@@ -73,38 +73,37 @@ var LayoutDiscoveryManager = ({
     // 0
     layoutDiscoveryManager: null,
     // 1
-    // 1.1 tabbarRanks1
-    tabbarRanks1: null,
+    // 1.1 tabbarRanks
+    tabbarRanks: null,
     // 1.1.1
     layoutArticlesLatest: null,
     // 1.1.1.1
     gridArticlesLatest: null,
     datagridArticlesLatest: new DataCollection(),
     // 1.1.2
-    layoutArticlesSearch: null,
-    // 1.1.2.1
-    toolbarArticlesSearch: null,
-    datatoolbarArticlesSearch: new TreeCollection(),
-    // 1.1.2.2
-    gridArticlesResult: null,
-    datagridArticlesResult: new DataCollection(),
-    // 1.2 tabbarRanks2
-    // 1.2.1
     layoutArticlesRead: null,
-    // 1.2.1.1
+    // 1.1.2.1
     gridArticlesRead: null,
     datagridArticlesRead: new DataCollection(),
-    // 1.2.2
+    // 1.2.3
     layoutArticlesLiked: null,
-    // 1.2.2.1
+    // 1.2.3.1
     gridArticlesLiked: null,
     datagridArticlesLiked: new DataCollection(),
-    // 1.2.3
+    // 1.2.4
     layoutArticlesCited: null,
-    // 1.2.3.1
+    // 1.2.4.1
     gridArticlesCited: null,
     datagridArticlesCited: new DataCollection(),
-
+    // 1.1.5
+    layoutArticlesSearch: null,
+    // 1.1.5.1
+    toolbarArticlesSearch: null,
+    datatoolbarArticlesSearch: new TreeCollection(),
+    // 1.1.5.2
+    gridArticlesResult: null,
+    datagridArticlesResult: new DataCollection(),
+    
     // 2
     // 2.1 htmlTheArticle
     // 2.2
@@ -127,19 +126,9 @@ var LayoutDiscoveryManager = ({
                 {
                     width: "40%",
                     header: "排行榜单",
+                    id: "tabbarRanks",
                     resizable: true,
                     collapsable: true,
-                    rows: [
-                        {
-                            id: "tabbarRanks1",
-                            resizable: true,
-                        },
-                        {
-                            id: "tabbarRanks2",
-                            height: "46%",
-                            resizable: true,
-                        }
-                    ]
                 },
                 {
                     resizable: true,
@@ -162,20 +151,13 @@ var LayoutDiscoveryManager = ({
 
     },
     layoutDiscoveryManager_reload() {
-        // 1.1 tabbarRanks1
-        this.tabbarRanks1 = this.tabbarRanks1_create();
-        this.tabbarRanks1_event();
-        this.tabbarRanks1_reload();
+        // 1.1 tabbarRanks
+        this.tabbarRanks = this.tabbarRanks_create();
+        this.tabbarRanks_event();
+        this.tabbarRanks_reload();
         this.layoutDiscoveryManager
-            .getCell("tabbarRanks1")
-            .attach(this.tabbarRanks1);
-        // 1.2 tabbarRanks2
-        this.tabbarRanks2 = this.tabbarRanks2_create();
-        this.tabbarRanks2_event();
-        this.tabbarRanks2_reload();
-        this.layoutDiscoveryManager
-            .getCell("tabbarRanks2")
-            .attach(this.tabbarRanks2);
+            .getCell("tabbarRanks")
+            .attach(this.tabbarRanks);
         // 2.2 sidebarTheArticle
         this.sidebarTheArticle = this.sidebarTheArticle_create();
         this.sidebarTheArticle_event();
@@ -203,19 +185,22 @@ var LayoutDiscoveryManager = ({
     },
     // 1
     // 1.1
-    tabbarRanks1_create() {
+    tabbarRanks_create() {
         var mytabbar = new TabbarDHX(null, {
             mode: "top",
             tabAutoWidth: true,
             activeTab: "layoutArticlesLatest",
             views: [
                 { id: "layoutArticlesLatest", tab: "最新文章" },
+                { id: "layoutArticlesRead", tab: "最多阅读" },
+                { id: "layoutArticlesLiked", tab: "最多点赞" },
+                { id: "layoutArticlesCited", tab: "最多引用" },
                 { id: "layoutArticlesSearch", tab: "搜索" },
             ]
         });
         return mytabbar;
     },
-    tabbarRanks1_event() {
+    tabbarRanks_event() {
         // var that = this;
         // var myevents = this.tabbarRanks1.events;
         // myevents.on("change", function(id, prev){
@@ -226,19 +211,40 @@ var LayoutDiscoveryManager = ({
         //     }
         // });
     },
-    tabbarRanks1_reload() {
+    tabbarRanks_reload() {
         // 1.1.1 layoutArticlesLatest
         this.layoutArticlesLatest = this.layoutArticlesLatest_create()
         this.layoutArticlesLatest_event()
         this.layoutArticlesLatest_reload()
-        this.tabbarRanks1
+        this.tabbarRanks
             .getCell("layoutArticlesLatest")
             .attach(this.layoutArticlesLatest)
-        // 1.1.2 layoutArticlesSearch
+        // 1.1.2 layoutArticlesRead
+        this.layoutArticlesRead = this.layoutArticlesRead_create()
+        this.layoutArticlesRead_event()
+        this.layoutArticlesRead_reload()
+        this.tabbarRanks
+            .getCell("layoutArticlesRead")
+            .attach(this.layoutArticlesRead)
+        // 1.1.3 layoutArticlesLiked
+        this.layoutArticlesLiked = this.layoutArticlesLiked_create()
+        this.layoutArticlesLiked_event()
+        this.layoutArticlesLiked_reload()
+        this.tabbarRanks
+            .getCell("layoutArticlesLiked")
+            .attach(this.layoutArticlesLiked)
+        // 1.1.4 layoutArticlesCited
+        this.layoutArticlesCited = this.layoutArticlesCited_create()
+        this.layoutArticlesCited_event()
+        this.layoutArticlesCited_reload()
+        this.tabbarRanks
+            .getCell("layoutArticlesCited")
+            .attach(this.layoutArticlesCited)
+        // 1.1.5 layoutArticlesSearch
         this.layoutArticlesSearch = this.layoutArticlesSearch_create()
         this.layoutArticlesSearch_event()
         this.layoutArticlesSearch_reload()
-        this.tabbarRanks1
+        this.tabbarRanks
             .getCell("layoutArticlesSearch")
             .attach(this.layoutArticlesSearch)
     },
@@ -335,6 +341,265 @@ var LayoutDiscoveryManager = ({
         Helpers.selectDefaultRows_grid(this.gridArticlesLatest, this.datagridArticlesLatest);
     },
     // 1.1.2
+    layoutArticlesRead_create() {
+        var that = this;
+        var mylayout = new LayoutDHX(null, {
+            type: "line",
+            rows: [
+                {
+                    id: "gridArticlesRead",
+                }
+            ]
+        });
+        return mylayout;
+    },
+    layoutArticlesRead_event() {
+
+    },
+    layoutArticlesRead_reload() {
+        // gridArticlesRead
+        this.gridArticlesRead = this.gridArticlesRead_create()
+        this.gridArticlesRead_event()
+        this.gridArticlesRead_reload()
+        this.layoutArticlesRead.getCell("gridArticlesRead").attach(this.gridArticlesRead);
+    },
+    // 1.1.2.1
+    gridArticlesRead_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridArticlesRead,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridArticlesRead.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticlesRead_reload() {
+        var that = this;
+        AjaxDHX.get("/DiscoveryManager/GridArticlesRead/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesRead.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
+    },
+    gridArticlesRead_event() {
+        var that = this;
+        this.gridArticlesRead.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesRead, row.id)
+        });
+    },
+    getSelectedIds_gridArticlesRead() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesRead);
+    },
+    // 1.1.3
+    layoutArticlesLiked_create() {
+        var that = this;
+        var mylayout = new LayoutDHX(null, {
+            type: "line",
+            width: "content",
+            rows: [
+                {
+                    id: "gridArticlesLiked",
+                }
+            ]
+        });
+        return mylayout;
+    },
+    layoutArticlesLiked_event() {
+
+    },
+    layoutArticlesLiked_reload() {
+        // gridArticlesLiked
+        this.gridArticlesLiked = this.gridArticlesLiked_create()
+        this.gridArticlesLiked_event()
+        this.gridArticlesLiked_reload()
+        this.layoutArticlesLiked.getCell("gridArticlesLiked").attach(this.gridArticlesLiked);
+    },
+    // 1.1.3.1
+    gridArticlesLiked_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridArticlesLiked,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridArticlesLiked.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticlesLiked_reload() {
+        var that = this;
+        AjaxDHX.get("/DiscoveryManager/GridArticlesLiked/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesLiked.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
+    },
+    gridArticlesLiked_event() {
+        var that = this;
+        this.gridArticlesLiked.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesLiked, row.id)
+        });
+    },
+    getSelectedIds_gridArticlesLiked() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesLiked);
+    },
+    // 1.1.4
+    layoutArticlesCited_create() {
+        var that = this;
+        var mylayout = new LayoutDHX(null, {
+            type: "line",
+            rows: [
+                {
+                    id: "gridArticlesCited",
+                }
+            ]
+        });
+        return mylayout;
+    },
+    layoutArticlesCited_event() {
+
+    },
+    layoutArticlesCited_reload() {
+        // gridArticlesCited
+        this.gridArticlesCited = this.gridArticlesCited_create()
+        this.gridArticlesCited_event()
+        this.gridArticlesCited_reload()
+        this.layoutArticlesCited.getCell("gridArticlesCited").attach(this.gridArticlesCited);
+    },
+    // 1.1.4.1
+    gridArticlesCited_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridArticlesCited,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridArticlesCited.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticlesCited_reload() {
+        var that = this;
+        AjaxDHX.get("/DiscoveryManager/GridArticlesCited/action").then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesCited.data.parse(res.data)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
+    },
+    gridArticlesCited_event() {
+        var that = this;
+        this.gridArticlesCited.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridArticlesCited, row.id)
+        });
+    },
+    getSelectedIds_gridArticlesCited() {
+        return Helpers.getSelectedIds_grid(this.gridArticlesCited);
+    },
+    // 1.1.5
     layoutArticlesSearch_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
@@ -354,14 +619,14 @@ var LayoutDiscoveryManager = ({
 
     },
     layoutArticlesSearch_reload() {
-        // 1.1.2.1 toolbarArticlesSearch
+        // 1.1.5.1 toolbarArticlesSearch
         this.toolbarArticlesSearch = this.toolbarArticlesSearch_create();
         this.toolbarArticlesSearch_event();
         this.toolbarArticlesSearch_reload();
         this.layoutArticlesSearch
             .getCell("toolbarArticlesSearch")
             .attach(this.toolbarArticlesSearch);
-        // 1.1.2.2 gridArticlesResult
+        // 1.1.5.2 gridArticlesResult
         this.gridArticlesResult = this.gridArticlesResult_create();
         this.gridArticlesResult_event();
         this.gridArticlesResult_reload('latest', '');
@@ -369,7 +634,7 @@ var LayoutDiscoveryManager = ({
             .getCell("gridArticlesResult")
             .attach(this.gridArticlesResult);
     },
-    // 1.1.2.1
+    // 1.1.5.1
     toolbarArticlesSearch_create() {
         var mytoolbar = new ToolbarDHX(null, {
             data: this.datatoolbarArticlesSearch,
@@ -437,7 +702,7 @@ var LayoutDiscoveryManager = ({
         ];
         this.datatoolbarArticlesSearch.parse(mydata);
     },
-    // 1.1.2.2
+    // 1.1.5.2
     gridArticlesResult_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
@@ -502,309 +767,6 @@ var LayoutDiscoveryManager = ({
     },
     getSelectedIds_gridArticlesResult() {
         return Helpers.getSelectedIds_grid(this.gridArticlesResult);
-    },
-    // 1.2
-    tabbarRanks2_create() {
-        var mytabbar = new TabbarDHX(null, {
-            mode: "top",
-            tabAutoWidth: true,
-            activeTab: "layoutArticlesRead",
-            views: [
-                { id: "layoutArticlesRead", tab: "最多阅读" },
-                { id: "layoutArticlesLiked", tab: "最多点赞" },
-                { id: "layoutArticlesCited", tab: "最多引用" },
-            ]
-        });
-        return mytabbar;
-    },
-    tabbarRanks2_event() {
-        // var that = this;
-        // var myevents = this.tabbarRanks2.events;
-        // myevents.on("change", function(id, prev){
-        //     if(id=="layoutArticlesLiked"){
-        //         that.layoutArticlesLiked_reload()
-        //     }else if(id=="layoutArticlesCited"){
-        //         that.layoutArticlesCited_reload()
-        //     }else{
-        //         that.layoutArticlesRead_reload()
-        //     }
-        // });
-    },
-    tabbarRanks2_reload() {
-        // layoutArticlesRead
-        this.layoutArticlesRead = this.layoutArticlesRead_create()
-        this.layoutArticlesRead_event()
-        this.layoutArticlesRead_reload()
-        this.tabbarRanks2.getCell("layoutArticlesRead").attach(this.layoutArticlesRead)
-        // layoutArticlesLiked
-        this.layoutArticlesLiked = this.layoutArticlesLiked_create()
-        this.layoutArticlesLiked_event()
-        this.layoutArticlesLiked_reload()
-        this.tabbarRanks2.getCell("layoutArticlesLiked").attach(this.layoutArticlesLiked)
-        // layoutArticlesCited
-        this.layoutArticlesCited = this.layoutArticlesCited_create()
-        this.layoutArticlesCited_event()
-        this.layoutArticlesCited_reload()
-        this.tabbarRanks2.getCell("layoutArticlesCited").attach(this.layoutArticlesCited)
-    },
-    // 1.2.1
-    layoutArticlesRead_create() {
-        var that = this;
-        var mylayout = new LayoutDHX(null, {
-            type: "line",
-            rows: [
-                {
-                    id: "gridArticlesRead",
-                }
-            ]
-        });
-        return mylayout;
-    },
-    layoutArticlesRead_event() {
-
-    },
-    layoutArticlesRead_reload() {
-        // gridArticlesRead
-        this.gridArticlesRead = this.gridArticlesRead_create()
-        this.gridArticlesRead_event()
-        this.gridArticlesRead_reload()
-        this.layoutArticlesRead.getCell("gridArticlesRead").attach(this.gridArticlesRead);
-    },
-    // 1.2.1.1
-    gridArticlesRead_create() {
-        var that = this;
-        var mygrid = new GridDHX(null, {
-            selection: "row",
-            keyNavigation: true,
-            data: this.datagridArticlesRead,
-            columns: [
-                {
-                    width: 30,
-                    id: "cntr",
-                    header: [{ text: "No.", align: "left" }],
-                    align: "center",
-                    sortable: false,
-                    template: function (text, row, col) {
-                        return that.datagridArticlesRead.getIndex(row.id) + 1;
-                    },
-                },
-                {
-                    autoWidth: true,
-                    id: "title",
-                    header: [{ text: "标题", align: "left" }],
-                    align: "left",
-                },
-                {
-                    width: 100,
-                    id: "createtime",
-                    header: [{ text: "发布于", align: "center" }],
-                    align: "center",
-                    template: function (text, row, col) {
-                        return dayjs.unix(text).fromNow();
-                    },
-                },
-            ],
-        });
-        mygrid.scrollView.config.enable = true;
-        mygrid.scrollView.config.autoHide = false;
-        return mygrid;
-    },
-    gridArticlesRead_reload() {
-        var that = this;
-        AjaxDHX.get("/DiscoveryManager/GridArticlesRead/action").then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.gridArticlesRead.data.parse(res.data)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        });
-    },
-    gridArticlesRead_event() {
-        var that = this;
-        this.gridArticlesRead.events.on("afterSelect", function (row) {
-            that.articlePreview(that.gridArticlesRead, row.id)
-        });
-    },
-    getSelectedIds_gridArticlesRead() {
-        return Helpers.getSelectedIds_grid(this.gridArticlesRead);
-    },
-    // 1.2.2
-    layoutArticlesLiked_create() {
-        var that = this;
-        var mylayout = new LayoutDHX(null, {
-            type: "line",
-            width: "content",
-            rows: [
-                {
-                    id: "gridArticlesLiked",
-                }
-            ]
-        });
-        return mylayout;
-    },
-    layoutArticlesLiked_event() {
-
-    },
-    layoutArticlesLiked_reload() {
-        // gridArticlesLiked
-        this.gridArticlesLiked = this.gridArticlesLiked_create()
-        this.gridArticlesLiked_event()
-        this.gridArticlesLiked_reload()
-        this.layoutArticlesLiked.getCell("gridArticlesLiked").attach(this.gridArticlesLiked);
-    },
-    // 1.2.2.1
-    gridArticlesLiked_create() {
-        var that = this;
-        var mygrid = new GridDHX(null, {
-            selection: "row",
-            keyNavigation: true,
-            data: this.datagridArticlesLiked,
-            columns: [
-                {
-                    width: 30,
-                    id: "cntr",
-                    header: [{ text: "No.", align: "left" }],
-                    align: "center",
-                    sortable: false,
-                    template: function (text, row, col) {
-                        return that.datagridArticlesLiked.getIndex(row.id) + 1;
-                    },
-                },
-                {
-                    autoWidth: true,
-                    id: "title",
-                    header: [{ text: "标题", align: "left" }],
-                    align: "left",
-                },
-                {
-                    width: 100,
-                    id: "createtime",
-                    header: [{ text: "发布于", align: "center" }],
-                    align: "center",
-                    template: function (text, row, col) {
-                        return dayjs.unix(text).fromNow();
-                    },
-                },
-            ],
-        });
-        mygrid.scrollView.config.enable = true;
-        mygrid.scrollView.config.autoHide = false;
-        return mygrid;
-    },
-    gridArticlesLiked_reload() {
-        var that = this;
-        AjaxDHX.get("/DiscoveryManager/GridArticlesLiked/action").then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.gridArticlesLiked.data.parse(res.data)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        });
-    },
-    gridArticlesLiked_event() {
-        var that = this;
-        this.gridArticlesLiked.events.on("afterSelect", function (row) {
-            that.articlePreview(that.gridArticlesLiked, row.id)
-        });
-    },
-    getSelectedIds_gridArticlesLiked() {
-        return Helpers.getSelectedIds_grid(this.gridArticlesLiked);
-    },
-    // 1.2.3
-    layoutArticlesCited_create() {
-        var that = this;
-        var mylayout = new LayoutDHX(null, {
-            type: "line",
-            rows: [
-                {
-                    id: "gridArticlesCited",
-                }
-            ]
-        });
-        return mylayout;
-    },
-    layoutArticlesCited_event() {
-
-    },
-    layoutArticlesCited_reload() {
-        // gridArticlesCited
-        this.gridArticlesCited = this.gridArticlesCited_create()
-        this.gridArticlesCited_event()
-        this.gridArticlesCited_reload()
-        this.layoutArticlesCited.getCell("gridArticlesCited").attach(this.gridArticlesCited);
-    },
-    // 1.2.3.1
-    gridArticlesCited_create() {
-        var that = this;
-        var mygrid = new GridDHX(null, {
-            selection: "row",
-            keyNavigation: true,
-            data: this.datagridArticlesCited,
-            columns: [
-                {
-                    width: 30,
-                    id: "cntr",
-                    header: [{ text: "No.", align: "left" }],
-                    align: "center",
-                    sortable: false,
-                    template: function (text, row, col) {
-                        return that.datagridArticlesCited.getIndex(row.id) + 1;
-                    },
-                },
-                {
-                    autoWidth: true,
-                    id: "title",
-                    header: [{ text: "标题", align: "left" }],
-                    align: "left",
-                },
-                {
-                    width: 100,
-                    id: "createtime",
-                    header: [{ text: "发布于", align: "center" }],
-                    align: "center",
-                    template: function (text, row, col) {
-                        return dayjs.unix(text).fromNow();
-                    },
-                },
-            ],
-        });
-        mygrid.scrollView.config.enable = true;
-        mygrid.scrollView.config.autoHide = false;
-        return mygrid;
-    },
-    gridArticlesCited_reload() {
-        var that = this;
-        AjaxDHX.get("/DiscoveryManager/GridArticlesCited/action").then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.gridArticlesCited.data.parse(res.data)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        });
-    },
-    gridArticlesCited_event() {
-        var that = this;
-        this.gridArticlesCited.events.on("afterSelect", function (row) {
-            that.articlePreview(that.gridArticlesCited, row.id)
-        });
-    },
-    getSelectedIds_gridArticlesCited() {
-        return Helpers.getSelectedIds_grid(this.gridArticlesCited);
     },
     // 2
     // 2.1
