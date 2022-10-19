@@ -1,0 +1,310 @@
+import {
+    Layout as LayoutDHX,
+    Toolbar as ToolbarDHX,
+    ajax as AjaxDHX,
+    Grid as GridDHX,
+    DataCollection,
+    TreeCollection
+} from "dhx-suite-package";
+import dayjs from "dayjs";
+import { after } from "lodash";
+
+var LayoutAuditManager = ({
+    //0
+    layoutAuditManager: null,
+
+    //1
+    //1.1
+    //1.1.1
+    toolbarAudit: null,
+    datatoolbarAudit: new TreeCollection(),
+    //1.2
+    //1.2.1
+    gridArticles: null,
+    datagridArticles: new DataCollection(),
+    
+    //2
+    //2.1
+
+    init(){
+        this.layoutAuditManager = this.layoutAuditManager_create()
+        this.layoutAuditManager_event()
+        this.layoutAuditManager_reload()
+        return this.layoutAuditManager;
+    },
+
+    //0
+    layoutAuditManager_create() {
+        var myout = new LayoutDHX(null, {
+            type: "line",
+            cols: [
+                {
+                    width: "40%",
+                    header: "审核工作栏",
+                    rows: [
+                        {
+                            id: "toolbarAudit",
+                            height: "content",
+                            width: "content",
+                        },
+                        {
+                            id: "gridArticles",
+                        }
+                    ],
+                    resizable: true,
+                    collapsable: true,
+                },
+                {
+                    resizable: true,
+                    id: "htmlTheArticle",
+                    padding: 20,
+                }
+            ]
+        })
+        return myout;
+    },
+    layoutAuditManager_event() {
+
+    },
+    layoutAuditManager_reload() {
+        //1.1.1
+        this.toolbarAudit = this.toolbarAudit_create()
+        this.toolbarAudit_event()
+        this.toolbarAudit_reload()
+        this.layoutAuditManager
+            .getCell("toolbarAudit")
+            .attach(this.toolbarAudit)
+        //1.2.1
+        this.gridArticles = this.gridArticles_create()
+        this.gridArticles_event()
+        this.gridArticles_reload()
+        this.layoutAuditManager
+            .getCell("gridArticles")
+            .attach(this.gridArticles)
+    },
+
+    //1
+    //1.1
+    toolbarAudit_create() {
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
+            data: this.datatoolbarAudit,
+        });
+        return mytoolbar;
+    },
+    toolbarAudit_event() {
+        var that = this;
+        var myevents = this.toolbarAudit.events;
+        myevents.on("click", function(id, e){
+            if(id == "viewing" || id == "confirming" || id == "reediting" || id == "rejecting"){
+                var criteria = id;
+                that.gridArticles_reload(criteria);
+            }
+            else
+            {
+                switch(id){
+                    case "confirmed":
+                        AjaxDHX().get().then(function (res){
+
+                        });
+                        break;
+                    case "reedited":
+                        AjaxDHX().get().then(function (res) {
+
+                        });
+                        break;
+                    case "rejected":
+                        AjaxDHX().get().then(function (res) {
+
+                        });
+                        break;
+                    case "withdraw":
+                        AjaxDHX().get().then(function (res) {
+
+                        });
+                        break;
+                }
+            }
+        });
+    },
+    toolbarAudit_reload() {
+        var mydata = [
+            {
+                id: "confirmed",
+                value: "通过",
+                type: "navItem", 
+                icon: "dxi dxi-plus",
+            },
+            {
+                id: "reedited",
+                value: "再编辑",
+                type: "navItem",
+                icon: "dxi dxi-pencil",
+            },
+            {
+                id: "rejected",
+                value: "拒绝",
+                type: "navItem",
+                icon: "dxi dxi-delete",
+            },
+            {
+                id: "withdraw",
+                value: "撤回操作",
+                type: "navItem",
+                icon: "dxi dxi-rotate-right",
+            },
+            {
+                id: "criteria",
+                type: "selectButton",
+                value: "正在审核",
+                items: [
+                    {value: "正在审核", id: "viewing"},
+                    {value: "通过", id: "confirming"},
+                    {value: "再编辑", id: "reediting"},
+                    {value: "拒绝", id: "rejecting"},
+                ]
+            }
+        ];
+        this.datatoolbarAudit.parse(mydata);
+    },
+    //1.2
+    gridArticles_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridArticles,
+            height: 40,
+            headerRowHeight: 40,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    noHeader: true,
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridArticles.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                },
+                {
+                    id: "author",
+                    header: [{text: "作者", align: "left"}],
+                    align: "left",
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ]
+        })
+    },
+    gridArticles_event() {
+        var that = this;
+        var myevents = this.gridArticles.events;
+        myevents.on("afterSelect", function(row){
+            that.articlePreview(that.gridArticles, row.id)
+        })
+    },
+    gridArticles_reload(criteria) {
+        var that = this;
+        AjaxDHX.get("").then(function(res){
+            that.datagridArticles.data.parse(res.data);
+        })
+    },
+
+    //2
+    //2.1
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload(articleid) {
+        var that = this;
+        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+        this.sidebarTheArticle.data.getItem('articleid').value = articleid;
+        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+            articleid: articleid
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+                    var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
+                    // 添加行号（在attachHTML前）
+                    var module = document.createElement("div");
+                    module.innerHTML = html;
+                    var blocks = module.querySelectorAll('pre code');
+                    blocks.forEach((block) => {
+                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+                    });
+                    that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+                    AwaitRedrawDHX().then(function () {
+                        var module = document.getElementsByClassName("discovery")[0];
+                        var blocks = module.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
+                    break;
+            }
+        }).catch(function (err) {
+            console.log(err);
+        });
+    },
+    articlePreview(grid, id) {
+        this.htmlTheArticle_reload(id)
+        this.cancelOtherSelect(grid)
+    },
+    getCSRF() {}
+})
+
+var layoutAuditManager = LayoutAuditManager.init()
+
+export{
+    layoutAuditManager,
+}

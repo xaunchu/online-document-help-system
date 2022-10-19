@@ -123,7 +123,14 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
     Route::get('/datagridSubcategories', [GridSubCategoriesController::class, 'action']);
 }));
 
-// 3. 我的
+// 3. 审核
+Route::middleware('logincheck')->prefix('AuditManager')->group(function () {
+    Route::get('', []);
+    Route::get('', []);
+    Route::get('', []);
+    Route::get('', []);
+});
+// 4. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // 个人
     Route::prefix("DataviewMymemos")->group(function () {
