@@ -19,7 +19,10 @@ use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
 use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
 
+use App\Http\Controllers\AuditManager\GridAuditResultController;
+
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
+use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
 
 use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MGridArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\ArticlesDeleteController;
@@ -125,10 +128,38 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 审核
 Route::middleware('logincheck')->prefix('AuditManager')->group(function () {
-    Route::get('', []);
-    Route::get('', []);
-    Route::get('', []);
-    Route::get('', []);
+
+    Route::get('action', []);
+    //审核通过
+    Route::get('auditConfirming', []);
+    //重新编辑文章后可通过
+    Route::get('auditReediting', []);
+    //审核不通过
+    Route::get('auditRejecting', []);
+    //撤销操作
+    Route::get('auditWithdraw', []);
+    //正在审核的文章
+    // Route::prefix('GridArticlesViewing')->group(function() {
+    //     Route::get('action', []);
+    // });
+
+    //筛选审核状态文章
+    Route::prefix('GridAuditResult')->group(function() {
+        Route::any('action', [GridAuditResultController::class, 'action']);
+    });
+
+    //审核结果为Reedit的文章
+    // Route::prefix('GridArticlesReedited')->group(function() {
+    //     Route::get('action', []);
+    // });
+    //审核结果为Reject的文章
+    // Route::prefix('GridArticlesRejected')->group(function() {
+    //     Route::get('action', []);
+    // });
+    //预览文章
+    // Route::prefix('HtmlTheArticle')->group(function() {
+    //     Route::get('action', []);
+    // });
 });
 // 4. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
@@ -140,6 +171,13 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         Route::post('memoEdit', [MMemoController::class, 'edit']);
         Route::post('memoSetTop', [MMemoController::class, 'setTop']);
         Route::delete('memoDelete', [MMemoController::class, 'delete']);
+    });
+    //数据统计
+    Route::prefix("Most")->group(function() {
+        Route::get("action", [ThumbController::class, 'action']);
+        Route::get("");
+        Route::get("");
+        Route::get("");
     });
     // 文章
     Route::prefix("GridArticles")->group(function () {

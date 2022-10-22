@@ -7,7 +7,6 @@ import {
     TreeCollection
 } from "dhx-suite-package";
 import dayjs from "dayjs";
-import { after } from "lodash";
 
 var LayoutAuditManager = ({
     //0
@@ -39,7 +38,7 @@ var LayoutAuditManager = ({
             type: "line",
             cols: [
                 {
-                    width: "40%",
+                    width: "30%",
                     header: "审核工作栏",
                     rows: [
                         {
@@ -96,30 +95,30 @@ var LayoutAuditManager = ({
         var that = this;
         var myevents = this.toolbarAudit.events;
         myevents.on("click", function(id, e){
-            if(id == "viewing" || id == "confirming" || id == "reediting" || id == "rejecting"){
+            if(id == "viewing" || id == "confirmed" || id == "reedited" || id == "rejected"){
                 var criteria = id;
                 that.gridArticles_reload(criteria);
             }
             else
             {
                 switch(id){
-                    case "confirmed":
-                        AjaxDHX().get().then(function (res){
+                    case "confirming":
+                        AjaxDHX.get("/AuditManager/auditConfirming").then(function (res){
+                            
+                        });
+                        break;
+                    case "reediting":
+                        AjaxDHX.get("/AuditManager/auditReediting").then(function (res) {
 
                         });
                         break;
-                    case "reedited":
-                        AjaxDHX().get().then(function (res) {
-
-                        });
-                        break;
-                    case "rejected":
-                        AjaxDHX().get().then(function (res) {
+                    case "rejecting":
+                        AjaxDHX.get("/AuditManager/auditRejecting").then(function (res) {
 
                         });
                         break;
                     case "withdraw":
-                        AjaxDHX().get().then(function (res) {
+                        AjaxDHX.get("/AuditManager/auditWithdraw").then(function (res) {
 
                         });
                         break;
@@ -130,19 +129,19 @@ var LayoutAuditManager = ({
     toolbarAudit_reload() {
         var mydata = [
             {
-                id: "confirmed",
+                id: "confirming",
                 value: "通过",
                 type: "navItem", 
                 icon: "dxi dxi-plus",
             },
             {
-                id: "reedited",
+                id: "reediting",
                 value: "再编辑",
                 type: "navItem",
                 icon: "dxi dxi-pencil",
             },
             {
-                id: "rejected",
+                id: "rejecting",
                 value: "拒绝",
                 type: "navItem",
                 icon: "dxi dxi-delete",
@@ -159,9 +158,9 @@ var LayoutAuditManager = ({
                 value: "正在审核",
                 items: [
                     {value: "正在审核", id: "viewing"},
-                    {value: "通过", id: "confirming"},
-                    {value: "再编辑", id: "reediting"},
-                    {value: "拒绝", id: "rejecting"},
+                    {value: "通过", id: "confirmed"},
+                    {value: "再编辑", id: "reedited"},
+                    {value: "拒绝", id: "rejected"},
                 ]
             }
         ];
@@ -210,19 +209,22 @@ var LayoutAuditManager = ({
                 },
             ]
         })
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
     },
     gridArticles_event() {
         var that = this;
-        var myevents = this.gridArticles.events;
-        myevents.on("afterSelect", function(row){
+        this.gridArticles.events.on("afterSelect", function(row){
             that.articlePreview(that.gridArticles, row.id)
-        })
+        });
     },
     gridArticles_reload(criteria) {
         var that = this;
-        AjaxDHX.get("").then(function(res){
-            that.datagridArticles.data.parse(res.data);
-        })
+        AjaxDHX.get("/AuditManager/GridAuditResult/action", {criteria: criteria})
+        .then(function(res){
+            that.gridArticles.data.parse(res.data);
+        });
     },
 
     //2
@@ -300,7 +302,27 @@ var LayoutAuditManager = ({
         this.htmlTheArticle_reload(id)
         this.cancelOtherSelect(grid)
     },
-    getCSRF() {}
+    cancelOtherSelect(object) {
+        var objectList = [this.gridArticles];
+        objectList.forEach(element => {
+            if (element != object) {
+                if (element.selection.getCell() != undefined) {
+                    element.selection.removeCell()
+                }
+            }
+        });
+    },
+    getSelectedIds(object) {
+        var ids = [];
+        var cells = object.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            ids.push(cells[i].row.id);
+        }
+        return ids;
+    },
+    getCSRF() {
+        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
+    },
 })
 
 var layoutAuditManager = LayoutAuditManager.init()

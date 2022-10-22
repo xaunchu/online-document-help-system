@@ -21,6 +21,7 @@ import { layoutCategoriesManager } from "../CategoriesManager/layoutCategoriesMa
 import { layoutDiscoveryManager } from "../DiscoveryManager/layoutDiscoveryManager";
 import { layoutMineManager } from "../MineManager/layoutMineManager";
 import { layoutDocsManager } from "../DocsManager/layoutDocsManager";
+import { layoutAuditManager } from "../AuditManager/layoutAuditManager";
 
 export default {
   name: "layoutTopcontainer",
@@ -210,6 +211,9 @@ export default {
       this.tabbarContainer
         .getCell("layoutCategoriesManager")
         .attach(layoutCategoriesManager);
+      this.tabbarContainer
+        .getCell("layoutAuditManager")
+        .attach(layoutAuditManager);
       this.tabbarContainer
         .getCell("layoutMineManager")
         .attach(layoutMineManager);

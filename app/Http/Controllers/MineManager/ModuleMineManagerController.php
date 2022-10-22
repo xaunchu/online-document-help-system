@@ -22,7 +22,7 @@ class ModuleMineManagerController extends ModuleController
 {
     public function __construct(int $operationid, string $operationname)
     {
-        parent::__construct(3, '我的');
+        parent::__construct(4, '我的');
         $this->operationid = $operationid;
         $this->operationname = $operationname;
     }
