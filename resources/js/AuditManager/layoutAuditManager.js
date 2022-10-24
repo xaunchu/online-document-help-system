@@ -39,7 +39,7 @@ var LayoutAuditManager = ({
             cols: [
                 {
                     width: "30%",
-                    header: "审核工作栏",
+                    header: "工作区",
                     rows: [
                         {
                             id: "toolbarAudit",
@@ -129,30 +129,6 @@ var LayoutAuditManager = ({
     toolbarAudit_reload() {
         var mydata = [
             {
-                id: "confirming",
-                value: "通过",
-                type: "navItem", 
-                icon: "dxi dxi-plus",
-            },
-            {
-                id: "reediting",
-                value: "再编辑",
-                type: "navItem",
-                icon: "dxi dxi-pencil",
-            },
-            {
-                id: "rejecting",
-                value: "拒绝",
-                type: "navItem",
-                icon: "dxi dxi-delete",
-            },
-            {
-                id: "withdraw",
-                value: "撤回操作",
-                type: "navItem",
-                icon: "dxi dxi-rotate-right",
-            },
-            {
                 id: "criteria",
                 type: "selectButton",
                 value: "正在审核",
@@ -162,6 +138,19 @@ var LayoutAuditManager = ({
                     {value: "再编辑", id: "reedited"},
                     {value: "拒绝", id: "rejected"},
                 ]
+            },
+            {
+                id: "withdraw",
+                value: "撤回操作",
+                type: "navItem",
+                icon: "dxi dxi-rotate-right",
+            },
+            {
+                id: "search",
+                type: "input",
+                icon: "dxi dxi-magnify",
+                placeholder: "请输入关键字",
+                tooltip: "通过关键字筛选"
             }
         ];
         this.datatoolbarAudit.parse(mydata);
@@ -194,6 +183,7 @@ var LayoutAuditManager = ({
                     align: "left",
                 },
                 {
+                    autoWidth: true,
                     id: "author",
                     header: [{text: "作者", align: "left"}],
                     align: "left",
@@ -221,12 +211,14 @@ var LayoutAuditManager = ({
     },
     gridArticles_reload(criteria) {
         var that = this;
-        AjaxDHX.get("/AuditManager/GridAuditResult/action", {criteria: criteria})
+        AjaxDHX.get("/AuditManager/GridArticles/action", {criteria: criteria})
         .then(function(res){
             that.gridArticles.data.parse(res.data);
         });
     },
-
+    getSelectedIds_gridArticles() {
+        return Helpers.getSelectedIds_grid(this.gridArticles);
+    },
     //2
     //2.1
     htmlTheArticle_create() { },
@@ -235,7 +227,7 @@ var LayoutAuditManager = ({
         var that = this;
         that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
         this.sidebarTheArticle.data.getItem('articleid').value = articleid;
-        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+        AjaxDHX.get("/AuditManage/HtmlTheArticle/action", {
             articleid: articleid
         }).then(function (res) {
             switch (res.type) {
