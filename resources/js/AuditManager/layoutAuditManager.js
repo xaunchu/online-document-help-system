@@ -55,7 +55,7 @@ var LayoutAuditManager = ({
                 },
                 {
                     resizable: true,
-                    id: "htmlTheArticle",
+                    id: "htmlArticle",
                     padding: 20,
                 }
             ]
@@ -97,33 +97,14 @@ var LayoutAuditManager = ({
         myevents.on("click", function(id, e){
             if(id == "viewing" || id == "confirmed" || id == "reedited" || id == "rejected"){
                 var criteria = id;
+                that.gridArticles_create();
+                that.gridArticles_event();
                 that.gridArticles_reload(criteria);
+                this.toolbarAudit
+                .getCell("gridArticles")
+                .attach(this.gridArticles);
             }
-            else
-            {
-                switch(id){
-                    case "confirming":
-                        AjaxDHX.get("/AuditManager/auditConfirming").then(function (res){
-                            
-                        });
-                        break;
-                    case "reediting":
-                        AjaxDHX.get("/AuditManager/auditReediting").then(function (res) {
-
-                        });
-                        break;
-                    case "rejecting":
-                        AjaxDHX.get("/AuditManager/auditRejecting").then(function (res) {
-
-                        });
-                        break;
-                    case "withdraw":
-                        AjaxDHX.get("/AuditManager/auditWithdraw").then(function (res) {
-
-                        });
-                        break;
-                }
-            }
+            
         });
     },
     toolbarAudit_reload() {
@@ -182,12 +163,12 @@ var LayoutAuditManager = ({
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
                 },
-                {
-                    autoWidth: true,
-                    id: "author",
-                    header: [{text: "作者", align: "left"}],
-                    align: "left",
-                },
+                // {
+                //     autoWidth: true,
+                //     id: "author",
+                //     header: [{text: "作者", align: "left"}],
+                //     align: "left",
+                // },
                 {
                     width: 100,
                     id: "createtime",
@@ -212,22 +193,58 @@ var LayoutAuditManager = ({
     gridArticles_reload(criteria) {
         var that = this;
         AjaxDHX.get("/AuditManager/GridArticles/action", {criteria: criteria})
-        .then(function(res){
-            that.gridArticles.data.parse(res.data);
-        });
+                .then(function(res){
+                    that.gridArticles.data.parse(res.data);
+                    });
+        switch(criteria){
+            case "confirmed":
+                AjaxDHX.get("/AuditManager/GridArticlesconfirmed/action", {criteria: criteria})
+                .then(function(res){
+                    that.gridArticles.data.parse(res.data);
+                    });
+                break;
+            case "reedited":
+                AjaxDHX.get("/AuditManager/GridArticlesreedited/action", {criteria: criteria})
+                .then(function(res){
+                    that.gridArticles.data.parse(res.data);
+                });
+                break;
+            case "rejected":
+                AjaxDHX.get("/AuditManager/GridArticlesrejected/action", {criteria: criteria})
+                .then(function(res){
+                    that.gridArticles.data.parse(res.data);
+                });
+                break;
+            case "viewing":
+                AjaxDHX.get("/AuditManager/GridArticles/action", {criteria: criteria})
+                .then(function(res){
+                    that.gridArticles.data.parse(res.data);
+                });
+                break;
+        }
     },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
     },
+
+
+
+
+
+
+
+
+
+    
     //2
     //2.1
-    htmlTheArticle_create() { },
-    htmlTheArticle_event() { },
-    htmlTheArticle_reload(articleid) {
+    htmlArticle_create() { },
+    htmlArticle_event() { },
+    htmlArticle_reload(articleid) {
         var that = this;
-        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+        that.layoutAuditManager.getCell("htmlArticle").attachHTML("")
         this.sidebarTheArticle.data.getItem('articleid').value = articleid;
-        AjaxDHX.get("/AuditManage/HtmlTheArticle/action", {
+        AjaxDHX.get("/AuditManager/HtmlArticle/action", {
             articleid: articleid
         }).then(function (res) {
             switch (res.type) {
@@ -252,7 +269,7 @@ var LayoutAuditManager = ({
                         block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                         block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                     });
-                    that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                    that.layoutAuditManager.getCell("htmlArticle").attachHTML(module.innerHTML);
                     // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
                     AwaitRedrawDHX().then(function () {
                         var module = document.getElementsByClassName("discovery")[0];
@@ -291,7 +308,7 @@ var LayoutAuditManager = ({
         });
     },
     articlePreview(grid, id) {
-        this.htmlTheArticle_reload(id)
+        this.htmlArticle_reload(id)
         this.cancelOtherSelect(grid)
     },
     cancelOtherSelect(object) {
