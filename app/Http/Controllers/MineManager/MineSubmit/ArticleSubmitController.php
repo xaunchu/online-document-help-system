@@ -54,6 +54,7 @@ class ArticleSubmitController extends ModuleMineManagerController
         $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
         $article->modifytime = time();
+        $article->status = 'applied';
         $success = $article->save();
 
         if ($success) {

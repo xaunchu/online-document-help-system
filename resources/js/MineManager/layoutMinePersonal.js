@@ -203,7 +203,28 @@ var LayoutMinePersonal = ({
         return mytabbar;
     },
     tabbarMinepersonal_event(){
-
+        var that = this;
+        var myevents = this.tabbarMinepersonal.events;
+        myevents.on("change",function(id){
+            switch(id){
+                case "thumb":
+                    //console.log("dassda");
+                    AjaxDHX.get("/MineManager/Most/action")
+                    .then(function (res){
+                        // document.getElementById("thumb").innerHTML = "点赞量最高的文章" + res.title + "<br/>";
+                        console.log(res);
+                    }).catch(function (err){
+                        console.log(err);
+                    });
+                    break;
+                case "comment":
+                    break;
+                case "collect":
+                    break;
+                case "use":
+                    break;
+            }
+        })
     },
     tabbarMinepersonal_reload(){
         // chartMinepersonal
@@ -211,6 +232,7 @@ var LayoutMinePersonal = ({
         this.chartMinepersonal_event()
         this.chartMinepersonal_reload()
         this.tabbarMinepersonal.getCell("chartMinepersonal").attach(this.chartMinepersonal)
+        this.tabbarMinepersonal_event();
     },
     chartMinepersonal_create(){
         var mychart = new ChartDHX(null, {

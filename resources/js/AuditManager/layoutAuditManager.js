@@ -1,12 +1,35 @@
 import {
     Layout as LayoutDHX,
     Toolbar as ToolbarDHX,
+    Sidebar as SidebarDHX,
     ajax as AjaxDHX,
     Grid as GridDHX,
     DataCollection,
     TreeCollection
 } from "dhx-suite-package";
+import { marked } from "marked";
 import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
+import "dayjs/locale/zh-cn";
+import 'highlight.js/styles/atom-one-dark.css'
+dayjs.locale("zh-cn");
+dayjs.extend(relativeTime);
+const hljs = require('highlight.js');
+
+marked.setOptions({
+    renderer: new marked.Renderer(),
+    highlight: function (code, lang) {
+        const language = hljs.getLanguage(lang) ? lang : 'bash';
+        return hljs.highlight(code, { language }).value;
+    },
+    langPrefix: 'hljs language-', // highlight.js css expects a top-level 'hljs' class.
+    pedantic: false,
+    gfm: true,
+    breaks: true,
+    smartLists: true,
+    smartypants: true,
+});
 
 var LayoutAuditManager = ({
     //0
@@ -23,7 +46,9 @@ var LayoutAuditManager = ({
     datagridArticles: new DataCollection(),
     
     //2
-    //2.1
+    //2.1 HtmlTheArticle
+    //2.2
+    siderbarAudit: null,
 
     init(){
         this.layoutAuditManager = this.layoutAuditManager_create()
@@ -55,8 +80,17 @@ var LayoutAuditManager = ({
                 },
                 {
                     resizable: true,
-                    id: "htmlArticle",
-                    padding: 20,
+                    cols: [
+                        {
+                            id: "htmlArticle",
+                            padding: 20,
+                        },
+                        {
+                            id: "siderbarAudit",
+                            width: "content",
+                        }
+                    ]
+                    
                 }
             ]
         })
@@ -80,6 +114,12 @@ var LayoutAuditManager = ({
         this.layoutAuditManager
             .getCell("gridArticles")
             .attach(this.gridArticles)
+        this.siderbarAudit = this.siderbarAudit_create()
+        this.siderbarAudit_event()
+        this.siderbarAudit_reload()
+        this.layoutAuditManager
+            .getCell("siderbarAudit")
+            .attach(this.siderbarAudit);
     },
 
     //1
@@ -100,9 +140,6 @@ var LayoutAuditManager = ({
                 that.gridArticles_create();
                 that.gridArticles_event();
                 that.gridArticles_reload(criteria);
-                this.toolbarAudit
-                .getCell("gridArticles")
-                .attach(this.gridArticles);
             }
             
         });
@@ -118,6 +155,7 @@ var LayoutAuditManager = ({
                     {value: "通过", id: "confirmed"},
                     {value: "再编辑", id: "reedited"},
                     {value: "拒绝", id: "rejected"},
+                    {value: "我审核过的", id: "myaudit"}
                 ]
             },
             {
@@ -216,7 +254,7 @@ var LayoutAuditManager = ({
                 });
                 break;
             case "viewing":
-                AjaxDHX.get("/AuditManager/GridArticles/action", {criteria: criteria})
+                AjaxDHX.get("/AuditManager/GridArticlesapplied/action", {criteria: criteria})
                 .then(function(res){
                     that.gridArticles.data.parse(res.data);
                 });
@@ -227,15 +265,6 @@ var LayoutAuditManager = ({
         return Helpers.getSelectedIds_grid(this.gridArticles);
     },
 
-
-
-
-
-
-
-
-
-    
     //2
     //2.1
     htmlArticle_create() { },
@@ -243,7 +272,6 @@ var LayoutAuditManager = ({
     htmlArticle_reload(articleid) {
         var that = this;
         that.layoutAuditManager.getCell("htmlArticle").attachHTML("")
-        this.sidebarTheArticle.data.getItem('articleid').value = articleid;
         AjaxDHX.get("/AuditManager/HtmlArticle/action", {
             articleid: articleid
         }).then(function (res) {
@@ -329,6 +357,83 @@ var LayoutAuditManager = ({
         }
         return ids;
     },
+
+    //2.2
+    siderbarAudit_create() {
+        var that = this;
+        var mysidebar = new SidebarDHX(null, {
+            collapsed: true,
+            data: [
+                {
+                    // 存放此时打开的文章
+                    id: "articleid",
+                    value: ""
+                },
+                {
+                    // 存放文章作者姓名
+                    id: "author",
+                    value: ""
+                },
+                {
+                    id: "confirming",
+                    value: "通过",
+                    icon: "iconfont icon-dianzan"
+                },
+                {
+                    id: "rejecting",
+                    value: "不通过",
+                    icon: "iconfont icon-shoucang"
+                },
+                {
+                    id: "reediting",
+                    value: "再编辑",
+                    icon: "iconfont icon-fenxiang"
+                },
+                {
+                    id: "withdraw",
+                    value: "撤回操作",
+                    icon: "iconfont icon-fenxiang",
+                    css: "sidebar_count"
+                },
+                {
+                    type: "spacer"
+                },
+                {
+                    id: "articleDownload",
+                    value: "下载",
+                    icon: "iconfont icon-xiazai2"
+                }
+            ]
+        });
+        mysidebar.hide("articleid")
+        mysidebar.hide("author")
+        return mysidebar;
+    },
+
+    siderbarAudit_event() {
+        var that = this;
+        var myevents = this.siderbarAudit.events;
+        myevents.on("click", function (id){
+            if(id == "confiming" || id == "rejecting" || id == "reediting" || id == "withdraw")
+                var criteria = id;
+            AjaxDHX.post("/AuditManager/action", {criteria: criteria, articleid: that.siderbarAudit.data.getItem('articleid').value, _token: that.getCSRF()})
+            .then(function(res) {
+                switch(res.type) {
+                    case "success":
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            });
+        })
+    },
+
+    siderbarAudit_reload() {
+
+    },
+    
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },

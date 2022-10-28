@@ -125,11 +125,13 @@ class ModuleAuditManagerController extends ModuleController
      * 3. 长度为1-255
      * 4. 字符串
      * 5. 必须是根据下面几种：
-     *   latest - 最新
-     *   read - 阅读量
-     *   like - 点赞量
-     *   cite - 引用量
-     *   comment - 评论量
+     *   viewing - 正在审核
+     *   confirmed - 通过
+     *   reeditted - 再编辑
+     *   rejected - 审核不通过
+     *   myaudit - 我审核过的
+     *   withdraw - 撤回操作
+     *   search - 搜索
      */
     protected function validate_criteria_available(Request $req, $paraname = 'criteria', $paralabel = '排序标准')
     {
@@ -150,7 +152,7 @@ class ModuleAuditManagerController extends ModuleController
                         $fail('4|排序标准必须是字符串！');
                         return;
                     }
-                    $criteriaList = ['latest', 'read', 'like', 'cite', 'comment'];
+                    $criteriaList = ['viewing', 'confirmed', 'reeditted', 'rejected', 'myaudit', 'withdraw', 'search'];
                     if (!in_array($criteria, $criteriaList)) {
                         $fail('5|排序标准异常值！');
                         return;
@@ -234,4 +236,11 @@ class ModuleAuditManagerController extends ModuleController
         // 通过验证
         return false;
     }
+
+    /********** articleids 文章id **********/
+    /**
+     * 1. 必须
+     * 2. 非空
+     * 3. 
+     */
 }

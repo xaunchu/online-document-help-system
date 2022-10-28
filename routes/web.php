@@ -26,6 +26,7 @@ use App\Http\Controllers\AuditManager\HtmlArticleController;
 use App\Http\Controllers\AuditManager\GridArticlesrejectedController;
 use App\Http\Controllers\AuditManager\GridArticlesreeditedController;
 use App\Http\Controllers\AuditManager\GridArticlesconfirmedController;
+use App\Http\Controllers\AuditManager\GridArticlesappliedController;
 
 
 
@@ -135,24 +136,14 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
-
-    //Route::get('action', []);
-    //审核通过
-    //Route::get('auditConfirming', []);
-    //重新编辑文章后可通过
-    //Route::get('auditReediting', []);
-    //审核不通过
-    //Route::get('auditRejecting', []);
-    //撤销操作
-    //Route::get('auditWithdraw', []);
-    
+    Route::post("action", [AuditController::class, "action"]);
     //正在审核的文章
     Route::prefix('GridArticles')->group(function() {
         Route::get("action", [GridArticlesController::class,"action"]);
     });
 
-     //通过
-     Route::prefix("GridArticlesconfirmed")->group(function () {
+    //通过
+    Route::prefix("GridArticlesconfirmed")->group(function () {
         Route::get("action", [GridArticlesconfirmedController::class, "action"]);
     });
 
@@ -165,29 +156,15 @@ Route::prefix('AuditManager')->group(function () {
     Route::prefix("GridArticlesrejected")->group(function () {
         Route::get("action", [GridArticlesrejectedController::class, "action"]);
     });
-     // 文章内容
-     Route::prefix('HtmlArticle')->group(function () {
+
+    //正在审核
+    Route::prefix("GridArticlesapplied")->group(function () {
+        Route::get("action", [GridArticlesappliedController::class, "action"]);
+    });
+    // 文章内容
+    Route::prefix('HtmlArticle')->group(function () {
         Route::get("action", [HtmlArticleController::class, "action"]);
     });
-
-
-    //筛选审核状态文章
-    // Route::prefix('GridAuditResult')->group(function() {
-    //     Route::any('action', [GridAuditResultController::class, 'action']);
-    // });
-
-    //审核结果为Reedit的文章
-    // Route::prefix('GridArticlesReedited')->group(function() {
-    //     Route::get('action', []);
-    // });
-    //审核结果为Reject的文章
-    // Route::prefix('GridArticlesRejected')->group(function() {
-    //     Route::get('action', []);
-    // });
-    //预览文章
-    // Route::prefix('HtmlTheArticle')->group(function() {
-    //     Route::get('action', []);
-    // });
 });
 // 4. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {

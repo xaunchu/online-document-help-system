@@ -6,7 +6,7 @@ use App\Models\Artclick;
 use App\Models\Article;
 use Illuminate\Http\Request;
 
-class GridArticlesrejectedController extends ModuleAuditManagerController
+class GridArticlesRejectedController extends ModuleAuditManagerController
 {
     /**
      * Class constructor.
@@ -29,7 +29,7 @@ class GridArticlesrejectedController extends ModuleAuditManagerController
             }])
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'confirmed'],
+                ['status', 'rejected'],
             ])
             ->orderBy('cites_count', 'desc')
             ->limit(20)

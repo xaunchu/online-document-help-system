@@ -26,7 +26,7 @@ class GridArticlesreeditedController extends ModuleAuditManagerController
         $articles = Article::withCount('likes')
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'confirmed'],
+                ['status', 'reedited'],
             ])
             ->orderBy('likes_count', 'desc')
             ->limit(20)

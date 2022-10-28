@@ -19,21 +19,48 @@ class AuditController extends ModuleAuditManagerController
             return $res;
         }
         // >= 200
-        $articles = Article::select([
-            'id',
-            'title',
-            'createtime',
-        ])
-        ->orderBy('createtime', 'desc')
-        ->get();
+        $criteria = $req->criteria;
+        $articleid = $req->articleids;
+        $article = Article::find($articleid);
+        switch($criteria) {
+            case "confirming":
+                $article->status = "confirmed";
+                break;
+            case "reediting":
+                $artilce->status = "reedited";
+                break;
+            case "rejecting":
+                $article->status = "rejected";
+                break;
+        }
+        $article->save();
         return $this->respond_process(
             200,
-            '获取文章状态成功！',
+            '审核成功！',
             'success',
-            $articles,
+            [],
+            ['articleids']
         );
+        // $articles = Article::select([
+        //     'id',
+        //     'title',
+        //     'createtime',
+        // ])
+        // ->orderBy('createtime', 'desc')
+        // ->get();
+        // return $this->respond_process(
+        //     200,
+        //     '获取文章状态成功！',
+        //     'success',
+        //     $articles,
+        // );
     }
     private function action_validate(Request $req) {
-
+        // articleids.available
+        // if ($res = $this->validate_articleids_available($req)) {
+        //     return $res;
+        // }
+        // 通过验证
+        return false;
     }
 }
