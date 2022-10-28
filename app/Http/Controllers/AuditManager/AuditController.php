@@ -4,8 +4,13 @@ namespace App\Http\Controllers\AuditManager;
 
 use App\Models\User;
 use App\Models\Article;
-use Illuminate\Http\Request;
+use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use SebastianBergmann\Type\TypeName;
 
 class AuditController extends ModuleAuditManagerController
 {
@@ -14,7 +19,7 @@ class AuditController extends ModuleAuditManagerController
     }
    
     public function action(Request $req) {
-         // < 200
+        // < 200
         if($res = this.action_validate($req)){
             return $res;
         }
@@ -56,11 +61,11 @@ class AuditController extends ModuleAuditManagerController
         // );
     }
     private function action_validate(Request $req) {
-        // articleids.available
-        // if ($res = $this->validate_articleids_available($req)) {
-        //     return $res;
-        // }
-        // 通过验证
+        // articleid.available
+        if ($res = $this->validate_articleid_available($req)) {
+            return $res;
+        }
+        //通过验证
         return false;
     }
 }

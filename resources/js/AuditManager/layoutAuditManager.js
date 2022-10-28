@@ -87,7 +87,7 @@ var LayoutAuditManager = ({
                         },
                         {
                             id: "siderbarAudit",
-                            width: "content",
+                            width: "10%",
                         }
                     ]
                     
@@ -337,6 +337,7 @@ var LayoutAuditManager = ({
     },
     articlePreview(grid, id) {
         this.htmlArticle_reload(id)
+        this.siderbarAudit_reload(id);
         this.cancelOtherSelect(grid)
     },
     cancelOtherSelect(object) {
@@ -348,14 +349,6 @@ var LayoutAuditManager = ({
                 }
             }
         });
-    },
-    getSelectedIds(object) {
-        var ids = [];
-        var cells = object.selection.getCells();
-        for (var i = 0; i < cells.length; i++) {
-            ids.push(cells[i].row.id);
-        }
-        return ids;
     },
 
     //2.2
@@ -396,6 +389,11 @@ var LayoutAuditManager = ({
                     css: "sidebar_count"
                 },
                 {
+                    id: "content",
+                    value: "审核备注",
+                    icon: "iconfont icon-pinglun",
+                },
+                {
                     type: "spacer"
                 },
                 {
@@ -416,24 +414,38 @@ var LayoutAuditManager = ({
         myevents.on("click", function (id){
             if(id == "confiming" || id == "rejecting" || id == "reediting" || id == "withdraw")
                 var criteria = id;
-            AjaxDHX.post("/AuditManager/action", {criteria: criteria, articleid: that.siderbarAudit.data.getItem('articleid').value, _token: that.getCSRF()})
+            AjaxDHX.post("/AuditManager/action", {
+                criteria: criteria,
+                articleid: that.siderbarAudit.data.getItem('articleid').value,
+                _token: that.getCSRF()
+            })
             .then(function(res) {
-                switch(res.type) {
-                    case "success":
-                        break;
-                    case "warning":
-                        break;
-                    case "error":
-                        break;
-                }
+                // switch(res.type) {
+                //     case "success":
+                //         break;
+                //     case "warning":
+                //         break;
+                //     case "error":
+                //         break;
+                // }
+                var articleid = that.siderbarAudit.data.getItem("articleid").value;
+                that.siderbarAudit_reload(articleid)
             });
         })
     },
 
-    siderbarAudit_reload() {
-
+    siderbarAudit_reload(articleid) {
+        var that = this;
+        that.siderbarAudit.data.getItem("articleid").value = articleid;
     },
-    
+    getSelectedIds(object) {
+        var ids = [];
+        var cells = object.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            ids.push(cells[i].row.id);
+        }
+        return ids;
+    },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },

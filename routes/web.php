@@ -27,6 +27,7 @@ use App\Http\Controllers\AuditManager\GridArticlesrejectedController;
 use App\Http\Controllers\AuditManager\GridArticlesreeditedController;
 use App\Http\Controllers\AuditManager\GridArticlesconfirmedController;
 use App\Http\Controllers\AuditManager\GridArticlesappliedController;
+use App\Http\Controllers\AuditManager\AuditController;
 
 
 
@@ -136,7 +137,10 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
-    Route::post("action", [AuditController::class, "action"]);
+    Route::post("/action", [AuditController::class, "action"])->middleware("logincheck");
+    Route::post("/articleConfirming", [AuditController::class, "confirming"])->middleware("logincheck");
+    Route::post("/acticleReediting", [AuditController::class, "reediting"])->middleware("logincheck");
+    Route::post("/articleRejecting", [AuditController::class, "rejecting"])->middleware("logincheck");
     //正在审核的文章
     Route::prefix('GridArticles')->group(function() {
         Route::get("action", [GridArticlesController::class,"action"]);
