@@ -23,10 +23,6 @@ use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSu
 use App\Http\Controllers\AuditManager\GridAuditResultController;
 use App\Http\Controllers\AuditManager\GridArticlesController;
 use App\Http\Controllers\AuditManager\HtmlArticleController;
-use App\Http\Controllers\AuditManager\GridArticlesrejectedController;
-use App\Http\Controllers\AuditManager\GridArticlesreeditedController;
-use App\Http\Controllers\AuditManager\GridArticlesconfirmedController;
-use App\Http\Controllers\AuditManager\GridArticlesappliedController;
 use App\Http\Controllers\AuditManager\AuditController;
 
 
@@ -143,28 +139,24 @@ Route::prefix('AuditManager')->group(function () {
     Route::post("/articleRejecting", [AuditController::class, "rejecting"])->middleware("logincheck");
     //正在审核的文章
     Route::prefix('GridArticles')->group(function() {
-        Route::get("action", [GridArticlesController::class,"action"]);
+        Route::get("action_applied", [GridArticlesController::class,"action_applied"]);
     });
 
     //通过
-    Route::prefix("GridArticlesconfirmed")->group(function () {
-        Route::get("action", [GridArticlesconfirmedController::class, "action"]);
+    Route::prefix("GridArticles")->group(function () {
+        Route::get("action_confirmed", [GridArticlesController::class, "action_confirmed"]);
     });
 
      // 再编辑
-     Route::prefix("GridArticlesreedited")->group(function () {
-        Route::get("action", [GridArticlesreeditedController::class, "action"]);
+     Route::prefix("GridArticles")->group(function () {
+        Route::get("action_reedited", [GridArticlesController::class, "action_reedited"]);
     });
 
     //拒绝
-    Route::prefix("GridArticlesrejected")->group(function () {
-        Route::get("action", [GridArticlesrejectedController::class, "action"]);
+    Route::prefix("GridArticles")->group(function () {
+        Route::get("action_rejected", [GridArticlesController::class, "action_rejected"]);
     });
 
-    //正在审核
-    Route::prefix("GridArticlesapplied")->group(function () {
-        Route::get("action", [GridArticlesappliedController::class, "action"]);
-    });
     // 文章内容
     Route::prefix('HtmlArticle')->group(function () {
         Route::get("action", [HtmlArticleController::class, "action"]);

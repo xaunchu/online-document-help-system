@@ -149,7 +149,7 @@ var LayoutAuditManager = ({
             {
                 id: "criteria",
                 type: "selectButton",
-                value: "正在审核",
+                value: "文章状态",
                 items: [
                     {value: "正在审核", id: "viewing"},
                     {value: "通过", id: "confirmed"},
@@ -230,31 +230,27 @@ var LayoutAuditManager = ({
     },
     gridArticles_reload(criteria) {
         var that = this;
-        AjaxDHX.get("/AuditManager/GridArticles/action", {criteria: criteria})
-                .then(function(res){
-                    that.gridArticles.data.parse(res.data);
-                    });
         switch(criteria){
             case "confirmed":
-                AjaxDHX.get("/AuditManager/GridArticlesconfirmed/action", {criteria: criteria})
+                AjaxDHX.get("/AuditManager/GridArticles/action_confirmed", {criteria: criteria})
                 .then(function(res){
                     that.gridArticles.data.parse(res.data);
                     });
                 break;
             case "reedited":
-                AjaxDHX.get("/AuditManager/GridArticlesreedited/action", {criteria: criteria})
+                AjaxDHX.get("/AuditManager/GridArticles/action_reedited", {criteria: criteria})
                 .then(function(res){
                     that.gridArticles.data.parse(res.data);
                 });
                 break;
             case "rejected":
-                AjaxDHX.get("/AuditManager/GridArticlesrejected/action", {criteria: criteria})
+                AjaxDHX.get("/AuditManager/GridArticles/action_rejected", {criteria: criteria})
                 .then(function(res){
                     that.gridArticles.data.parse(res.data);
                 });
                 break;
             case "viewing":
-                AjaxDHX.get("/AuditManager/GridArticlesapplied/action", {criteria: criteria})
+                AjaxDHX.get("/AuditManager/GridArticles/action_applied", {criteria: criteria})
                 .then(function(res){
                     that.gridArticles.data.parse(res.data);
                 });

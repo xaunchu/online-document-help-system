@@ -46,22 +46,8 @@ class AuditController extends ModuleAuditManagerController
             [],
             ['articleids']
         );
-        // $articles = Article::select([
-        //     'id',
-        //     'title',
-        //     'createtime',
-        // ])
-        // ->orderBy('createtime', 'desc')
-        // ->get();
-        // return $this->respond_process(
-        //     200,
-        //     '获取文章状态成功！',
-        //     'success',
-        //     $articles,
-        // );
     }
     private function action_validate(Request $req) {
-        // articleid.available
         if ($res = $this->validate_articleid_available($req)) {
             return $res;
         }
