@@ -55,7 +55,7 @@ class GridArticlesController extends ModuleAuditManagerController
             }])
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'confirmed'],
+                ['status', 'reedited'],
             ])
             ->orderBy('cites_count', 'desc')
             ->limit(20)
@@ -83,7 +83,7 @@ class GridArticlesController extends ModuleAuditManagerController
         $articles = Article::withCount('likes')
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'confirmed'],
+                ['status', 'rejected'],
             ])
             ->orderBy('likes_count', 'desc')
             ->limit(20)
@@ -111,7 +111,7 @@ class GridArticlesController extends ModuleAuditManagerController
         $articles = Article::withCount('clicks')
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'confirmed'],
+                ['status', 'applied'],
             ])
             ->orderBy('clicks_count', 'desc')
             ->limit(20)

@@ -404,7 +404,7 @@ var LayoutAuditManager = ({
         myevents.on("click", function (id){
             if(id == "confiming" || id == "rejecting" || id == "reediting" || id == "withdraw")
                 var criteria = id;
-            AjaxDHX.post("/AuditManager/action", {
+                AjaxDHX.post("/AuditManager/action", {
                 criteria: criteria,
                 articleid: that.siderbarAudit.data.getItem('articleid').value,
                 _token: that.getCSRF()
