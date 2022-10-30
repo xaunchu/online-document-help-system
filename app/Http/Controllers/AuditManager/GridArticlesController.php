@@ -49,17 +49,21 @@ class GridArticlesController extends ModuleAuditManagerController
         }
 
         // >=200
-        $articles = Article::select([
-            'id',
-            'title',
-            'createtime',
-        ])
+        $articles = Article
+            ::withCount(['categories as cites_count' => function ($query) {
+                return $query->where('type', 'album');
+            }])
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'reedited'],
+                ['status', 'confirmed'],
             ])
-            ->orderBy('createtime', 'desc')
+            ->orderBy('cites_count', 'desc')
             ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
             ->get();
         return $this->respond_process(
             200,
@@ -76,17 +80,18 @@ class GridArticlesController extends ModuleAuditManagerController
         }
 
         // >=200
-        $articles = Article::select([
-            'id',
-            'title',
-            'createtime',
-        ])
+        $articles = Article::withCount('likes')
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'rejected'],
+                ['status', 'confirmed'],
             ])
-            ->orderBy('createtime', 'desc')
+            ->orderBy('likes_count', 'desc')
             ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
             ->get();
         return $this->respond_process(
             200,
@@ -103,17 +108,18 @@ class GridArticlesController extends ModuleAuditManagerController
         }
 
         // >=200
-        $articles = Article::select([
-            'id',
-            'title',
-            'createtime',
-        ])
+        $articles = Article::withCount('clicks')
             ->where([
                 ['isdeleted', 'n'],
-                ['status', 'applied'],
+                ['status', 'confirmed'],
             ])
-            ->orderBy('createtime', 'desc')
+            ->orderBy('clicks_count', 'desc')
             ->limit(20)
+            // ->select([
+            //     'id',
+            //     'title',
+            //     'createtime',
+            // ])
             ->get();
         return $this->respond_process(
             200,

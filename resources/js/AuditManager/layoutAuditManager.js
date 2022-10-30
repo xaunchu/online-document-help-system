@@ -201,12 +201,6 @@ var LayoutAuditManager = ({
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
                 },
-                // {
-                //     autoWidth: true,
-                //     id: "author",
-                //     header: [{text: "作者", align: "left"}],
-                //     align: "left",
-                // },
                 {
                     width: 100,
                     id: "createtime",
