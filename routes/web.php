@@ -134,6 +134,7 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
     Route::post("/action", [AuditController::class, "action"])->middleware("logincheck");
+    Route::post("/articleApplied", [AuditController::class, "applied"])->middleware("logincheck");
     Route::post("/articleConfirming", [AuditController::class, "confirming"])->middleware("logincheck");
     Route::post("/acticleReediting", [AuditController::class, "reediting"])->middleware("logincheck");
     Route::post("/articleRejecting", [AuditController::class, "rejecting"])->middleware("logincheck");
