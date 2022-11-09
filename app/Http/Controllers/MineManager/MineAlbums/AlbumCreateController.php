@@ -59,6 +59,8 @@ class AlbumCreateController extends ModuleMineManagerController
             'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n',
             'type' => 'album', 'rank' => 0, 'isenable' => $isenable,
             'remark' => $remark,
+            'createtime' => time(),
+            'modifytime' => time(),
             'creatoruuid' => Auth::user()->uuid,
             'modifieruuid' => Auth::user()->uuid,
             ));
@@ -90,9 +92,9 @@ class AlbumCreateController extends ModuleMineManagerController
     private function action_validate(Request $req)
     {
         // name.available
-        if ($res = $this->validate_name_available($req)) {
-            return $res;
-        }
+        // if ($res = $this->validate_name_available($req)) {
+        //     return $res;
+        // }
         // isprivate.available
         if ($res = $this->validate_isprivate_available($req)) {
             return $res;

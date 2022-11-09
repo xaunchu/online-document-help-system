@@ -111,7 +111,7 @@ class ModuleMineManagerController extends ModuleController
         return false;
     }
 
-    /********** name 便签标题 **********/
+    /********** name 便签标题、文章标题 **********/
     /** name.available[1-4]
      *
      * 1. 必须
@@ -123,7 +123,7 @@ class ModuleMineManagerController extends ModuleController
     {
         // 1. 必须
         if (!$req->has('name')) {
-            return $this->respond_arghas(1, '便签标题');
+            return $this->respond_arghas(1, '便签/文章标题');
         }
         $rules = [
             'name' => [

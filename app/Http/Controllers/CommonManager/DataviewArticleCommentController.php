@@ -60,11 +60,11 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
                         'fid' => $artcomment->fid,
                         'articleid' => $artcomment->articleid,
                         'content' => $artcomment->content,
-                        'createuuid' => $artcomment->createuuid,
+                        'creatoruuid' => $artcomment->createuuid,
                         'createtime' => $artcomment->createtime,
                         'creator' => $artcomment->creators->realname,
                         'reply_count' => Artcomment::where('fid', $artcomment->id)->count(),
-                        'isMine' => $artcomment->createuuid == Auth::user()->uuid ? 1 : 0,
+                        'isMine' => $artcomment->creatoruuid == Auth::user()->uuid ? 1 : 0,
                         'replies' => Artcomment::where('fid', $artcomment->id)->count(),
                     ]);
                 }
@@ -199,7 +199,7 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
         $comment->articleid = $req->articleid;
         $comment->fid = $req->commentid != null? $req->commentid : null;
         $comment->content = $req->content;
-        $comment->createuuid = Auth::user()->uuid;
+        $comment->creatoruuid = Auth::user()->uuid;
         $comment->createtime = time();
         $success = $comment->save();
 
@@ -214,7 +214,7 @@ class DataviewArticleCommentController extends ModuleCommonManagerController
                         'fid' => $comment->fid,
                         'articleid' => $comment->articleid,
                         'content' => $comment->content,
-                        'creatoruuid' => $comment->createuuid,
+                        'creatoruuid' => $comment->creatoruuid,
                         'createtime' => $comment->createtime,
                     ],
                 ],
