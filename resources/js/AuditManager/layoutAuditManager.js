@@ -5,6 +5,7 @@ import {
     ajax as AjaxDHX,
     Grid as GridDHX,
     DataCollection,
+    awaitRedraw as AwaitRedrawDHX,
     TreeCollection
 } from "dhx-suite-package";
 import { marked } from "marked";
@@ -147,18 +148,6 @@ var LayoutAuditManager = ({
     toolbarAudit_reload() {
         var mydata = [
             {
-                id: "criteria",
-                type: "selectButton",
-                value: "文章状态",
-                items: [
-                    {value: "正在审核", id: "viewing"},
-                    {value: "通过", id: "confirmed"},
-                    {value: "再编辑", id: "reedited"},
-                    {value: "拒绝", id: "rejected"},
-                    {value: "我审核过的", id: "myaudit"}
-                ]
-            },
-            {
                 id: "withdraw",
                 value: "撤回操作",
                 type: "navItem",
@@ -204,12 +193,18 @@ var LayoutAuditManager = ({
                 {
                     width: 100,
                     id: "createtime",
-                    header: [{ text: "发布于", align: "center" }],
+                    header: [{ text: "发布于", align: "right" }],
                     align: "center",
                     template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
                     },
                 },
+                {
+                    width: 120,
+                    id: "status",
+                    header: [{text: "文章状态"}, {content: "selectFilter"}],
+                    align: "left",
+                }
             ]
         })
         mygrid.scrollView.config.enable = true;
@@ -222,34 +217,12 @@ var LayoutAuditManager = ({
             that.articlePreview(that.gridArticles, row.id)
         });
     },
-    gridArticles_reload(criteria) {
+    gridArticles_reload() {
         var that = this;
-        switch(criteria){
-            case "confirmed":
-                AjaxDHX.get("/AuditManager/GridArticles/action_confirmed", {criteria: criteria})
-                .then(function(res){
-                    that.gridArticles.data.parse(res.data);
-                    });
-                break;
-            case "reedited":
-                AjaxDHX.get("/AuditManager/GridArticles/action_reedited", {criteria: criteria})
-                .then(function(res){
-                    that.gridArticles.data.parse(res.data);
-                });
-                break;
-            case "rejected":
-                AjaxDHX.get("/AuditManager/GridArticles/action_rejected", {criteria: criteria})
-                .then(function(res){
-                    that.gridArticles.data.parse(res.data);
-                });
-                break;
-            case "viewing":
-                AjaxDHX.get("/AuditManager/GridArticles/action_applied", {criteria: criteria})
-                .then(function(res){
-                    that.gridArticles.data.parse(res.data);
-                });
-                break;
-        }
+        AjaxDHX.get("AuditManager/GridArticles/action")
+        .then(function(res) {
+            that.gridArticles.data.parse(res.data);
+        });
     },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
@@ -402,24 +375,20 @@ var LayoutAuditManager = ({
         var that = this;
         var myevents = this.siderbarAudit.events;
         myevents.on("click", function (id){
-            if(id == "confiming" || id == "rejecting" || id == "reediting" || id == "withdraw")
-                var criteria = id;
-                AjaxDHX.post("/AuditManager/action", {
-                criteria: criteria,
+            //var criteria = id;
+            AjaxDHX.post("/AuditManager/action", {
+                criteria: id,
                 articleid: that.siderbarAudit.data.getItem('articleid').value,
                 _token: that.getCSRF()
             })
             .then(function(res) {
-                // switch(res.type) {
-                //     case "success":
-                //         break;
-                //     case "warning":
-                //         break;
-                //     case "error":
-                //         break;
-                // }
-                var articleid = that.siderbarAudit.data.getItem("articleid").value;
-                that.siderbarAudit_reload(articleid)
+                // var articleid = that.siderbarAudit.data.getItem("articleid").value;
+                // that.siderbarAudit_reload(articleid);
+                switch(res.type) {
+                    case "success":
+                        that.gridArticles_reload();
+                        break;
+                }
             });
         })
     },

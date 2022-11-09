@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\AuditManager;
 
-use App\Models\User;
-use App\Models\Article;
-use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
+use App\Models\User;
+use App\Models\Article;
+use Exception;
 
 class AuditController extends ModuleAuditManagerController
 {
@@ -20,25 +21,27 @@ class AuditController extends ModuleAuditManagerController
    
     public function action(Request $req) {
         // < 200
-        if($res = this.action_validate($req)){
+        if($res = $this->action_validate($req)){
             return $res;
         }
         // >= 200
         $criteria = $req->criteria;
-        $articleid = $req->articleids;
-        $article = Article::find($articleid);
-        switch($criteria) {
+        $articleid = $req->articleid;
+        switch($criteria)
+        {
             case "confirming":
-                $article->status = "confirmed";
-                break;
-            case "reediting":
-                $artilce->status = "reedited";
+                Article::where('id', $articleid)
+                ->update(['status' => 2]);
                 break;
             case "rejecting":
-                $article->status = "rejected";
+                Article::where('id', $articleid)
+                ->update(['status' => 3]);
+                break;
+            case "reediting":
+                Article::where('id', $articleid)
+                ->update(['status' => 4]);
                 break;
         }
-        $article->save();
         return $this->respond_process(
             200,
             '审核成功！',
