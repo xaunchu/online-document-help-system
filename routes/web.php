@@ -133,6 +133,22 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
     Route::post("/action", [AuditController::class, "action"])->middleware("logincheck");
+<<<<<<< HEAD
+=======
+    Route::post("/articleApplied", [AuditController::class, "applied"])->middleware("logincheck");
+    Route::post("/articleConfirming", [AuditController::class, "confirming"])->middleware("logincheck");
+    Route::post("/acticleReediting", [AuditController::class, "reediting"])->middleware("logincheck");
+    Route::post("/articleRejecting", [AuditController::class, "rejecting"])->middleware("logincheck");
+    //正在审核的文章
+    Route::prefix('GridArticles')->group(function() {
+        Route::get("action_applied", [GridArticlesController::class,"action_applied"]);
+    });
+
+    //通过
+    Route::prefix("GridArticles")->group(function () {
+        Route::get("action_confirmed", [GridArticlesController::class, "action_confirmed"]);
+    });
+>>>>>>> 5251b37bc678b749832013eeac421eb5006ede6d
 
     //获取所有文章列表
     Route::prefix('GridArticles')->group(function() {
