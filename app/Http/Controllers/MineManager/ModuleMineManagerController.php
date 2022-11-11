@@ -125,6 +125,7 @@ class ModuleMineManagerController extends ModuleController
         if (!$req->has('name')) {
             return $this->respond_arghas(1, '便签/文章标题');
         }
+        
         $rules = [
             'name' => [
                 // 2. 非空
