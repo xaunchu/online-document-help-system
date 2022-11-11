@@ -92,9 +92,9 @@ class AlbumCreateController extends ModuleMineManagerController
     private function action_validate(Request $req)
     {
         // name.available
-        // if ($res = $this->validate_name_available($req)) {
-        //     return $res;
-        // }
+        if ($res = $this->validate_name_available($req)) {
+            return $res;
+        }
         // isprivate.available
         if ($res = $this->validate_isprivate_available($req)) {
             return $res;

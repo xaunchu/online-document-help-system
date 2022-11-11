@@ -134,7 +134,7 @@ class ModuleMineManagerController extends ModuleController
                 function ($attribute, $name, $fail) {
                     // 4
                     if(!is_string($name)){
-                        $fail('4|便签标题必须是字符串');
+                        $fail('4|便签/文章标题必须是字符串');
                         return;
                     }
                 },
@@ -145,7 +145,7 @@ class ModuleMineManagerController extends ModuleController
             'name.between' => '3|参数（:attribute）长度必须是1-255字符！',
         ];
         $attributes = [
-            'name' => '便签标题',
+            'name' => '便签/文章标题',
         ];
         $validator = Validator::make($req->all(), $rules, $messages, $attributes);
         if ($validator->fails()) {

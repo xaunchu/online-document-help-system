@@ -135,6 +135,12 @@ var LayoutAuditManager = ({
     toolbarAudit_event() {
         var that = this;
         var myevents = this.toolbarAudit.events;
+        myevents.on("inputChange", function (id, newvalue) {
+            if (id == "search") {
+                var keywords = document.querySelector("[data-dhx-id=search]").value;
+                that.gridArticles_reload(keywords);
+            }
+        });
         myevents.on("click", function(id, e){
             if(id == "viewing" || id == "confirmed" || id == "reedited" || id == "rejected"){
                 var criteria = id;
@@ -159,7 +165,12 @@ var LayoutAuditManager = ({
                 icon: "dxi dxi-magnify",
                 placeholder: "请输入关键字",
                 tooltip: "通过关键字筛选"
-            }
+            },
+            {
+                id: "clear",
+                icon: "iconfont icon-qingchu",
+                value: "清除"
+            },
         ];
         this.datatoolbarAudit.parse(mydata);
     },
@@ -168,6 +179,7 @@ var LayoutAuditManager = ({
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
+            multiselection: true,
             keyNavigation: true,
             data: this.datagridArticles,
             height: 40,
@@ -217,9 +229,9 @@ var LayoutAuditManager = ({
             that.articlePreview(that.gridArticles, row.id)
         });
     },
-    gridArticles_reload() {
+    gridArticles_reload(keywords) {
         var that = this;
-        AjaxDHX.get("AuditManager/GridArticles/action")
+        AjaxDHX.get("AuditManager/GridArticles/action", {keywords: keywords})
         .then(function(res) {
             that.gridArticles.data.parse(res.data);
         });
