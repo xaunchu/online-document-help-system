@@ -31,7 +31,7 @@ class AuditController extends ModuleAuditManagerController
         {
             case "confirming":
                 Article::where('id', $articleid)
-                ->update(['status' => 2]);
+                ->update(['status' => 5]);
                 break;
             case "rejecting":
                 Article::where('id', $articleid)

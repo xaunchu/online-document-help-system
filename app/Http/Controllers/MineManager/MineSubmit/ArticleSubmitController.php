@@ -46,33 +46,38 @@ class ArticleSubmitController extends ModuleMineManagerController
         }
 
         // >=200
-        $article = new Article();
-        $article->creatoruuid = Auth::user()->uuid;
-        $article->createtime = time();
-        $article->content = $req->content;
-        $article->title = $req->title;
-        $article->filesize = strlen($req->content);
-        $article->modifieruuid = Auth::user()->uuid;
-        $article->modifytime = time();
-        $article->status = 'applied';
-        $success = $article->save();
-
+        $articleids = $req->articleids;
+        $success = Article::where('id', $articleids)
+        ->update([
+            'status' => 2,
+            'modifytime' => time(),
+            'modifieruuid' => Auth::user()->uuid
+        ]);
+        // $article->status = 'applied';
+        // $article->modifytime = time();
+        // $article->modifieruuid = Auth::user()->uuid;
+        // $success = $article->save();
+        // $articles = Article::where('id', $articleids)
+        // ->get();
         if ($success) {
             return $this->respond_process(
                 200,
                 '文章提交成功！',
                 'success',
                 [
+                    // 'article' => [
+                    //     'id' => $articles->id,
+                    //     'title' => $articles->title,
+                    //     'content' => $articles->content,
+                    //     'filesize' => $articles->filesize,
+                    //     'creatoruuid' => $articles->creatoruuid,
+                    //     'createtime' => $articles->createtime,
+                    //     'modifieruuid' => $articles->modifieruuid,
+                    //     'modifytime' => $articles->modifytime,
+                    // ],
                     'article' => [
-                        'id' => $article->id,
-                        'title' => $article->title,
-                        'content' => $article->content,
-                        'filesize' => $article->filesize,
-                        'creatoruuid' => $article->creatoruuid,
-                        'createtime' => $article->createtime,
-                        'modifieruuid' => $article->modifieruuid,
-                        'modifytime' => $article->modifytime,
-                    ],
+                        
+                    ]
                 ],
                 []
             );
@@ -90,13 +95,13 @@ class ArticleSubmitController extends ModuleMineManagerController
     private function action_validate(Request $req)
     {
         // title.available
-        if ($res = $this->validate_title_available($req)) {
-            return $res;
-        }
+        // if ($res = $this->validate_title_available($req)) {
+        //     return $res;
+        // }
         // content.available
-        if ($res = $this->validate_content_available($req)) {
-            return $res;
-        }
+        // if ($res = $this->validate_content_available($req)) {
+        //     return $res;
+        // }
         // 通过验证
         return false;
     }

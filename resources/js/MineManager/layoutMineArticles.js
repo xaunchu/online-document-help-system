@@ -10,7 +10,8 @@ import { DataCollection,
     confirm as ConfirmDHX,
     message as MessageDHX,
     ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX
+    awaitRedraw as AwaitRedrawDHX,
+    ajax
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
@@ -165,6 +166,17 @@ var LayoutMineArticles = ({
                     that.datagridArticles.removeAll()
                     that.gridArticles_reload();
                     break;
+                case "release":
+                    ConfirmDHX({
+                        header: "确认提交以下文章？",
+                        //text: ,
+                        buttons: ['取消', '确认'],
+                    }).then(function(id) {
+                        if(id){
+                            that.articlesSubmit(articleids);
+                        }
+                    })
+                    
             }
         });
         myevents.on("inputChange", function (id, newValue) {
@@ -199,6 +211,11 @@ var LayoutMineArticles = ({
             },
             {
                 type: "spacer",
+            },
+            {
+                id: "release",
+                value: "发布",
+                icon: "dxi dxi-arrow-up"
             },
             {
                 id: "keywords",
@@ -526,7 +543,7 @@ var LayoutMineArticles = ({
         return mytoolbar;
     },
     toolbarArticleKeywords_event(){
-
+        
     },
     toolbarArticleKeywords_reload(){
 
@@ -649,6 +666,19 @@ var LayoutMineArticles = ({
             _token: that.getCSRF(),
         }).then(function(res){
             that.datagridArticles.remove(articleids)
+            MessageDHX({
+                text: res.msg,
+                expire: 1000
+            })
+        })
+    },
+    articlesSubmit(articleids){
+        var that = this;
+        AjaxDHX.post("/MineManager/ArticleSubmit/action", {
+            articleids: articleids,
+            _token: that.getCSRF()
+        })
+        .then(function(res) {
             MessageDHX({
                 text: res.msg,
                 expire: 1000

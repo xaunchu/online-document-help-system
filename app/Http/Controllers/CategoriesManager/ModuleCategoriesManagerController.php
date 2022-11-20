@@ -66,10 +66,10 @@ class ModuleCategoriesManagerController extends ModuleController
                         return;
                     }
                     // 6. 类别管理者存在
-                    if (!User::where('uuid', $category->adminuuid)->exists()) {
-                        $fail('6|类别管理者不存在！');
-                        return;
-                    }
+                    // if (!User::where('uuid', $category->adminuuid)->exists()) {
+                    //     $fail('6|类别管理者不存在！');
+                    //     return;
+                    // }
                 },
             ],
         ];

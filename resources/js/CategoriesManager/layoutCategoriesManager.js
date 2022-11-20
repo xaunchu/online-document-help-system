@@ -174,6 +174,7 @@ var LayoutCategoriesManager = ({
         .then(function (res) {
             switch (res.msgid) {
                 case 200: // 正常获取数据
+                    
                 case 201: // 获取空数据
                     // MessageDHX({
                     //     text: res.msg,

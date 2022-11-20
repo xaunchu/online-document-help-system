@@ -116,7 +116,7 @@ var LayoutMineSubmit = ({
                 if(articleid != "" && createtime != ""){
                     that.articleModify()
                 }else{
-                    that.articleSubmit()
+                    that.articleReserve()
                 }
             }
         });
@@ -443,7 +443,7 @@ var LayoutMineSubmit = ({
         });
         this.layoutMineSubmit.getCell("htmlTheArticle").attachHTML(module.innerHTML);
     },
-    articleSubmit(){
+    articleReserve(){
         var that = this
         var title = this.submitForm.getItem("title").getValue()
         var articleid = this.submitForm.getItem("articleid").getValue()
@@ -461,7 +461,7 @@ var LayoutMineSubmit = ({
                 buttons: ["关闭"],
             });
         }
-        AjaxDHX.post("/MineManager/ArticleSubmit/action", {
+        AjaxDHX.post("/MineManager/ArticleReserve/action", {
             title: title,
             content: content,
             articleid: articleid,
@@ -473,7 +473,7 @@ var LayoutMineSubmit = ({
                     that.windowArticleSubmit_reload(res.data.article.id, res.data.article.createtime)
                     AlertDHX({
                         header: res.msg,
-                        text: "文章已提交成功，您可以添加图片和视频了",
+                        text: "文章已保存成功，您可以添加图片和视频了",
                         buttons: ["好的"],
                         buttonsAlignment: "right"
                     })
@@ -481,7 +481,7 @@ var LayoutMineSubmit = ({
                 case "warning":
                     AlertDHX({
                         header: res.msg,
-                        text: "文章提交失败",
+                        text: "文章保存失败",
                         buttons: ["好的"],
                         buttonsAlignment: "right"
                     })
