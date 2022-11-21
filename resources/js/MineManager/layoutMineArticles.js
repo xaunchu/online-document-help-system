@@ -49,9 +49,15 @@ var LayoutMineArticles = ({
     sidebarTheArticle: null,
     popupArticleKeywords: null,
     layoutArticleKeywords: null,
+    popupArticleSubmit: null,
+    layoutArticleSubmit: null,
+    toolbarArticleSubmit: null,
+    gridArticleCategories: null,
+    datagridArticleCategories: null,
     toolbarArticleKeywords: null,
     gridArticleKeywords: null,
     datagridArticleKeywords: new DataCollection(),
+    datagridArticleCategories: new DataCollection(),
     init(){
         // layoutMineArticles
         this.layoutMineArticles = this.layoutMineArticles_create()
@@ -107,6 +113,13 @@ var LayoutMineArticles = ({
         this.toolbarArticles_event()
         this.toolbarArticles_reload()
         this.layoutMineArticles.getCell("toolbarArticles").attach(this.toolbarArticles)
+        this.popupArticleSubmit = this.popupArticleSubmit_create()
+        this.popupArticleSubmit_event()
+        this.popupArticleSubmit_reload()
+        this.layoutArticleSubmit = this.layoutArticleSubmit_create()
+        this.layoutArticleSubmit_event()
+        this.layoutArticleSubmit_reload()
+        this.popupArticleSubmit.attach(this.layoutArticleSubmit)
         // gridArticles
         this.gridArticles = this.gridArticles_create()
         this.gridArticles_event()
@@ -141,6 +154,10 @@ var LayoutMineArticles = ({
                 case "new":
                     LayoutMineSubmit.windowArticleSubmit_reload()
                     windowArticleSubmit.show()
+                    // that.gridArticles_create();
+                    // that.gridArticles = that.gridArticles_create();
+                    // that.gridArticles_event();
+                    // that.gridArticles_reload();
                     break;
                 case "delete":
                     if(articleids.length != 0){
@@ -167,16 +184,24 @@ var LayoutMineArticles = ({
                     that.gridArticles_reload();
                     break;
                 case "release":
-                    ConfirmDHX({
-                        header: "确认提交以下文章？",
-                        //text: ,
-                        buttons: ['取消', '确认'],
-                    }).then(function(id) {
-                        if(id){
-                            that.articlesSubmit(articleids);
-                        }
-                    })
-                    
+                    // ConfirmDHX({
+                    //     header: "确认提交以下文章？",
+                    //     text: ,
+                    //     buttons: ['取消', '确认'],
+                    // }).then(function(id) {
+                    //     if(id){
+                    //         that.articlesSubmit(articleids);
+                    //     }
+                    // })
+                    that.layoutArticleSubmit_reload()
+                    that.popupArticleSubmit.show(document.querySelector("[data-dhx-id=release]"), {
+                        centering: true,
+                        auto: true,
+                        mode: "left",
+                        indent: 0
+                    });
+                    that.popupArticleSubmit.hide()
+                    break;         
             }
         });
         myevents.on("inputChange", function (id, newValue) {
@@ -210,12 +235,12 @@ var LayoutMineArticles = ({
                 icon: "dxi dxi-rotate-right"
             },
             {
-                type: "spacer",
-            },
-            {
                 id: "release",
                 value: "发布",
                 icon: "dxi dxi-arrow-up"
+            },
+            {
+                type: "spacer",
             },
             {
                 id: "keywords",
@@ -487,6 +512,49 @@ var LayoutMineArticles = ({
     popupArticleKeywords_reload(){
 
     },
+
+    popupArticleSubmit_create(){
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    popupArticleSubmit_event(){
+
+    },
+    popupArticleSubmit_reload(){
+
+    },
+
+    layoutArticleSubmit_create(){
+        var mylayout = new LayoutDHX(null, {
+            width: 400,
+            height: 600,
+            type: "line",
+            rows:[
+                {
+                    id: "gridArticleCategories"
+                },
+                {
+                    id: "toolbarArticleSubmit"
+                }
+            ]
+        })
+        return mylayout;
+    },
+    layoutArticleSubmit_event(){
+
+    },
+    layoutArticleSubmit_reload(){
+        this.toolbarArticleSubmit = this.toolbarArticleSubmit_create()
+        this.toolbarArticleSubmit_event()
+        this.toolbarArticleSubmit_reload()
+        this.layoutArticleSubmit.getCell('toolbarArticleSubmit').attach(this.toolbarArticleSubmit)
+        this.gridArticleCategories = this.gridArticleCategories_create()
+        this.gridArticleCategories_event()
+        this.gridArticleCategories_reload()
+        this.layoutArticleSubmit.getCell('gridArticleCategories').attach(this.gridArticleCategories)
+    },
     layoutArticleKeywords_create(){
         var mylayout = new LayoutDHX(null, {
             width: 200,
@@ -548,6 +616,49 @@ var LayoutMineArticles = ({
     toolbarArticleKeywords_reload(){
 
     },
+    toolbarArticleSubmit_create(){
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
+            navigationType: "pointer",
+            data: [
+                {
+                    id: "yes",
+                    value: "确认",
+                    count: 0,
+                    size: 'small'
+                },
+                {
+                    type: 'spacer'
+                },
+                {
+                    id: "cancel",
+                    value: "取消",
+                    size: 'small'
+                },
+            ],
+        });
+        return mytoolbar;
+    },
+    toolbarArticleSubmit_event(){
+        var that = this;
+        var myevents = this.toolbarArticleSubmit.events;
+        myevents.on("click", function(id){
+            switch(id){
+                case 'yes':
+                    var articleids = that.getSelectedIds(that.gridArticles);
+                    var categoryies = that.getSelectedIds(that.gridArticleCategories);
+                    console.log(articleids);
+                    console.log(categoryies);   
+                    that.articlesSubmit(articleids, categoryies);
+                    break;
+                case 'cancel':
+                    break;
+            }
+        })
+    },
+    toolbarArticleSubmit_reload(){
+
+    },
     gridArticleKeywords_create(){
         var that = this;
         var mygrid = new GridDHX(null, {
@@ -582,6 +693,47 @@ var LayoutMineArticles = ({
                     Helpers.messageX(res.msg);
                     that.datagridArticleKeywords.parse(res.data)
                     console.log(that.datagridArticleKeywords)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        })
+    },
+    gridArticleCategories_create(){
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            multiselection: true,
+            data: this.datagridArticleCategories,
+            columns: [
+                {
+                    id: "name",
+                    header: [{ text: "类别", align: "center" }],
+                    align: "left",
+                    sortable: false,
+                    autoWidth: true,
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticleCategories_event(){
+
+    },
+    gridArticleCategories_reload(){
+        var that = this;
+        AjaxDHX.get("/MineManager/ArticleSubmit/GetCategories")
+        .then(function(res){
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.datagridArticleCategories.parse(res.data)
+                    //console.log(that.datagridArticleKeywords)
                     break;
                 case "warning":
                     break;
@@ -672,9 +824,10 @@ var LayoutMineArticles = ({
             })
         })
     },
-    articlesSubmit(articleids){
+    articlesSubmit(articleids, categoryies){
         var that = this;
         AjaxDHX.post("/MineManager/ArticleSubmit/action", {
+            categoryies: categoryies,
             articleids: articleids,
             _token: that.getCSRF()
         })
@@ -683,6 +836,7 @@ var LayoutMineArticles = ({
                 text: res.msg,
                 expire: 1000
             })
+            that.gridArticles_reload();
         })
     },
     getSelectedIds(object) {

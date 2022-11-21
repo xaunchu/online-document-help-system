@@ -272,6 +272,8 @@ var LayoutMineAlbums = ({
                         that.htmlTheAlbum_reload(albumid)
                     }
                     break;
+                case "release":
+                    break;
             }
         });
         myevents.on("inputChange", function (id, newValue) {
@@ -300,6 +302,11 @@ var LayoutMineAlbums = ({
                 id: "refresh",
                 value: "刷新",
                 icon: "dxi dxi-rotate-right"
+            },
+            {
+                id: "release",
+                value: "提交",
+                icon: "dxi dxi-arrow-up"
             },
             {
                 type: "spacer",

@@ -142,11 +142,30 @@ var LayoutAuditManager = ({
             }
         });
         myevents.on("click", function(id, e){
-            if(id == "viewing" || id == "confirmed" || id == "reedited" || id == "rejected"){
-                var criteria = id;
-                that.gridArticles_create();
-                that.gridArticles_event();
-                that.gridArticles_reload(criteria);
+            if(id == "applied" || id == "confirmed" || id == "reedited" || id == "rejected"){
+                // var item = that.gridArticles.data.getInitialData();
+                // console.log(item);
+                // that.gridArticles.data.filter(function(item) {
+                //     return item.status == id; 
+                // },
+                // {
+                //     add: true,
+                // })
+                // that.gridArticles_create();
+                // that.gridArticles_event();
+                // that.gridArticles_reload();
+                that.gridArticles.data.filter({
+                    by: "status",
+                    match: id,
+                    compare: function(value, match, item) {
+                        //console.log(item);
+                        return value == "editing";
+                    }
+                },
+                {
+                    add: true,
+                    smartFilter: true,
+                })
             }
             
         });
@@ -171,6 +190,18 @@ var LayoutAuditManager = ({
                 icon: "iconfont icon-qingchu",
                 value: "清除"
             },
+            {
+                id: "filter",
+                //icon: ""
+                type: "selectButton",
+                value: "文章状态",
+                items: [
+                    { value: "审核中", id: "applied" },
+                    { value: "通过", id: "confirmed" },
+                    { value: "不通过", id: "rejected" },
+                    { value: "再编辑", id: "reedited" },
+                ]
+            }
         ];
         this.datatoolbarAudit.parse(mydata);
     },
@@ -205,7 +236,7 @@ var LayoutAuditManager = ({
                 {
                     width: 100,
                     id: "createtime",
-                    header: [{ text: "发布于", align: "right" }],
+                    header: [{ text: "发布于", align: "left" }],
                     align: "center",
                     template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
@@ -214,7 +245,7 @@ var LayoutAuditManager = ({
                 {
                     width: 120,
                     id: "status",
-                    header: [{text: "文章状态"}, {content: "selectFilter"}],
+                    header: [{text: "文章状态"}],
                     align: "left",
                 }
             ]
@@ -229,6 +260,9 @@ var LayoutAuditManager = ({
             that.articlePreview(that.gridArticles, row.id)
         });
     },
+    // gridArticles_reload() {
+        
+    // },
     gridArticles_reload(keywords) {
         var that = this;
         AjaxDHX.get("AuditManager/GridArticles/action", {keywords: keywords})

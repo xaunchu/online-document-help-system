@@ -223,6 +223,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     });
     // 提交
     Route::prefix("ArticleSubmit")->group(function () {
+        Route::get("GetCategories", [ArticleSubmitController::class, 'GetCategories']);
         Route::post("action", [ArticleSubmitController::class, 'action']);
     });
     // 保存

@@ -92,6 +92,17 @@ class ArticleSubmitController extends ModuleMineManagerController
         }
     }
 
+    public function GetCategories(){
+        $categories = Category::where('type', 1)->get();
+        return $this->respond_process(
+            200,
+            "获取类别成功",
+            'success',
+            $categories,
+            []
+        );
+    }
+
     private function action_validate(Request $req)
     {
         // title.available

@@ -23,7 +23,7 @@ class ArticleReserveController extends ModuleMineManagerController
      */
     public function __construct()
     {
-        parent::__construct(201, '提交文章');
+        parent::__construct(201, '保存文章');
     }
     /**
      * “我”可能以1种角色提交：
