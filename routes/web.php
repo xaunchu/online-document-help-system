@@ -14,6 +14,8 @@ use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLikedController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesCitedController;
+use App\Http\Controllers\DiscoveryManager\GridAlbumController;
+use App\Http\Controllers\DiscoveryManager\GridAlbumArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheArticleController;
 
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
@@ -117,6 +119,14 @@ Route::prefix('DiscoveryManager')->group(function () {
     // 最多引用文章
     Route::prefix("GridArticlesCited")->group(function () {
         Route::get("action", [GridArticlesCitedController::class, "action"]);
+    });
+    // 文集
+    Route::prefix("GridAlbum")->group(function () {
+        Route::get("action", [GridAlbumsController::class, "action"]);
+    });
+    // 文集中文章
+    Route::prefix("GridAlbumArticle")->group(function () {
+        Route::get("action", [GridAlbumArticleController::class, "action"]);
     });
     // 文章内容
     Route::prefix('HtmlTheArticle')->group(function () {

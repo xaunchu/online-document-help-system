@@ -11,7 +11,7 @@ import { DataCollection,
     message as MessageDHX,
     ajax as AjaxDHX,
     awaitRedraw as AwaitRedrawDHX,
-    ajax
+    Tree as TreeDHX,
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../kinghelpers";
@@ -49,8 +49,10 @@ var LayoutMineArticles = ({
     sidebarTheArticle: null,
     popupArticleKeywords: null,
     layoutArticleKeywords: null,
+
     popupArticleSubmit: null,
     layoutArticleSubmit: null,
+
     toolbarArticleSubmit: null,
     gridArticleCategories: null,
     datagridArticleCategories: null,
@@ -58,6 +60,12 @@ var LayoutMineArticles = ({
     gridArticleKeywords: null,
     datagridArticleKeywords: new DataCollection(),
     datagridArticleCategories: new DataCollection(),
+
+    // treeMyCategories: null,
+    // datatreeMyCategories: TreeCollection(),
+    // treePublicCategories: null,
+    // datatreePublicCategories: TreeCollection(),
+
     init(){
         // layoutMineArticles
         this.layoutMineArticles = this.layoutMineArticles_create()
@@ -742,6 +750,24 @@ var LayoutMineArticles = ({
             }
         })
     },
+    treeMyCategories_create() {
+        var mytree = new TreeDHX(null, {
+            icon: {
+                folder: "dxi dxi-view-grid",
+                openFolder: "dxi dxi-view-sequential",
+                file: "dxi dxi-view-grid"
+            },
+            data: this.datatreeMyCategories,
+        });
+        return mytree;
+    },
+    treeMyCategories_event() {
+        
+    },
+    treeMyCategories_reload() {
+
+    },
+
     htmlTheArticle_create() { },
     htmlTheArticle_event() { },
     htmlTheArticle_reload(articleid) {

@@ -13,7 +13,8 @@ import {
     ajax as AjaxDHX,
     message as MessageDHX,
     awaitRedraw as AwaitRedrawDHX,
-    awaitRedraw
+    awaitRedraw,
+    Layout
 } from "dhx-suite-package";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
@@ -104,6 +105,11 @@ var LayoutDiscoveryManager = ({
     gridArticlesResult: null,
     datagridArticlesResult: new DataCollection(),
     
+    popupAlbumArticle: null,
+    layoutAlbumArticle: null,
+
+    gridAlbumArticle:null,
+    datagridAlbumArticle: new DataCollection(),
     // 2
     // 2.1 htmlTheArticle
     // 2.2
@@ -296,6 +302,28 @@ var LayoutDiscoveryManager = ({
                     id: "title",
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
+                    template: function (text, row, col) {
+                        if(row.title){
+                            return row.title;
+                        }
+                        else if(row.name) {
+                            return row.name;
+                        }
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "type",
+                    header: [{ text: "类型", align: "left"}],
+                    align: "right",
+                    template: function(text, row, col) {
+                        if(row.title) {
+                            return 'article';
+                        }
+                        else {
+                            return 'album';
+                        }
+                    },
                 },
                 {
                     width: 100,
@@ -315,7 +343,12 @@ var LayoutDiscoveryManager = ({
     gridArticlesLatest_event() {
         var that = this;
         this.gridArticlesLatest.events.on("afterSelect", function (row) {
-            that.articlePreview(that.gridArticlesLatest, row.id)
+            if(row.title)
+                that.articlePreview(that.gridArticlesLatest, row.id)
+            else if(row.name)
+            {
+                that.albumPreview(that.gridArticlesLatest, row.id)
+            }
         });
     },
     gridArticlesLatest_reload() {
@@ -333,7 +366,24 @@ var LayoutDiscoveryManager = ({
                     break;
             }
         });
+        AjaxDHX.get("/DiscoveryManager/GridAlbum/action").then(function(res) {
+            switch(res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticlesLatest.data.add(res.data);
+                    that.selectDefaultRows_gridArticlesLatest();
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
     },
+    // gridAlbum_reload() {
+    //     var that = this;
+    //     AjaxDHX.get("/Dis")
+    // },
     getSelectedIds_gridArticlesLatest() {
         return Helpers.getSelectedIds_grid(this.gridArticlesLatest);
     },
@@ -1232,6 +1282,87 @@ var LayoutDiscoveryManager = ({
     formArticleComment_reload() {
 
     },
+    popupAlbumArticle_create() {
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    popupAlbumArticle_event() {
+
+    },
+    popupAlbumArticle_reload() {
+
+    },
+    layoutAlbumArticle_create() {
+        var mylayout = new Layout(null, {
+            width: 400,
+            height: 600,
+            type: "line",
+            rows:[
+                {
+                    id: "gridAlbumArticle"
+                },
+                {
+                    id: "toolbarArticleSubmit"
+                }
+            ]
+        });
+        return mylayout;
+    },
+    layoutAlbumArticle_event() {
+
+    },
+    layoutAlbumArticle_reload(albumid) {
+        this.gridAlbumArticle = this.gridAlbumArticle_create();
+        this.gridAlbumArticle_event();
+        this.gridAlbumArticle_reload(albumid);
+        this.layoutAlbumArticle.getCell('gridAlbumArticle').attach(this.gridAlbumArticle);
+    },
+    gridAlbumArticle_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            multiselection: true,
+            data: this.datagridAlbumArticle,
+            columns: [
+                {
+                    id: "name",
+                    header: [{ text: "类别", align: "center" }],
+                    align: "left",
+                    sortable: false,
+                    autoWidth: true,
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridAlbumArticle_event() {
+        var that = this;
+        this.gridArticlesLatest.events.on("afterSelect", function (row) {
+            that.articlePreview(that.gridAlbumArticle, row.id);
+        });
+    },
+    gridAlbumArticle_reload(albumid) {
+        var that = this;
+        AjaxDHX.get("/DiscoveryManager/GridAlbumArticle/action", {
+            albumid: albumid
+        })
+        .then(function (res) {
+            switch(res.type) {
+                case 'success':
+                    that.gridAlbumArticle.data.parse(res.data);
+                    break;
+                case 'warning':
+                    break;
+                case 'error':
+                    break;
+            }
+        })
+    },
     commentDelete(commentid) {
         var that = this;
         AjaxDHX.delete("/DataviewArticleComment/delete", {
@@ -1257,6 +1388,20 @@ var LayoutDiscoveryManager = ({
         this.htmlTheArticle_reload(id);
         this.sidebarTheArticle_reload(id)
         this.cancelOtherSelect(grid)
+    },
+    albumPreview(grid, id) {
+        var that = this;
+        that.layoutAlbumArticle = that.layoutAlbumArticle_create();
+        that.layoutAlbumArticle_event();
+        that.layoutAlbumArticle_reload(id)
+        that.popupAlbumArticle.show(document.querySelector("[data-dhx-id=layoutArticlesLatest]"), {
+            centering: true,
+            auto: true,
+            mode: "left",
+            indent: 0
+        });
+        that.popupAlbumArticle.hide()
+        that.cancelOtherSelect(grid);
     },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];
