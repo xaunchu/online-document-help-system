@@ -273,6 +273,7 @@ var LayoutMineAlbums = ({
                     }
                     break;
                 case "release":
+                    
                     break;
             }
         });

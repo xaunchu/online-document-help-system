@@ -23,6 +23,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
+import { valuesIn } from "lodash";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 const hljs = require('highlight.js');
@@ -889,6 +890,110 @@ var LayoutDiscoveryManager = ({
             console.log(err);
         });
     },
+    htmlTheAlbum_create() {
+        
+    },
+    htmlTheAlbum_event() {
+
+    },
+    htmlTheAlbum_reload(albumid) {
+        var that = this;
+        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML("")
+        this.sidebarTheArticle.data.getItem('articleid').value = albumid;
+        AjaxDHX.get("/DiscoveryManager/HtmlTheAlbum/action", {
+            albumid: albumid
+        })
+        .then(function(res) {
+            switch(res.type) {
+                case 'success':
+                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+                    var catalog = "<div>" + "目录" + "<ul>";
+                    res.data.articles.forEach((value)=>{
+                        catalog = catalog + 
+                            "<li>" + value.title + "</li>";
+                    })
+                    catalog = catalog + "</ul></div>";
+                    var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
+                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                        "<div class='catalog'>" + marked.parse(catalog) + "</div></div>";
+                    var album_content = "";
+                    //var i = 1;
+                    res.data.articles.forEach((value)=>{
+                        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
+                            articleid: value.id
+                        }).then(function (res) {
+                            var article_content =  
+                            "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                            "<tr>" +
+                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                            "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                            "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                            "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                            "</tr></table></div>";
+                            article_content = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                            "<div class='description'>" + marked.parse(article_content) + "</div>" +
+                            "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
+                            album_content += article_content;
+                        })
+                        //i++;
+                    });
+                    html = html + album_content;
+                    var module = document.createElement("div");
+                    module.innerHTML = html;
+                    var blocks = module.querySelectorAll('pre code');
+                    blocks.forEach((block) => {
+                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+                    });
+                    that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+                    AwaitRedrawDHX().then(function () {
+                        var module = document.getElementsByClassName("discovery")[0];
+                        var blocks = module.querySelectorAll('pre code');
+                        blocks.forEach((block) => {
+                            let copy = document.createElement('div')
+                            copy.classList.add('hljs-copy')
+                            copy.innerText = '复制'
+                            block.style.position = "relative";
+                            block.appendChild(copy)
+                            //添加点击事件
+                            copy.addEventListener('click', () => {
+                                let textarea = document.createElement('textarea')
+                                document.body.appendChild(textarea);
+                                textarea.setAttribute('readonly', 'readonly')
+                                textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                                textarea.select();
+                                navigator.clipboard.writeText(textarea.value)
+                                copy.innerText = '复制成功'
+                                document.body.removeChild(textarea);
+                            })
+                            //鼠标移入显示复制按钮
+                            block.addEventListener('mouseout', () => {
+                                copy.innerText = '复制';
+                                copy.style.display = "none";
+                            })
+                            block.addEventListener('mouseover', () => {
+                                copy.style.display = "block"
+                            })
+                        });
+                    });
+                    break;
+                case 'warning':
+                    break;
+                case 'error':
+                    break;
+            }
+        })
+    },
     // 2.2
     sidebarTheArticle_create() {
         var that = this;
@@ -1390,18 +1495,21 @@ var LayoutDiscoveryManager = ({
         this.cancelOtherSelect(grid)
     },
     albumPreview(grid, id) {
-        var that = this;
-        that.layoutAlbumArticle = that.layoutAlbumArticle_create();
-        that.layoutAlbumArticle_event();
-        that.layoutAlbumArticle_reload(id)
-        that.popupAlbumArticle.show(document.querySelector("[data-dhx-id=layoutArticlesLatest]"), {
-            centering: true,
-            auto: true,
-            mode: "left",
-            indent: 0
-        });
-        that.popupAlbumArticle.hide()
-        that.cancelOtherSelect(grid);
+        // var that = this;
+        // that.layoutAlbumArticle = that.layoutAlbumArticle_create();
+        // that.layoutAlbumArticle_event();
+        // that.layoutAlbumArticle_reload(id)
+        // that.popupAlbumArticle.show(document.querySelector("[data-dhx-id=layoutArticlesLatest]"), {
+        //     centering: true,
+        //     auto: true,
+        //     mode: "left",
+        //     indent: 0
+        // });
+        // that.popupAlbumArticle.hide()
+        // that.cancelOtherSelect(grid);
+        this.htmlTheAlbum_reload(id)
+        this.sidebarTheArticle_reload(id)
+        this.cancelOtherSelect(grid)
     },
     cancelOtherSelect(object) {
         var objectList = [this.gridArticlesLatest, this.gridArticlesResult, this.gridArticlesRead, this.gridArticlesLiked, this.gridArticlesCited];

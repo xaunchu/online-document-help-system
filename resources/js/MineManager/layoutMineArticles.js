@@ -61,10 +61,10 @@ var LayoutMineArticles = ({
     datagridArticleKeywords: new DataCollection(),
     datagridArticleCategories: new DataCollection(),
 
-    // treeMyCategories: null,
-    // datatreeMyCategories: TreeCollection(),
-    // treePublicCategories: null,
-    // datatreePublicCategories: TreeCollection(),
+    treeMyCategories: null,
+    datatreeMyCategories: new TreeCollection(),
+    treePublicCategories: null,
+    datatreePublicCategories: new TreeCollection(),
 
     init(){
         // layoutMineArticles
@@ -541,10 +541,21 @@ var LayoutMineArticles = ({
             type: "line",
             rows:[
                 {
-                    id: "gridArticleCategories"
+                    //id: "gridArticleCategories",
+                    cols: [
+                        {
+                            id: "treeMyCategories",
+                            header: "我的类别",
+                        },
+                        {
+                            id: "treePublicCategories",
+                            header: "公共类别",
+                        }
+                    ]
                 },
                 {
-                    id: "toolbarArticleSubmit"
+                    id: "toolbarArticleSubmit",
+                    height: 'auto',
                 }
             ]
         })
@@ -558,10 +569,18 @@ var LayoutMineArticles = ({
         this.toolbarArticleSubmit_event()
         this.toolbarArticleSubmit_reload()
         this.layoutArticleSubmit.getCell('toolbarArticleSubmit').attach(this.toolbarArticleSubmit)
-        this.gridArticleCategories = this.gridArticleCategories_create()
-        this.gridArticleCategories_event()
-        this.gridArticleCategories_reload()
-        this.layoutArticleSubmit.getCell('gridArticleCategories').attach(this.gridArticleCategories)
+        // this.gridArticleCategories = this.gridArticleCategories_create()
+        // this.gridArticleCategories_event()
+        // this.gridArticleCategories_reload()
+        // this.layoutArticleSubmit.getCell('gridArticleCategories').attach(this.gridArticleCategories)
+        this.treeMyCategories = this.treeMyCategories_create();
+        this.treeMyCategories_event();
+        this.treeMyCategories_reload();
+        this.treePublicCategories = this.treePublicCategories_create();
+        this.treePublicCategories_event();
+        this.treePublicCategories_reload();
+        this.layoutArticleSubmit.getCell('treeMyCategories').attach(this.treeMyCategories);
+        this.layoutArticleSubmit.getCell('treePublicCategories').attach(this.treePublicCategories);
     },
     layoutArticleKeywords_create(){
         var mylayout = new LayoutDHX(null, {
@@ -762,13 +781,105 @@ var LayoutMineArticles = ({
         return mytree;
     },
     treeMyCategories_event() {
-        
+        var that = this;
+        var mytree = this.treeMyCategories;
+        var myevents = mytree.selection.events;
+        myevents.on("itemClick", function (categoryid) {
+            mytree.toggle(categoryid);
+        });
     },
     treeMyCategories_reload() {
-
+        var that = this;
+        var mytree = this.treeMyCategories;
+        var data = mytree.data;
+        AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
+        .then(function (res) {
+            switch (res.msgid) {
+                case 200: // 正常获取数据
+                    
+                case 201: // 获取空数据
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
+                    data.parse(res.data);
+                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                    var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
+                    mytree.selection.remove(); // 清除原来的选中
+                    if (categoryid && data.exists(categoryid)) {
+                        // 预置了要选中的节点，且该节点存在，则选中它
+                        mytree.selection.add(categoryid);
+                    } else if (sel) {
+                        // 否则，选中原来的值
+                        mytree.selection.add(sel);
+                    } else {
+                        // 原来没有选中，则自动选中第1个节点
+                        let categoryid = data.getId(0);
+                        mytree.selection.add(categoryid);
+                    }
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
     },
-
-    htmlTheArticle_create() { },
+    treePublicCategories_create() {
+        var mytree = new TreeDHX(null, {
+            icon: {
+                folder: "dxi dxi-view-grid",
+                openFolder: "dxi dxi-view-sequential",
+                file: "dxi dxi-view-grid"
+            },
+            data: this.datatreePublicCategories,
+        });
+        return mytree;
+    },
+    treePublicCategories_event() {
+        var that = this;
+        var mytree = this.treePublicCategories;
+        var myevents = mytree.selection.events;
+        myevents.on("itemClick", function (categoryid) {
+            mytree.toggle(categoryid);
+        });
+    },
+    treePublicCategories_reload() {
+        var that = this;
+        var mytree = this.treePublicCategories;
+        var data = mytree.data;
+        AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
+        .then(function (res) {
+            switch (res.msgid) {
+                case 200: // 正常获取数据
+                    
+                case 201: // 获取空数据
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
+                    data.parse(res.data);
+                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                    var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
+                    mytree.selection.remove(); // 清除原来的选中
+                    if (categoryid && data.exists(categoryid)) {
+                        // 预置了要选中的节点，且该节点存在，则选中它
+                        mytree.selection.add(categoryid);
+                    } else if (sel) {
+                        // 否则，选中原来的值
+                        mytree.selection.add(sel);
+                    } else {
+                        // 原来没有选中，则自动选中第1个节点
+                        let categoryid = data.getId(0);
+                        mytree.selection.add(categoryid);
+                    }
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    htmlTheArticle_create() { }, 
     htmlTheArticle_event() { },
     htmlTheArticle_reload(articleid) {
         var that = this;
