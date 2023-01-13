@@ -4,6 +4,7 @@ import {
     Sidebar as SidebarDHX,
     ajax as AjaxDHX,
     Grid as GridDHX,
+    Popup as PopupDHX,
     DataCollection,
     awaitRedraw as AwaitRedrawDHX,
     TreeCollection
@@ -14,6 +15,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
+import "iconfont-tools/asset/sidebar/iconfont.css"
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 const hljs = require('highlight.js');
@@ -50,7 +52,12 @@ var LayoutAuditManager = ({
     //2.1 HtmlTheArticle
     //2.2
     siderbarAudit: null,
+    popupArticleKeywords: null,
+    layoutArticleKeywords: null,
 
+    toolbarArticleKeywords: null,
+    gridArticleKeywords: null,
+    datagridArticleKeywords: new DataCollection(),
     init(){
         this.layoutAuditManager = this.layoutAuditManager_create()
         this.layoutAuditManager_event()
@@ -121,6 +128,13 @@ var LayoutAuditManager = ({
         this.layoutAuditManager
             .getCell("siderbarAudit")
             .attach(this.siderbarAudit);
+        this.popupArticleKeywords = this.popupArticleKeywords_create()
+        this.popupArticleKeywords_event()
+        this.popupArticleKeywords_reload()
+        this.layoutArticleKeywords = this.layoutArticleKeywords_create()
+        this.layoutArticleKeywords_event()
+        this.layoutArticleKeywords_reload()
+        this.popupArticleKeywords.attach(this.layoutArticleKeywords)
     },
 
     //1
@@ -173,13 +187,8 @@ var LayoutAuditManager = ({
     toolbarAudit_reload() {
         var mydata = [
             {
-                id: "withdraw",
-                value: "撤回操作",
-                type: "navItem",
-                icon: "dxi dxi-rotate-right",
-            },
-            {
                 id: "search",
+                width:230,
                 type: "input",
                 icon: "dxi dxi-magnify",
                 placeholder: "请输入关键字",
@@ -367,40 +376,34 @@ var LayoutAuditManager = ({
             collapsed: true,
             data: [
                 {
-                    // 存放此时打开的文章
                     id: "articleid",
-                    value: ""
-                },
-                {
-                    // 存放文章作者姓名
-                    id: "author",
-                    value: ""
+                    value: "",
                 },
                 {
                     id: "confirming",
                     value: "通过",
-                    icon: "iconfont icon-dianzan"
+                    icon: "iconfont icon-tongguo"
                 },
                 {
                     id: "rejecting",
                     value: "不通过",
-                    icon: "iconfont icon-shoucang"
+                    icon: "iconfont icon-shenhebutongguo"
                 },
                 {
                     id: "reediting",
                     value: "再编辑",
-                    icon: "iconfont icon-fenxiang"
+                    icon: "iconfont icon-bianji"
                 },
                 {
                     id: "withdraw",
                     value: "撤回操作",
-                    icon: "iconfont icon-fenxiang",
+                    icon: "iconfont icon-chehui",
                     css: "sidebar_count"
                 },
                 {
-                    id: "content",
+                    id: "articleKeywords",
                     value: "审核备注",
-                    icon: "iconfont icon-pinglun",
+                    icon: "iconfont icon-beizhu-biaozhu-12",
                 },
                 {
                     type: "spacer"
@@ -422,6 +425,19 @@ var LayoutAuditManager = ({
         var myevents = this.siderbarAudit.events;
         myevents.on("click", function (id){
             //var criteria = id;
+            switch(id){
+                case "articleKeywords":
+                    var articleid = that.siderbarAudit.data.getItem("articleid").value;
+                    that.layoutArticleKeywords_reload()
+                    that.popupArticleKeywords.show(document.querySelector("[data-dhx-id=articleKeywords]"), {
+                        centering: true,
+                        auto: true,
+                        mode: "left",
+                        indent: 0
+                    });
+                    that.popupArticleKeywords.hide()
+                    break;
+            }
             AjaxDHX.post("/AuditManager/action", {
                 criteria: id,
                 articleid: that.siderbarAudit.data.getItem('articleid').value,
@@ -441,7 +457,122 @@ var LayoutAuditManager = ({
 
     siderbarAudit_reload(articleid) {
         var that = this;
-        that.siderbarAudit.data.getItem("articleid").value = articleid;
+        //that.siderbarAudit.data.getItem("articleid").value = articleid;
+    },
+    popupArticleKeywords_create(){
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    popupArticleKeywords_event(){
+
+    },
+    popupArticleKeywords_reload(){
+
+    },
+    layoutArticleKeywords_create(){
+        var mylayout = new LayoutDHX(null, {
+            width: 200,
+            height: 300,
+            type: "line",
+            rows:[
+                {
+                    id: "toolbarArticleKeywords",
+                    height: 'content',
+                },
+                {
+                    id: "gridArticleKeywords"
+                },
+            ]
+        })
+        return mylayout;
+    },
+    layoutArticleKeywords_event(){
+
+    },
+    layoutArticleKeywords_reload(){
+        this.toolbarArticleKeywords = this.toolbarArticleKeywords_create()
+        this.toolbarArticleKeywords_event()
+        this.toolbarArticleKeywords_reload()
+        this.layoutArticleKeywords.getCell('toolbarArticleKeywords').attach(this.toolbarArticleKeywords)
+        this.gridArticleKeywords = this.gridArticleKeywords_create()
+        this.gridArticleKeywords_event()
+        this.gridArticleKeywords_reload()
+        this.layoutArticleKeywords.getCell('gridArticleKeywords').attach(this.gridArticleKeywords)
+    },
+    toolbarArticleKeywords_create(){
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
+            navigationType: "pointer",
+            data: [
+                {
+                    id: "new",
+                    icon: "dxi dxi-plus",
+                    value: "编辑",
+                    count: 0,
+                    size: 'small'
+                },
+                {
+                    type: 'spacer'
+                },
+                {
+                    id: "delete",
+                    value: "清空",
+                    icon: "dxi dxi-delete",
+                    size: 'small'
+                },
+            ],
+        });
+        return mytoolbar;
+    },
+    toolbarArticleKeywords_event(){
+        
+    },
+    toolbarArticleKeywords_reload(){
+
+    },
+    gridArticleKeywords_create(){
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            multiselection: true,
+            data: this.datagridArticleKeywords,
+            columns: [
+                {
+                    id: "name",
+                    header: [{ text: "关键字", align: "center" }],
+                    align: "left",
+                    sortable: false,
+                    autoWidth: true,
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticleKeywords_event(){
+
+    },
+    gridArticleKeywords_reload(){
+        var that = this;
+        var articleid = this.siderbarAudit.data.getItem("articleid").value;
+        AjaxDHX.get("/GridArticleKeywords/action", {articleid: articleid})
+        .then(function(res){
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.datagridArticleKeywords.parse(res.data)
+                    console.log(that.datagridArticleKeywords)
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        })
     },
     getSelectedIds(object) {
         var ids = [];
