@@ -15,7 +15,6 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
-import "iconfont-tools/asset/sidebar/iconfont.css"
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 const hljs = require('highlight.js');
@@ -382,28 +381,28 @@ var LayoutAuditManager = ({
                 {
                     id: "confirming",
                     value: "通过",
-                    icon: "iconfont icon-tongguo"
+                    icon: "dxi dxi-check"
                 },
                 {
                     id: "rejecting",
                     value: "不通过",
-                    icon: "iconfont icon-shenhebutongguo"
+                    icon: "dxi dxi-close"
                 },
                 {
                     id: "reediting",
                     value: "再编辑",
-                    icon: "iconfont icon-bianji"
+                    icon: "dxi dxi-file-excel"
                 },
                 {
                     id: "withdraw",
                     value: "撤回操作",
-                    icon: "iconfont icon-chehui",
+                    icon: "dxi dxi-redo",
                     css: "sidebar_count"
                 },
                 {
                     id: "articleKeywords",
                     value: "审核备注",
-                    icon: "iconfont icon-beizhu-biaozhu-12",
+                    icon: "dxi dxi-pencil",
                 },
                 {
                     type: "spacer"
