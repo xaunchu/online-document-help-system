@@ -319,12 +319,13 @@ var LayoutDiscoveryManager = ({
                     align: "right",
                     template: function(text, row, col) {
                         if(row.title) {
-                            return 'article';
+                            return '<span class="mdi mdi-book"></span>';
                         }
                         else {
-                            return 'album';
+                            return '<span class="mdi mdi-book-multiple"></span>';
                         }
                     },
+                    htmlEnable: true,
                 },
                 {
                     width: 100,
@@ -908,43 +909,40 @@ var LayoutDiscoveryManager = ({
                 case 'success':
                     var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.albumcreatorrealname + "</td>" +
                         "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
                         "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
                         "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
                         "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
-                    var catalog = "<div>" + "目录" + "<ul>";
-                    res.data.articles.forEach((value)=>{
-                        catalog = catalog + 
-                            "<li>" + value.title + "</li>";
-                    })
-                    catalog = catalog + "</ul></div>";
+
+                    var catalog = "<h1>目录:</h1><div>";
+                    var article_content = "";
+                    var album_content = "<h1>内容：</h1>";
+                    var i = 0;
+                    for(var i = 0;i < res.data.articles.length;i++){
+                        catalog += '<a href="' + '#id-' + i + '">' + (i + 1) + '、' + res.data.articles[i].title + ' by ' + res.data.articlecreatorrealname[i] + '</a><br>';
+                        var article_content1 =  
+                            "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                            "<tr>" +
+                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
+                            "</tr></table></div>";
+                        article_content = '<div id="' + 'id-' + i + '">' +  
+                        "<div class='discovery'><div class='title'>" + marked.parse(res.data.articles[i].title) + "</div>" +
+                        "<div class='description'>" + marked.parse(article_content1) + "</div>" +
+                        "<div class='lookup'>" + marked.parse(res.data.articles[i].content) + "</div></div>" +
+                        '</div>';
+                        album_content += article_content;
+                    }
+                    // res.data.articles.forEach((value)=>{
+                        
+                    //     i++;                      
+                    // })  
+                    catalog += "</div>";
                     var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
                         "<div class='catalog'>" + marked.parse(catalog) + "</div></div>";
-                    var album_content = "";
-                    //var i = 1;
-                    res.data.articles.forEach((value)=>{
-                        AjaxDHX.get("/DiscoveryManager/HtmlTheArticle/action", {
-                            articleid: value.id
-                        }).then(function (res) {
-                            var article_content =  
-                            "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-                            "<tr>" +
-                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
-                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-                            "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
-                            "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
-                            "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
-                            "</tr></table></div>";
-                            article_content = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
-                            "<div class='description'>" + marked.parse(article_content) + "</div>" +
-                            "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>"
-                            album_content += article_content;
-                        })
-                        //i++;
-                    });
+
                     html = html + album_content;
                     var module = document.createElement("div");
                     module.innerHTML = html;

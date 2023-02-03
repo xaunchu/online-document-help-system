@@ -30,7 +30,7 @@ class GridArticlesController extends ModuleAuditManagerController
         ])
             ->where([
                 ['isdeleted', 'n'],
-                //['status', 'confirmed'],
+                ['status', '!=' ,'editing'],
             ])
             ->orderBy('createtime', 'desc')
             ->limit(20)

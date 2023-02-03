@@ -41,8 +41,9 @@ class HtmlTheAlbumController extends ModuleDiscoveryManagerController
         $album = Category::find($req->albumid);
         $articles = $album->articles;
         $content = "";
-        foreach($articles as $value){
-            $content = $content . $value->htmlContent();
+        $articlecreatorrealname = array();
+        foreach($articles as $value) {
+            $articlecreatorrealname[] = $value->creators()->first()->realname;
         }
         return $this->respond_process(
             200,
@@ -51,10 +52,11 @@ class HtmlTheAlbumController extends ModuleDiscoveryManagerController
             [
                 'id' => $album->id,
                 'name' => $album->name,
-                'articles' => $articles,
+                'articles' => $album->articles,
                 'content' => $content,
                 'creatoruuid' => $album->creatoruuid,
-                'creatorrealname' => $album->creators()->first()->realname,
+                'albumcreatorrealname' => $album->creators()->first()->realname,
+                'articlecreatorrealname' => $articlecreatorrealname,
                 'createtime' => $album->createtime,
                 //'likes' => $album->likes()->count(),
                 //'cites' => $album->categories()->where('type','album')->count(),

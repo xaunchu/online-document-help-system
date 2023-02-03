@@ -71,7 +71,6 @@ class TreeFullCategoriesController extends ModuleCategoriesManagerController
             ->whereNull('fid')
             ->where('type', '=', 'category')
             ->get();
-
         // 最顶层节点
         $nodes_topcategory = new Collection();
         $topcategories->each(function ($topcategory) use (&$nodes_topcategory) {

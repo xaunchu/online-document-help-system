@@ -15,6 +15,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
+import { dropRightWhile } from "lodash";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 const hljs = require('highlight.js');
@@ -147,7 +148,7 @@ var LayoutAuditManager = ({
     },
     toolbarAudit_event() {
         var that = this;
-        var myevents = this.toolbarAudit.events;
+        var myevents = that.toolbarAudit.events;
         myevents.on("inputChange", function (id, newvalue) {
             if (id == "search") {
                 var keywords = document.querySelector("[data-dhx-id=search]").value;
@@ -156,31 +157,22 @@ var LayoutAuditManager = ({
         });
         myevents.on("click", function(id, e){
             if(id == "applied" || id == "confirmed" || id == "reedited" || id == "rejected"){
-                // var item = that.gridArticles.data.getInitialData();
-                // console.log(item);
-                // that.gridArticles.data.filter(function(item) {
-                //     return item.status == id; 
-                // },
-                // {
-                //     add: true,
-                // })
-                // that.gridArticles_create();
-                // that.gridArticles_event();
-                // that.gridArticles_reload();
                 that.gridArticles.data.filter({
                     by: "status",
                     match: id,
                     compare: function(value, match, item) {
                         //console.log(item);
-                        return value == "editing";
+                        return value == id;
                     }
                 },
                 {
                     add: true,
                     smartFilter: true,
                 })
+            } else if(id == "Clear") {
+                that.gridArticles_reload();
             }
-            
+
         });
     },
     toolbarAudit_reload() {
@@ -208,6 +200,7 @@ var LayoutAuditManager = ({
                     { value: "通过", id: "confirmed" },
                     { value: "不通过", id: "rejected" },
                     { value: "再编辑", id: "reedited" },
+                    { value: "清空", id: "Clear"},
                 ]
             }
         ];
@@ -255,6 +248,23 @@ var LayoutAuditManager = ({
                     id: "status",
                     header: [{text: "文章状态"}],
                     align: "left",
+                    htmlEnable: true,
+                    template: function(text, row, col) {
+                        switch(row.status) {
+                            case 'confirmed':
+                                return '<span class="mdi mdi-check"></span>';
+                                break;
+                            case 'applied':
+                                return '<span class="mdi mdi-shield-search"></span>';
+                                break;
+                            case 'rejected':
+                                return '<span class="mdi mdi-close"></span>';
+                                break;
+                            case 'reedited':
+                                return '<span class="mdi mdi-eye-refresh"></span>';
+                                break;
+                        }
+                    }
                 }
             ]
         })
