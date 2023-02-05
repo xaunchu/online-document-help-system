@@ -82,7 +82,7 @@ class TreeFullCategoriesController extends ModuleCategoriesManagerController
                 ]);
             }
         });
-
+        
         $mycategories->each(function ($mycategory) use (&$nodes_topcategory) {
             if (!is_null($mycategory->fid)) {
                 $node_topcategory = $nodes_topcategory->get($mycategory->fid);
