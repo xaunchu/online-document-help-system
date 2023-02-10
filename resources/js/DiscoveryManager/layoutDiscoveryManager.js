@@ -833,7 +833,7 @@ var LayoutDiscoveryManager = ({
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                    var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
                         "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
                         "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
@@ -895,7 +895,6 @@ var LayoutDiscoveryManager = ({
         
     },
     htmlTheAlbum_event() {
-
     },
     htmlTheAlbum_reload(albumid) {
         var that = this;
@@ -907,7 +906,7 @@ var LayoutDiscoveryManager = ({
         .then(function(res) {
             switch(res.type) {
                 case 'success':
-                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                    var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
                         "<td><i class='iconfont icon-zuozhe'></i> " + res.data.albumcreatorrealname + "</td>" +
                         "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
@@ -923,7 +922,7 @@ var LayoutDiscoveryManager = ({
                     for(var i = 0;i < res.data.articles.length;i++){
                         catalog += '<a href="' + '#id-' + i + '">' + (i + 1) + '、' + res.data.articles[i].title + ' by ' + res.data.articlecreatorrealname[i] + '</a><br>';
                         var article_content1 =  
-                            "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                            "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                             "<tr>" +
                             "<td><i class='iconfont icon-zuozhe'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
                             "</tr></table></div>";
@@ -931,7 +930,10 @@ var LayoutDiscoveryManager = ({
                         "<div class='discovery'><div class='title'>" + marked.parse(res.data.articles[i].title) + "</div>" +
                         "<div class='description'>" + marked.parse(article_content1) + "</div>" +
                         "<div class='lookup'>" + marked.parse(res.data.articles[i].content) + "</div></div>" +
-                        '</div>';
+                        '</div>'+"<div id='logo"+""+i+""+"'>返回顶部</div><style>#logo"+""+i+""+"{\
+                            background-color: rgb(129, 192, 242);position:relative;left: 700px;bottom: 20px;\
+                            text-align: center;width: 60px;height: 60px;line-height: 60px;color: #fff;\
+                            border-radius: 50%;cursor: pointer;}</style>";
                         album_content += article_content;
                     }
                     // res.data.articles.forEach((value)=>{
@@ -939,11 +941,15 @@ var LayoutDiscoveryManager = ({
                     //     i++;                      
                     // })  
                     catalog += "</div>";
-                    var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
+                    
+                    // var toTop="<div style='background-color: rgb(129, 192, 242);position: fixed;right: 45px;\
+                    //             bottom: 10px;text-align: center;width: 60px;height: 60px;line-height: 60px;\
+                    //             color: #fff;border-radius: 50%;display:none;cursor: pointer'>返回顶部</div>";
+                    
+                    var html = "<div id='Top' class='discovery' style='overflow:scroll'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='catalog'>" + marked.parse(catalog) + "</div></div>";
-
-                    html = html + album_content;
+                        "<div class='catalog'>" + marked.parse(catalog) +"</div></div>";
+                    html = html+album_content;
                     var module = document.createElement("div");
                     module.innerHTML = html;
                     var blocks = module.querySelectorAll('pre code');
@@ -955,6 +961,54 @@ var LayoutDiscoveryManager = ({
                     that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
                     // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
                     AwaitRedrawDHX().then(function () {
+                        for(var i = 0;i < res.data.articles.length;i++){
+                            (function(num){
+                                var t="logo"+""+i;
+                                var toTop=document.getElementById(t);
+                                toTop.addEventListener('click',()=>{
+                                    var height=toTop.getBoundingClientRect().top;
+                                    // var height=toTop.scrollTop;
+                                    console.log("滚动");
+                                    console.log(height);
+                                    console.log(toTop.id);
+                                    // window.location.hash="#Top";
+                                    // scrollTo(1300,500);
+                                    document.getElementById('Top').scrollIntoView(false);
+                                    t=setInterval(() => {
+                                        height-=50;
+                                        if(height>0){
+                                            window.scrollTo(0,height);
+                                        }else{
+                                            window.scrollTo(0,0);
+                                            clearInterval(t);
+                                        }
+                                    }, 10);
+                                },true)
+                            })(i);
+                            // var t="logo"+""+i;
+                            // var toTop=document.getElementById(t);
+                            // t="#"+"logo"+""+i;
+                            // toTop.addEventListener('click',()=>{
+                            //     var height=toTop.getBoundingClientRect().top;
+                            //     // var height=toTop.scrollTop;
+                            //     console.log("滚动");
+                            //     console.log(height);
+                            //     console.log(toTop.id);
+                            //     // window.location.hash="#Top";
+                            //     // scrollTo(1300,500);
+                            //     document.getElementById('Top').scrollIntoView(false);
+                            //     t=setInterval(() => {
+                            //         height-=50;
+                            //         if(height>0){
+                            //             window.scrollTo(0,height);
+                            //         }else{
+                            //             window.scrollTo(0,0);
+                            //             clearInterval(t);
+                            //         }
+                            //     }, 10);
+                            // },true)
+                        }
+                        
                         var module = document.getElementsByClassName("discovery")[0];
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
