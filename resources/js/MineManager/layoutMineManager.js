@@ -7,6 +7,7 @@ import { layoutMineArticles } from './layoutMineArticles';
 import { layoutMineAlbums } from './layoutMineAlbums';
 import { layoutMineCategories } from './layoutMineCategories';
 
+
 var LayoutMineManager = ({
     // 0
     layoutMineManager: null,
@@ -78,6 +79,11 @@ var LayoutMineManager = ({
                     icon: "iconfont icon-jihe",
                 },
                 {
+                    id: "subj",
+                    value: "课程作业",
+                    icon: "dxi dxi-format-align-left",
+                },
+                {
                     id: "categories",
                     value: "类别树",
                     icon: "iconfont icon-tree",
@@ -120,6 +126,10 @@ var LayoutMineManager = ({
                 case "albums":
                     // LayoutMineAlbums.reload()
                     that.layoutMineManager.getCell("layoutMineright").attach(layoutMineAlbums);
+                    break;
+                case "subj":
+                    // LayoutMinesubj.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineArticles);
                     break;
                 case "categories":
                     // LayoutMineCategories.reload()
