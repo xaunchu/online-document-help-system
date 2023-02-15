@@ -5,7 +5,6 @@ import { DataCollection,
          Menu as MenuDHX,
          ContextMenu,
 } from "dhx-suite-package";
-import { TreeGrid as TreeGridDHX } from "dhx-suite-package";
 import { Grid as GridDHX } from "dhx-suite-package";
 import { Pagination as PaginationDHX } from "dhx-suite-package";
 import { ajax as AjaxDHX } from "dhx-suite-package";
@@ -13,6 +12,9 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 import { TreeCollection } from 'dhx-suite-package';
+import { Tree as TreeDHX } from 'dhx-suite-package';
+import { Helpers } from "../kinghelpers";
+
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
@@ -20,7 +22,8 @@ var LayoutMineCategories = ({
     // 0
     layoutMineCategories: null,
     // 1
-    gridMyCategories: null,
+    dataMyCategories: new TreeCollection(),
+    treeMyCategories: null,
     paginationMyCategories: null,
     // 2
     gridArticlesCategories: null,
@@ -39,16 +42,15 @@ var LayoutMineCategories = ({
         return this.layoutMineCategories;
 
     },
-    reload(){
-        this.gridMyCategories_reload()
-    },
+    // reload(){
+    //     this.gridMyCategories_reload()
+    // },
     layoutMineCategories_create(){
-        var that = this;
         var mylayout = new LayoutDHX(null, {
             type: "line",
             cols: [
                 {
-                    id: "gridMyCategories",
+                    id: "treeMyCategories",
                     header: "我的类别",
                     width: "40%",
                     resizable: true,
@@ -67,11 +69,11 @@ var LayoutMineCategories = ({
     },
     layoutMineCategories_reload(){
         // CategoriesgirdMyCategories
-        this.gridMyCategories = this.gridMyCategories_create()
-        this.gridMyCategories_event()
-        this.gridMyCategories_reload()
+        this.treeMyCategories = this.treeMyCategories_create()
+        this.treeMyCategories_event()
+        this.treeMyCategories_reload()
         
-        this.layoutMineCategories.getCell("gridMyCategories").attach(this.gridMyCategories)
+        this.layoutMineCategories.getCell("treeMyCategories").attach(this.treeMyCategories)
         // gridArticlesCategories
         this.gridArticlesCategories = this.gridArticlesCategories_create()
         this.gridArticlesCategories_event()
@@ -81,21 +83,25 @@ var LayoutMineCategories = ({
         this.menuMyCategories_event();
         this.menuMyCategories_reload();
     },
-    gridMyCategories_create(){
-        var mytreegrid = new TreeGridDHX("tree", {
+    treeMyCategories_create(){
+        var that = this;
+        var mygrid = new TreeDHX("tree", {
             width: "100%",
             selection: "row",
             dragMode: 'both',
+            data: this.dataMyCategories,
+            editable: true,
             columns: [
                 {
-                    id: "name/title",
+                    id: "name",
                     autoWidth:true,
-                    header: [{ text: "类别/文章" }],
+                    header: [{ text: "类别" }],
                     template: function (text, row, col) {
-                        if(row.value.name)
-                            return row.value.name;
-                        else
-                            return row.value.title;
+                        // if(row.name)
+                        //     return row.name;
+                        // else
+                        //     return row.title;
+                        row.name;
                     },
                 },
                 {
@@ -103,27 +109,27 @@ var LayoutMineCategories = ({
                     autoWidth: true,
                     header: [{ text: "作者"}],
                     template: function (text, row, col) {
-                        return row.value.creatoruuid;
+                        return row.creatoruuid;
                     },
                 }
             ],
         });
-        return mytreegrid;
+        return mygrid;
     },
-    gridMyCategories_event(){
+    treeMyCategories_event(){
         var that = this;
-        var myevents = this.gridMyCategories.events;
+        var myevents = that.treeMyCategories.events;
         myevents.on("cellClick", function(row, col, e){
             that.gridArticlesCategories_reload(row.id)
         })
-        myevents.on("afterEditStart", function(row, col, editorType) {
-
+        myevents.on("afterEditEnd", function(value, id) {
+            that.CategoryRename(value, id);
         })
-        myevents.on("afterEditEnd", function(value, row, column) {
-            AjaxDHX.post("")
+        myevents.on("afterDrag", function(data, events) {
+            that.CategoryDrag(data, events);
         })
     },
-    gridMyCategories_reload(){
+    treeMyCategories_reload(){
         // const dataset = [];
         // const obj = {
         //     id: "myarticle",
@@ -131,9 +137,11 @@ var LayoutMineCategories = ({
         // };
         // dataset.push(obj);
         var that = this;
-        AjaxDHX.get("/MineManager/treeMyCategories/action")
+        // console.log(res)
+        //that.dataMyCategories.add(res.data.category);
+        AjaxDHX.get("/MineManager/MyCategories/action")
         .then(function(res){
-            that.gridMyCategories.data.parse(res.data);
+            that.dataMyCategories.add(res.data);
         })
         //console.log(that.gridMyCategories.data)
         //this.gridMyCategories.data.parse(dataset);
@@ -205,21 +213,28 @@ var LayoutMineCategories = ({
             switch(id) {
                 case 'createCategories':
                     AjaxDHX.post('/MineManager/MyCategoriesCreate/action', {
-                        //parentId: that.gridMyCategories.selection.getId(),
+                        //parentId: that.getSelectedIds(that.treeMyCategories),
+                        parentId: Helpers.getSelectedId_tree(that.treeMyCategories),
                         name: "新建类别（双击修改）",
                         _token: that.getCSRF()
                     })
                     .then(function (res){
-                        that.gridMyCategories_reload();
+                        that.dataMyCategories.add(res.data.category);
                     });
                     break;
                 case "deleteCategories":
+                    AjaxDHX.delete('/MineManager/MyCategoriesDelete/action', {
+                        //categoryids: that.getSelectedIds(that.treeMyCategories),
+                        categoryids: Helpers.getSelectedId_tree(that.treeMyCategories),
+                        _token: that.getCSRF()
+                    })
                     break;
             }
         })
 
     },
     menuMyCategories_reload() {
+        var that = this;
         var mydata = [
             {
                 id: "createCategories",
@@ -233,14 +248,51 @@ var LayoutMineCategories = ({
                 value: "删除类别",
                 icon: "dxi dxi-delete"
             },
-            {
-
-            },
         ]
-        this.menuMyCategories.data.parse(mydata);
+        that.menuMyCategories.data.parse(mydata);
+    },
+    CategoryRename(value, id) {
+        var that = this;
+        AjaxDHX.post('/MineManager/MyCategoriesModify/action', {
+            categoryid: id,
+            nameChange: value,
+            _token: that.getCSRF()
+        }).then(function (res) {
+            switch(res.msgtype) {
+                case 'success':
+                    console.log("success");
+                    break;
+                case 'warning':
+                    break;
+            }
+        })
+    },
+    CategoryDrag(data, events) {
+        var that = this;
+        AjaxDHX.post('/MineManager/MyCategoriesModify/action', {
+            dragData: data,
+            _token: that.getCSRF(),
+        }).then(function (res) {
+            switch(res.msgtype) {
+                case 'success':
+                    console.log("success");
+                    break;
+                case 'warning':
+                    break;
+            }
+        })
     },
     getDateFromNow(dateUTC) {
         return dayjs(dateUTC).fromNow();
+    },
+    getSelectedIds(object) {
+        var ids = [];
+        console.log(object.selection)
+        var cells = object.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            ids.push(cells[i].row.id);
+        }
+        return ids;
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

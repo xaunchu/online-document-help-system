@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id 分类编号
  * @property int|null $fid 父分类编号
  * @property string $name 分类名称
- * @property int $adminuuid 管理员编号
+ * @property int $adminuid 管理员编号
  * @property string $isofficial 是否官方
  * @property string $type 类型：分类，文集
  * @property int $rank 排序
@@ -82,7 +82,7 @@ class Category extends Model
     }
 
     public function admin(){
-        return $this->hasOne('App\Models\User','uuid','adminuuid');
+        return $this->hasOne('App\Models\User','uuid','adminuid');
     }
 
     public function creators(){

@@ -25,7 +25,39 @@ class CategoryModifyController extends ModuleMineManagerController
 
     public function action(Request $req) {
         // >=200
-        $category = Category::find($req->categoryid);
         
+        if($req->has('nameChange'))
+        {
+            $category = Category::find($req->categoryid);
+            $category->name = $req->nameChange;
+            
+        }
+        else
+        {
+            $category = Category::find($req->dragData["start"]);
+            $category->fid = $req->dragData["target"];
+        }
+        $category->modifieruuid = Auth::user()->uuid;
+        $category->modifytime = time();
+        $success = $category->save();
+        
+
+        if ($success) {
+            return $this->respond_process(
+                200,
+                '类别修改成功',
+                'success',
+                [],
+                []
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '类别修改失败',
+                'warning',
+                [],
+                []
+            );
+        }
     }
 }

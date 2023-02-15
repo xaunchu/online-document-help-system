@@ -67,7 +67,6 @@ class ArticleReserveController extends ModuleMineManagerController
                         'id' => $article->id,
                         'title' => $article->title,
                         'content' => $article->content,
-                        'filesize' => $article->filesize,
                         'creatoruuid' => $article->creatoruuid,
                         'createtime' => $article->createtime,
                         'modifieruuid' => $article->modifieruuid,

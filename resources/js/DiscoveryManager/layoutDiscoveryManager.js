@@ -77,6 +77,14 @@ var LayoutDiscoveryManager = ({
     // 1
     // 1.1 tabbarRanks
     tabbarRanks: null,
+
+    //页面调整后新的模块在这，之后在调整
+    toolbarDiscovery: null,
+    layoutBrowse: null,
+    datatoolbarDiscovery: new TreeCollection(),
+    gridArticles: null,
+    datagridArticles: new DataCollection(),
+    
     // 1.1.1
     layoutArticlesLatest: null,
     // 1.1.1.1
@@ -132,6 +140,13 @@ var LayoutDiscoveryManager = ({
             cols: [
                 {
                     width: "40%",
+                    header: "浏览",
+                    id: "layoutBrowse",
+                    resizable: true,
+                    collapsable: true,
+                },
+                {
+                    width: "40%",
                     header: "排行榜单",
                     id: "tabbarRanks",
                     resizable: true,
@@ -159,6 +174,12 @@ var LayoutDiscoveryManager = ({
     },
     layoutDiscoveryManager_reload() {
         // 1.1 tabbarRanks
+        this.layoutBrowse = this.layoutBrowse_create();
+        this.layoutBrowse_event();
+        this.layoutBrowse_reload();
+        this.layoutDiscoveryManager
+            .getCell("layoutBrowse")
+            .attach(this.layoutBrowse);
         this.tabbarRanks = this.tabbarRanks_create();
         this.tabbarRanks_event();
         this.tabbarRanks_reload();
@@ -192,6 +213,221 @@ var LayoutDiscoveryManager = ({
     },
     // 1
     // 1.1
+    layoutBrowse_create() {
+        var mylayout = new LayoutDHX(null, {
+            rows: [
+                {
+                    id: "toolbarDiscovery",
+                    height: "content",
+                },
+                {
+                    id: "gridArticles"
+                },
+            ]
+        })
+        return mylayout;
+    },
+    layoutBrowse_event() {
+
+    },
+    layoutBrowse_reload() {
+        this.toolbarDiscovery = this.toolbarDiscovery_create();
+        this.toolbarDiscovery_event();
+        this.toolbarDiscovery_reload();
+        this.layoutBrowse
+            .getCell('toolbarDiscovery')
+            .attach(this.toolbarDiscovery);
+        this.gridArticles = this.gridArticles_create();
+        this.gridArticles_event();
+        this.gridArticles_reload();
+        this.layoutBrowse
+            .getCell("gridArticles")
+            .attach(this.gridArticles);
+
+    },
+    toolbarDiscovery_create() {
+        var mytoolbar = new ToolbarDHX(null, {
+            data: this.datatoolbarDiscovery,
+        });
+        return mytoolbar;
+    },
+    toolbarDiscovery_event() {
+        var that = this;
+        var myevents = that.toolbarDiscovery.events;
+        myevents.on("inputChange", function (id, newvalue) {
+            if (id == "search") {
+                var keywords = document.querySelector("[data-dhx-id=search]").value;
+                var dict = new Map([["最新", "latest"], ["点赞", "like"],
+                ["收藏", "cite"], ["阅读", "read"], ["评论", "comment"]])
+                var criteria = dict.get(that.toolbarDiscovery.getState().criteria)
+                that.gridArticles_reload(criteria, keywords);
+            }
+        });
+        myevents.on("click", function (id) {
+            if (id == "clear") {
+                this.setState({ search: "" });
+                that.gridArticles_reload(criteria, keywords);
+            }
+            if (id == "latest" || id == "like" || id == "cite" || id == "read" || id == "comment") {
+                var criteria = id;
+                var keywords = document.querySelector("[data-dhx-id=search]").value;
+                that.gridArticlesResult_reload(criteria, keywords);
+            }
+        });
+    },
+    toolbarDiscovery_reload() {
+        var mydata = [
+            {
+                id: "search",
+                type: "input",
+                icon: "dxi dxi-magnify",
+                placeholder: "请输入关键字",
+                tooltip: "通过关键字筛选"
+            },
+            {
+                id: "clear",
+                icon: "iconfont icon-qingchu",
+                value: "清除"
+            },
+            {
+                type: "spacer",
+            },
+            {
+                type: "title",
+                icon: "<i id='myalbum_detail', class='dxi dxi-view-sequential'></i>",
+                value: ""
+            },
+            {
+                id: "criteria",
+                type: "selectButton",
+                value: "最新",
+                items: [
+                    { value: "最新", id: "latest" },
+                    { value: "点赞", id: "like" },
+                    { value: "收藏", id: "cite" },
+                    { value: "阅读", id: "read" },
+                    { value: "评论", id: "comment" },
+                ]
+            },
+        ]
+        this.datatoolbarDiscovery.parse(mydata);
+    },
+    gridArticles_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridArticles,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridArticles.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                    template: function (text, row, col) {
+                        if(row.title){
+                            return row.title;
+                        }
+                        else if(row.name) {
+                            return row.name;
+                        }
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "type",
+                    header: [{ text: "类型", align: "left"}],
+                    align: "right",
+                    template: function(text, row, col) {
+                        if(row.title) {
+                            return '<span class="mdi mdi-book"></span>';
+                        }
+                        else {
+                            return '<span class="mdi mdi-book-multiple"></span>';
+                        }
+                    },
+                    htmlEnable: true,
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridArticles_event() {
+        var that = this;
+        this.gridArticles.events.on("afterSelect", function (row) {
+            if(row.title)
+                that.articlePreview(that.gridArticles, row.id)
+            else if(row.name)
+            {
+                that.albumPreview(that.gridArticles, row.id)
+            }
+        });
+    },
+    gridArticles_reload(flag, keywords) {
+        var that = this;
+
+        //flag缺省值为createtime
+        if(typeof(flag) == "undefined")
+            flag = "createtime";
+
+        if(typeof(keywords) == "undefined")
+            keywords = null;
+
+        AjaxDHX.get("/DiscoveryManager/GridArticlesLatest/action",
+            {
+                criteria: flag,
+                keywords: keywords
+            }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticles.data.parse(res.data);
+                    that.selectDefaultRows_gridArticles();
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
+        AjaxDHX.get("/DiscoveryManager/GridAlbum/action",
+            {
+                criteria: flag
+            }).then(function(res) {
+            switch(res.type) {
+                case "success":
+                    Helpers.messageX(res.msg);
+                    that.gridArticles.data.add(res.data);
+                    that.selectDefaultRows_gridArticles();
+                    break;
+                case "warning":
+                    break;
+                case "error":
+                    break;
+            }
+        });
+    },
     tabbarRanks_create() {
         var mytabbar = new TabbarDHX(null, {
             mode: "top",
@@ -391,6 +627,12 @@ var LayoutDiscoveryManager = ({
     },
     selectDefaultRows_gridArticlesLatest() {
         Helpers.selectDefaultRows_grid(this.gridArticlesLatest, this.datagridArticlesLatest);
+    },
+    getSelectedIds_gridArticles() {
+        return Helpers.getSelectedIds_grid(this.gridArticles);
+    },
+    selectDefaultRows_gridArticles() {
+        Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
     },
     // 1.1.2
     layoutArticlesRead_create() {

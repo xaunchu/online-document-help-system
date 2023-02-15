@@ -47,6 +47,10 @@ use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogRankChangeController
 use App\Http\Controllers\MineManager\MineAlbums\AlbumCatalogDeleteController;
 
 use App\Http\Controllers\MineManager\MineCategories\GridArticlesController as MCGridArticlesController;
+use App\Http\Controllers\MineManager\MineCategories\CategoryCreateController;
+use App\Http\Controllers\MineManager\MineCategories\CategoryModifyController;
+use App\Http\Controllers\MineManager\MineCategories\CategoryDeleteController;
+use App\Http\Controllers\MineManager\MineCategories\TreeMyCategoriesController;
 
 use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleReserveController;
@@ -235,6 +239,22 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // 类别树
     Route::prefix("GridArticlesTree")->group(function () {
         Route::get("action", [MCGridArticlesController::class, 'action']);
+    });
+
+    Route::prefix("MyCategories")->group(function () {
+        Route::get("action", [TreeMyCategoriesController::class, 'action']);
+    });
+
+    Route::prefix("MyCategoriesCreate")->group(function () {
+        Route::post("action", [CategoryCreateController::class, 'action']);
+    });
+
+    Route::prefix("MyCategoriesDelete")->group(function () {
+        Route::delete("action", [CategoryDeleteController::class, 'action']);
+    });
+
+    Route::prefix("MyCategoriesModify")->group(function () {
+        Route::post("action", [CategoryModifyController::class, 'action']);        
     });
     // 提交
     Route::prefix("ArticleSubmit")->group(function () {

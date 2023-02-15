@@ -25,12 +25,14 @@ class CategoryCreateController extends ModuleMineManagerController
 
     public function action(Request $req) {
         
+        //此处需要加入验证
+
+
         // >=200
         $category = new Category();
-        $category->fid = $category->id;
+        $category->fid = null;
         $category->name = $req->name;
-        $category->adminuuid = Auth::user()->uuid;
-        $category->isofficial = 'y';
+        $category->adminuid = Auth::user()->uuid;
         $category->type = 'category';
         $category->rank = 13;
         $category->isenable = 'y';
@@ -50,13 +52,12 @@ class CategoryCreateController extends ModuleMineManagerController
                     'category' => [
                         'id' => $category->id,
                         'name' => $category->name,
-                        'adminuuid' => $category->adminuuid,
-                        'isofficial' => $category->isofficial,
+                        'adminuid' => $category->adminuid,
                         'type' => $category->type,
                         'rank' => $category->rank,
                         'isenable' => $category->isenable,
                         'remark' => $category->remark,
-                        'creatorid' => $category->creatorid,
+                        'creatoruuid' => $category->creatoruuid,
                         'createtime' => $category->createtime,
                         'modifieruuid' => $category->modifieruuid,
                         'modifytime' => $category->modifytime,
