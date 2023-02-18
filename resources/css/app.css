@@ -195,3 +195,19 @@ element.style {
 .selectButton{
     z-index: 2;
 }
+
+.dxi.dxi-chevron-left:before {
+    content: "\F114"; 
+}
+
+.dxi.dxi-chevron-down:before {
+    content: "\F113";
+}
+
+.dxi.dxi-chevron-up:before {
+    content: "\F116";
+}
+
+.dxi.dxi-chevron-right:before {
+    content: "\F115";
+}

@@ -6,6 +6,7 @@ import { layoutMinePersonal } from './layoutMinePersonal';
 import { layoutMineArticles } from './layoutMineArticles';
 import { layoutMineAlbums } from './layoutMineAlbums';
 import { layoutMineCategories } from './layoutMineCategories';
+import { layoutMyHomework } from './layoutMineHomework';
 
 
 var LayoutMineManager = ({
@@ -79,9 +80,10 @@ var LayoutMineManager = ({
                     icon: "iconfont icon-jihe",
                 },
                 {
-                    id: "subj",
+                    id: "homework",
                     value: "课程作业",
                     icon: "dxi dxi-format-align-left",
+                    // html: '<span class="mdi-newspaper"></span>',
                 },
                 {
                     id: "categories",
@@ -127,9 +129,9 @@ var LayoutMineManager = ({
                     // LayoutMineAlbums.reload()
                     that.layoutMineManager.getCell("layoutMineright").attach(layoutMineAlbums);
                     break;
-                case "subj":
-                    // LayoutMinesubj.reload()
-                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMineArticles);
+                case "homework":
+                    // LayoutMineHomework.reload()
+                    that.layoutMineManager.getCell("layoutMineright").attach(layoutMyHomework);
                     break;
                 case "categories":
                     // LayoutMineCategories.reload()

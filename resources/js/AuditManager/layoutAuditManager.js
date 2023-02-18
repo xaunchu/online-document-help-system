@@ -47,18 +47,18 @@ var LayoutAuditManager = ({
     //1.2.1
     gridArticles: null,
     datagridArticles: new DataCollection(),
-    
+
     //2
     //2.1 HtmlTheArticle
     //2.2
     siderbarAudit: null,
-    popupArticleKeywords: null,
-    layoutArticleKeywords: null,
+    popupArticleFeedback: null,
+    layoutArticleFeedback: null,
 
-    toolbarArticleKeywords: null,
-    gridArticleKeywords: null,
-    datagridArticleKeywords: new DataCollection(),
-    init(){
+    toolbarArticleFeedback: null,
+    gridArticleFeedback: null,
+    datagridArticleFeedback: new DataCollection(),
+    init() {
         this.layoutAuditManager = this.layoutAuditManager_create()
         this.layoutAuditManager_event()
         this.layoutAuditManager_reload()
@@ -98,7 +98,7 @@ var LayoutAuditManager = ({
                             width: "10%",
                         }
                     ]
-                    
+
                 }
             ]
         })
@@ -128,13 +128,13 @@ var LayoutAuditManager = ({
         this.layoutAuditManager
             .getCell("siderbarAudit")
             .attach(this.siderbarAudit);
-        this.popupArticleKeywords = this.popupArticleKeywords_create()
-        this.popupArticleKeywords_event()
-        this.popupArticleKeywords_reload()
-        this.layoutArticleKeywords = this.layoutArticleKeywords_create()
-        this.layoutArticleKeywords_event()
-        this.layoutArticleKeywords_reload()
-        this.popupArticleKeywords.attach(this.layoutArticleKeywords)
+        this.popupArticleFeedback = this.popupArticleFeedback_create()
+        this.popupArticleFeedback_event()
+        this.popupArticleFeedback_reload()
+        this.layoutArticleFeedback = this.layoutArticleFeedback_create()
+        this.layoutArticleFeedback_event()
+        this.layoutArticleFeedback_reload()
+        this.popupArticleFeedback.attach(this.layoutArticleFeedback)
     },
 
     //1
@@ -155,21 +155,21 @@ var LayoutAuditManager = ({
                 that.gridArticles_reload(keywords);
             }
         });
-        myevents.on("click", function(id, e){
-            if(id == "applied" || id == "confirmed" || id == "reedited" || id == "rejected"){
+        myevents.on("click", function (id, e) {
+            if (id == "applied" || id == "confirmed" || id == "reedited" || id == "rejected") {
                 that.gridArticles.data.filter({
                     by: "status",
                     match: id,
-                    compare: function(value, match, item) {
+                    compare: function (value, match, item) {
                         //console.log(item);
                         return value == id;
                     }
                 },
-                {
-                    add: true,
-                    smartFilter: true,
-                })
-            } else if(id == "Clear") {
+                    {
+                        add: true,
+                        smartFilter: true,
+                    })
+            } else if (id == "Clear") {
                 that.gridArticles_reload();
             }
 
@@ -179,7 +179,7 @@ var LayoutAuditManager = ({
         var mydata = [
             {
                 id: "search",
-                width:230,
+                width: 230,
                 type: "input",
                 icon: "dxi dxi-magnify",
                 placeholder: "请输入关键字",
@@ -200,7 +200,7 @@ var LayoutAuditManager = ({
                     { value: "通过", id: "confirmed" },
                     { value: "不通过", id: "rejected" },
                     { value: "再编辑", id: "reedited" },
-                    { value: "清空", id: "Clear"},
+                    { value: "清空", id: "Clear" },
                 ]
             }
         ];
@@ -246,23 +246,31 @@ var LayoutAuditManager = ({
                 {
                     width: 120,
                     id: "status",
-                    header: [{text: "文章状态"}],
+                    header: [{ text: "文章状态" }],
                     align: "left",
                     htmlEnable: true,
-                    template: function(text, row, col) {
-                        switch(row.status) {
+                    template: function (text, row, col) {
+                        switch (row.status) {
                             case 'confirmed':
                                 return '<span class="mdi mdi-check"></span>';
-                                break;
                             case 'applied':
                                 return '<span class="mdi mdi-shield-search"></span>';
-                                break;
                             case 'rejected':
                                 return '<span class="mdi mdi-close"></span>';
-                                break;
                             case 'reedited':
                                 return '<span class="mdi mdi-eye-refresh"></span>';
-                                break;
+                        }
+                    },
+                    tooltipTemplate: function (value, row, col) {
+                        switch (row.status) {
+                            case "confirmed":
+                                return "通过";
+                            case "applied":
+                                return "正在审核";
+                            case "rejected":
+                                return "不通过";
+                            case "reedited":
+                                return "再编辑";
                         }
                     }
                 }
@@ -274,19 +282,19 @@ var LayoutAuditManager = ({
     },
     gridArticles_event() {
         var that = this;
-        this.gridArticles.events.on("afterSelect", function(row){
+        this.gridArticles.events.on("afterSelect", function (row) {
             that.articlePreview(that.gridArticles, row.id)
         });
     },
     // gridArticles_reload() {
-        
+
     // },
     gridArticles_reload(keywords) {
         var that = this;
-        AjaxDHX.get("AuditManager/GridArticles/action", {keywords: keywords})
-        .then(function(res) {
-            that.gridArticles.data.parse(res.data);
-        });
+        AjaxDHX.get("AuditManager/GridArticles/action", { keywords: keywords })
+            .then(function (res) {
+                that.gridArticles.data.parse(res.data);
+            });
     },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
@@ -410,7 +418,7 @@ var LayoutAuditManager = ({
                     css: "sidebar_count"
                 },
                 {
-                    id: "articleKeywords",
+                    id: "articleFeedback",
                     value: "审核备注",
                     icon: "dxi dxi-pencil",
                 },
@@ -432,35 +440,44 @@ var LayoutAuditManager = ({
     siderbarAudit_event() {
         var that = this;
         var myevents = this.siderbarAudit.events;
-        myevents.on("click", function (id){
+        myevents.on("click", function (id) {
             //var criteria = id;
-            switch(id){
-                case "articleKeywords":
+            switch (id) {
+                case "articleFeedback":
                     var articleid = that.siderbarAudit.data.getItem("articleid").value;
-                    that.layoutArticleKeywords_reload()
-                    that.popupArticleKeywords.show(document.querySelector("[data-dhx-id=articleKeywords]"), {
+                    that.layoutArticleFeedback_reload()
+                    that.popupArticleFeedback.show(document.querySelector("[data-dhx-id=articleFeedback]"), {
                         centering: true,
                         auto: true,
                         mode: "left",
                         indent: 0
                     });
-                    that.popupArticleKeywords.hide()
+                    that.popupArticleFeedback.hide()
                     break;
             }
+            var articleid = that.siderbarAudit.data.getItem("articleid").value;
+            that.layoutArticleFeedback_reload()
+            that.popupArticleFeedback.show(document.querySelector("[data-dhx-id=articleFeedback]"), {
+                centering: true,
+                auto: true,
+                mode: "left",
+                indent: 0
+            });
+            that.popupArticleFeedback.hide()
             AjaxDHX.post("/AuditManager/action", {
                 criteria: id,
                 articleid: that.siderbarAudit.data.getItem('articleid').value,
                 _token: that.getCSRF()
             })
-            .then(function(res) {
-                // var articleid = that.siderbarAudit.data.getItem("articleid").value;
-                // that.siderbarAudit_reload(articleid);
-                switch(res.type) {
-                    case "success":
-                        that.gridArticles_reload();
-                        break;
-                }
-            });
+                .then(function (res) {
+                    // var articleid = that.siderbarAudit.data.getItem("articleid").value;
+                    // that.siderbarAudit_reload(articleid);
+                    switch (res.type) {
+                        case "success":
+                            that.gridArticles_reload();
+                            break;
+                    }
+                });
         })
     },
 
@@ -468,49 +485,49 @@ var LayoutAuditManager = ({
         var that = this;
         //that.siderbarAudit.data.getItem("articleid").value = articleid;
     },
-    popupArticleKeywords_create(){
+    popupArticleFeedback_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupArticleKeywords_event(){
+    popupArticleFeedback_event() {
 
     },
-    popupArticleKeywords_reload(){
+    popupArticleFeedback_reload() {
 
     },
-    layoutArticleKeywords_create(){
+    layoutArticleFeedback_create() {
         var mylayout = new LayoutDHX(null, {
             width: 200,
             height: 300,
             type: "line",
-            rows:[
+            rows: [
                 {
-                    id: "toolbarArticleKeywords",
+                    id: "toolbarArticleFeedback",
                     height: 'content',
                 },
                 {
-                    id: "gridArticleKeywords"
+                    id: "gridArticleFeedback"
                 },
             ]
         })
         return mylayout;
     },
-    layoutArticleKeywords_event(){
+    layoutArticleFeedback_event() {
 
     },
-    layoutArticleKeywords_reload(){
-        this.toolbarArticleKeywords = this.toolbarArticleKeywords_create()
-        this.toolbarArticleKeywords_event()
-        this.toolbarArticleKeywords_reload()
-        this.layoutArticleKeywords.getCell('toolbarArticleKeywords').attach(this.toolbarArticleKeywords)
-        this.gridArticleKeywords = this.gridArticleKeywords_create()
-        this.gridArticleKeywords_event()
-        this.gridArticleKeywords_reload()
-        this.layoutArticleKeywords.getCell('gridArticleKeywords').attach(this.gridArticleKeywords)
+    layoutArticleFeedback_reload() {
+        this.toolbarArticleFeedback = this.toolbarArticleFeedback_create()
+        this.toolbarArticleFeedback_event()
+        this.toolbarArticleFeedback_reload()
+        this.layoutArticleFeedback.getCell('toolbarArticleFeedback').attach(this.toolbarArticleFeedback)
+        this.gridArticleFeedback = this.gridArticleFeedback_create()
+        this.gridArticleFeedback_event()
+        this.gridArticleFeedback_reload()
+        this.layoutArticleFeedback.getCell('gridArticleFeedback').attach(this.gridArticleFeedback)
     },
-    toolbarArticleKeywords_create(){
+    toolbarArticleFeedback_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
@@ -535,19 +552,27 @@ var LayoutAuditManager = ({
         });
         return mytoolbar;
     },
-    toolbarArticleKeywords_event(){
-        
+    toolbarArticleFeedback_event() {
+        var that = this;
+        var myevents = this.toolbarArticleFeedback.events;
+        myevents.on("click", function (id) {
+            if (id == "new") {
+
+            } else {
+
+            }
+        })
     },
-    toolbarArticleKeywords_reload(){
+    toolbarArticleFeedback_reload() {
 
     },
-    gridArticleKeywords_create(){
+    gridArticleFeedback_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
             keyNavigation: true,
             multiselection: true,
-            data: this.datagridArticleKeywords,
+            data: this.datagridArticleFeedback,
             columns: [
                 {
                     id: "name",
@@ -562,26 +587,26 @@ var LayoutAuditManager = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridArticleKeywords_event(){
+    gridArticleFeedback_event() {
 
     },
-    gridArticleKeywords_reload(){
+    gridArticleFeedback_reload() {
         var that = this;
         var articleid = this.siderbarAudit.data.getItem("articleid").value;
-        AjaxDHX.get("/GridArticleKeywords/action", {articleid: articleid})
-        .then(function(res){
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridArticleKeywords.parse(res.data)
-                    console.log(that.datagridArticleKeywords)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
+        AjaxDHX.get("/gridArticleFeedback/action", { articleid: articleid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridArticleFeedback.parse(res.data)
+                        console.log(that.datagridArticleFeedback)
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
     },
     getSelectedIds(object) {
         var ids = [];
@@ -598,6 +623,6 @@ var LayoutAuditManager = ({
 
 var layoutAuditManager = LayoutAuditManager.init()
 
-export{
+export {
     layoutAuditManager,
 }

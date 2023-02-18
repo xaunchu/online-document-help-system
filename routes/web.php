@@ -9,6 +9,7 @@ use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
 use App\Http\Controllers\CommonManager\GridArticleKeywords;
 
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
+use App\Http\Controllers\DiscoveryManager\GridArticlesLoad;
 use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
@@ -105,6 +106,10 @@ Route::prefix("GridArticleKeywords")->group(function () {
 });
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
+    //加载文章
+    Route::prefix("GridArticlesLoad")->group(function () {
+        Route::get("action", [GridArticlesLoad::class, "action"]);
+    });
     // 最新文章
     Route::prefix("GridArticlesLatest")->group(function () {
         Route::get("action", [GridArticlesLatestController::class, "action"]);
