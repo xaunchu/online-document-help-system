@@ -30,8 +30,25 @@ class CategoryDeleteController extends ModuleMineManagerController
         }
 
         $categoryids = $req->categoryids;
-        $categories = Category::find($categoryids);
-        
+        try{
+            foreach($categoryids as $categoryid){
+                $category = Category::find($categoryid);
+                // 自己的文章：删除
+                if($category->creatoruuid == Auth::user()->uuid){
+                    $category->isdeleted = 'y';
+                    $category->save();
+                    //$category->categories()->detach();
+                }
+                // 收藏的文章：取消收藏
+                else{
+                    //Auth::user()->favoriteArticles()->detach($categoryid);
+                }
+            }
+            $success = true;
+        } catch (Exception $e) {
+            echo($e);
+            $success = false;
+        }
          
     }
 
