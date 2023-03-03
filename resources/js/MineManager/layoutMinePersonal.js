@@ -198,6 +198,10 @@ var LayoutMinePersonal = ({
                     tab: "引用",
                     html: "<div><p style='font-size: 18px; line-height: 1.6; padding-left: 20px; padding-right: 20px'><strong>引用量：0</strong> <br>引用量最高的文章：《XXXX》<br>引用量最高的文集：《XXXX》<br>引用量最高的类别树：《XXXX》</p></div>",
                 },
+                {
+                    id: "message",
+                    tab: "消息",
+                }
             ],
         });
         return mytabbar;

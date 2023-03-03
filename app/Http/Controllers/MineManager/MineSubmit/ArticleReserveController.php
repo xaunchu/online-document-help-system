@@ -51,7 +51,6 @@ class ArticleReserveController extends ModuleMineManagerController
         $article->createtime = time();
         $article->content = $req->content;
         $article->title = $req->title;
-        $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
         $article->modifytime = time();
         $article->status = 'editing';

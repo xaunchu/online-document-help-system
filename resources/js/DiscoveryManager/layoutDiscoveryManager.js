@@ -116,13 +116,6 @@ var LayoutDiscoveryManager = ({
                     resizable: true,
                     collapsable: false,
                 },
-                // {
-                //     width: "40%",
-                //     header: "排行榜单",
-                //     id: "tabbarRanks",
-                //     resizable: true,
-                //     collapsable: true,
-                // },
                 {
                     resizable: true,
                     cols: [
@@ -151,13 +144,6 @@ var LayoutDiscoveryManager = ({
         this.layoutDiscoveryManager
             .getCell("layoutBrowse")
             .attach(this.layoutBrowse);
-        // this.tabbarRanks = this.tabbarRanks_create();
-        // this.tabbarRanks_event();
-        // this.tabbarRanks_reload();
-        // this.layoutDiscoveryManager
-        //     .getCell("tabbarRanks")
-        //     .attach(this.tabbarRanks);
-        // 2.2 sidebarTheArticle
         this.sidebarTheArticle = this.sidebarTheArticle_create();
         this.sidebarTheArticle_event();
         this.popupArticleComment = this.popupArticleComment_create()
@@ -295,6 +281,19 @@ var LayoutDiscoveryManager = ({
                     { value: "评论", id: "comment" },
                 ]
             },
+            // {
+            //     id: "criteria1",
+            //     type: "navItem",
+            //     value: "最新",
+            //     items: [
+            //         { value: "最新", id: "latest1" },
+            //         { value: "点赞", id: "like1" },
+            //         { value: "收藏", id: "cite1" },
+            //         { value: "阅读", id: "read1" },
+            //         { value: "评论", id: "comment1" },
+            //     ]
+
+            // },
             {
                 id: "collapse",
                 type: "button",

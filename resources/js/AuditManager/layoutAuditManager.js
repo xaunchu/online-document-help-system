@@ -5,8 +5,11 @@ import {
     ajax as AjaxDHX,
     Grid as GridDHX,
     Popup as PopupDHX,
+    Form as FormDHX,
     DataCollection,
     awaitRedraw as AwaitRedrawDHX,
+    message as MessageDHX,
+    alert as AlertDHX,
     TreeCollection
 } from "dhx-suite-package";
 import { marked } from "marked";
@@ -15,7 +18,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
-import { dropRightWhile } from "lodash";
+import { dropRightWhile, forEach } from "lodash";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 const hljs = require('highlight.js');
@@ -58,6 +61,8 @@ var LayoutAuditManager = ({
     toolbarArticleFeedback: null,
     gridArticleFeedback: null,
     datagridArticleFeedback: new DataCollection(),
+
+    formArticleFeedback: null,
     init() {
         this.layoutAuditManager = this.layoutAuditManager_create()
         this.layoutAuditManager_event()
@@ -296,6 +301,57 @@ var LayoutAuditManager = ({
                 that.gridArticles.data.parse(res.data);
             });
     },
+    formArticleFeedback_create() {
+        var that = this;
+        var myform = new FormDHX(null, {
+            height: 600,
+            rows: [
+                {
+                    id: "articleid",
+                    type: "input",
+                    value: "",
+                },
+                {
+                    id: "status",
+                    type: "input",
+                    value: ""
+                },
+                {
+                    id: "advice",
+                    type: "textarea",
+                    width: "100%",
+                    placeholder: "请填写您的意见与建议......",
+                    height: 200,
+                    value: ""
+                },
+                {
+                    id: "historyFeedbacks",
+                    type: "container",
+                    height: 300,
+                },
+                {
+                    id: "submitFeedback",
+                    type: "button",
+                    value: "提交",
+                    css: "commentsubmit_button",
+                    height: "100%",
+                },
+            ]
+        });
+        myform.getItem("articleid").hide();
+        myform.getItem("status").hide();
+        return myform; 
+    },
+    formArticleFeedback_event() {
+        var that = this;
+        this.formArticleFeedback.getItem("submitFeedback").events.on("click", function(events) {
+            that.feedbackSubmit();
+        });
+    },
+    formArticleFeedback_reload() {
+        var that = this;
+        this.historyFeedback();
+    },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
     },
@@ -441,32 +497,21 @@ var LayoutAuditManager = ({
         var that = this;
         var myevents = this.siderbarAudit.events;
         myevents.on("click", function (id) {
-            //var criteria = id;
-            switch (id) {
-                case "articleFeedback":
-                    var articleid = that.siderbarAudit.data.getItem("articleid").value;
-                    that.layoutArticleFeedback_reload()
-                    that.popupArticleFeedback.show(document.querySelector("[data-dhx-id=articleFeedback]"), {
-                        centering: true,
-                        auto: true,
-                        mode: "left",
-                        indent: 0
-                    });
-                    that.popupArticleFeedback.hide()
-                    break;
-            }
-            var articleid = that.siderbarAudit.data.getItem("articleid").value;
+            var articleid = that.getSelectedIds(that.gridArticles);
+            that.formArticleFeedback.getItem("status").setValue(id);
+            that.formArticleFeedback.getItem("articleid").setValue(articleid);
+
             that.layoutArticleFeedback_reload()
             that.popupArticleFeedback.show(document.querySelector("[data-dhx-id=articleFeedback]"), {
                 centering: true,
                 auto: true,
                 mode: "left",
                 indent: 0
-            });
+            }); 
             that.popupArticleFeedback.hide()
             AjaxDHX.post("/AuditManager/action", {
                 criteria: id,
-                articleid: that.siderbarAudit.data.getItem('articleid').value,
+                articleid: articleid,
                 _token: that.getCSRF()
             })
                 .then(function (res) {
@@ -499,16 +544,13 @@ var LayoutAuditManager = ({
     },
     layoutArticleFeedback_create() {
         var mylayout = new LayoutDHX(null, {
-            width: 200,
-            height: 300,
             type: "line",
+            width: 400,
+            height: 600,
             rows: [
                 {
-                    id: "toolbarArticleFeedback",
-                    height: 'content',
-                },
-                {
-                    id: "gridArticleFeedback"
+                    id: "formArticleFeedback",
+                    height: "content",
                 },
             ]
         })
@@ -518,14 +560,10 @@ var LayoutAuditManager = ({
 
     },
     layoutArticleFeedback_reload() {
-        this.toolbarArticleFeedback = this.toolbarArticleFeedback_create()
-        this.toolbarArticleFeedback_event()
-        this.toolbarArticleFeedback_reload()
-        this.layoutArticleFeedback.getCell('toolbarArticleFeedback').attach(this.toolbarArticleFeedback)
-        this.gridArticleFeedback = this.gridArticleFeedback_create()
-        this.gridArticleFeedback_event()
-        this.gridArticleFeedback_reload()
-        this.layoutArticleFeedback.getCell('gridArticleFeedback').attach(this.gridArticleFeedback)
+        this.formArticleFeedback = this.formArticleFeedback_create();
+        this.formArticleFeedback_event();
+        this.formArticleFeedback_reload();
+        this.layoutArticleFeedback.getCell('formArticleFeedback').attach(this.formArticleFeedback);
     },
     toolbarArticleFeedback_create() {
         var mytoolbar = new ToolbarDHX(null, {
@@ -607,6 +645,49 @@ var LayoutAuditManager = ({
                         break;
                 }
             })
+    },
+    feedbackSubmit() {
+        var that = this;
+        var content = this.formArticleFeedback.getItem("advice").getValue();
+        // var articleid = this.formArticleFeedback.getItem("articleid").getValue();
+        // var status = this.formArticleFeedback.getItem("status").getValue();
+        var articleid = this.getSelectedIds(this.gridArticles)[0];
+        var status = "confirmed";
+
+        AjaxDHX.post('/AuditManager/ArticleFeedback/action', {
+            articleid: articleid,
+            status: status,
+            content: content,
+            _token: that.getCSRF()
+        }).then(function(res) {
+            switch(res.type) {
+                case 'success':
+                    AlertDHX({
+                        header: res.msg,
+                        buttons: ["好的"],
+                        buttonsAlignment: "right"
+                    })
+                    break;
+                case 'warning':
+                    break;
+            }
+        })
+
+    },
+    historyFeedback() {
+        var that = this;
+        //var articleid = this.formArticleFeedback.getItem("articleid").getValue();
+        var articleid = this.getSelectedIds(this.gridArticles)[0];
+        AjaxDHX.get("/AuditManager/HistoryFeedbacks/action", {
+            articleid: articleid
+        }).then(function (res) {
+            var htmlcontent = "<ul";
+            res.data.content.forEach(function(element) {
+                htmlcontent += "<li>" + element.content + "      by" + element.creatorrealname + "       于" + element.createrealtime + "</li>"; 
+            })
+            htmlcontent += "</ul>";
+            that.formArticleFeedback.getItem("historyFeedbacks").attachHTML(htmlcontent);
+        });
     },
     getSelectedIds(object) {
         var ids = [];

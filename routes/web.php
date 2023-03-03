@@ -27,7 +27,8 @@ use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSu
 use App\Http\Controllers\AuditManager\GridArticlesController;
 use App\Http\Controllers\AuditManager\HtmlArticleController;
 use App\Http\Controllers\AuditManager\AuditController;
-
+use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
+use App\Http\Controllers\AuditManager\HistoryFeedbackController;
 
 
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
@@ -158,16 +159,6 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
     Route::post("/action", [AuditController::class, "action"])->middleware("logincheck");
-    
-    //正在审核的文章
-    Route::prefix('GridArticles')->group(function() {
-        Route::get("action_applied", [GridArticlesController::class,"action_applied"]);
-    });
-
-    //通过
-    Route::prefix("GridArticles")->group(function () {
-        Route::get("action_confirmed", [GridArticlesController::class, "action_confirmed"]);
-    });
 
     //获取所有文章列表
     Route::prefix('GridArticles')->group(function() {
@@ -177,6 +168,14 @@ Route::prefix('AuditManager')->group(function () {
     // 文章内容
     Route::prefix('HtmlArticle')->group(function () {
         Route::get("action", [HtmlArticleController::class, "action"]);
+    });
+
+    Route::prefix('ArticleFeedback')->group(function() {
+        Route::post("action", [ArticleFeedBackCreateController::class, "action"]);
+    });
+
+    Route::prefix('HistoryFeedbacks')->group(function() {
+        Route::get("action", [HistoryFeedbackController::class, "action"]);
     });
 });
 // 4. 我的

@@ -105,6 +105,10 @@ class Article extends Model
         return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
     }
 
+    public function feedback() {
+        return $this->hasMany('App\Models\Artaudits', 'artid', 'id');
+    }
+
     public function likes()
     {
         return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
