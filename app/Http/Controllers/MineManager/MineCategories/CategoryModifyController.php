@@ -25,7 +25,6 @@ class CategoryModifyController extends ModuleMineManagerController
 
     public function action(Request $req) {
         // >=200
-        
         if($req->has('nameChange'))
         {
             $category = Category::find($req->categoryid);
@@ -35,7 +34,10 @@ class CategoryModifyController extends ModuleMineManagerController
         else
         {
             $category = Category::find($req->dragData["start"]);
-            $category->fid = $req->dragData["target"];
+            if($req->dragData['target'] == "tree")
+                $category->fid = null;
+            else
+                $category->fid = $req->dragData['target'];
         }
         $category->modifieruuid = Auth::user()->uuid;
         $category->modifytime = time();

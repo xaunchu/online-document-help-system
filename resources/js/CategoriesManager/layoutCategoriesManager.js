@@ -105,6 +105,7 @@ var LayoutCategoriesManager = ({
                     placeholder:"请输入关键字",
                     // value: "",
                     tooltip: "通过关键字筛选"
+                    
                 },
                 {
                     id:"trees_clear",
@@ -144,6 +145,9 @@ var LayoutCategoriesManager = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
+            template: function(item, isFolder) {
+                return item.name;
+            },
             data: this.datatreeFullcategories,
         });
         return mytree;
@@ -156,14 +160,6 @@ var LayoutCategoriesManager = ({
             that.gridSubcategories_reload(categoryid);
             that.gridArticles_reload(categoryid);
             mytree.toggle(categoryid)
-            // 若选中节点有子节点，则展开
-            // if (that.datatreeFullcategories.haveItems(categoryid)) {
-            //     mytree.expand(categoryid);
-            // }
-            // 若选中节点有父节点，则展开父节点
-            // if (that.datatreeFullcategories.getParent(categoryid)) {
-            //   mytree.expand(that.datatreeFullcategories.getParent(categoryid));
-            // }
         })
     },
     treeFullcategories_reload(categoryid) {
@@ -174,7 +170,8 @@ var LayoutCategoriesManager = ({
         .then(function (res) {
             switch (res.msgid) {
                 case 200: // 正常获取数据
-                    
+                    data.parse(res.data);
+                    break;
                 case 201: // 获取空数据
                     // MessageDHX({
                     //     text: res.msg,

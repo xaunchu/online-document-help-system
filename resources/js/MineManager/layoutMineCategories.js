@@ -85,36 +85,29 @@ var LayoutMineCategories = ({
     },
     treeMyCategories_create(){
         var that = this;
-        var mygrid = new TreeDHX("tree", {
+        var mytree = new TreeDHX("tree", {
             width: "100%",
             selection: "row",
             dragMode: 'both',
+            dropBehaviour: "complex",
             data: this.dataMyCategories,
             editable: true,
-            columns: [
-                {
-                    id: "name",
-                    autoWidth:true,
-                    header: [{ text: "类别" }],
-                    template: function (text, row, col) {
-                        // if(row.name)
-                        //     return row.name;
-                        // else
-                        //     return row.title;
-                        row.name;
-                    },
-                },
-                {
-                    id: "author",
-                    autoWidth: true,
-                    header: [{ text: "作者"}],
-                    template: function (text, row, col) {
-                        return row.creatoruuid;
-                    },
-                }
-            ],
+            template: function(item, isFolder) {
+                var template = `
+                    <div class="dhx_tree_template">
+                        <span class="dhx_tree_template__value">${item.name}</span>
+                        <div class="dhx_tree_template__rows">
+                            <button class="dhx_tree_template__button remove">
+                                <i class="far fa-trash-alt dhx_tree_template__icon dhx_tree_template__icon--danger"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return isFolder ? item.name : template;
+            },
+            
         });
-        return mygrid;
+        return mytree;
     },
     treeMyCategories_event(){
         var that = this;
@@ -126,25 +119,21 @@ var LayoutMineCategories = ({
             that.CategoryRename(value, id);
         })
         myevents.on("afterDrag", function(data, events) {
+            //that.CategoryDrag(data, events);
+        })
+        myevents.on("cancelDrop", function(data, events) {
             that.CategoryDrag(data, events);
+        })
+        myevents.on("itemRightClick", function(id, e) {
+
         })
     },
     treeMyCategories_reload(){
-        // const dataset = [];
-        // const obj = {
-        //     id: "myarticle",
-        //     name: "我的文章",
-        // };
-        // dataset.push(obj);
         var that = this;
-        // console.log(res)
-        //that.dataMyCategories.add(res.data.category);
         AjaxDHX.get("/MineManager/MyCategories/action")
         .then(function(res){
             that.dataMyCategories.add(res.data);
         })
-        //console.log(that.gridMyCategories.data)
-        //this.gridMyCategories.data.parse(dataset);
     },
     gridArticlesCategories_create(){
         var that = this;
@@ -251,6 +240,20 @@ var LayoutMineCategories = ({
         ]
         that.menuMyCategories.data.parse(mydata);
     },
+    CategoryDelete(id) {
+        var that = this;
+        AjaxDHX.delete('/MineManager/MyCategoriesDelte/action', {
+            categoryid: id,
+            _token: that.getCSRF()
+        }).then(function(res) {
+            switch(res.type){
+                case "success":
+                    break;
+                case "warning":
+                    break;
+            }
+        })
+    },
     CategoryRename(value, id) {
         var that = this;
         AjaxDHX.post('/MineManager/MyCategoriesModify/action', {
@@ -258,7 +261,7 @@ var LayoutMineCategories = ({
             nameChange: value,
             _token: that.getCSRF()
         }).then(function (res) {
-            switch(res.msgtype) {
+            switch(res.type) {
                 case 'success':
                     console.log("success");
                     break;
@@ -273,9 +276,8 @@ var LayoutMineCategories = ({
             dragData: data,
             _token: that.getCSRF(),
         }).then(function (res) {
-            switch(res.msgtype) {
+            switch(res.type) {
                 case 'success':
-                    console.log("success");
                     break;
                 case 'warning':
                     break;
