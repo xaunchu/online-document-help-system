@@ -98,7 +98,7 @@ var LayoutMineCategories = ({
                         <span class="dhx_tree_template__value">${item.name}</span>
                         <div class="dhx_tree_template__rows">
                             <button class="dhx_tree_template__button remove">
-                                <i class="far fa-trash-alt dhx_tree_template__icon dhx_tree_template__icon--danger"></i>
+                                <span class="mdi mdi-delete"></span>
                             </button>
                         </div>
                     </div>
@@ -162,15 +162,6 @@ var LayoutMineCategories = ({
                         return row.title
                     },
                 },
-                // {
-                //     width: 100,
-                //     id: "category",
-                //     header: [{ text: "类别", align: "left" }],
-                //     align: "left",
-                //     template: function (text, row, col) {
-                //         return row.category
-                //     },
-                // },
             ],
         });
         return mygrid;

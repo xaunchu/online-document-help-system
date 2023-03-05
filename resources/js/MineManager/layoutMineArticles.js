@@ -673,7 +673,7 @@ var LayoutMineArticles = ({
             switch(id){
                 case 'yes':
                     var articleids = that.getSelectedIds(that.gridArticles);
-                    var categoryies = that.getSelectedIds(that.gridArticleCategories);
+                    var categoryies = that.getSelectedIds(that.treePublicCategories);
                     console.log(articleids);
                     console.log(categoryies);   
                     that.articlesSubmit(articleids, categoryies);
@@ -776,6 +776,9 @@ var LayoutMineArticles = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
+            template: function(item, isFolder) {
+                return item.name;
+            },
             data: this.datatreeMyCategories,
         });
         return mytree;
@@ -792,7 +795,7 @@ var LayoutMineArticles = ({
         var that = this;
         var mytree = this.treeMyCategories;
         var data = mytree.data;
-        AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
+        AjaxDHX.get("/MineManager/MyCategories/action")
         .then(function (res) {
             switch (res.msgid) {
                 case 200: // 正常获取数据
@@ -830,6 +833,9 @@ var LayoutMineArticles = ({
                 folder: "dxi dxi-view-grid",
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
+            },
+            template: function(item, isFolder) {
+                return item.name;
             },
             data: this.datatreePublicCategories,
         });

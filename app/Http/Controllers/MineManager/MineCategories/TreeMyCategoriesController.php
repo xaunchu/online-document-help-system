@@ -68,30 +68,6 @@ class TreeMyCategoriesController extends ModuleMineManagerController
             ]);
         }
 
-        // 最顶层节点
-        // $nodes_topcategory = new Collection();
-        // $topcategories->each(function ($topcategory) use (&$nodes_topcategory) {
-        //     if (!$nodes_topcategory->has($topcategory->id)) {
-        //         $nodes_topcategory->put($topcategory->id, [
-        //             'id' => $topcategory->id,
-        //             'value' => $topcategory->name,
-        //             'items' => new Collection(),
-        //         ]);
-        //     }
-        // });
-
-        // $mycategories->each(function ($mycategory) use (&$nodes_topcategory) {
-        //     if (!is_null($mycategory->fid)) {
-        //         $node_topcategory = $nodes_topcategory->get($mycategory->fid);
-        //         $node_topcategory['items']->push([
-        //             'id' => $mycategory->id,
-        //             'value' => $mycategory->name,
-        //             'items' => new Collection(),
-        //         ]);
-        //         $nodes_topcategory->put($mycategory->fid, $node_topcategory);
-        //     }
-        // });
-
         $categorytree = flat2tree($mycategories);
 
         if ($categorytree->isNotEmpty()) {

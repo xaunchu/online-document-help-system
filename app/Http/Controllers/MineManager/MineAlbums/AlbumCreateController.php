@@ -56,7 +56,7 @@ class AlbumCreateController extends ModuleMineManagerController
         $isenable = $isprivate ? 'n' : 'y';
         try {
             $album = Category::create(array('name' => $albumname,
-            'adminuuid' => Auth::user()->uuid, 'isofficial' => 'n',
+            'adminuid' => Auth::user()->uuid,
             'type' => 'album', 'rank' => 0, 'isenable' => $isenable,
             'remark' => $remark,
             'createtime' => time(),

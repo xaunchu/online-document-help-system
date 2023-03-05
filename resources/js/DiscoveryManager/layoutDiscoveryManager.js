@@ -281,24 +281,41 @@ var LayoutDiscoveryManager = ({
                     { value: "评论", id: "comment" },
                 ]
             },
-            // {
-            //     id: "criteria1",
-            //     type: "navItem",
-            //     value: "最新",
-            //     items: [
-            //         { value: "最新", id: "latest1" },
-            //         { value: "点赞", id: "like1" },
-            //         { value: "收藏", id: "cite1" },
-            //         { value: "阅读", id: "read1" },
-            //         { value: "评论", id: "comment1" },
-            //     ]
-
-            // },
             {
-                id: "collapse",
-                type: "button",
-                icon: "dxi dxi-menu-left",
-            }
+                id: "criteria1",
+                type: "navItem",
+                value: "最新",
+                html: '<span class="mdi mdi-new-box"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "criteria2",
+                type: "navItem",
+                value: "最多点赞",
+                html: '<span class="mdi mdi-thumb-up"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "criteria3",
+                type: "navItem",
+                value: "最多收藏",
+                html: '<span class="mdi mdi-message-star"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "criteria4",
+                type: "navItem",
+                value: "最多阅读",
+                html: '<span class="mdi mdi-clipboard-search"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "criteria5",
+                type: "navItem",
+                value: "最多评论",
+                html: '<span class="mdi mdi-comment"></span>',
+                twoState: true, active: false
+            },
         ]
         this.datatoolbarDiscovery.parse(mydata);
     },

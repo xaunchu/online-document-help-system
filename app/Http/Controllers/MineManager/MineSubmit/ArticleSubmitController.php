@@ -47,6 +47,7 @@ class ArticleSubmitController extends ModuleMineManagerController
 
         // >=200
         $articleids = $req->articleids;
+        $categoryids = $req->categories;
         $success = Article::where('id', $articleids)
         ->update([
             'status' => 2,
