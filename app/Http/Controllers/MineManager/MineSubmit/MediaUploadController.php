@@ -54,33 +54,36 @@ class MediaUploadController extends ModuleMineManagerController
             }
             foreach($files as $file){
                 $name = $file->getClientOriginalName();
-                $size = $file->getSize();
+                //$size = $file->getSize();
+                $extension = $file->extension();
                 $article = Article::find($articleid);
-                $article->filesize += $size;
+                //$article->filesize += $size;
                 $article->save();
                 $tmp_name = $file->getPathname();
 
                 $createtime = Carbon::createFromTimestamp($time);
                 $year = $createtime->year;
                 $month = $createtime->month;
+                $day = $createtime->day;
                 $id = $articleid;
+                $name_md5 = $id . "_" . md5($name) . "." . $extension;
                 // 最终文件存放位置
-                // $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
+                // $dir = Storage::path("public/media/".$year."/".$month."/".$dat."/".$id."/");
                 // 临时文件存放位置
-                $dir = Storage::path("public/media/".$year."/".$month."/".$id."/");
+                $dir = Storage::path("public/media/".$year."/".$month."/".$day."/".$id."/");
                 // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
                 if (!file_exists($dir)){
                     mkdir($dir, 0777, true);
                 }
                 // 判断当期目录下的 $dir 目录是否存在该文件
-                if (file_exists($name))
+                if (file_exists($name_md5))
                 {
                     // $name 文件已经存在。;
                 }
                 else
                 {
                     // 文件存储在: $dir.$name
-                    move_uploaded_file($tmp_name, $dir.$name);
+                    move_uploaded_file($tmp_name, $dir.$name_md5);
                 }
             }
             $success = true;
@@ -141,9 +144,9 @@ class MediaUploadController extends ModuleMineManagerController
             }
             foreach($files as $file){
                 $name = $file->getClientOriginalName();
-                $size = $file->getSize();
+                //$size = $file->getSize();
                 $article = Article::find($articleid);
-                $article->filesize += $size;
+                //$article->filesize += $size;
                 $article->save();
                 $tmp_name = $file->getPathname();
 

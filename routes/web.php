@@ -275,7 +275,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     });
     Route::prefix("UploadMedia")->group(function () {
         // Route::post("action", [MediaUploadController::class, 'action']);
-        Route::post("action", [MediaUploadController::class, 'test']);
+        Route::post("action", [MediaUploadController::class, 'action']);
     });
 }));
 

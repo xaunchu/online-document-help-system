@@ -51,7 +51,6 @@ class ArticleModifyController extends ModuleMineManagerController
         $article = Article::find($req->articleid);
         $article->content = $req->content;
         $article->title = $req->title;
-        $article->filesize = strlen($req->content);
         $article->modifieruuid = Auth::user()->uuid;
         $success = $article->save();
 
@@ -65,7 +64,6 @@ class ArticleModifyController extends ModuleMineManagerController
                         'id' => $article->id,
                         'title' => $article->title,
                         'content' => $article->content,
-                        'filesize' => $article->filesize,
                         'creatoruuid' => $article->creatoruuid,
                         'createtime' => $article->createtime,
                         'modifieruuid' => $article->modifieruuid,
