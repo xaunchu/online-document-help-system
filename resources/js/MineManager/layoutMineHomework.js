@@ -2,6 +2,7 @@ import {
     Layout as LayoutDHX,
     List as ListDHX,
     Sidebar as SidebarDHX,
+    Toolbar as ToolbarDHX,
     ajax as AjaxDHX,
     DataCollection
 } from "dhx-suite-package";
@@ -75,14 +76,12 @@ var dataset1 = [
 
 var LayoutMyHomework = ({
     layoutMyHomework: null,
-    listMyHomework: null,
-    listcontent:null,
-    sidebarHomework: null,
+    listCourse: null,
+    listMyHomework:null,
 
-    datalistMyHomework: new DataCollection(),
-    datalistcontent:new DataCollection(),
-
-    
+    toolbarMyHomework: null,
+    datalistCourse: new DataCollection(),
+    datalistMyHomework:new DataCollection(),
 
     layoutMyHomeworkSubmit: null,
     layoutMyHomeworkResult: null,
@@ -104,36 +103,31 @@ var LayoutMyHomework = ({
                 {
                     header:"课程名称",
                     collapsable: true,
+                    resizable: true,
                     width:"20%",
-                    id: "listMyHomework",
-                    rows: [
-                        {
-                            id: "ToolbarMyCourse"
-                        },
-                        {
-                            id: "MyCourse"
-                        },
-                    ]
+                    id: "listCourse",
                 },
                 {
-                    cols:[
+                    header:"作业列表",
+                    collapsable: true,
+                    resizable: true,
+                    id:"listMyHomework",
+                    width:"20%"
+                },
+                {
+                    id:"Homework",
+                    width:"60%",
+                    rows: [
                         {
-                            header:"作业列表",
-                            id:"listcontent",
-                            width:"30%"
+                            id: "toolbarMyHomework",
+                            height: "content",
                         },
                         {
                             header:"作业内容",
-                            id:"gridArticles",
-                            width:"55%"
-                        },
-                        {
-                            header:"提交选项",
-                            id: "sidebarHomework",
-                            width:"content",
+                            id: "HomeworkContent",
+                            height: "content"
                         }
                     ]
-                   
                 }
             ]
         })
@@ -144,30 +138,30 @@ var LayoutMyHomework = ({
     },
     layoutMyHomework_reload() {
         //课程名称
+        this.listCourse = this.listCourse_create();
+        this.listCourse_event();
+        this.listCourse_reload();
+        this.layoutMyHomework
+            .getCell("listCourse")
+            .attach(this.listCourse);
+        //作业列表
         this.listMyHomework = this.listMyHomework_create();
         this.listMyHomework_event();
         this.listMyHomework_reload();
         this.layoutMyHomework
             .getCell("listMyHomework")
             .attach(this.listMyHomework);
-        //作业列表
-        this.listcontent = this.listcontent_create();
-        this.listcontent_event();
-        this.listcontent_reload();
+        //toolbarMyHomework
+        this.toolbarMyHomework = this.toolbarMyHomework_create();
+        this.toolbarMyHomework_event()
+        this.toolbarMyHomework_reload()
         this.layoutMyHomework
-            .getCell("listcontent")
-            .attach(this.listcontent);
-        //sidebar
-        this.sidebarHomework = this.sidebarHomework_create()
-        this.sidebarHomework_event()
-        this.sidebarHomework_reload()
-        this.layoutMyHomework
-            .getCell("sidebarHomework")
-            .attach(this.sidebarHomework);
+            .getCell("toolbarMyHomework")
+            .attach(this.toolbarMyHomework)
     },
-    listMyHomework_create() {
+    listCourse_create() {
         var mylist =  new ListDHX(null, {
-            data: this.datalistMyHomework,
+            data: this.datalistCourse,
             template: this.HomeworkInformationDisplay,
             htmlEnable: true,
             multiselection: "ctrlClick",
@@ -175,15 +169,15 @@ var LayoutMyHomework = ({
         })
         return mylist;
     },
-    listMyHomework_event() {
+    listCourse_event() {
         
     },
-    listMyHomework_reload() {
-        this.datalistMyHomework.parse(dataset);
+    listCourse_reload() {
+        this.datalistCourse.parse(dataset);
     },
-    listcontent_create() {
+    listMyHomework_create() {
         var mylistcontent =  new ListDHX(null, {
-            data: this.datalistcontent,
+            data: this.datalistMyHomework,
             template: this.HomeworkInformationDisplay,
             htmlEnable: true,
             multiselection: "ctrlClick",
@@ -191,48 +185,85 @@ var LayoutMyHomework = ({
         })
         return mylistcontent;
     },
-    listcontent_event() {
+    listMyHomework_event() {
         
     },
-    listcontent_reload() {
-        this.datalistcontent.parse(dataset1);
+    listMyHomework_reload() {
+        this.datalistMyHomework.parse(dataset1);
     },
-    sidebarHomework_create() {
-        var mysidebar = new SidebarDHX(null, {
-            collapsed: true,
+    toolbarMyHomework_create() {
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
             data: [
                 {
-                    id: "creating",
+                    type: "spacer"
+                },
+                {
+                    id: "new",
                     value: "新建",
+                    type: "navItem",
                     icon: "dxi dxi-plus"
                 },
                 {
-                    id: "submiting",
-                    value: "提交",
-                    icon: "dxi dxi-check"
-                },
-                {
-                    id: "reediting",
+                    id: "edit",
                     value: "修改",
-                    icon: "dxi dxi-file-excel"
+                    type: "navItem",
+                    icon: "dxi dxi-pencil"
                 },
                 {
-                    id: "withdraw",
-                    value: "撤回",
-                    icon: "dxi dxi-redo",
+                    id: "save",
+                    value: "保存",
+                    type: "navItem",
+                    icon: "dxi dxi-content-save"
+                },
+                {
+                    id: "submit",
+                    value: "提交",
+                    type: "navItem",
+                    icon: "dxi dxi-file-export"
+                },
+                {
+                    type: "separator"
+                },
+                {
+                    id: "delete",
+                    value: "删除",
+                    type: "navItem",
+                    icon: "dxi dxi-delete"
+                },
+                {
+                    id: "refresh",
+                    value: "刷新",
+                    type: "navItem",
+                    icon: "dxi dxi-rotate-right"
+                },
+                {
+                    id: "setTop",
+                    value: "标记为完成",
+                    type: "navItem",
+                    icon: "dxi dxi-format-vertical-align-top"
+                },
+                {
+                    id: "setNotTop",
+                    value: "标记为未完成",
+                    type: "navItem",
+                    icon: "dxi dxi-format-vertical-align-bottom"
+                },
+                {
+                    type: "spacer"
                 },
             ]
         });
-        return mysidebar;
+        mytoolbar.hide("memoid");
+        mytoolbar.hide("setNotTop");
+        return mytoolbar;
     },
-    sidebarHomework_event() {
-       
-    },
-    sidebarHomework_reload() {
-       
-    },
-   
+    toolbarMyHomework_event() {
 
+    },
+    toolbarMyHomework_reload() {
+
+    },
     layoutMyHomeworkSubmit_create() {
         var mylayout = new LayoutDHX(null, {
             rows: [
@@ -263,6 +294,7 @@ var LayoutMyHomework = ({
         AjaxDHX.get();
     },
     HomeworkInformationDisplay(item) {
+        
         return item.value;
     }
 
