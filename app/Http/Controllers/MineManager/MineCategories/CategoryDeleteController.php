@@ -49,6 +49,24 @@ class CategoryDeleteController extends ModuleMineManagerController
             echo($e);
             $success = false;
         }
+        if ($success) {
+            return $this->respond_process(
+                200,
+                '删除/取消收藏类别成功！',
+                'success',
+                [],
+                ['categoryids']
+            );
+        } else {
+            return $this->respond_process(
+                201,
+                '删除/取消收藏类别失败！',
+                'warning',
+                [],
+                ['categoryids']
+            );
+        }
+
          
     }
 

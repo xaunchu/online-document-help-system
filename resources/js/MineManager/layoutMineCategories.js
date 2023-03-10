@@ -97,8 +97,8 @@ var LayoutMineCategories = ({
                     <div class="dhx_tree_template">
                         <span class="dhx_tree_template__value">${item.name}</span>
                         <div class="dhx_tree_template__rows">
-                            <button class="dhx_tree_template__button remove">
-                                <span class="mdi mdi-delete"></span>
+                            <button class="dhx_tree_template__button remove" id="category_delete_button">
+                                <i class="mdi mdi-delete"></i>
                             </button>
                         </div>
                     </div>
@@ -112,6 +112,9 @@ var LayoutMineCategories = ({
     treeMyCategories_event(){
         var that = this;
         var myevents = that.treeMyCategories.events;
+        // document.getElementsByClassName("dhx_tree_template__button remove").addEventListener("click", function(id) {
+        //     CategoryDelete(id);
+        // })
         myevents.on("cellClick", function(row, col, e){
             that.gridArticlesCategories_reload(row.id)
         })
@@ -122,6 +125,7 @@ var LayoutMineCategories = ({
             //that.CategoryDrag(data, events);
         })
         myevents.on("cancelDrop", function(data, events) {
+            console.log(data)
             that.CategoryDrag(data, events);
         })
         myevents.on("itemRightClick", function(id, e) {

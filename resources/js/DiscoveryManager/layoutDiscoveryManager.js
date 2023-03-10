@@ -250,6 +250,53 @@ var LayoutDiscoveryManager = ({
     toolbarDiscovery_reload() {
         var mydata = [
             {
+                type: "title",
+                icon: "<i id='myalbum_detail', class='dxi dxi-view-sequential'></i>",
+                value: ""
+            },
+            {
+                id: "latest",
+                type: "navItem",
+                value: "最新",
+                html: '<span class="mdi mdi-new-box"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "like",
+                type: "navItem",
+                value: "最多点赞",
+                html: '<span class="mdi mdi-thumb-up"></span>',
+                tooltip: "最多点赞",
+                twoState: true, active: false
+            },
+            {
+                id: "cite",
+                type: "navItem",
+                value: "最多收藏",
+                tooltip: "最多收藏",
+                html: '<span class="mdi mdi-message-star"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "read",
+                type: "navItem",
+                value: "最多阅读",
+                tooltip: "最多阅读",
+                html: '<span class="mdi mdi-clipboard-search"></span>',
+                twoState: true, active: false
+            },
+            {
+                id: "comment",
+                type: "navItem",
+                value: "最多评论",
+                tooltip: "最多评论",
+                html: '<span class="mdi mdi-comment"></span>',
+                twoState: true, active: false
+            },
+            {
+                type: "spacer",
+            },
+            {
                 id: "search",
                 type: "input",
                 icon: "dxi dxi-magnify",
@@ -260,61 +307,6 @@ var LayoutDiscoveryManager = ({
                 id: "clear",
                 icon: "iconfont icon-qingchu",
                 value: "清除"
-            },
-            {
-                type: "spacer",
-            },
-            {
-                type: "title",
-                icon: "<i id='myalbum_detail', class='dxi dxi-view-sequential'></i>",
-                value: ""
-            },
-            {
-                id: "criteria",
-                type: "selectButton",
-                value: "最新",
-                items: [
-                    { value: "最新", id: "latest" },
-                    { value: "点赞", id: "like" },
-                    { value: "收藏", id: "cite" },
-                    { value: "阅读", id: "read" },
-                    { value: "评论", id: "comment" },
-                ]
-            },
-            {
-                id: "criteria1",
-                type: "navItem",
-                value: "最新",
-                html: '<span class="mdi mdi-new-box"></span>',
-                twoState: true, active: false
-            },
-            {
-                id: "criteria2",
-                type: "navItem",
-                value: "最多点赞",
-                html: '<span class="mdi mdi-thumb-up"></span>',
-                twoState: true, active: false
-            },
-            {
-                id: "criteria3",
-                type: "navItem",
-                value: "最多收藏",
-                html: '<span class="mdi mdi-message-star"></span>',
-                twoState: true, active: false
-            },
-            {
-                id: "criteria4",
-                type: "navItem",
-                value: "最多阅读",
-                html: '<span class="mdi mdi-clipboard-search"></span>',
-                twoState: true, active: false
-            },
-            {
-                id: "criteria5",
-                type: "navItem",
-                value: "最多评论",
-                html: '<span class="mdi mdi-comment"></span>',
-                twoState: true, active: false
             },
         ]
         this.datatoolbarDiscovery.parse(mydata);
@@ -1186,6 +1178,9 @@ var LayoutDiscoveryManager = ({
                 }
             }
         });
+    },
+    OneGateEnable(id) {
+
     },
     getSelectedIds(object) {
         var ids = [];
