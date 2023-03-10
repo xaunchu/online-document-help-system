@@ -31,9 +31,9 @@ class AlbumSubmitController extends ModuleMineManagerController
      * 1. 用户。
      *  可以提交文集为自己的文集。
      *
-     * @param title 文集标题
+     * @param name 文集标题
      *  title.available[1-3]
-     * @param content 文章内容
+     * @param content 文集内容
      *  content.available[1-2]
      * @return Mix 结果。
      *  200. 获取文章信息成功。
@@ -48,23 +48,17 @@ class AlbumSubmitController extends ModuleMineManagerController
 
         // >=200
         $categories = $req->categories;
-        $articleids = $req->articleids;
-        $success = Article::where('id', $articleids)
+        $albumids = $req->albumids;
+        $success = Category::where('id', $albumids)
         ->update([
-            'status' => 2,
+            'fid' => $categories[0],
             'modifytime' => time(),
             'modifieruuid' => Auth::user()->uuid
-        ]);
-        Catarticle::insert([
-            'categoryid' => $categories,
-            'articleid' => $articleids,
-            'modifytime' => time(),
-            'rank' => 0 
         ]);
         if ($success) {
             return $this->respond_process(
                 200,
-                '文章提交成功！',
+                '文集提交成功！',
                 'success',
                 [
                     // 'article' => [
@@ -77,7 +71,7 @@ class AlbumSubmitController extends ModuleMineManagerController
                     //     'modifieruuid' => $articles->modifieruuid,
                     //     'modifytime' => $articles->modifytime,
                     // ],
-                    'article' => [
+                    'album' => [
                         
                     ]
                 ],
@@ -86,7 +80,7 @@ class AlbumSubmitController extends ModuleMineManagerController
         } else {
             return $this->respond_process(
                 201,
-                '文章提交失败！',
+                '文集提交失败！',
                 'warning',
                 [],
                 []

@@ -12,6 +12,7 @@ import { DataCollection,
     alert as AlertDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
+    Tree as TreeDHX,
     ajax as AjaxDHX,
     awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
@@ -65,6 +66,16 @@ var LayoutMineAlbums = ({
     popupAlbumNew: null,
     popupArticleAdd: null,
     sidebarAlbumtools: null, //todo
+
+    treeMyCategories: null,
+    datatreeMyCategories: new TreeCollection(),
+    treePublicCategories: null,
+    datatreePublicCategories: new TreeCollection(),
+
+    popupAlbumSubmit: null,
+    layoutAlbumSubmit: null,
+    toolbarAlbumSubmit: null,
+
     init(){
         // layoutMineAlbums
         this.layoutMineAlbums = this.layoutMineAlbums_create()
@@ -148,6 +159,15 @@ var LayoutMineAlbums = ({
         this.paginationAlbumCatalog = this.paginationAlbumCatalog_create()
         this.paginationAlbumCatalog_event()
         this.layoutAlbumCatalog.getCell("paginationAlbumCatalog").attach(this.paginationAlbumCatalog)
+
+        this.popupAlbumSubmit = this.popupAlbumSubmit_create()
+        this.popupAlbumSubmit_event()
+        this.popupAlbumSubmit_reload()
+
+        this.layoutAlbumSubmit = this.layoutAlbumSubmit_create()
+        this.layoutAlbumSubmit_event()
+        this.layoutAlbumSubmit_reload()
+        this.popupAlbumSubmit.attach(this.layoutAlbumSubmit)
     },
     tabbarAlbum_create(){
         var that = this;
@@ -273,8 +293,15 @@ var LayoutMineAlbums = ({
                     }
                     break;
                 case "release":
-                    
-                    break;
+                    that.layoutAlbumSubmit_reload()
+                    that.popupAlbumSubmit.show(document.querySelector("[data-dhx-id=release]"), {
+                        centering: true,
+                        auto: true,
+                        mode: "left",
+                        indent: 0
+                    });
+                    that.popupAlbumSubmit.hide()
+                    break;         
             }
         });
         myevents.on("inputChange", function (id, newValue) {
@@ -1057,6 +1084,246 @@ var LayoutMineAlbums = ({
         .catch(function (err) {
             console.log(err);
         });
+    },
+    layoutAlbumSubmit_create(){
+        var mylayout = new LayoutDHX(null, {
+            width: 400,
+            height: 600,
+            type: "line",
+            rows:[
+                {
+                    //id: "gridArticleCategories",
+                    cols: [
+                        {
+                            id: "treeMyCategories",
+                            header: "我的类别",
+                        },
+                        {
+                            id: "treePublicCategories",
+                            header: "公共类别",
+                        }
+                    ]
+                },
+                {
+                    id: "toolbarAlbumSubmit",
+                    height: 'auto',
+                }
+            ]
+        })
+        return mylayout;
+    },
+    layoutAlbumSubmit_event(){
+
+    },
+    layoutAlbumSubmit_reload(){
+        this.toolbarAlbumSubmit = this.toolbarAlbumSubmit_create()
+        this.toolbarAlbumSubmit_event()
+        this.toolbarAlbumSubmit_reload()
+        this.layoutAlbumSubmit.getCell('toolbarAlbumSubmit').attach(this.toolbarAlbumSubmit)
+        // this.gridArticleCategories = this.gridArticleCategories_create()
+        // this.gridArticleCategories_event()
+        // this.gridArticleCategories_reload()
+        // this.layoutArticleSubmit.getCell('gridArticleCategories').attach(this.gridArticleCategories)
+        this.treeMyCategories = this.treeMyCategories_create();
+        this.treeMyCategories_event();
+        this.treeMyCategories_reload();
+        this.treePublicCategories = this.treePublicCategories_create();
+        this.treePublicCategories_event();
+        this.treePublicCategories_reload();
+        this.layoutAlbumSubmit.getCell('treeMyCategories').attach(this.treeMyCategories);
+        this.layoutAlbumSubmit.getCell('treePublicCategories').attach(this.treePublicCategories);
+    },
+    popupAlbumSubmit_create(){
+        var mypopup = new PopupDHX({
+            css: "dhx_widget--bordered",
+        })
+        return mypopup;
+    },
+    popupAlbumSubmit_event(){
+
+    },
+    popupAlbumSubmit_reload(){
+
+    },
+    treeMyCategories_create() {
+        var mytree = new TreeDHX(null, {
+            icon: {
+                folder: "dxi dxi-view-grid",
+                openFolder: "dxi dxi-view-sequential",
+                file: "dxi dxi-view-grid"
+            },
+            template: function(item, isFolder) {
+                return item.name;
+            },
+            data: this.datatreeMyCategories,
+        });
+        return mytree;
+    },
+    treeMyCategories_event() {
+        var that = this;
+        var mytree = this.treeMyCategories;
+        var myevents = mytree.selection.events;
+        myevents.on("itemClick", function (categoryid) {
+            mytree.toggle(categoryid);
+        });
+    },
+    treeMyCategories_reload() {
+        var that = this;
+        var mytree = this.treeMyCategories;
+        var data = mytree.data;
+        AjaxDHX.get("/MineManager/MyCategories/action")
+        .then(function (res) {
+            switch (res.msgid) {
+                case 200: // 正常获取数据
+                    
+                case 201: // 获取空数据
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
+                    data.parse(res.data);
+                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                    var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
+                    mytree.selection.remove(); // 清除原来的选中
+                    if (categoryid && data.exists(categoryid)) {
+                        // 预置了要选中的节点，且该节点存在，则选中它
+                        mytree.selection.add(categoryid);
+                    } else if (sel) {
+                        // 否则，选中原来的值
+                        mytree.selection.add(sel);
+                    } else {
+                        // 原来没有选中，则自动选中第1个节点
+                        let categoryid = data.getId(0);
+                        mytree.selection.add(categoryid);
+                    }
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    treePublicCategories_create() {
+        var mytree = new TreeDHX(null, {
+            icon: {
+                folder: "dxi dxi-view-grid",
+                openFolder: "dxi dxi-view-sequential",
+                file: "dxi dxi-view-grid"
+            },
+            template: function(item, isFolder) {
+                return item.name;
+            },
+            data: this.datatreePublicCategories,
+        });
+        return mytree;
+    },
+    treePublicCategories_event() {
+        var that = this;
+        var mytree = this.treePublicCategories;
+        var myevents = mytree.selection.events;
+        myevents.on("itemClick", function (categoryid) {
+            mytree.toggle(categoryid);
+        });
+    },
+    treePublicCategories_reload() {
+        var that = this;
+        var mytree = this.treePublicCategories;
+        var data = mytree.data;
+        AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
+        .then(function (res) {
+            switch (res.msgid) {
+                case 200: // 正常获取数据
+                    
+                case 201: // 获取空数据
+                    // MessageDHX({
+                    //     text: res.msg,
+                    //     expire: 1000,
+                    // });
+                    data.parse(res.data);
+                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                    var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
+                    mytree.selection.remove(); // 清除原来的选中
+                    if (categoryid && data.exists(categoryid)) {
+                        // 预置了要选中的节点，且该节点存在，则选中它
+                        mytree.selection.add(categoryid);
+                    } else if (sel) {
+                        // 否则，选中原来的值
+                        mytree.selection.add(sel);
+                    } else {
+                        // 原来没有选中，则自动选中第1个节点
+                        let categoryid = data.getId(0);
+                        mytree.selection.add(categoryid);
+                    }
+                    break;
+            }
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+    },
+    toolbarAlbumSubmit_create(){
+        var mytoolbar = new ToolbarDHX(null, {
+            css: "dhx_widget--bg_white",
+            navigationType: "pointer",
+            data: [
+                {
+                    id: "yes",
+                    value: "确认",
+                    count: 0,
+                    size: 'small'
+                },
+                {
+                    type: 'spacer'
+                },
+                {
+                    id: "cancel",
+                    value: "取消",
+                    size: 'small'
+                },
+            ],
+        });
+        return mytoolbar;
+    },
+    toolbarAlbumSubmit_event(){
+        var that = this;
+        var myevents = this.toolbarAlbumSubmit.events;
+        myevents.on("click", function(id){
+            switch(id){
+                case 'yes':
+                    var albumids = that.getSelectedIds(that.gridAlbums);
+                    var publicCategoryies = that.treePublicCategories.selection.getId();
+                    var myCategories = that.treeMyCategories.selection.getId();
+
+                    var categories = new Array();
+
+                    console.log(publicCategoryies)
+                    categories.push(publicCategoryies);
+                    //categories.push(myCategories);
+
+                    that.albumsSubmit(albumids, categories);
+                    break;
+                case 'cancel':
+                    that.popupAlbumSubmit.hide();
+                    break;
+            }
+        })
+    },
+    toolbarAlbumSubmit_reload(){
+
+    },
+    albumsSubmit(albumids, categories) {
+        var that = this;
+        AjaxDHX.post("/MineManager/AlbumSubmit/action", {
+            albumids: albumids,
+            categories: categories,
+            _token: that.getCSRF()
+        }).then(function(res) {
+            MessageDHX({
+                text: res.msg,
+                expire: 1000
+            });
+            that.popupAlbumSubmit.hide();
+        })
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

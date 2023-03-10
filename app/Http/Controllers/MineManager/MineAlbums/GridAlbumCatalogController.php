@@ -56,7 +56,7 @@ class GridAlbumCatalogController extends ModuleMineManagerController
                 'u.realname as creator',
                 'art.title',
                 'cat.name as category',
-                'art.filesize',
+//                'art.filesize',
                 'art.createtime',
                 'art.modifytime',
                 'ca.rank'

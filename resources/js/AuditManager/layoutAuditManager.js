@@ -13,6 +13,7 @@ import {
     TreeCollection
 } from "dhx-suite-package";
 import { marked } from "marked";
+import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
@@ -123,7 +124,7 @@ var LayoutAuditManager = ({
         //1.2.1
         this.gridArticles = this.gridArticles_create()
         this.gridArticles_event()
-        this.gridArticles_reload()
+        this.gridArticles_reload("")
         this.layoutAuditManager
             .getCell("gridArticles")
             .attach(this.gridArticles)
@@ -175,7 +176,7 @@ var LayoutAuditManager = ({
                         smartFilter: true,
                     })
             } else if (id == "Clear") {
-                that.gridArticles_reload();
+                that.gridArticles_reload("");
             }
 
         });
@@ -519,7 +520,7 @@ var LayoutAuditManager = ({
                     // that.siderbarAudit_reload(articleid);
                     switch (res.type) {
                         case "success":
-                            that.gridArticles_reload();
+                            that.gridArticles_reload("");
                             break;
                     }
                 });
@@ -662,11 +663,12 @@ var LayoutAuditManager = ({
         }).then(function(res) {
             switch(res.type) {
                 case 'success':
-                    AlertDHX({
-                        header: res.msg,
-                        buttons: ["好的"],
-                        buttonsAlignment: "right"
-                    })
+                    // AlertDHX({
+                    //     header: res.msg,
+                    //     buttons: ["好的"],
+                    //     buttonsAlignment: "right"
+                    // })
+                    Helpers.messageX("反馈成功");
                     break;
                 case 'warning':
                     break;

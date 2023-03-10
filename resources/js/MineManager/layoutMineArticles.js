@@ -52,8 +52,8 @@ var LayoutMineArticles = ({
 
     popupArticleSubmit: null,
     layoutArticleSubmit: null,
-
     toolbarArticleSubmit: null,
+    
     gridArticleCategories: null,
     datagridArticleCategories: null,
     toolbarArticleKeywords: null,
@@ -673,12 +673,19 @@ var LayoutMineArticles = ({
             switch(id){
                 case 'yes':
                     var articleids = that.getSelectedIds(that.gridArticles);
-                    var categoryies = that.getSelectedIds(that.treePublicCategories);
-                    console.log(articleids);
-                    console.log(categoryies);   
-                    that.articlesSubmit(articleids, categoryies);
+                    var publicCategoryies = that.treeMyCategories.selection.getId();
+                    var myCategories = that.treePublicCategories.selection.getId();
+
+                    var categories = new Array()
+                    
+                    categories.push(publicCategoryies)
+                    categories.push(myCategories)
+
+                    console.log(categories)
+                    that.articlesSubmit(articleids, categories);
                     break;
                 case 'cancel':
+                    that.popupArticleSubmit.hide();
                     break;
             }
         })

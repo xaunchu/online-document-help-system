@@ -58,6 +58,7 @@ use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleReserveController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
+use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
@@ -219,6 +220,9 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
     // 取消收藏别人的文集
     Route::prefix("AlbumDiscard")->group(function () {
         Route::delete("action", [AlbumDiscardController::class, 'action']);
+    });
+    Route::prefix("AlbumSubmit")->group(function() {
+        Route::post("action", [AlbumSubmitController::class, 'action']);
     });
     // 右侧1文集目录
     Route::prefix("GridAlbumCatalog")->group(function () {
