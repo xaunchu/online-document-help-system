@@ -240,10 +240,8 @@ var LayoutDiscoveryManager = ({
                 that.gridArticles_reload(criteria, keywords);
             }
             if(id == "collapse") {
-                that.layoutDiscoveryManager
-                    .getCell("layoutBrowse")
-                    .collapse();
-                //this.layoutBrowse.add()
+                that.layoutDiscoveryManager.getCell("layoutBrowse").config.collapsable = true
+                that.layoutDiscoveryManager.getCell("layoutBrowse").collapse()
             }
         });
     },
@@ -292,6 +290,12 @@ var LayoutDiscoveryManager = ({
                 tooltip: "最多评论",
                 html: '<span class="mdi mdi-comment"></span>',
                 twoState: true, active: false
+            },
+            {
+                id: "collapse",
+                type: "button",
+                value: "收起",
+                html: '<span class="mdi mdi-comment"></span>'
             },
             {
                 type: "spacer",

@@ -54,12 +54,9 @@ class ArticleSubmitController extends ModuleMineManagerController
             'modifytime' => time(),
             'modifieruuid' => Auth::user()->uuid
         ]);
-        // $article->status = 'applied';
-        // $article->modifytime = time();
-        // $article->modifieruuid = Auth::user()->uuid;
-        // $success = $article->save();
-        // $articles = Article::where('id', $articleids)
-        // ->get();
+
+        
+
         if ($success) {
             return $this->respond_process(
                 200,

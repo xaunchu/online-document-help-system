@@ -258,7 +258,7 @@ var LayoutMineSubmit = ({
             }]
         })
         myform.getItem("articleid").hide();
-        myform.getItem("createtime").hide();
+        //myform.getItem("createtime").hide();
         return myform;
     },
     submitForm_event(){
@@ -402,6 +402,7 @@ var LayoutMineSubmit = ({
                     break;
                 }
             }
+            var md5name = "<" 
             var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
             navigator.clipboard.writeText(mdLink)
             .then(function(id){
@@ -425,10 +426,11 @@ var LayoutMineSubmit = ({
         var content = this.editorForm.getItem("textareaEditor").getValue()
         var articleid = this.submitForm.getItem('articleid').getValue()
         var createtime = this.submitForm.getItem('createtime').getValue()
-        // {MEDIALABEL} 替换为真实路径
+        // {MEDIALABEL} 替换为真实路径X
         var reg = new RegExp("{MEDIALABEL}", "ig")
+
         content = content.replace(reg, '/storage/media/'+
-        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + articleid + '/');
+        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
 
         var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
                         "<div class='lookup'>" + marked.parse(content) + "</div></div>";
@@ -920,6 +922,7 @@ var LayoutMineModify = ({
                     break;
                 }
             }
+            
             var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
             navigator.clipboard.writeText(mdLink)
             .then(function(id){
@@ -945,8 +948,9 @@ var LayoutMineModify = ({
         var createtime = this.submitForm.getItem('createtime').getValue()
         // {MEDIALABEL} 替换为真实路径
         var reg = new RegExp("{MEDIALABEL}", "ig")
+
         content = content.replace(reg, '/storage/media/'+
-        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + articleid + '/');
+        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
 
         var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
                         "<div class='lookup'>" + marked.parse(content) + "</div></div>";
