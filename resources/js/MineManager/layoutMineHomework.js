@@ -1,9 +1,11 @@
 import {
     Layout as LayoutDHX,
     List as ListDHX,
+    Grid as GridDHX,
     Sidebar as SidebarDHX,
     Toolbar as ToolbarDHX,
     ajax as AjaxDHX,
+    Pagination as PaginationDHX,
     DataCollection
 } from "dhx-suite-package";
 
@@ -32,6 +34,62 @@ var dataset = [
     },
     {
         value: "数据结构",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
+        author: "老师",
+    },
+    {
+        value: "计算机组成原理",
         author: "老师",
     },
     {
@@ -79,6 +137,8 @@ var LayoutMyHomework = ({
     listCourse: null,
     listMyHomework:null,
 
+    paginationArticles: null,
+
     toolbarMyHomework: null,
     datalistCourse: new DataCollection(),
     datalistMyHomework:new DataCollection(),
@@ -105,7 +165,15 @@ var LayoutMyHomework = ({
                     collapsable: true,
                     resizable: true,
                     width:"20%",
-                    id: "listCourse",
+                    rows:[
+                        {
+                            id: "listCourse",
+                           
+                        },
+                        {
+                            id: "paginationArticles"
+                        }
+                    ]
                 },
                 {
                     header:"作业列表",
@@ -151,6 +219,13 @@ var LayoutMyHomework = ({
         this.layoutMyHomework
             .getCell("listMyHomework")
             .attach(this.listMyHomework);
+        //分页
+        this.paginationArticles = this.paginationArticles_create();
+        this.paginationArticles_event();
+        this.paginationArticles_reload();
+        this.layoutMyHomework
+            .getCell("paginationArticles")
+            .attach(this.paginationArticles);
         //toolbarMyHomework
         this.toolbarMyHomework = this.toolbarMyHomework_create();
         this.toolbarMyHomework_event()
@@ -174,6 +249,20 @@ var LayoutMyHomework = ({
     },
     listCourse_reload() {
         this.datalistCourse.parse(dataset);
+    },
+    paginationArticles_create() {
+        var mypagination = new PaginationDHX(null, {
+            css: "dhx_widget--no-border_top",
+            data: this.listCourse.data
+        });
+        mypagination.setPageSize(12)
+        return mypagination;
+    },
+    paginationArticles_event() {
+
+    },
+    paginationArticles_reload() {
+
     },
     listMyHomework_create() {
         var mylistcontent =  new ListDHX(null, {
