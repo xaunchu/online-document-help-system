@@ -258,7 +258,7 @@ var LayoutMineSubmit = ({
             }]
         })
         myform.getItem("articleid").hide();
-        //myform.getItem("createtime").hide();
+        myform.getItem("createtime").hide();
         return myform;
     },
     submitForm_event(){

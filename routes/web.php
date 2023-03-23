@@ -60,6 +60,9 @@ use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
+use App\Http\Controllers\MineManager\MineHomework\ListCourseController;
+use App\Http\Controllers\MineManager\MineHomework\ListHomeworkController;
+
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
 use App\Http\Controllers\TestController;
@@ -281,6 +284,19 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         // Route::post("action", [MediaUploadController::class, 'action']);
         Route::post("action", [MediaUploadController::class, 'action']);
     });
+
+    //作业
+
+    //获取我的课程
+    Route::prefix("MyCourses")->group(function () {
+        Route::get("action", [ListCourseController:: class, 'action']);
+    });
+
+    //获取课程相关作业
+    Route::prefix("MyHomework")->group(function () {
+        Route::get("action", [ListHomeworkController:: class, 'action']);
+    });
+
 }));
 
 

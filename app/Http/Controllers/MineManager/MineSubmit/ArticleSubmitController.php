@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\Artclick;
 use App\Models\Artlike;
 use App\Models\Category;
+use App\Models\Catarticle;
 use App\Models\User;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -55,7 +56,12 @@ class ArticleSubmitController extends ModuleMineManagerController
             'modifieruuid' => Auth::user()->uuid
         ]);
 
-        
+        $catarticle = new Catarticle();
+        $catarticle->categoryid = $categoryids;
+        $catarticle->articleid = $articleids;
+        $catarticle->createtime = time();
+        $catarticle->rank = 0;
+        $catarticle->save();
 
         if ($success) {
             return $this->respond_process(

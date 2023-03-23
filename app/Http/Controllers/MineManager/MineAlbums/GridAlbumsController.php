@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\MineManager\MineAlbums;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
+use App\Http\Controllers\ModuleController;
 use Illuminate\Http\Request;
 use App\Models\Article;
 use App\Models\Artclick;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SebastianBergmann\Type\TypeName;
 
-class GridAlbumsController extends ModuleMineManagerController
+class GridAlbumsController extends ModuleController
 {
     /** 构造函数
      */
