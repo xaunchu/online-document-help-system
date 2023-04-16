@@ -14,6 +14,7 @@ import "dayjs/locale/zh-cn";
 import { TreeCollection } from 'dhx-suite-package';
 import { Tree as TreeDHX } from 'dhx-suite-package';
 import { Helpers } from "../kinghelpers";
+import { castArray } from 'lodash';
 
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
@@ -29,7 +30,11 @@ var LayoutMineCategories = ({
     gridArticlesCategories: null,
     datagridArticlesCategories: new DataCollection(),
 
+    gridMyArticles: null,
+
     menuMyCategories: null,
+
+    menuEditCatagory: null,
 
     // treeMyCategories: null,
     // datatreeMyCategories: TreeCollection(),
@@ -77,11 +82,16 @@ var LayoutMineCategories = ({
         // gridArticlesCategories
         this.gridArticlesCategories = this.gridArticlesCategories_create()
         this.gridArticlesCategories_event()
+        this.gridArticlesCategories_reload()
         this.layoutMineCategories.getCell("gridArticlesCategories").attach(this.gridArticlesCategories)
 
         this.menuMyCategories = this.menuMyCategories_create();
         this.menuMyCategories_event();
         this.menuMyCategories_reload();
+
+        // this.menuEditCatagory = this.menuEditCatagory_create();
+        // //this.menuEditCatagory_event()
+        // this.menuEditCatagory_reload()
     },
     treeMyCategories_create(){
         var that = this;
@@ -93,17 +103,7 @@ var LayoutMineCategories = ({
             data: this.dataMyCategories,
             editable: true,
             template: function(item, isFolder) {
-                var template = `
-                    <div class="dhx_tree_template">
-                        <span class="dhx_tree_template__value">${item.name}</span>
-                        <div class="dhx_tree_template__rows">
-                            <button class="dhx_tree_template__button remove" id="category_delete_button">
-                                <i class="mdi mdi-delete"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                return isFolder ? item.name : template;
+                return item.name;
             },
             
         });
@@ -125,12 +125,19 @@ var LayoutMineCategories = ({
             //that.CategoryDrag(data, events);
         })
         myevents.on("cancelDrop", function(data, events) {
-            console.log(data)
-            that.CategoryDrag(data, events);
+            if(data.target == "tree") {
+                return false;
+            }
+            else
+                that.CategoryDrag(data, events);
+        })
+        myevents.on("itemRightClick", function(id, e) {
+            that.menuEditCatagory_event(id)
+
         })
         myevents.on("itemRightClick", function(id, e) {
 
-        })
+        }) 
     },
     treeMyCategories_reload(){
         var that = this;
@@ -232,9 +239,59 @@ var LayoutMineCategories = ({
                 value: "删除类别",
                 icon: "dxi dxi-delete"
             },
+            {
+                id: "renameCategories",
+                type: "menuItem",
+                value: "重命名",
+                icon : "dxi dxi-delete"
+            },
+            {
+                id: "changeState",
+                type: "menuItem",
+                value: "修改状态",
+                icon: "dxi dxi-delete",
+            }
         ]
         that.menuMyCategories.data.parse(mydata);
     },
+    // menuEditCatagory_create() {
+    //     var mymenu = new ContextMenu(null, {
+    //         css: "dhx_widget--bg_gray",
+    //     });
+    //     return mymenu;
+    // },
+    // menuEditCatagory_event(categoryid) {
+    //     var that = this;
+    //     document.querySelector("[data-dhx-id=" + '"' + categoryid + '"]').addEventListener("contextmenu", function(e) {
+    //         e.preventDefault();
+    //         that.menuMyCategories.showAt(e);
+    //     });
+    //     var myevents = that.menuEditCatagory.events;
+    // },
+    // menuEditCatagory_reload() {
+    //     var that = this;
+    //     var mydata = [
+    //         {
+    //             id: "renameCategory",
+    //             type: "menuItem",
+    //             value: "重命名",
+    //             icon: "dxi dxi-plus",
+    //         },
+    //         {
+    //             id: "deleteCategory",
+    //             type: "menuItem",
+    //             value: "删除类别",
+    //             icon: "dxi dxi-delete"
+    //         },
+    //         {
+    //             id: "changeState",
+    //             type: "menuItem",
+    //             value: "修改状态",
+    //             icon: "dxi dxi-delete"
+    //         },
+    //     ]
+    //     that.menuEditCatagory.data.parse(mydata);
+    // },
     CategoryDelete(id) {
         var that = this;
         AjaxDHX.delete('/MineManager/MyCategoriesDelte/action', {
@@ -284,7 +341,6 @@ var LayoutMineCategories = ({
     },
     getSelectedIds(object) {
         var ids = [];
-        console.log(object.selection)
         var cells = object.selection.getCells();
         for (var i = 0; i < cells.length; i++) {
             ids.push(cells[i].row.id);

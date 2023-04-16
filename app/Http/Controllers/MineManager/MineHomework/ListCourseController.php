@@ -15,7 +15,11 @@ class ListCourseController extends ModuleController
     }
 
     public function action() {
-        $mycourse = Category::where('type', 'guided')
+        $mycourse = Category::where([
+            ['type', 'guided'],
+            ['fid', null]
+            
+            ])
         ->orderByDesc('modifytime')
         ->get();
 

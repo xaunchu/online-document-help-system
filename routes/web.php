@@ -19,6 +19,7 @@ use App\Http\Controllers\DiscoveryManager\GridAlbumController;
 use App\Http\Controllers\DiscoveryManager\GridAlbumArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheAlbumController;
+use App\Http\Controllers\DiscoveryManager\HtmlTheCategoryController;
 
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
@@ -62,6 +63,9 @@ use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
 use App\Http\Controllers\MineManager\MineHomework\ListCourseController;
 use App\Http\Controllers\MineManager\MineHomework\ListHomeworkController;
+use App\Http\Controllers\MineManager\MineHomework\HomeworkCreateForTeacherController;
+use App\Http\Controllers\MineManager\MineHomework\GridMySubmitController;
+
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
@@ -292,9 +296,22 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         Route::get("action", [ListCourseController:: class, 'action']);
     });
 
+    //获取我的提交
+    Route::prefix("MySubmit")->group(function() {
+        Route::get("action", [GridMySubmitController:: class, 'action']);
+    });
+
     //获取课程相关作业
     Route::prefix("MyHomework")->group(function () {
         Route::get("action", [ListHomeworkController:: class, 'action']);
+    });
+
+    Route::prefix("HomeworkAssignCreate")->group(function() {
+        Route::post("action", [HomeworkCreateForTeacherController:: class, 'action']);
+    });
+
+    Route::prefix("HtmlTheCategory")->group(function() {
+        Route::get("action", [HtmlTheCategoryController::class, 'action']);
     });
 
 }));

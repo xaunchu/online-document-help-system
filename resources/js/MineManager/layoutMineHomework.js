@@ -10,10 +10,13 @@ import {
     Window as WindowDHX,
     alert as AlertDHX,
     DataCollection,
+    AwaitRedrawDHX,
 } from "dhx-suite-package";
 
+import { LayoutAssignHomework, WindowAssignHomework } from "./layoutAssignHomework";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
+import dayjs from "dayjs";
 
 marked.setOptions({
     renderer: new marked.Renderer(),
@@ -45,6 +48,11 @@ var LayoutMyHomework = ({
     toolbarMyHomework: null,
     datalistCourse: new DataCollection(),
     datalistMyHomework:new DataCollection(),
+
+    windowMySubmit: null,
+    gridMySubmit: null,
+    datagridMySubmit: new DataCollection(),
+    layoutMySubmit: null,
 
     init() {
         this.layoutMyHomework = this.layoutMyHomework_create();
@@ -104,7 +112,7 @@ var LayoutMyHomework = ({
         return mylayout;
     },
     layoutMyHomework_event() {
-
+        var that = this;
     },
     layoutMyHomework_reload() {
         //课程名称
@@ -143,6 +151,10 @@ var LayoutMyHomework = ({
         this.windowMyHomeworkEdit = this.windowMyHomeworkEdit_create()
         this.windowMyHomeworkEdit_event()
         this.windowMyHomeworkEdit_reload()
+
+        this.windowMySubmit = this.windowMySubmit_create()
+        this.windowMySubmit_event()
+        // this.windowMySubmit_reload()
     },
     listCourse_create() {
         var that = this;
@@ -159,11 +171,19 @@ var LayoutMyHomework = ({
         var that = this;
         var myevents = that.listCourse.events;
         myevents.on("click", function(id) {
+            //that.layoutMyHomework.getCell("listMyHomework").expand()
             that.MyHomeworkGet(id);
+            that.htmlTheHomework_reload(id) 
+        })
+        myevents.on("doubleClick", function(id) {
+            that.MyHomeworkRemove(id)
         })
     },
     listCourse_reload() {
-        AjaxDHX.get("/")
+        var that = this
+        AjaxDHX.get("/MineManager/MyCourses/action").then(function(res) {
+            that.listCourse.data.parse(res.data)
+        })
     },
     paginationArticles_create() {
         var mypagination = new PaginationDHX(null, {
@@ -191,13 +211,19 @@ var LayoutMyHomework = ({
         return mylistcontent;
     },
     listMyHomework_event() {
-        
-    },
-    listMyHomework_reload() {
         var that = this;
-        AjaxDHX.get("/MineManager/MyCourses/action").then(
+        var myevents = this.listMyHomework.events;
+        myevents.on("click", function(id) {
+            that.htmlTheHomework_reload(id)
+        })
+    },
+    listMyHomework_reload(courseid) {
+        var that = this;
+        AjaxDHX.get("/MineManager/MyHomework/action", {
+            courseid: courseid
+        }).then(
             function (res) {
-                that.listCourse.data.parse(res.data)
+                //addHomeWorks(courseid)
             }
         )
     },
@@ -230,6 +256,11 @@ var LayoutMyHomework = ({
                     id: "submit",
                     value: "提交",
                     type: "navItem",
+                    icon: "dxi dxi-file-export"
+                },
+                {
+                    id: "mySubmit",
+                    value: "我的提交",
                     icon: "dxi dxi-file-export"
                 },
                 {
@@ -273,11 +304,23 @@ var LayoutMyHomework = ({
         var myevents = that.toolbarMyHomework.events;
         myevents.on("click", function(id) {
             switch(id) {
-                case 'new':
-                    that.windowMyHomeworkEdit_reload()
-                    that.windowMyHomeworkEdit.show()
+                case 'new': 
+                    if(false) {
+                        var parentId = that.listMyHomework.selection.getId()
+                        that.windowMyHomeworkEdit_reload(parentId)
+                        that.windowMyHomeworkEdit.show()
+                    } else {
+                        var parentId = that.listCourse.selection.getId()
+                        LayoutAssignHomework.windowAssignHomework_reload(parentId)
+                        WindowAssignHomework.show()
+                    }
+                    that.listMyHomework_reload();
                     break;
+                case "mySubmit":
+                    that.windowMySubmit_reload();
+                    that.windowMySubmit.show();
                 case 'delete':
+                    that.listMyHomework_reload();
                     break;
                 case 'refresh':
                     break;
@@ -341,8 +384,6 @@ var LayoutMyHomework = ({
         this.formMyHomeworkEdit_event();
         this.formMyHomeworkEdit_reload();
         this.layoutMyHomeworkEdit.getCell("formMyHomeworkEdit").attach(this.formMyHomeworkEdit);
-
-
     },
     windowMyHomeworkEdit_create() {
         var mywindow = new WindowDHX({
@@ -410,7 +451,7 @@ var LayoutMyHomework = ({
             }
         });
     },
-    windowMyHomeworkEdit_reload(articleid, createtime) {
+    windowMyHomeworkEdit_reload(parentId, articleid, createtime) {
         var that = this;
         if(articleid != undefined && createtime != undefined){
             // 保存后则保留，添加id并启动图片提交功能
@@ -425,6 +466,7 @@ var LayoutMyHomework = ({
             // 新建则清空所有
             this.formMyHomeworkEdit.getItem("articleid").setValue("")
             this.formMyHomeworkEdit.getItem("title").setValue("")
+            this.formMyHomeworkEdit.getItem("parentId").setValue(parentId)
             // this.fileForm.getItem("simplevault").clear();
             // this.fileForm.getItem("simplevault").disable();
             // this.datalistFiles.removeAll()
@@ -436,8 +478,15 @@ var LayoutMyHomework = ({
             rows: [
                 {
                     height: "content",
-                    cols: [{
+                    cols: [
+                    {
                         id: "articleid",
+                        type: "input",
+                        width: "50",
+                        value: ""
+                    },
+                    {
+                        id: "parentId",
                         type: "input",
                         width: "50",
                         value: ""
@@ -474,15 +523,48 @@ var LayoutMyHomework = ({
             ]
             
         })
+        myform.getItem("parentId").hide();
         myform.getItem("articleid").hide();
         myform.getItem("createtime").hide();
         return myform;
     },
     formMyHomeworkEdit_event() {
-
+        var that = this;
+        this.formMyHomeworkEdit.getItem("title").events.on("input", function(value){
+            that.htmlTheArticle_reload()
+        })
+        this.formMyHomeworkEdit.getItem("textareaEditor").events.on("input", function(value){
+            that.htmlTheArticle_reload()
+        })
     },
     formMyHomeworkEdit_reload() {
 
+    },
+    layoutMySubmit_create() {
+        var mylayout = new LayoutDHX(null, {
+            cols: [
+                {
+                    header: "我的提交",
+                    id: "mySubmit",
+                    resizable: true,
+
+                },
+                {
+                    id: "htmlMySubmit"
+                }
+            ]
+        })
+        return mylayout
+    },
+    layoutMySubmit_event() {
+
+    },
+    layoutMySubmit_reload() {
+        this.gridMySubmit = this.gridMySubmit_create()
+        this.gridMySubmit_event()
+        this.gridMySubmit_reload()
+        this.layoutMySubmit.getCell("mySubmit").attach(this.gridMySubmit)
+        this.htmlTheArticle_reload()
     },
     MyHomeworkGet(id) {
         var that = this;
@@ -491,18 +573,139 @@ var LayoutMyHomework = ({
         }).then(function(res) {
             switch(res.type) {
                 case 'success':
-                    that.listMyHomework.data.parse(res.data);
-                    that.layoutMyHomework.getCell("listMyHomework").expand();
+                    that.addHomeWorks(id, res.data)
                     break;
             }
         });
+    },
+    MyHomeworkRemove(id) {
+        var that = this;
+        AjaxDHX.get("/MineManager/MyHomework/action", {
+            courseid: id
+        }).then(function(res) {
+            switch(res.type) {
+                case 'success':
+                    that.removeHomeWorks(res.data)
+                    break;
+            }
+        });
+    },
+    gridMySubmit_create() {
+        var that = this;
+        var mygrid = new GridDHX(null, {
+            selection: "row",
+            keyNavigation: true,
+            data: this.datagridMySubmit,
+            columns: [
+                {
+                    width: 30,
+                    id: "cntr",
+                    header: [{ text: "No.", align: "left" }],
+                    align: "center",
+                    sortable: false,
+                    template: function (text, row, col) {
+                        return that.datagridMySubmit.getIndex(row.id) + 1;
+                    },
+                },
+                {
+                    autoWidth: true,
+                    id: "title",
+                    header: [{ text: "标题", align: "left" }],
+                    align: "left",
+                    template: function (text, row, col) {
+                        if(row.title){
+                            return row.title;
+                        }
+                        else if(row.name) {
+                            return row.name;
+                        }
+                    },
+                },
+                {
+                    width: 100,
+                    id: "createtime",
+                    header: [{ text: "发布于", align: "center" }],
+                    align: "center",
+                    template: function (text, row, col) {
+                        return dayjs.unix(text).fromNow();
+                    },
+                },
+            ],
+        });
+        mygrid.scrollView.config.enable = true;
+        mygrid.scrollView.config.autoHide = false;
+        return mygrid;
+    },
+    gridMySubmit_event() {
+        var that = this;
+        var myevents = that.gridMySubmit.events;
+        myevents.on("click", function(id) {
+            that.htmlTheArticle_reload(id)
+        })
+    },
+    gridMySubmit_reload() {
+        var that = this;
+        var categoryid = that.listCourse.selection.getId()
+        AjaxDHX.get("/MineManager/MySubmit/action", {
+            categoryid: categoryid
+        }).then(function (res) {
+            switch(res.type) {
+                case 'success':
+                    that.datagridMySubmit.parse(res.data);
+                    break;
+            }
+        })
+    },
+    windowMySubmit_create() {
+        var mywindow = new WindowDHX({
+            title: "我的提交",
+            width: "960",
+            height: "630",
+            resizable: true,
+            movable: true,
+            closable: false,
+            footer: true,
+            modal: true,
+        });
+        mywindow.header.data.add({ type: "spacer" }, 2);
+        mywindow.header.data.add({ icon: "dxi dxi-arrow-expand", id: "fullscreen" }, 3);
+        mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 4);
+        mywindow.footer.data.add({ type: "spacer" });
+        return mywindow;
+    },
+    windowMySubmit_event() {
+        var that = this;
+        var isFullScreen = false;
+        this.windowMySubmit.header.events.on("click", function (id) {
+            switch(id){
+                case "fullscreen":
+                    if (isFullScreen) {
+                        that.windowMySubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-expand"})
+                        that.windowMySubmit.unsetFullScreen();
+                    } else {
+                        that.windowMySubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-collapse"})
+                        that.windowMySubmit.setFullScreen();
+                    }
+                    isFullScreen = !isFullScreen;
+                    break;
+                case "close":
+                    that.windowMySubmit.hide();
+                    break;
+            }
+        });
+    },
+    windowMySubmit_reload() {
+        this.layoutMySubmit = this.layoutMySubmit_create();
+        this.layoutMySubmit_event();
+        this.layoutMySubmit_reload();
+        this.windowMySubmit.attach(this.layoutMySubmit)
     },
     CourseInformationDisplay(item) {
         
         return item.name;
     },
     HomeworkInformationDisplay(item) {
-        return item.title;
+        return item.name;
     },
     htmlTheArticle_create(){},
     htmlTheArticle_event(){},
@@ -511,7 +714,7 @@ var LayoutMyHomework = ({
         var content = this.formMyHomeworkEdit.getItem("textareaEditor").getValue()
         var articleid = this.formMyHomeworkEdit.getItem('articleid').getValue()
         var createtime = this.formMyHomeworkEdit.getItem('createtime').getValue()
-        // {MEDIALABEL} 替换为真实路径X
+        // {MEDIALABEL} 替换为真实路径
         var reg = new RegExp("{MEDIALABEL}", "ig")
 
         content = content.replace(reg, '/storage/media/'+
@@ -535,6 +738,7 @@ var LayoutMyHomework = ({
         var title = this.formMyHomeworkEdit.getItem("title").getValue()
         var articleid = this.formMyHomeworkEdit.getItem("articleid").getValue()
         var content = this.formMyHomeworkEdit.getItem("textareaEditor").getValue()
+        var parentId = this.formMyHomeworkEdit.getItem("parentId").getValue()
         if(title.trim() == ''){
             AlertDHX({
                 header: "！！包含空字符串",
@@ -552,6 +756,7 @@ var LayoutMyHomework = ({
             title: title,
             content: content,
             articleid: articleid,
+            parentId: parentId,
             _token: that.getCSRF(),
         }).then(function(res){
             switch (res.type) {
@@ -594,7 +799,7 @@ var LayoutMyHomework = ({
         }else if(content.trim() == ''){
             AlertDHX({
                 header: "！！包含空字符串",
-                text: "文章内容不能为空，请输入文章内容",
+                text: "作业内容不能为空，请输入文章内容",
                 buttons: ["关闭"],
             });
         }
@@ -626,8 +831,85 @@ var LayoutMyHomework = ({
     homeworkSubmit() {
         
     },
+    htmlTheHomework_create() {},
+    htmlTheHomework_event() {},
+    htmlTheHomework_reload(categoryid) {
+        var that = this
+        AjaxDHX.get("/MineManager/HtmlTheCategory/action", {
+            categoryid: categoryid
+        }).then(function (res) {
+            var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+            var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
+            // 添加行号（在attachHTML前）
+            var module = document.createElement("div");
+            module.innerHTML = html;
+            var blocks = module.querySelectorAll('pre code');
+            blocks.forEach((block) => {
+                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+            });
+            that.layoutMyHomework.getCell("HomeworkContent").attachHTML(module.innerHTML);
+            // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+            AwaitRedrawDHX().then(function () {
+                var module = document.getElementsByClassName("discovery")[0];
+                var blocks = module.querySelectorAll('pre code');
+                blocks.forEach((block) => {
+                    let copy = document.createElement('div')
+                    copy.classList.add('hljs-copy')
+                    copy.innerText = '复制'
+                    block.style.position = "relative";
+                    block.appendChild(copy)
+                    //添加点击事件
+                    copy.addEventListener('click', () => {
+                        let textarea = document.createElement('textarea')
+                        document.body.appendChild(textarea);
+                        textarea.setAttribute('readonly', 'readonly')
+                        textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                        textarea.select();
+                        navigator.clipboard.writeText(textarea.value)
+                        copy.innerText = '复制成功'
+                        document.body.removeChild(textarea);
+                    })
+                    //鼠标移入显示复制按钮
+                    block.addEventListener('mouseout', () => {
+                        copy.innerText = '复制';
+                        copy.style.display = "none";
+                    })
+                    block.addEventListener('mouseover', () => {
+                        copy.style.display = "block"
+                    })
+                });
+            });
+        }) 
+    },
+    addHomeWorks(courseid, data) {
+        var that = this
+        for(let i = 0;i < data.length;i++) {
+            that.listCourse.data.add({id: data[i].id, value: data[i].name, textColor: "blue"}, courseid)
+        }
+    },
+    removeHomeWorks(data) {
+        var that = this
+        console.log(data)
+        for(let i = 0;i < data.length;i++) {
+            that.listCourse.data.remove(data[i].id)
+        }
+    },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
+    },
+    getIdentity() {
+        
     },
 })
 

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\MineManager\MineHomework;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ModuleController;
 use Illuminate\Http\Request;
-use App\Models\Article;
 use App\Models\Category;
 
 class ListHomeworkController extends ModuleController
@@ -17,8 +16,9 @@ class ListHomeworkController extends ModuleController
 
     public function action(Request $req) {
         $courseid = $req->courseid;
-        $homework = Article::find($courseid);
-
+        $homework = Category::where("fid", $courseid)
+        ->get();
+        
         return $this->respond_process(
             201,
             "获取作业信息成功",

@@ -241,7 +241,7 @@ var LayoutAuditManager = ({
                     align: "left",
                 },
                 {
-                    width: 100,
+                    width: 70,
                     id: "createtime",
                     header: [{ text: "发布于", align: "left" }],
                     align: "center",
@@ -250,7 +250,7 @@ var LayoutAuditManager = ({
                     },
                 },
                 {
-                    width: 120,
+                    width: 40,
                     id: "status",
                     header: [{ text: "文章状态" }],
                     align: "left",

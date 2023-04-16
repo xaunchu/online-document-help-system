@@ -51,9 +51,9 @@ class AuditController extends ModuleAuditManagerController
         );
     }
     private function action_validate(Request $req) {
-        if ($res = $this->validate_articleid_available($req)) {
-            return $res;
-        }
+        // if ($res = $this->validate_articleid_available($req)) {
+        //     return $res;
+        // }
         //通过验证
         return false;
     }

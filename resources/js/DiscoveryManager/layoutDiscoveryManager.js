@@ -111,10 +111,11 @@ var LayoutDiscoveryManager = ({
             cols: [
                 {
                     width: "40%",
-                    //header: "浏览",
+                    header: "浏览",
                     id: "layoutBrowse",
                     resizable: true,
-                    collapsable: false,
+                    collapsable: true,
+                    
                 },
                 {
                     resizable: true,
@@ -131,16 +132,26 @@ var LayoutDiscoveryManager = ({
                 }
             ]
         });
+
         return mylayout;
     },
     layoutDiscoveryManager_event() {
-
+        var that = this
+        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterCollapse", function() {
+            that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = true;
+            that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
+        })
+        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterExpand", function() {
+            that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = false;
+            that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
+        })
     },
     layoutDiscoveryManager_reload() {
         // 1.1 tabbarRanks
         this.layoutBrowse = this.layoutBrowse_create();
         this.layoutBrowse_event();
         this.layoutBrowse_reload();
+        
         this.layoutDiscoveryManager
             .getCell("layoutBrowse")
             .attach(this.layoutBrowse);
@@ -188,7 +199,7 @@ var LayoutDiscoveryManager = ({
         return mylayout;
     },
     layoutBrowse_event() {
-
+        var that = this
     },
     layoutBrowse_reload() {
         this.toolbarDiscovery = this.toolbarDiscovery_create();
@@ -349,6 +360,7 @@ var LayoutDiscoveryManager = ({
                 {
                     autoWidth: true,
                     id: "type",
+                    width: 30,
                     header: [{ text: "类型", align: "left"}],
                     align: "right",
                     template: function(text, row, col) {
