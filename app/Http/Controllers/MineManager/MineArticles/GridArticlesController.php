@@ -49,7 +49,8 @@ class GridArticlesController extends ModuleMineManagerController
             'id',
             'title',
             'createtime',
-            'modifytime'
+            'modifytime',
+            'status'
         ])->where('isdeleted', 'n')
         ->whereIn('creatoruuid', $uids)
         ->orderByDesc('modifytime')->get();
@@ -62,7 +63,8 @@ class GridArticlesController extends ModuleMineManagerController
             'id',
             'title',
             'createtime',
-            'modifytime'
+            'modifytime',
+            'status'
         ])
         ->whereHas('favorites', function ($query) {
             $query->where('creatoruuid', Auth::user()->uuid);

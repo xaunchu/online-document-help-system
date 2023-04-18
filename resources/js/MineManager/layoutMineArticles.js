@@ -301,7 +301,38 @@ var LayoutMineArticles = ({
                     },
                 },
                 {
-                    width: 75,
+                    width:40,
+                    id: "status",
+                    header: [{ text: "文章状态" ,align: "center"}],
+                    align: "left",
+                    htmlEnable: true,
+                    template: function (text, row, col) {
+                        switch (row.status) {
+                            case 'confirmed':
+                                return '<span class="mdi mdi-check"></span>';
+                            case 'applied':
+                                return '<span class="mdi mdi-shield-search"></span>';
+                            case 'rejected':
+                                return '<span class="mdi mdi-close"></span>';
+                            case 'reedited':
+                                return '<span class="mdi mdi-eye-refresh"></span>';
+                        }
+                    },
+                    tooltipTemplate: function (value, row, col) {
+                        switch (row.status) {
+                            case "confirmed":
+                                return "通过";
+                            case "applied":
+                                return "正在审核";
+                            case "rejected":
+                                return "不通过";
+                            case "reedited":
+                                return "再编辑";
+                        }
+                    }
+                },
+                {
+                    width: 40,
                     id: "modifytime",
                     sortable: false,
                     header: [{ text: "编辑日期", align: "center" }],

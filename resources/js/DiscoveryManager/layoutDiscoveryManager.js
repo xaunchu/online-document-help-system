@@ -303,15 +303,6 @@ var LayoutDiscoveryManager = ({
                 twoState: true, active: false
             },
             {
-                id: "collapse",
-                type: "button",
-                value: "收起",
-                html: '<span class="mdi mdi-comment"></span>'
-            },
-            {
-                type: "spacer",
-            },
-            {
                 id: "search",
                 type: "input",
                 icon: "dxi dxi-magnify",
@@ -322,6 +313,15 @@ var LayoutDiscoveryManager = ({
                 id: "clear",
                 icon: "iconfont icon-qingchu",
                 value: "清除"
+            },
+            {
+                type: "spacer",
+            },
+            {
+                id: "collapse",
+                type: "button",
+                value: "收起",
+                html: '<span class="mdi mdi-arrow-left"></span>'
             },
         ]
         this.datatoolbarDiscovery.parse(mydata);
@@ -447,7 +447,10 @@ var LayoutDiscoveryManager = ({
             css: "dhx_widget--no-border_top",
             data: this.gridArticles.data
         });
-        mypagination.setPageSize(12)
+        var pageHeight=window.innerHeight;
+        var itemHeight=40;
+        var itemsPerPage=Math.floor(pageHeight/itemHeight);
+        mypagination.setPageSize(itemsPerPage);
         return mypagination;
     },
     paginationArticles_event() {
@@ -610,12 +613,6 @@ var LayoutDiscoveryManager = ({
                                 var toTop=document.getElementById(t);
                                 toTop.addEventListener('click',()=>{
                                     var height=toTop.getBoundingClientRect().top;
-                                    // var height=toTop.scrollTop;
-                                    console.log("滚动");
-                                    console.log(height);
-                                    console.log(toTop.id);
-                                    // window.location.hash="#Top";
-                                    // scrollTo(1300,500);
                                     document.getElementById('Top').scrollIntoView(false);
                                     t=setInterval(() => {
                                         height-=50;

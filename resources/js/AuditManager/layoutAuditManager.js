@@ -663,11 +663,6 @@ var LayoutAuditManager = ({
         }).then(function(res) {
             switch(res.type) {
                 case 'success':
-                    // AlertDHX({
-                    //     header: res.msg,
-                    //     buttons: ["好的"],
-                    //     buttonsAlignment: "right"
-                    // })
                     Helpers.messageX("反馈成功");
                     break;
                 case 'warning':
