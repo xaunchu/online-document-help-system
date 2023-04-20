@@ -301,7 +301,7 @@ var LayoutMineArticles = ({
                     },
                 },
                 {
-                    width:40,
+                    width: 40,
                     id: "status",
                     header: [{ text: "文章状态" ,align: "center"}],
                     align: "left",
@@ -332,7 +332,7 @@ var LayoutMineArticles = ({
                     }
                 },
                 {
-                    width: 40,
+                    width: 70,
                     id: "modifytime",
                     sortable: false,
                     header: [{ text: "编辑日期", align: "center" }],
@@ -709,10 +709,11 @@ var LayoutMineArticles = ({
 
                     var categories = new Array()
                     
-                    categories.push(publicCategoryies)
-                    categories.push(myCategories)
+                    if(publicCategoryies != null)
+                        categories.push(publicCategoryies)
+                    if(myCategories != null)
+                        categories.push(myCategories)
 
-                    console.log(categories)
                     that.articlesSubmit(articleids, categories);
                     break;
                 case 'cancel':
@@ -1005,10 +1006,10 @@ var LayoutMineArticles = ({
             })
         })
     },
-    articlesSubmit(articleids, categoryies){
+    articlesSubmit(articleids, categories){
         var that = this;
         AjaxDHX.post("/MineManager/ArticleSubmit/action", {
-            categoryies: categoryies,
+            categories: categories,
             articleids: articleids,
             _token: that.getCSRF()
         })

@@ -56,12 +56,17 @@ class ArticleSubmitController extends ModuleMineManagerController
             'modifieruuid' => Auth::user()->uuid
         ]);
 
-        $catarticle = new Catarticle();
-        $catarticle->categoryid = $categoryids;
-        $catarticle->articleid = $articleids;
-        $catarticle->createtime = time();
-        $catarticle->rank = 0;
-        $catarticle->save();
+        foreach($articleids as $articleid) {
+            foreach($categoryids as $categoryid) {
+                $catarticle = new Catarticle();
+                $catarticle->categoryid = $categoryid;
+                $catarticle->articleid = $articleid;
+                $catarticle->createtime = time();
+                $catarticle->rank = 0;
+                $catarticle->save();
+            }
+        }
+        
 
         if ($success) {
             return $this->respond_process(
