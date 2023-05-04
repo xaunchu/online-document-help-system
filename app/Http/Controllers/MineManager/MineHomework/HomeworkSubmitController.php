@@ -47,7 +47,7 @@ class HomeworkSubmitController extends ModuleMineManagerController
 
         // >=200
         $articleids = $req->articleids;
-        $categoryids = $req->categories;
+        $categoryids = $req->categoryids;
         $success = Article::where('id', $articleids)
         ->update([
             'status' => 2,

@@ -55,6 +55,7 @@ use App\Http\Controllers\MineManager\MineCategories\CategoryModifyController;
 use App\Http\Controllers\MineManager\MineCategories\CategoryDeleteController;
 use App\Http\Controllers\MineManager\MineCategories\TreeMyCategoriesController;
 
+
 use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleReserveController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
@@ -65,7 +66,7 @@ use App\Http\Controllers\MineManager\MineHomework\ListCourseController;
 use App\Http\Controllers\MineManager\MineHomework\ListHomeworkController;
 use App\Http\Controllers\MineManager\MineHomework\HomeworkCreateForTeacherController;
 use App\Http\Controllers\MineManager\MineHomework\GridMySubmitController;
-
+use App\Http\Controllers\MineManager\MineHomework\HomeworkSubmitController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;

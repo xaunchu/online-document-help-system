@@ -48,7 +48,7 @@ class ArticleSubmitController extends ModuleMineManagerController
 
         // >=200
         $articleids = $req->articleids;
-        $categoryids = $req->categories;
+        $categoryids = $req->categoryids;
         $success = Article::where('id', $articleids)
         ->update([
             'status' => 2,
@@ -56,16 +56,23 @@ class ArticleSubmitController extends ModuleMineManagerController
             'modifieruuid' => Auth::user()->uuid
         ]);
 
-        foreach($articleids as $articleid) {
-            foreach($categoryids as $categoryid) {
-                $catarticle = new Catarticle();
-                $catarticle->categoryid = $categoryid;
-                $catarticle->articleid = $articleid;
-                $catarticle->createtime = time();
-                $catarticle->rank = 0;
-                $catarticle->save();
-            }
-        }
+        $catarticle = new Catarticle();
+        $catarticle->categoryid = $categoryids;
+        $catarticle->articleid = $articleids;
+        $catarticle->createtime = time();
+        $catarticle->rank = 0;
+        $catarticle->save();
+
+        // foreach($articleids as $articleid) {
+        //     foreach($categoryids as $categoryid) {
+        //         $catarticle = new Catarticle();
+        //         $catarticle->categoryid = $categoryid;
+        //         $catarticle->articleid = $articleid;
+        //         $catarticle->createtime = time();
+        //         $catarticle->rank = 0;
+        //         $catarticle->save();
+        //     }
+        // }
         
 
         if ($success) {
@@ -74,19 +81,15 @@ class ArticleSubmitController extends ModuleMineManagerController
                 '文章提交成功！',
                 'success',
                 [
-                    // 'article' => [
-                    //     'id' => $articles->id,
-                    //     'title' => $articles->title,
-                    //     'content' => $articles->content,
-                    //     'filesize' => $articles->filesize,
-                    //     'creatoruuid' => $articles->creatoruuid,
-                    //     'createtime' => $articles->createtime,
-                    //     'modifieruuid' => $articles->modifieruuid,
-                    //     'modifytime' => $articles->modifytime,
-                    // ],
                     'article' => [
-                        
-                    ]
+                        'id' => $articles->id,
+                        'title' => $articles->title,
+                        'content' => $articles->content,
+                        'creatoruuid' => $articles->creatoruuid,
+                        'createtime' => $articles->createtime,
+                        'modifieruuid' => $articles->modifieruuid,
+                        'modifytime' => $articles->modifytime,
+                    ],
                 ],
                 []
             );

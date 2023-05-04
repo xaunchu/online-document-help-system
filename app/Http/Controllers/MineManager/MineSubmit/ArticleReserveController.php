@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MineManager\MineSubmit;
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
+use App\Models\Catarticle;
 use App\Models\Artclick;
 use App\Models\Artlike;
 use App\Models\Category;
@@ -55,6 +56,13 @@ class ArticleReserveController extends ModuleMineManagerController
         $article->modifytime = time();
         $article->status = 'editing';
         $success = $article->save();
+
+        $catarticle = new Catarticle();
+        $catarticle->categoryid = $req->parentId;
+        $catarticle->articleid = $article->id;
+        $catarticle->createtime = time();
+        $catarticle->rank = 0;
+        $catarticle->save();
 
         if ($success) {
             return $this->respond_process(

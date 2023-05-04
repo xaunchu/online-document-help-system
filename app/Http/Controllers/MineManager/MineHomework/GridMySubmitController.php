@@ -32,7 +32,7 @@ class GridMySubmitController extends ModuleMineManagerController
         } else {
             return $this->respond_process(
                 201,
-                '我的提交获取失败！',
+                '获取我的提交失败！',
                 'warning',
                 [],
                 ['categoryid']

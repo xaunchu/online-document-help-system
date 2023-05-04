@@ -94,7 +94,7 @@ var LayoutMyHomework = ({
                 },
                 {
                     id:"Homework",
-                    width:"60%",
+                    width:"auto",
                     rows: [
                         {
                             id: "toolbarMyHomework",
@@ -106,7 +106,7 @@ var LayoutMyHomework = ({
                             height: "content"
                         }
                     ]
-                }
+                },
             ]
         })
         return mylayout;
@@ -305,7 +305,7 @@ var LayoutMyHomework = ({
         myevents.on("click", function(id) {
             switch(id) {
                 case 'new': 
-                    if(false) {
+                    if(true) {
                         var parentId = that.listMyHomework.selection.getId()
                         that.windowMyHomeworkEdit_reload(parentId)
                         that.windowMyHomeworkEdit.show()
@@ -316,9 +316,15 @@ var LayoutMyHomework = ({
                     }
                     that.listMyHomework_reload();
                     break;
+                case 'submit':
+                    that.windowMySubmit_reload();
+                    // that.windowMySubmit.
+                    that.windowMySubmit.show();
+                    break;
                 case "mySubmit":
                     that.windowMySubmit_reload();
                     that.windowMySubmit.show();
+                    break;
                 case 'delete':
                     that.listMyHomework_reload();
                     break;
@@ -445,6 +451,7 @@ var LayoutMyHomework = ({
                 var createtime = that.formMyHomeworkEdit.getItem("createtime").getValue()
                 if(articleid != "" && createtime != ""){
                     that.homeworkModify()
+
                 }else{
                     that.homeworkReserve()
                 }
@@ -546,11 +553,6 @@ var LayoutMyHomework = ({
                 {
                     header: "我的提交",
                     id: "mySubmit",
-                    resizable: true,
-
-                },
-                {
-                    id: "htmlMySubmit"
                 }
             ]
         })
@@ -640,14 +642,17 @@ var LayoutMyHomework = ({
         var that = this;
         var myevents = that.gridMySubmit.events;
         myevents.on("click", function(id) {
-            that.htmlTheArticle_reload(id)
+            that.htmlMyHomework_reload(id)
+            that.windowMySubmit.getCell("score").setValue(100);
+            that.windowMySubmit.paint()
         })
     },
     gridMySubmit_reload() {
         var that = this;
         var categoryid = that.listCourse.selection.getId()
+
         AjaxDHX.get("/MineManager/MySubmit/action", {
-            categoryid: categoryid
+            categoryid: categoryid[0]
         }).then(function (res) {
             switch(res.type) {
                 case 'success':
@@ -658,19 +663,37 @@ var LayoutMyHomework = ({
     },
     windowMySubmit_create() {
         var mywindow = new WindowDHX({
-            title: "我的提交",
-            width: "960",
-            height: "630",
+            width: "350",
+            height: "650",
             resizable: true,
             movable: true,
             closable: false,
             footer: true,
-            modal: true,
+            modal: false,
+            left: 1200,
+            top: 70
         });
-        mywindow.header.data.add({ type: "spacer" }, 2);
+        mywindow.header.data.add({value: "得分", id: "score"}, 2);
+        mywindow.header.data.add({type: "spacer"});
         mywindow.header.data.add({ icon: "dxi dxi-arrow-expand", id: "fullscreen" }, 3);
         mywindow.header.data.add({ icon: "dxi dxi-close", id: "close" }, 4);
-        mywindow.footer.data.add({ type: "spacer" });
+
+        mywindow.footer.data.add({
+            type: "button",
+            view: "link",
+            color: "primary",
+            value: "取消",
+            id: "decline"
+        });
+        mywindow.footer.data.add({
+            type: "button",
+            view: "flat",
+            color: "primary",
+            value: "提交",
+            id: "submit",
+        });
+        // mywindow.footer.data.getId("decline");
+        // mywindow.footer.data.getId("submit");
         return mywindow;
     },
     windowMySubmit_event() {
@@ -691,6 +714,15 @@ var LayoutMyHomework = ({
                 case "close":
                     that.windowMySubmit.hide();
                     break;
+            }
+        });
+        this.windowMySubmit .footer.events.on("click", function (id) {
+            if (id == "decline") {
+                that.windowMySubmit.hide();
+            } else if (id == "submit"){
+                var articleids = Helpers.getSelectedIds_grid(that.gridMySubmit);
+                var categoryids = that.listCourse.selection.getId();
+                that.homeworkSubmit(articleids, categoryids);
             }
         });
     },
@@ -738,7 +770,7 @@ var LayoutMyHomework = ({
         var title = this.formMyHomeworkEdit.getItem("title").getValue()
         var articleid = this.formMyHomeworkEdit.getItem("articleid").getValue()
         var content = this.formMyHomeworkEdit.getItem("textareaEditor").getValue()
-        var parentId = this.formMyHomeworkEdit.getItem("parentId").getValue()
+        var parentId = this.listCourse.selection.getId()
         if(title.trim() == ''){
             AlertDHX({
                 header: "！！包含空字符串",
@@ -756,13 +788,14 @@ var LayoutMyHomework = ({
             title: title,
             content: content,
             articleid: articleid,
-            parentId: parentId,
+            parentId: parentId[0],
             _token: that.getCSRF(),
         }).then(function(res){
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
-                    that.windowArticleSubmit_reload(res.data.article.id, res.data.article.createtime)
+                    // that.windowSubmit_reload(res.data.article.id, res.data.article.createtime)
+                    that.gridMySubmit.data.add(res.data);
                     AlertDHX({
                         header: res.msg,
                         text: "文章已保存成功，您可以添加图片和视频了",
@@ -828,8 +861,81 @@ var LayoutMyHomework = ({
             console.log(err);
         });
     },
-    homeworkSubmit() {
-        
+    homeworkSubmit(articleids, categoryids) {
+        var that = this;
+        AjaxDHX.post("/MineManager/ArticleSubmit/action", {
+            articleids: articleids[0],
+            categoryids: categoryids[0],
+            _token: that.getCSRF()
+        }).then(function (res) {
+            switch(res.type) {
+                case 'success':
+                    that.gridMySubmit.add(res.data);
+                    break;
+
+            }
+        })
+    },
+    htmlMyHomework_create() {},
+    htmlMyHomework_event() {},
+    htmlMyHomework_reload(articleid) {
+        var that = this
+        AjaxDHX.get("/MineManager/HtmlTheArticle/action", {
+            articleid: articleid
+        }).then(function (res) {
+            var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
+                        "<tr>" +
+                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "</tr></table></div>";
+            var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
+                "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
+            // 添加行号（在attachHTML前）
+            var module = document.createElement("div");
+            module.innerHTML = html;
+            var blocks = module.querySelectorAll('pre code');
+            blocks.forEach((block) => {
+                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+            });
+            that.layoutMyHomework.getCell("HomeworkContent").attachHTML(module.innerHTML);
+            // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+            AwaitRedrawDHX().then(function () {
+                var module = document.getElementsByClassName("discovery")[0];
+                var blocks = module.querySelectorAll('pre code');
+                blocks.forEach((block) => {
+                    let copy = document.createElement('div')
+                    copy.classList.add('hljs-copy')
+                    copy.innerText = '复制'
+                    block.style.position = "relative";
+                    block.appendChild(copy)
+                    //添加点击事件
+                    copy.addEventListener('click', () => {
+                        let textarea = document.createElement('textarea')
+                        document.body.appendChild(textarea);
+                        textarea.setAttribute('readonly', 'readonly')
+                        textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                        textarea.select();
+                        navigator.clipboard.writeText(textarea.value)
+                        copy.innerText = '复制成功'
+                        document.body.removeChild(textarea);
+                    })
+                    //鼠标移入显示复制按钮
+                    block.addEventListener('mouseout', () => {
+                        copy.innerText = '复制';
+                        copy.style.display = "none";
+                    })
+                    block.addEventListener('mouseover', () => {
+                        copy.style.display = "block"
+                    })
+                });
+            });
+        }) 
     },
     htmlTheHomework_create() {},
     htmlTheHomework_event() {},
@@ -892,6 +998,7 @@ var LayoutMyHomework = ({
             });
         }) 
     },
+    
     addHomeWorks(courseid, data) {
         var that = this
         for(let i = 0;i < data.length;i++) {
