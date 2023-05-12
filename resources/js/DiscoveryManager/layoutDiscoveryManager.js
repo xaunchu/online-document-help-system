@@ -234,9 +234,21 @@ var LayoutDiscoveryManager = ({
         myevents.on("inputChange", function (id, newvalue) {
             if (id == "search") {
                 var keywords = document.querySelector("[data-dhx-id=search]").value;
-                var dict = new Map([["最新", "latest"], ["点赞", "like"],
-                ["收藏", "cite"], ["阅读", "read"], ["评论", "comment"]])
-                var criteria = dict.get(that.toolbarDiscovery.getState().criteria)
+                // var dict = new Map([["最新", "latest"], ["点赞", "like"],
+                // ["收藏", "cite"], ["阅读", "read"], ["评论", "comment"]])
+                // var criteria = dict.get(that.toolbarDiscovery.getState().criteria)
+                var criteria = "latest";
+                if(that.toolbarDiscovery.getState("latest")) {
+                    criteria = "latest"
+                } else if(that.toolbarDiscovery.getState("like")) {
+                    criteria = "like"
+                } else if(that.toolbarDiscovery.getState("cite")) {
+                    criteria = "cite"
+                } else if(that.toolbarDiscovery.getState("read")) {
+                    criteria = "read"
+                } else if(that.toolbarDiscovery.getState("comment")) {
+                    criteria = "comment"
+                }
                 that.gridArticles_reload(criteria, keywords);
             }
         });

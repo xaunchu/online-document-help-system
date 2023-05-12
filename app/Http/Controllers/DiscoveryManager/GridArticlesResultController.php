@@ -57,7 +57,7 @@ class GridArticlesResultController extends ModuleDiscoveryManagerController
         // comment 根据评论数排序
         // cite 根据引用数排序
         // todo 分页Pagination
-        $criteria = $req->criteria != null ? $req->criteria : "createtime";
+        $criteria = ($req->criteria != null || $req->criteria != 'undefined')? $req->criteria : "createtime";
         $keywords = array_unique(explode(' ', $req->keywords));
         $articles = Article::with(['categories' => function ($query) {
             return $query->where('type', 'category');

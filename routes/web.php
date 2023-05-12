@@ -67,6 +67,7 @@ use App\Http\Controllers\MineManager\MineHomework\ListHomeworkController;
 use App\Http\Controllers\MineManager\MineHomework\HomeworkCreateForTeacherController;
 use App\Http\Controllers\MineManager\MineHomework\GridMySubmitController;
 use App\Http\Controllers\MineManager\MineHomework\HomeworkSubmitController;
+use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
@@ -313,6 +314,10 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
 
     Route::prefix("HtmlTheCategory")->group(function() {
         Route::get("action", [HtmlTheCategoryController::class, 'action']);
+    });
+
+    Route::prefix("IsHomeworkOrCourse")->group(function() {
+        Route::get("action", [HomeworkOrCourseController::class, 'action']);
     });
 
 }));

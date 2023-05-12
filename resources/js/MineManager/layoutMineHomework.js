@@ -171,9 +171,21 @@ var LayoutMyHomework = ({
         var that = this;
         var myevents = that.listCourse.events;
         myevents.on("click", function(id) {
-            //that.layoutMyHomework.getCell("listMyHomework").expand()
-            that.MyHomeworkGet(id);
-            that.htmlTheHomework_reload(id) 
+            var type
+            AjaxDHX.get("MineManager/IsHomeworkOrCourse/action", {
+                id: id
+            }).then(function (res) {
+                if(res.data.type == "course") {
+                    that.MyHomeworkGet(id);
+                    that.htmlTheHomework_reload(id)
+                } else {
+                    that.windowMySubmit_reload();
+                    that.windowMySubmit.show();
+                    that.htmlMyHomework_reload(id)
+                }
+            })
+            
+            
         })
         myevents.on("doubleClick", function(id) {
             that.MyHomeworkRemove(id)
