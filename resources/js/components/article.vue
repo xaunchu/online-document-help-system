@@ -421,6 +421,6 @@ export default {
 @import "dhx-suite-package/codebase/suite.min.css";
 @import "//at.alicdn.com/t/font_2948614_okapnap7pfb.css"; /* 我 */
 @import "../../css/app.css";
-@import "../../css/markdown/default.css"
+@import "../../css/markdown/default.css";
 </style>
 
