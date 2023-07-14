@@ -25,7 +25,7 @@
         "default-passive-events": "^2.0.0",
         "dhtmlx-scheduler-commercial": "file:../globalPackages/scheduler_5.3.7_commercial",
         "dhx": "^1.0.3",
-        "dhx-suite-package": "file:../globalPackages/suite_7.3.4_individual",
+        "dhx-suite-package": "file:../globalPackages/suite_8.1.6_individual",
         "highlight.js": "^11.5.1",
         "iconfont-tools": "^1.4.1",
         "katex": "^0.16.7",
