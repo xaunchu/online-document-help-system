@@ -83,11 +83,11 @@ var LayoutDiscoveryManager = ({
     gridArticles: null,
     datagridArticles: new DataCollection(),
     paginationArticles: null,
-    
+
     popupAlbumArticle: null,
     layoutAlbumArticle: null,
 
-    gridAlbumArticle:null,
+    gridAlbumArticle: null,
     datagridAlbumArticle: new DataCollection(),
     // 2
     // 2.1 htmlTheArticle
@@ -115,7 +115,7 @@ var LayoutDiscoveryManager = ({
                     id: "layoutBrowse",
                     resizable: true,
                     collapsable: true,
-                    
+
                 },
                 {
                     resizable: true,
@@ -137,11 +137,11 @@ var LayoutDiscoveryManager = ({
     },
     layoutDiscoveryManager_event() {
         var that = this
-        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterCollapse", function() {
+        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterCollapse", function () {
             that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = true;
             that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
         })
-        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterExpand", function() {
+        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterExpand", function () {
             that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = false;
             that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
         })
@@ -151,7 +151,7 @@ var LayoutDiscoveryManager = ({
         this.layoutBrowse = this.layoutBrowse_create();
         this.layoutBrowse_event();
         this.layoutBrowse_reload();
-        
+
         this.layoutDiscoveryManager
             .getCell("layoutBrowse")
             .attach(this.layoutBrowse);
@@ -231,38 +231,33 @@ var LayoutDiscoveryManager = ({
     toolbarDiscovery_event() {
         var that = this;
         var myevents = that.toolbarDiscovery.events;
-        myevents.on("inputChange", function (id, newvalue) {
-            if (id == "search") {
-                var keywords = document.querySelector("[data-dhx-id=search]").value;
-                // var dict = new Map([["最新", "latest"], ["点赞", "like"],
-                // ["收藏", "cite"], ["阅读", "read"], ["评论", "comment"]])
-                // var criteria = dict.get(that.toolbarDiscovery.getState().criteria)
+        myevents.on("inputChange", function (id, keywords) {
+            if (id == "keywords") {
                 var criteria = "latest";
-                if(that.toolbarDiscovery.getState("latest")) {
+                if (that.toolbarDiscovery.getState("latest")) {
                     criteria = "latest"
-                } else if(that.toolbarDiscovery.getState("like")) {
+                } else if (that.toolbarDiscovery.getState("like")) {
                     criteria = "like"
-                } else if(that.toolbarDiscovery.getState("cite")) {
+                } else if (that.toolbarDiscovery.getState("cite")) {
                     criteria = "cite"
-                } else if(that.toolbarDiscovery.getState("read")) {
+                } else if (that.toolbarDiscovery.getState("read")) {
                     criteria = "read"
-                } else if(that.toolbarDiscovery.getState("comment")) {
+                } else if (that.toolbarDiscovery.getState("comment")) {
                     criteria = "comment"
                 }
-                that.gridArticles_reload(criteria, keywords);
+                that.gridArticles_reload(criteria);
             }
         });
         myevents.on("click", function (id) {
             if (id == "clear") {
                 this.setState({ search: "" });
-                that.gridArticles_reload(criteria, keywords);
+                that.gridArticles_reload(criteria);
             }
             if (id == "latest" || id == "like" || id == "cite" || id == "read" || id == "comment") {
                 var criteria = id;
-                var keywords = document.querySelector("[data-dhx-id=search]").value;
-                that.gridArticles_reload(criteria, keywords);
+                that.gridArticles_reload(criteria);
             }
-            if(id == "collapse") {
+            if (id == "collapse") {
                 that.layoutDiscoveryManager.getCell("layoutBrowse").config.collapsable = true
                 that.layoutDiscoveryManager.getCell("layoutBrowse").collapse()
             }
@@ -315,7 +310,7 @@ var LayoutDiscoveryManager = ({
                 twoState: true, active: false
             },
             {
-                id: "search",
+                id: "keywords",
                 type: "input",
                 icon: "dxi dxi-magnify",
                 placeholder: "请输入关键字",
@@ -337,6 +332,9 @@ var LayoutDiscoveryManager = ({
             },
         ]
         this.datatoolbarDiscovery.parse(mydata);
+    },
+    getInputValue_toolbarDiscovery() {
+        return Helpers.getInputValue_toolbar(this.toolbarDiscovery, "keywords");
     },
     gridArticles_create() {
         var that = this;
@@ -361,10 +359,10 @@ var LayoutDiscoveryManager = ({
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
                     template: function (text, row, col) {
-                        if(row.title){
+                        if (row.title) {
                             return row.title;
                         }
-                        else if(row.name) {
+                        else if (row.name) {
                             return row.name;
                         }
                     },
@@ -373,17 +371,17 @@ var LayoutDiscoveryManager = ({
                     autoWidth: true,
                     id: "type",
                     width: 30,
-                    header: [{ text: "类型", align: "left"}],
+                    header: [{ text: "类型", align: "left" }],
                     align: "right",
-                    template: function(text, row, col) {
-                        if(row.title) {
+                    template: function (text, row, col) {
+                        if (row.title) {
                             return '<span class="mdi mdi-book"></span>';
                         } else {
                             return '<span class="mdi mdi-book-multiple"></span>';
                         }
                     },
-                    tooltipTemplate: function(value, row, col) {
-                        if(row.title) {
+                    tooltipTemplate: function (value, row, col) {
+                        if (row.title) {
                             return "文章";
                         } else {
                             return "文集";
@@ -409,59 +407,71 @@ var LayoutDiscoveryManager = ({
     gridArticles_event() {
         var that = this;
         this.gridArticles.events.on("afterSelect", function (row) {
-            if(row.title)
+            if (row.title)
                 that.articlePreview(that.gridArticles, row.id)
-            else if(row.name)
-            {
+            else if (row.name) {
                 that.albumPreview(that.gridArticles, row.id)
             }
         });
     },
-    gridArticles_reload(criteria, keywords) {
+    gridArticles_reload(criteria) {
         var that = this;
-
-        AjaxDHX.get("/DiscoveryManager/GridArticlesLoad/action",
-            {
-                criteria: criteria,
-                keywords: keywords
-            }).then(function (res) {
+        var keywords = this.getInputValue_toolbarDiscovery();
+        AjaxDHX.get("/DiscoveryManager/GridArticlesLoad/action", {
+            criteria: criteria,
+            keywords: keywords,
+        }).then(function (res) {
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
+                    let selectedIds = that.getSelectedIds_gridArticles(); // 假设原来有选中行
                     that.gridArticles.data.parse(res.data);
-                    that.selectDefaultRows_gridArticles();
+                    if (keywords.length == 0 && selectedIds.length > 0) { // 如果原来有选中行，则仍然选中这些行
+                        that.selectRows_gridArticles(selectedIds);
+                    }
+                    if (keywords.length == 0 && that.getSelectedIds_gridArticles().length == 0) { // 虽然尝试选中，但如果实际没有选中行，则选中默认行
+                        that.selectDefaultRows_gridArticles();
+                    }
                     break;
                 case "warning":
+                    Helpers.alertX(res.msg);
                     break;
                 case "error":
+                    Helpers.alertX(res.msg);
                     break;
             }
         });
         AjaxDHX.get("/DiscoveryManager/GridAlbum/action",
             {
                 criteria: criteria
-            }).then(function(res) {
-            switch(res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.gridArticles.data.add(res.data);
-                    that.selectDefaultRows_gridArticles();
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        });
+            }).then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.gridArticles.data.add(res.data);
+                        that.selectDefaultRows_gridArticles();
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            });
+    },
+    getSelectedIds() {
+        return Helpers.getSelectedIds_grid(this.gridArticles);
+    },
+    selectRows_gridArticles(rowids) {
+        Helpers.selectRows_grid(this.gridArticles, rowids);
     },
     paginationArticles_create() {
         var mypagination = new PaginationDHX(null, {
             css: "dhx_widget--no-border_top",
             data: this.gridArticles.data
         });
-        var pageHeight=window.innerHeight;
-        var itemHeight=40;
-        var itemsPerPage=Math.floor(pageHeight/itemHeight);
+        var pageHeight = window.innerHeight;
+        var itemHeight = 40;
+        var itemsPerPage = Math.floor(pageHeight / itemHeight);
         mypagination.setPageSize(itemsPerPage);
         return mypagination;
     },
@@ -550,7 +560,7 @@ var LayoutDiscoveryManager = ({
         });
     },
     htmlTheAlbum_create() {
-        
+
     },
     htmlTheAlbum_event() {
     },
@@ -561,120 +571,120 @@ var LayoutDiscoveryManager = ({
         AjaxDHX.get("/DiscoveryManager/HtmlTheAlbum/action", {
             albumid: albumid
         })
-        .then(function(res) {
-            switch(res.type) {
-                case 'success':
-                    var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
-                        "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.albumcreatorrealname + "</td>" +
-                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
-                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
-                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
-                        "</tr></table></div>";
-
-                    var catalog = "<h1>目录:</h1><div>";
-                    var article_content = "";
-                    var album_content = "<h1>内容：</h1>";
-                    var i = 0;
-                    for(var i = 0;i < res.data.articles.length;i++){
-                        catalog += '<a href="' + '#id-' + i + '">' + (i + 1) + '、' + res.data.articles[i].title + ' by ' + res.data.articlecreatorrealname[i] + '</a><br>';
-                        var article_content1 =  
-                            "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
+            .then(function (res) {
+                switch (res.type) {
+                    case 'success':
+                        var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                             "<tr>" +
-                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
+                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.albumcreatorrealname + "</td>" +
+                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                            "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
+                            "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
+                            "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
                             "</tr></table></div>";
-                        article_content = '<div id="' + 'id-' + i + '">' +  
-                        "<div class='discovery'><div class='title'>" + marked.parse(res.data.articles[i].title) + "</div>" +
-                        "<div class='description'>" + marked.parse(article_content1) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data.articles[i].content) + "</div></div>" +
-                        '</div>'+"<div id='logo"+""+i+""+"'>返回顶部</div><style>#logo"+""+i+""+"{\
+
+                        var catalog = "<h1>目录:</h1><div>";
+                        var article_content = "";
+                        var album_content = "<h1>内容：</h1>";
+                        var i = 0;
+                        for (var i = 0; i < res.data.articles.length; i++) {
+                            catalog += '<a href="' + '#id-' + i + '">' + (i + 1) + '、' + res.data.articles[i].title + ' by ' + res.data.articlecreatorrealname[i] + '</a><br>';
+                            var article_content1 =
+                                "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
+                                "<tr>" +
+                                "<td><i class='iconfont icon-zuozhe'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
+                                "</tr></table></div>";
+                            article_content = '<div id="' + 'id-' + i + '">' +
+                                "<div class='discovery'><div class='title'>" + marked.parse(res.data.articles[i].title) + "</div>" +
+                                "<div class='description'>" + marked.parse(article_content1) + "</div>" +
+                                "<div class='lookup'>" + marked.parse(res.data.articles[i].content) + "</div></div>" +
+                                '</div>' + "<div id='logo" + "" + i + "" + "'>返回顶部</div><style>#logo" + "" + i + "" + "{\
                             background-color: rgb(129, 192, 242);position:relative;left: 700px;bottom: 20px;\
                             text-align: center;width: 60px;height: 60px;line-height: 60px;color: #fff;\
                             border-radius: 50%;cursor: pointer;}</style>";
-                        album_content += article_content;
-                    }
-                    // res.data.articles.forEach((value)=>{
-                        
-                    //     i++;                      
-                    // })  
-                    catalog += "</div>";
-                    
-                    // var toTop="<div style='background-color: rgb(129, 192, 242);position: fixed;right: 45px;\
-                    //             bottom: 10px;text-align: center;width: 60px;height: 60px;line-height: 60px;\
-                    //             color: #fff;border-radius: 50%;display:none;cursor: pointer'>返回顶部</div>";
-                    
-                    var html = "<div id='Top' class='discovery' style='overflow:scroll'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
-                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='catalog'>" + marked.parse(catalog) +"</div></div>";
-                    html = html+album_content;
-                    var module = document.createElement("div");
-                    module.innerHTML = html;
-                    var blocks = module.querySelectorAll('pre code');
-                    blocks.forEach((block) => {
-                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
-                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-                    });
-                    that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
-                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-                    AwaitRedrawDHX().then(function () {
-                        for(var i = 0;i < res.data.articles.length;i++){
-                            (function(num){
-                                var t="logo"+""+i;
-                                var toTop=document.getElementById(t);
-                                toTop.addEventListener('click',()=>{
-                                    var height=toTop.getBoundingClientRect().top;
-                                    document.getElementById('Top').scrollIntoView(false);
-                                    t=setInterval(() => {
-                                        height-=50;
-                                        if(height>0){
-                                            window.scrollTo(0,height);
-                                        }else{
-                                            window.scrollTo(0,0);
-                                            clearInterval(t);
-                                        }
-                                    }, 10);
-                                },true)
-                            })(i);
+                            album_content += article_content;
                         }
-                        
-                        var module = document.getElementsByClassName("discovery")[0];
+                        // res.data.articles.forEach((value)=>{
+
+                        //     i++;                      
+                        // })  
+                        catalog += "</div>";
+
+                        // var toTop="<div style='background-color: rgb(129, 192, 242);position: fixed;right: 45px;\
+                        //             bottom: 10px;text-align: center;width: 60px;height: 60px;line-height: 60px;\
+                        //             color: #fff;border-radius: 50%;display:none;cursor: pointer'>返回顶部</div>";
+
+                        var html = "<div id='Top' class='discovery' style='overflow:scroll'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
+                            "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                            "<div class='catalog'>" + marked.parse(catalog) + "</div></div>";
+                        html = html + album_content;
+                        var module = document.createElement("div");
+                        module.innerHTML = html;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            let copy = document.createElement('div')
-                            copy.classList.add('hljs-copy')
-                            copy.innerText = '复制'
-                            block.style.position = "relative";
-                            block.appendChild(copy)
-                            //添加点击事件
-                            copy.addEventListener('click', () => {
-                                let textarea = document.createElement('textarea')
-                                document.body.appendChild(textarea);
-                                textarea.setAttribute('readonly', 'readonly')
-                                textarea.value = block.innerText.substr(0, block.innerText.length - 2);
-                                textarea.select();
-                                navigator.clipboard.writeText(textarea.value)
-                                copy.innerText = '复制成功'
-                                document.body.removeChild(textarea);
-                            })
-                            //鼠标移入显示复制按钮
-                            block.addEventListener('mouseout', () => {
-                                copy.innerText = '复制';
-                                copy.style.display = "none";
-                            })
-                            block.addEventListener('mouseover', () => {
-                                copy.style.display = "block"
-                            })
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });
-                    });
-                    break;
-                case 'warning':
-                    break;
-                case 'error':
-                    break;
-            }
-        })
+                        that.layoutDiscoveryManager.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                        // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+                        AwaitRedrawDHX().then(function () {
+                            for (var i = 0; i < res.data.articles.length; i++) {
+                                (function (num) {
+                                    var t = "logo" + "" + i;
+                                    var toTop = document.getElementById(t);
+                                    toTop.addEventListener('click', () => {
+                                        var height = toTop.getBoundingClientRect().top;
+                                        document.getElementById('Top').scrollIntoView(false);
+                                        t = setInterval(() => {
+                                            height -= 50;
+                                            if (height > 0) {
+                                                window.scrollTo(0, height);
+                                            } else {
+                                                window.scrollTo(0, 0);
+                                                clearInterval(t);
+                                            }
+                                        }, 10);
+                                    }, true)
+                                })(i);
+                            }
+
+                            var module = document.getElementsByClassName("discovery")[0];
+                            var blocks = module.querySelectorAll('pre code');
+                            blocks.forEach((block) => {
+                                let copy = document.createElement('div')
+                                copy.classList.add('hljs-copy')
+                                copy.innerText = '复制'
+                                block.style.position = "relative";
+                                block.appendChild(copy)
+                                //添加点击事件
+                                copy.addEventListener('click', () => {
+                                    let textarea = document.createElement('textarea')
+                                    document.body.appendChild(textarea);
+                                    textarea.setAttribute('readonly', 'readonly')
+                                    textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                                    textarea.select();
+                                    navigator.clipboard.writeText(textarea.value)
+                                    copy.innerText = '复制成功'
+                                    document.body.removeChild(textarea);
+                                })
+                                //鼠标移入显示复制按钮
+                                block.addEventListener('mouseout', () => {
+                                    copy.innerText = '复制';
+                                    copy.style.display = "none";
+                                })
+                                block.addEventListener('mouseover', () => {
+                                    copy.style.display = "block"
+                                })
+                            });
+                        });
+                        break;
+                    case 'warning':
+                        break;
+                    case 'error':
+                        break;
+                }
+            })
     },
     // 2.2
     sidebarTheArticle_create() {
@@ -1086,7 +1096,7 @@ var LayoutDiscoveryManager = ({
             width: 400,
             height: 600,
             type: "line",
-            rows:[
+            rows: [
                 {
                     id: "gridAlbumArticle"
                 },
@@ -1138,17 +1148,17 @@ var LayoutDiscoveryManager = ({
         AjaxDHX.get("/DiscoveryManager/GridAlbumArticle/action", {
             albumid: albumid
         })
-        .then(function (res) {
-            switch(res.type) {
-                case 'success':
-                    that.gridAlbumArticle.data.parse(res.data);
-                    break;
-                case 'warning':
-                    break;
-                case 'error':
-                    break;
-            }
-        })
+            .then(function (res) {
+                switch (res.type) {
+                    case 'success':
+                        that.gridAlbumArticle.data.parse(res.data);
+                        break;
+                    case 'warning':
+                        break;
+                    case 'error':
+                        break;
+                }
+            })
     },
     commentDelete(commentid) {
         var that = this;

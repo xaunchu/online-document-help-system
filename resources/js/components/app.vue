@@ -110,18 +110,6 @@ export default {
           type: "spacer",
         },
         {
-          id: "isTeacher",
-          type: "navItem",
-          value: "我是教师",
-          twoState: true, active: false,
-        },
-        {
-          id: "isStudent",
-          type: "navItem",
-          value: "我是学生",
-          twoState: true, active: false,
-        },
-        {
           value: "",
           icon: "iconfont icon-dotsvertical",
           count: 15,
