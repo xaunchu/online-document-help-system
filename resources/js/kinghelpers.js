@@ -1,22 +1,27 @@
+/**
+ * 该文件由Xauth项目维护
+ * 
+ * @version 20220822
+ */
 import {
-    DataCollection,
-    Layout as LayoutDHX,
-    TreeCollection,
-    TreeGridCollection,
-    Tabbar as TabbarDHX,
-    Toolbar as ToolbarDHX,
-    Grid as GridDHX,
-    Tree as TreeDHX,
-    Window as WindowDHX,
-    Form as FormDHX,
-    Combobox as ComboboxDHX,
-    TreeGrid as TreegridDHX,
+    ajax as AjaxDHX,
     alert as AlertDHX,
+    awaitRedraw as AwaitRedrawDHX,
     confirm as ConfirmDHX,
     message as MessageDHX,
     tooltip as TooltipDHX,
-    ajax as AjaxDHX,
-    awaitRedraw as AwaitRedrawDHX,
+    Combobox as ComboboxDHX,
+    DataCollection,
+    Form as FormDHX,
+    Grid as GridDHX,
+    Layout as LayoutDHX,
+    Tabbar as TabbarDHX,
+    Toolbar as ToolbarDHX,
+    TreeCollection,
+    TreeGrid as TreegridDHX,
+    TreeGridCollection,
+    Tree as TreeDHX,
+    Window as WindowDHX,
 } from "dhx-suite-package";
 
 var Helpers = ({
@@ -33,6 +38,18 @@ var Helpers = ({
             ids.push(cells[i].row.id);
         }
         return ids;
+    },
+    getSelectedCellIds_grid(mygrid) {
+        var cellIds = [];
+        let cells = mygrid.selection.getCells();
+        for (var i = 0; i < cells.length; i++) {
+            var cellId = {
+                rid: cells[i].row.id,
+                cid: cells[i].column.id,
+            };
+            cellIds.push(cellId);
+        }
+        return cellIds;
     },
     selectRows_grid(mygrid, rowids) {
         mygrid.selection.removeCell();
