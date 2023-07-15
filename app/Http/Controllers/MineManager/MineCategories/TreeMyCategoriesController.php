@@ -4,18 +4,8 @@ namespace App\Http\Controllers\MineManager\MineCategories;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
-use App\Models\Article;
-use App\Models\Artclick;
-use App\Models\Artlike;
 use App\Models\Category;
-use App\Models\User;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
 
 class TreeMyCategoriesController extends ModuleMineManagerController
 {
@@ -45,21 +35,16 @@ class TreeMyCategoriesController extends ModuleMineManagerController
 
         // >=200
         // 我的所有身份
-        $uids = Auth::user()->users()->pluck('uuid');
         // 我涉及类别管理的所有类别编号
         $mycategories = Category::select('*')
-            // ->whereIn('adminuuid', $uids)
             ->where([
-                    ['isenable', '=', 'y'],
-                    ['adminuid', '=', $uids]
-                    ])
+                ['isenable', 'y'],
+                ['adminuid', Auth::id()]
+            ])
             ->orderBy('id', 'desc')
             ->get();
-        $ids = $mycategories
-            ->pluck('id')
-            ->unique();
         // 201 没有可管理的类别
-        if (empty($ids)) {
+        if ($mycategories->isEmpty()) {
             return response([
                 'msgid' => 201,
                 'msg' => '您没有可管理的类别！',

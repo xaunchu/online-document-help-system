@@ -1,9 +1,5 @@
 <template>
-  <html lang="zh-cn">
-    <div style="display: flex; height: 100%">
-      <div style="height: 100%; width: 100%" ref="reflayoutTopcontainer"></div>
-    </div>
-  </html>
+  <div style="height: 100%; width: 100%" ref="reflayoutTopcontainer"></div>
 </template>
 <script>
 import "default-passive-events";
@@ -11,17 +7,15 @@ import {
   ajax as AjaxDHX,
   message as MessageDHX,
   TreeCollection,
-} from "dhx-suite-package";
-import {
   Layout as LayoutDHX,
   Toolbar as ToolbarDHX,
   Tabbar as TabbarDHX,
 } from "dhx-suite-package";
-import { layoutCategoriesManager } from "../CategoriesManager/layoutCategoriesManager";
-import { layoutDiscoveryManager } from "../DiscoveryManager/layoutDiscoveryManager";
-import { layoutMineManager } from "../MineManager/layoutMineManager";
-import { layoutDocsManager } from "../DocsManager/layoutDocsManager";
-import { layoutAuditManager } from "../AuditManager/layoutAuditManager";
+import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
+import { layoutDiscoveryManager } from "./DiscoveryManager/layoutDiscoveryManager";
+import { layoutMineManager } from "./MineManager/layoutMineManager";
+import { layoutDocsManager } from "./DocsManager/layoutDocsManager";
+import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 
 export default {
   name: "layoutTopcontainer",
@@ -174,36 +168,9 @@ export default {
           // {   id:"layoutAboutUs", tab: "关于我们" },
         ],
       });
-      mytabbar.hide();
       return mytabbar;
     },
-    tabbarContainer_event() {
-      // var that = this;
-      // this.tabbarContainer.events.on("change", function(id, prev){
-      //     switch(id){
-      //         case "layoutDiscoveryManager":
-      //             // LayoutDiscovery.reload() // 以前的代码import整个类，这是调用刷新的接口
-      //             that.tabbarContainer.getCell("layoutDiscoveryManager").attach(layoutDiscoveryManager);
-      //             break;
-      //         case "layoutCategoriesManager":
-      //             // LayoutCategory.reload()
-      //             that.tabbarContainer.getCell("layoutCategoriesManager").attach(layoutCategoriesManager);
-      //             break;
-      //         case "layoutMineManager":
-      //             // LayoutMine.reload()
-      //             that.tabbarContainer.getCell("layoutMineManager").attach(layoutMineManager);
-      //             break;
-      //         case "layoutDocsManager":
-      //             // LayoutDocs.reload()
-      //             that.tabbarContainer.getCell("layoutDocsManager").attach(layoutDocsManager);
-      //             break;
-      //         case "layoutAboutUs":
-      //             // LayoutAboutUs.reload()
-      //             that.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
-      //             break;
-      //     }
-      // });
-    },
+    tabbarContainer_event() {},
     tabbarContainer_reload() {
       this.tabbarContainer
         .getCell("layoutDiscoveryManager")
@@ -230,7 +197,7 @@ export default {
 <style>
 @import "@mdi/font/css/materialdesignicons.min.css";
 @import "dhx-suite-package/codebase/suite.min.css";
-@import "//at.alicdn.com/t/font_2948614_okapnap7pfb.css"; /* 我 */
-@import "../../css/app.css";
-@import "../../css/markdown/default.css";
+/* @import "//at.alicdn.com/t/font_2948614_okapnap7pfb.css"; 我 */
+/* @import "../../css/app.css"; */
+@import "../css/markdown/default.css";
 </style>
