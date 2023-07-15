@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\Support\MessageBag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 
 abstract class ModuleController extends Controller
 {
@@ -20,6 +21,19 @@ abstract class ModuleController extends Controller
         $this->moduleid = $moduleid;
         $this->modulename = $modulename;
     }
+    private function cookiename(string $name): string
+    {
+        return $name . '_' . $this->moduleid . '_' . $this->operationid;
+    }
+    protected function setMyCookie(string $name, $val): void
+    {
+        Cookie::queue(Cookie::forever($this->cookiename($name), $val));
+    }
+    protected function getMyCookie(string $name)
+    {
+        return Cookie::get($this->cookiename($name));
+    }
+
     protected function respond_arghas(int $msgid, string $argname)
     {
         return $this->respond(

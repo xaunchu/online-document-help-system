@@ -1,29 +1,72 @@
 <?php
 
-namespace App\Http\Controllers\MineManager\MineSubmit;
+namespace App\Http\Controllers\MineManager\MineArticles;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
-use App\Models\Artclick;
-use App\Models\Artlike;
-use App\Models\Category;
-use App\Models\User;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
 
-class ArticleModifyController extends ModuleMineManagerController
+class ModifyArticleController extends ModuleMineManagerController
 {
-    /** 构造函数
-     */
     public function __construct()
     {
         parent::__construct(201, '修改文章');
+    }
+    private function common_validate(Request $req)
+    {
+        return false;
+    }
+    public function can(Request $req)
+    {
+        // <200
+        if ($res = $this->can_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        return $this->respond_process(
+            200,
+            '有权修改！',
+            'success',
+            true
+        );
+    }
+    private function can_validate(Request $req)
+    {
+        if ($res = $this->common_validate($req)) {
+            return $res;
+        }
+        // 通过验证
+        return false;
+    }
+    public function form(Request $req)
+    {
+        // <200
+        if ($res = $this->form_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        $article = Article::find($req->articleid);
+        return $this->respond_process(
+            200,
+            '获取文章原始信息成功！',
+            'success',
+            [
+                'title' => $article->title,
+                'content' => $article->content,
+                'mediapath' => $article->mediapath(),
+            ]
+        );
+    }
+    private function form_validate(Request $req)
+    {
+        if ($res = $this->common_validate($req)) {
+            return $res;
+        }
+        // 通过验证
+        return false;
     }
     /**
      * “我”可能以1种角色提交：

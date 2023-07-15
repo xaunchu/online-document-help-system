@@ -6,15 +6,20 @@ import {
 } from "dhx-suite-package";
 import { TabbarMineStatistics } from './TabbarMineStatistics';
 import { LayoutMineMemos } from './LayoutMineMemos';
-import { LayoutMineArticles } from './LayoutMineArticles';
+import { LayoutMineArticles } from './MineArticles/LayoutMineArticles';
 import { LayoutMineAlbums } from './LayoutMineAlbums';
 import { LayoutMineHomework } from './LayoutMineHomework';
 import { LayoutMineCategories } from './LayoutMineCategories';
 
 var TabbarMineManager = ({
+    orgid: null,
     // 0
     tabbarMineManager: null,
-    init() {
+    init(orgid) {
+        this.orgid = orgid;
+        if (this.tabbarMineManager) {
+            this.tabbarMineManager.destructor();
+        }
         this.tabbarMineManager = this.tabbarMineManager_create()
         this.tabbarMineManager_event()
         this.tabbarMineManager_reload()
@@ -51,7 +56,7 @@ var TabbarMineManager = ({
         // 2
         this.tabbarMineManager
             .getCell("layoutMineArticles")
-            .attach(LayoutMineArticles.init());
+            .attach(LayoutMineArticles.init(this.orgid));
         // 3
         this.tabbarMineManager
             .getCell("layoutMineAlbums")

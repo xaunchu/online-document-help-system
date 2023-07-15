@@ -20,7 +20,6 @@ import { marked } from "marked";
 import hljs from "highlight.js";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
 dayjs.locale("zh-cn");

@@ -11,6 +11,7 @@ import {
   Toolbar as ToolbarDHX,
   Tabbar as TabbarDHX,
 } from "dhx-suite-package";
+import { Helpers } from "./kinghelpers";
 import { layoutDiscoveryManager } from "./DiscoveryManager/layoutDiscoveryManager";
 import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
@@ -34,6 +35,7 @@ export default {
   methods: {
     init() {
       // layoutTopcontainer
+      this.layoutTopcontainer && this.layoutTopcontainer.destructor();
       this.layoutTopcontainer = this.layoutTopcontainer_create(
         this.$refs.reflayoutTopcontainer
       );
@@ -58,11 +60,13 @@ export default {
     layoutTopcontainer_event() {},
     layoutTopcontainer_reload() {
       // toolbarBrand
+      this.toolbarBrand && this.toolbarBrand.destructor();
       this.toolbarBrand = this.toolbarBrand_create();
       this.toolbarBrand_event();
       this.toolbarBrand_reload();
       this.layoutTopcontainer.getCell("toolbarBrand").attach(this.toolbarBrand);
       // // tabbarContainer
+      this.tabbarContainer && this.tabbarContainer.destructor();
       this.tabbarContainer = this.tabbarContainer_create();
       this.tabbarContainer_event();
       this.tabbarContainer_reload();
@@ -78,14 +82,29 @@ export default {
     },
     toolbarBrand_event() {
       var that = this;
-      var myevents = this.toolbarBrand.events; //点击触发事件
-      myevents.on("click", function (id, e) {
+      this.toolbarBrand.events.on("click", function (id) {
+        if (id != "orgid" && id.split("_")[0] == "orgid") {
+          let org = that.datatoolbarBrand.getItem(id);
+          that.datatoolbarBrand.update("orgid", {
+            html: org.html,
+            value: org.value,
+          });
+          AjaxDHX.get("/General/MenuItemOrganizations/default", {
+            orgid: id,
+          });
+          that.tabbarContainer_reload(org.value);
+          let html = that.datatoolbarBrand.getItem(id).html;
+          that.datatoolbarBrand.update("orgid", { html: html });
+        }
         switch (id) {
           case "xauth":
             if (that.datatoolbarBrand.getItem("realname").url) {
               window.location.href =
                 that.datatoolbarBrand.getItem("realname").url;
             }
+            break;
+          case "header":
+            window.location.href = "\\";
             break;
         }
       });
@@ -98,10 +117,20 @@ export default {
         },
         {
           type: "title",
-          html: "<div style='font-size: 23px;font-weight: 500;'>在线文档帮助系统</div>",
+          html: "<div style='font-size: 23px;font-weight: 500;'><a href='/'>在线文档帮助系统</a></div>",
+          tooltip: "在线文档帮助系统",
         },
         {
           type: "spacer",
+        },
+        {
+          id: "orgid",
+          // type: "selectButton",
+          value: 0,
+          html: "请选择所在部门",
+          view: "link",
+          color: "secondary",
+          type: "button",
         },
         {
           value: "",
@@ -130,6 +159,48 @@ export default {
         },
       ];
       this.datatoolbarBrand.parse(mydata);
+      AjaxDHX.get("/General/MenuItemOrganizations/action")
+        .then(function (res) {
+          switch (res.type) {
+            case "error":
+              Helpers.alertX(res.msg);
+              break;
+            case "success":
+              // 必定非空
+              res.data.organizations.forEach((organization, idx) => {
+                that.datatoolbarBrand.add(
+                  {
+                    id: "orgid_" + organization.id,
+                    type: "menuItem",
+                    value: organization.id,
+                    html: organization.orgname + " < " + organization.tagname,
+                  }, // 菜单项
+                  idx, // 部门在菜单项中的插入位置，按部门数据的顺序放置
+                  "orgid" // 父控件ID
+                );
+              });
+              // 定义第1个部门
+              let selOrg =
+                res.data.default &&
+                that.datatoolbarBrand.exists(res.data.default)
+                  ? that.datatoolbarBrand.getItem(res.data.default)
+                  : that.datatoolbarBrand.getItem(
+                      that.datatoolbarBrand.getId(0, "orgid")
+                    );
+              // 设置工具栏上显示的部门信息
+              that.datatoolbarBrand.update("orgid", {
+                html: selOrg.html,
+                value: selOrg.value,
+              });
+              // 刷新整个Tab
+              that.tabbarContainer_reload(selOrg.value);
+              Helpers.messageX(res.msg);
+              break;
+          }
+        })
+        .catch(function (err) {
+          console.log(err);
+        });
       AjaxDHX.get("/users/getinfo")
         .then(function (res) {
           switch (res.msgid) {
@@ -171,7 +242,7 @@ export default {
       return mytabbar;
     },
     tabbarContainer_event() {},
-    tabbarContainer_reload() {
+    tabbarContainer_reload(orgid) {
       this.tabbarContainer
         .getCell("layoutDiscoveryManager")
         .attach(layoutDiscoveryManager);
@@ -183,7 +254,7 @@ export default {
         .attach(layoutAuditManager);
       this.tabbarContainer
         .getCell("tabbarMineManager")
-        .attach(TabbarMineManager.init());
+        .attach(TabbarMineManager.init(orgid));
       this.tabbarContainer
         .getCell("layoutDocsManager")
         .attach(layoutDocsManager);

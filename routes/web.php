@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\View;
+
+// 0.General
+use App\Http\Controllers\General\MenuItemOrganizationsController;
 
 use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
@@ -34,8 +36,11 @@ use App\Http\Controllers\AuditManager\HistoryFeedbackController;
 
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
+// 
+use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MineGridArticlesController;
+use App\Http\Controllers\MineManager\MineArticles\InsertArticleController;
+use App\Http\Controllers\MineManager\MineArticles\ModifyArticleController;
 
-use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MGridArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\ArticlesDeleteController;
 
 use App\Http\Controllers\MineManager\MineAlbums\GridAlbumsController;
@@ -56,9 +61,7 @@ use App\Http\Controllers\MineManager\MineCategories\CategoryDeleteController;
 use App\Http\Controllers\MineManager\MineCategories\TreeMyCategoriesController;
 
 
-use App\Http\Controllers\MineManager\MineSubmit\ArticleSubmitController;
 use App\Http\Controllers\MineManager\MineSubmit\ArticleReserveController;
-use App\Http\Controllers\MineManager\MineSubmit\ArticleModifyController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
@@ -71,7 +74,6 @@ use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
-use App\Http\Controllers\TestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,7 +82,7 @@ use App\Http\Controllers\TestController;
 |
 | Here is where you can register web routes for your application. These
 | routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
+| contains the 'web' middleware group. Now create something great!
 |
 */
 
@@ -91,7 +93,7 @@ Route::get('/', function () {
 // 公开查看
 Route::prefix('view')->group(function () {
     // 文章
-    Route::get("article/{id}", function ($id) {
+    Route::get('article/{id}', function ($id) {
         return view('article', ['id' => $id]);
     });
 });
@@ -104,57 +106,65 @@ Route::get('/articleProperties', [CArticleController::class, 'properties'])->mid
 Route::post('/articleClick', [CArticleController::class, 'click'])->middleware('logincheck');
 Route::post('/articleLike', [CArticleController::class, 'like'])->middleware('logincheck');
 Route::post('/articleFavorite', [CArticleController::class, 'favorite'])->middleware('logincheck');
-Route::prefix("DataviewArticleComment")->group(function () {
-    Route::get("action", [DataviewArticleCommentController::class, "action"]);
-    Route::get("comment", [DataviewArticleCommentController::class, "comment"]);
-    Route::post("create", [DataviewArticleCommentController::class, "create"]);
-    Route::delete("delete", [DataviewArticleCommentController::class, "delete"]);
+Route::prefix('DataviewArticleComment')->group(function () {
+    Route::get('action', [DataviewArticleCommentController::class, 'action']);
+    Route::get('comment', [DataviewArticleCommentController::class, 'comment']);
+    Route::post('create', [DataviewArticleCommentController::class, 'create']);
+    Route::delete('delete', [DataviewArticleCommentController::class, 'delete']);
 });
-Route::prefix("GridArticleKeywords")->group(function () {
-    Route::get("action", [GridArticleKeywords::class, "action"]);
-    Route::post("create", [GridArticleKeywords::class, "create"]);
-    Route::delete("delete", [GridArticleKeywords::class, "delete"]);
+Route::prefix('GridArticleKeywords')->group(function () {
+    Route::get('action', [GridArticleKeywords::class, 'action']);
+    Route::post('create', [GridArticleKeywords::class, 'create']);
+    Route::delete('delete', [GridArticleKeywords::class, 'delete']);
 });
+// 0.General 总体框架
+Route::prefix('General')->group(function () {
+    Route::prefix('MenuItemOrganizations')->group(function () {
+        Route::get('default', [MenuItemOrganizationsController::class, 'default']);
+        Route::get('action', [MenuItemOrganizationsController::class, 'action']);
+    });
+});
+
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
     //加载文章
-    Route::prefix("GridArticlesLoad")->group(function () {
-        Route::get("action", [GridArticlesLoad::class, "action"]);
+    Route::prefix('GridArticlesLoad')->group(function () {
+        Route::get('action', [GridArticlesLoad::class, 'action']);
     });
     // 最新文章
-    Route::prefix("GridArticlesLatest")->group(function () {
-        Route::get("action", [GridArticlesLatestController::class, "action"]);
+    Route::prefix('GridArticlesLatest')->group(function () {
+        Route::get('action', [GridArticlesLatestController::class, 'action']);
     });
     // 查找文章
-    Route::prefix("GridArticlesResult")->group(function () {
-        Route::get("action", [GridArticlesResultController::class, "action"]);
+    Route::prefix('GridArticlesResult')->group(function () {
+        Route::get('action', [GridArticlesResultController::class, 'action']);
     });
     // 最多阅读文章
-    Route::prefix("GridArticlesRead")->group(function () {
-        Route::get("action", [GridArticlesReadController::class, "action"]);
+    Route::prefix('GridArticlesRead')->group(function () {
+        Route::get('action', [GridArticlesReadController::class, 'action']);
     });
     // 最多点赞文章
-    Route::prefix("GridArticlesLiked")->group(function () {
-        Route::get("action", [GridArticlesLikedController::class, "action"]);
+    Route::prefix('GridArticlesLiked')->group(function () {
+        Route::get('action', [GridArticlesLikedController::class, 'action']);
     });
     // 最多引用文章
-    Route::prefix("GridArticlesCited")->group(function () {
-        Route::get("action", [GridArticlesCitedController::class, "action"]);
+    Route::prefix('GridArticlesCited')->group(function () {
+        Route::get('action', [GridArticlesCitedController::class, 'action']);
     });
     // 文集
-    Route::prefix("GridAlbum")->group(function () {
-        Route::get("action", [GridAlbumsController::class, "action"]);
+    Route::prefix('GridAlbum')->group(function () {
+        Route::get('action', [GridAlbumsController::class, 'action']);
     });
     // 文集中文章
-    Route::prefix("GridAlbumArticle")->group(function () {
-        Route::get("action", [GridAlbumArticleController::class, "action"]);
+    Route::prefix('GridAlbumArticle')->group(function () {
+        Route::get('action', [GridAlbumArticleController::class, 'action']);
     });
     // 文章内容
     Route::prefix('HtmlTheArticle')->group(function () {
         Route::get('action', [HtmlTheArticleController::class, 'action']);
     });
     //文集内容
-    Route::prefix('HtmlTheAlbum')->group(function() {
+    Route::prefix('HtmlTheAlbum')->group(function () {
         Route::get('action', [HtmlTheAlbumController::class, 'action']);
     });
 });
@@ -168,158 +178,161 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
-    Route::post("/action", [AuditController::class, "action"])->middleware("logincheck");
+    Route::post('/action', [AuditController::class, 'action'])->middleware('logincheck');
 
     //获取所有文章列表
-    Route::prefix('GridArticles')->group(function() {
-        Route::get("action", [GridArticlesController::class,"action"]);
+    Route::prefix('GridArticles')->group(function () {
+        Route::get('action', [GridArticlesController::class, 'action']);
     });
 
     // 文章内容
     Route::prefix('HtmlArticle')->group(function () {
-        Route::get("action", [HtmlArticleController::class, "action"]);
+        Route::get('action', [HtmlArticleController::class, 'action']);
     });
 
-    Route::prefix('ArticleFeedback')->group(function() {
-        Route::post("action", [ArticleFeedBackCreateController::class, "action"]);
+    Route::prefix('ArticleFeedback')->group(function () {
+        Route::post('action', [ArticleFeedBackCreateController::class, 'action']);
     });
 
-    Route::prefix('HistoryFeedbacks')->group(function() {
-        Route::get("action", [HistoryFeedbackController::class, "action"]);
+    Route::prefix('HistoryFeedbacks')->group(function () {
+        Route::get('action', [HistoryFeedbackController::class, 'action']);
     });
 });
 // 4. 我的
 Route::middleware('logincheck')->prefix('MineManager')->group((function () {
-    // 个人
-    Route::prefix("DataviewMymemos")->group(function () {
-        Route::get("action", [MMemoController::class, 'action']);
+    // 1.统计 Statistics
+    Route::prefix('Most')->group(function () {
+        Route::get('action', [ThumbController::class, 'action']);
+        Route::get('');
+        Route::get('');
+        Route::get('');
+    });
+    // 2.速记 Memos
+    Route::prefix('DataviewMymemos')->group(function () {
+        Route::get('action', [MMemoController::class, 'action']);
         Route::get('memo', [MMemoController::class, 'search']);
         Route::post('memoCreate', [MMemoController::class, 'create']);
         Route::post('memoEdit', [MMemoController::class, 'edit']);
         Route::post('memoSetTop', [MMemoController::class, 'setTop']);
         Route::delete('memoDelete', [MMemoController::class, 'delete']);
     });
-    //数据统计
-    Route::prefix("Most")->group(function() {
-        Route::get("action", [ThumbController::class, 'action']);
-        Route::get("");
-        Route::get("");
-        Route::get("");
+    // 3.文章 MineArticles
+    Route::prefix('MineArticles')->group(function () {
+        Route::prefix('GridArticles')->group(function () {
+            Route::get('action', [MineGridArticlesController::class, 'action']);
+        });
+        // 添加
+        Route::prefix('InsertArticle')->group(function () {
+            Route::get('can', [InsertArticleController::class, 'can']);
+            Route::post('action', [InsertArticleController::class, 'action']);
+        });
+        // 修改
+        Route::prefix('ModifyArticle')->group(function () {
+            Route::get('can', [ModifyArticleController::class, 'can']);
+            Route::get('form', [ModifyArticleController::class, 'form']);
+            Route::post('action', [ModifyArticleController::class, 'action']);
+        });
+        // 保存
+        Route::prefix('ArticleReserve')->group(function () {
+            Route::post('action', [ArticleReserveController::class, 'action']);
+        });
+        Route::prefix('UploadMedia')->group(function () {
+            // Route::post('action', [MediaUploadController::class, 'action']);
+            Route::post('action', [MediaUploadController::class, 'action']);
+        });
     });
-    // 文章
-    Route::prefix("GridArticles")->group(function () {
-        Route::get("action", [MGridArticlesController::class, 'action']);
-    });
-    Route::prefix("ArticlesDelete")->group(function () {
-        Route::delete("action", [ArticlesDeleteController::class, 'action']);
+    Route::prefix('ArticlesDelete')->group(function () {
+        Route::delete('action', [ArticlesDeleteController::class, 'action']);
     });
     // 文集
     // 左侧文集
-    Route::prefix("GridAlbums")->group(function () {
-        Route::get("action", [GridAlbumsController::class, 'action']);
+    Route::prefix('GridAlbums')->group(function () {
+        Route::get('action', [GridAlbumsController::class, 'action']);
     });
     // 新建文集
-    Route::prefix("AlbumCreate")->group(function () {
-        Route::post("action", [AlbumCreateController::class, 'action']);
+    Route::prefix('AlbumCreate')->group(function () {
+        Route::post('action', [AlbumCreateController::class, 'action']);
     });
     // 删除我的文集
-    Route::prefix("AlbumDelete")->group(function () {
-        Route::delete("action", [AlbumDeleteController::class, 'action']);
+    Route::prefix('AlbumDelete')->group(function () {
+        Route::delete('action', [AlbumDeleteController::class, 'action']);
     });
     // 取消收藏别人的文集
-    Route::prefix("AlbumDiscard")->group(function () {
-        Route::delete("action", [AlbumDiscardController::class, 'action']);
+    Route::prefix('AlbumDiscard')->group(function () {
+        Route::delete('action', [AlbumDiscardController::class, 'action']);
     });
-    Route::prefix("AlbumSubmit")->group(function() {
-        Route::post("action", [AlbumSubmitController::class, 'action']);
+    Route::prefix('AlbumSubmit')->group(function () {
+        Route::post('action', [AlbumSubmitController::class, 'action']);
     });
     // 右侧1文集目录
-    Route::prefix("GridAlbumCatalog")->group(function () {
-        Route::get("action", [GridAlbumCatalogController::class, 'action']);
+    Route::prefix('GridAlbumCatalog')->group(function () {
+        Route::get('action', [GridAlbumCatalogController::class, 'action']);
     });
-    Route::prefix("GridArticlesNotInclude")->group(function () {
-        Route::get("action", [GridArticlesNotIncludeController::class, 'action']);
+    Route::prefix('GridArticlesNotInclude')->group(function () {
+        Route::get('action', [GridArticlesNotIncludeController::class, 'action']);
     });
-    Route::prefix("AlbumCatalogAdd")->group(function () {
-        Route::post("action", [AlbumCatalogAddController::class, 'action']);
+    Route::prefix('AlbumCatalogAdd')->group(function () {
+        Route::post('action', [AlbumCatalogAddController::class, 'action']);
     });
-    Route::prefix("AlbumCatalogRankChange")->group(function () {
-        Route::post("action", [AlbumCatalogRankChangeController::class, 'action']);
+    Route::prefix('AlbumCatalogRankChange')->group(function () {
+        Route::post('action', [AlbumCatalogRankChangeController::class, 'action']);
     });
-    Route::prefix("AlbumCatalogDelete")->group(function () {
-        Route::delete("action", [AlbumCatalogDeleteController::class, 'action']);
+    Route::prefix('AlbumCatalogDelete')->group(function () {
+        Route::delete('action', [AlbumCatalogDeleteController::class, 'action']);
     });
     // 右侧2文集预览
-    Route::prefix("AlbumPreview")->group(function () {
-        Route::get("action", [AlbumPreviewController::class, 'action']);
+    Route::prefix('AlbumPreview')->group(function () {
+        Route::get('action', [AlbumPreviewController::class, 'action']);
     });
     // 类别树
-    Route::prefix("GridArticlesTree")->group(function () {
-        Route::get("action", [MCGridArticlesController::class, 'action']);
+    Route::prefix('GridArticlesTree')->group(function () {
+        Route::get('action', [MCGridArticlesController::class, 'action']);
     });
 
-    Route::prefix("MyCategories")->group(function () {
-        Route::get("action", [TreeMyCategoriesController::class, 'action']);
+    Route::prefix('MyCategories')->group(function () {
+        Route::get('action', [TreeMyCategoriesController::class, 'action']);
     });
 
-    Route::prefix("MyCategoriesCreate")->group(function () {
-        Route::post("action", [CategoryCreateController::class, 'action']);
+    Route::prefix('MyCategoriesCreate')->group(function () {
+        Route::post('action', [CategoryCreateController::class, 'action']);
     });
 
-    Route::prefix("MyCategoriesDelete")->group(function () {
-        Route::delete("action", [CategoryDeleteController::class, 'action']);
+    Route::prefix('MyCategoriesDelete')->group(function () {
+        Route::delete('action', [CategoryDeleteController::class, 'action']);
     });
 
-    Route::prefix("MyCategoriesModify")->group(function () {
-        Route::post("action", [CategoryModifyController::class, 'action']);        
-    });
-    // 提交
-    Route::prefix("ArticleSubmit")->group(function () {
-        Route::get("GetCategories", [ArticleSubmitController::class, 'GetCategories']);
-        Route::post("action", [ArticleSubmitController::class, 'action']);
-    });
-    // 保存
-    Route::prefix("ArticleReserve")->group(function() {
-        Route::post("action", [ArticleReserveController::class, 'action']);
-    });
-    Route::prefix("ArticleModify")->group(function () {
-        Route::get("original", [ArticleModifyController::class, 'original']);
-        Route::post("action", [ArticleModifyController::class, 'action']);
-    });
-    Route::prefix("UploadMedia")->group(function () {
-        // Route::post("action", [MediaUploadController::class, 'action']);
-        Route::post("action", [MediaUploadController::class, 'action']);
+    Route::prefix('MyCategoriesModify')->group(function () {
+        Route::post('action', [CategoryModifyController::class, 'action']);
     });
 
     //作业
 
     //获取我的课程
-    Route::prefix("MyCourses")->group(function () {
-        Route::get("action", [ListCourseController:: class, 'action']);
+    Route::prefix('MyCourses')->group(function () {
+        Route::get('action', [ListCourseController::class, 'action']);
     });
 
     //获取我的提交
-    Route::prefix("MySubmit")->group(function() {
-        Route::get("action", [GridMySubmitController:: class, 'action']);
+    Route::prefix('MySubmit')->group(function () {
+        Route::get('action', [GridMySubmitController::class, 'action']);
     });
 
     //获取课程相关作业
-    Route::prefix("MyHomework")->group(function () {
-        Route::get("action", [ListHomeworkController:: class, 'action']);
+    Route::prefix('MyHomework')->group(function () {
+        Route::get('action', [ListHomeworkController::class, 'action']);
     });
 
-    Route::prefix("HomeworkAssignCreate")->group(function() {
-        Route::post("action", [HomeworkCreateForTeacherController:: class, 'action']);
+    Route::prefix('HomeworkAssignCreate')->group(function () {
+        Route::post('action', [HomeworkCreateForTeacherController::class, 'action']);
     });
 
-    Route::prefix("HtmlTheCategory")->group(function() {
-        Route::get("action", [HtmlTheCategoryController::class, 'action']);
+    Route::prefix('HtmlTheCategory')->group(function () {
+        Route::get('action', [HtmlTheCategoryController::class, 'action']);
     });
 
-    Route::prefix("IsHomeworkOrCourse")->group(function() {
-        Route::get("action", [HomeworkOrCourseController::class, 'action']);
+    Route::prefix('IsHomeworkOrCourse')->group(function () {
+        Route::get('action', [HomeworkOrCourseController::class, 'action']);
     });
-
 }));
 
 
@@ -349,5 +362,3 @@ Route::get('/users/getinfo', function () {
         ]
     );
 });
-
-Route::get('/test', [TestController::class, 'test']);

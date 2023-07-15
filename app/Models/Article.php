@@ -61,8 +61,7 @@ class Article extends Model
         'creatoruuid',
         'modifyuuid'
     ];
-
-    public function htmlContent()
+    public function mediapath()
     {
         $createtime = Carbon::createFromTimestamp($this->createtime);
         // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
@@ -74,8 +73,11 @@ class Article extends Model
             $this->id,
             '',
         ]);
-        $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
-        return $content;
+        return $media_path;
+    }
+    public function htmlContent()
+    {
+        return str_replace('{MEDIALABEL}', $this->mediapath(), $this->content);
     }
 
     // 包含它自己的类别及引用（cite）到它的文集
@@ -104,7 +106,8 @@ class Article extends Model
         return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
     }
 
-    public function feedback() {
+    public function feedback()
+    {
         return $this->hasMany('App\Models\Artaudits', 'artid', 'id');
     }
 

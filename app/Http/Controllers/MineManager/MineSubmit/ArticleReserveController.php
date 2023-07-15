@@ -6,17 +6,7 @@ use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
 use App\Models\Catarticle;
-use App\Models\Artclick;
-use App\Models\Artlike;
-use App\Models\Category;
-use App\Models\User;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
 
 class ArticleReserveController extends ModuleMineManagerController
 {

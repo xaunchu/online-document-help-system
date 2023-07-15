@@ -1,30 +1,49 @@
 <?php
 
-namespace App\Http\Controllers\MineManager\MineSubmit;
+namespace App\Http\Controllers\MineManager\MineArticles;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
-use App\Models\Artclick;
-use App\Models\Artlike;
 use App\Models\Category;
 use App\Models\Catarticle;
-use App\Models\User;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
 
-class ArticleSubmitController extends ModuleMineManagerController
+class InsertArticleController extends ModuleMineManagerController
 {
     /** 构造函数
      */
     public function __construct()
     {
-        parent::__construct(201, '提交文章');
+        parent::__construct(201, '添加文章');
+    }
+    private function common_validate(Request $req)
+    {
+        // 通过验证
+        return false;
+    }
+    public function can(Request $req)
+    {
+        // <200
+        if ($res = $this->can_validate($req)) {
+            return $res;
+        }
+
+        // >=200
+        return $this->respond_process(
+            200,
+            '有权添加文章！',
+            'success',
+            true
+        );
+    }
+    private function can_validate(Request $req)
+    {
+        if ($res = $this->common_validate($req)) {
+            return $res;
+        }
+        // 通过验证
+        return false;
     }
     /**
      * “我”可能以1种角色提交：
@@ -50,11 +69,11 @@ class ArticleSubmitController extends ModuleMineManagerController
         $articleids = $req->articleids;
         $categoryids = $req->categoryids;
         $success = Article::where('id', $articleids)
-        ->update([
-            'status' => 2,
-            'modifytime' => time(),
-            'modifieruuid' => Auth::user()->uuid
-        ]);
+            ->update([
+                'status' => 2,
+                'modifytime' => time(),
+                'modifieruuid' => Auth::user()->uuid
+            ]);
 
         $catarticle = new Catarticle();
         $catarticle->categoryid = $categoryids;
@@ -62,18 +81,6 @@ class ArticleSubmitController extends ModuleMineManagerController
         $catarticle->createtime = time();
         $catarticle->rank = 0;
         $catarticle->save();
-
-        // foreach($articleids as $articleid) {
-        //     foreach($categoryids as $categoryid) {
-        //         $catarticle = new Catarticle();
-        //         $catarticle->categoryid = $categoryid;
-        //         $catarticle->articleid = $articleid;
-        //         $catarticle->createtime = time();
-        //         $catarticle->rank = 0;
-        //         $catarticle->save();
-        //     }
-        // }
-        
 
         if ($success) {
             return $this->respond_process(
@@ -104,27 +111,8 @@ class ArticleSubmitController extends ModuleMineManagerController
         }
     }
 
-    public function GetCategories(){
-        $categories = Category::where('type', 1)->get();
-        return $this->respond_process(
-            200,
-            "获取类别成功",
-            'success',
-            $categories,
-            []
-        );
-    }
-
     private function action_validate(Request $req)
     {
-        // title.available
-        // if ($res = $this->validate_title_available($req)) {
-        //     return $res;
-        // }
-        // content.available
-        // if ($res = $this->validate_content_available($req)) {
-        //     return $res;
-        // }
         // 通过验证
         return false;
     }
