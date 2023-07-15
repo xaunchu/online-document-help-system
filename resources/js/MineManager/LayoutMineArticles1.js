@@ -71,15 +71,10 @@ var LayoutMineArticles = ({
     datatreePublicCategories: new TreeCollection(),
 
     init() {
-        // layoutMineArticles
         this.layoutMineArticles = this.layoutMineArticles_create()
         this.layoutMineArticles_event()
         this.layoutMineArticles_reload()
         return this.layoutMineArticles;
-    },
-    reload() {
-        this.toolbarArticles_reload()
-        this.gridArticles_reload()
     },
     layoutMineArticles_create() {
         var mylayout = new LayoutDHX(null, {
@@ -89,7 +84,10 @@ var LayoutMineArticles = ({
                     header: "文章",
                     resizable: true,
                     collapsable: true,
+                    width: "35%",
+                    full: false,
                     type: "none",
+                    id: "articles",
                     rows: [
                         {
                             id: "toolbarArticles"
@@ -104,7 +102,7 @@ var LayoutMineArticles = ({
                     cols: [
                         {
                             id: "htmlTheArticle",
-                            padding: 20,
+                            padding: 10,
                         },
                         {
                             id: "sidebarTheArticle",
@@ -117,7 +115,17 @@ var LayoutMineArticles = ({
         return mylayout;
     },
     layoutMineArticles_event() {
-
+        let that = this;
+        this.layoutMineArticles.events.on("afterExpand", function (id) {
+            if (id == "articles") {
+                that.layoutMineArticles.getCell(id).config.full = false;
+            }
+        });
+        this.layoutMineArticles.events.on("afterCollapse", function (id) {
+            if (id == "articles") {
+                that.layoutMineArticles.getCell(id).config.full = true;
+            }
+        });
     },
     layoutMineArticles_reload() {
         // toolbarArticles
@@ -151,8 +159,6 @@ var LayoutMineArticles = ({
     },
     toolbarArticles_create() {
         var mytoolbar = new ToolbarDHX(null, {
-            css: "dhx_widget--bg_white",
-            navigationType: "pointer",
             data: this.datatoolbarArticles,
         });
         return mytoolbar;
@@ -166,10 +172,6 @@ var LayoutMineArticles = ({
                 case "new":
                     LayoutMineSubmit.windowArticleSubmit_reload()
                     windowArticleSubmit.show()
-                    // that.gridArticles_create();
-                    // that.gridArticles = that.gridArticles_create();
-                    // that.gridArticles_event();
-                    // that.gridArticles_reload();
                     break;
                 case "delete":
                     if (articleids.length != 0) {
@@ -196,15 +198,6 @@ var LayoutMineArticles = ({
                     that.gridArticles_reload();
                     break;
                 case "release":
-                    // ConfirmDHX({
-                    //     header: "确认提交以下文章？",
-                    //     text: ,
-                    //     buttons: ['取消', '确认'],
-                    // }).then(function(id) {
-                    //     if(id){
-                    //         that.articlesSubmit(articleids);
-                    //     }
-                    // })
                     that.layoutArticleSubmit_reload()
                     that.popupArticleSubmit.show(document.querySelector("[data-dhx-id=release]"), {
                         centering: true,
@@ -214,9 +207,12 @@ var LayoutMineArticles = ({
                     });
                     that.popupArticleSubmit.hide()
                     break;
+                case "collapse":
+                    that.layoutMineArticles.getCell("articles").toggle();
+                    break;
             }
         });
-        myevents.on("inputChange", function (id, newValue) {
+        myevents.on("inputChange", function (id, keywords) {
             switch (id) {
                 case "keywords":
                     that.gridArticles_reload();
@@ -242,11 +238,6 @@ var LayoutMineArticles = ({
                 icon: "dxi dxi-pencil",
             },
             {
-                id: "refresh",
-                value: "刷新",
-                icon: "dxi dxi-rotate-right"
-            },
-            {
                 id: "release",
                 value: "发布",
                 icon: "dxi dxi-arrow-up"
@@ -257,11 +248,22 @@ var LayoutMineArticles = ({
             {
                 id: "keywords",
                 type: "input",
-                placeholder: "请输入查找关键字",
+                placeholder: "请输入关键字",
+                width: 120,
                 tooltip:
                     "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
-                icon: "dxi dxi-magnify",
+                icon: "mdi mdi-magnify",
             },
+            {
+                id: "refresh",
+                tooltip: "刷新",
+                icon: "mdi mdi-rotate-right"
+            },
+            {
+                id: "collapse",
+                type: "navItem",
+                icon: "mdi mdi-chevron-left",
+            }
         ];
         this.datatoolbarArticles.parse(mydata);
     },
