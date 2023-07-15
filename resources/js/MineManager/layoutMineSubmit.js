@@ -13,8 +13,8 @@ import {
     i18n as i18nDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
+import hljs from "highlight.js";
 import { Helpers } from "../kinghelpers";
-const hljs = require('highlight.js');
 marked.setOptions({
     renderer: new marked.Renderer(),
     highlight: function (code, lang) {
@@ -440,7 +440,7 @@ var LayoutMineSubmit = ({
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });
@@ -647,7 +647,7 @@ var LayoutMineModify = ({
                             module.innerHTML = html;
                             var blocks = module.querySelectorAll('pre code');
                             blocks.forEach((block) => {
-                                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                                hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                                 block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                                 block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                             });
@@ -954,7 +954,7 @@ var LayoutMineModify = ({
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });

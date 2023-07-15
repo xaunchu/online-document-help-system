@@ -11,11 +11,11 @@ import {
   Toolbar as ToolbarDHX,
   Tabbar as TabbarDHX,
 } from "dhx-suite-package";
-import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
 import { layoutDiscoveryManager } from "./DiscoveryManager/layoutDiscoveryManager";
+import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
+import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
 import { layoutDocsManager } from "./DocsManager/layoutDocsManager";
-import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 
 export default {
   name: "layoutTopcontainer",
@@ -197,7 +197,6 @@ export default {
 <style>
 @import "@mdi/font/css/materialdesignicons.min.css";
 @import "dhx-suite-package/codebase/suite.min.css";
-/* @import "//at.alicdn.com/t/font_2948614_okapnap7pfb.css"; 我 */
-/* @import "../../css/app.css"; */
+@import "//at.alicdn.com/t/font_2948614_okapnap7pfb.css";
 @import "../css/markdown/default.css";
 </style>

@@ -17,15 +17,14 @@ import {
 } from "dhx-suite-package";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
+import hljs from "highlight.js";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
-import { valuesIn } from "lodash";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
@@ -517,7 +516,7 @@ var LayoutDiscoveryManager = ({
                     module.innerHTML = html;
                     var blocks = module.querySelectorAll('pre code');
                     blocks.forEach((block) => {
-                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                         block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                         block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                     });
@@ -622,7 +621,7 @@ var LayoutDiscoveryManager = ({
                         module.innerHTML = html;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });

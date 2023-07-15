@@ -13,16 +13,15 @@ import {
     TreeCollection
 } from "dhx-suite-package";
 import { marked } from "marked";
+import hljs from "highlight.js";
 import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { windowArticleModify, LayoutMineModify } from "../MineManager/layoutMineSubmit";
 import "dayjs/locale/zh-cn";
 import 'highlight.js/styles/atom-one-dark.css'
-import { dropRightWhile, forEach } from "lodash";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
@@ -341,11 +340,11 @@ var LayoutAuditManager = ({
         });
         myform.getItem("articleid").hide();
         myform.getItem("status").hide();
-        return myform; 
+        return myform;
     },
     formArticleFeedback_event() {
         var that = this;
-        this.formArticleFeedback.getItem("submitFeedback").events.on("click", function(events) {
+        this.formArticleFeedback.getItem("submitFeedback").events.on("click", function (events) {
             that.feedbackSubmit();
         });
     },
@@ -385,7 +384,7 @@ var LayoutAuditManager = ({
                     module.innerHTML = html;
                     var blocks = module.querySelectorAll('pre code');
                     blocks.forEach((block) => {
-                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                        hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                         block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                         block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                     });
@@ -508,7 +507,7 @@ var LayoutAuditManager = ({
                 auto: true,
                 mode: "left",
                 indent: 0
-            }); 
+            });
             that.popupArticleFeedback.hide()
             AjaxDHX.post("/AuditManager/action", {
                 criteria: id,
@@ -660,8 +659,8 @@ var LayoutAuditManager = ({
             status: status,
             content: content,
             _token: that.getCSRF()
-        }).then(function(res) {
-            switch(res.type) {
+        }).then(function (res) {
+            switch (res.type) {
                 case 'success':
                     Helpers.messageX("反馈成功");
                     break;
@@ -679,8 +678,8 @@ var LayoutAuditManager = ({
             articleid: articleid
         }).then(function (res) {
             var htmlcontent = "<ul";
-            res.data.content.forEach(function(element) {
-                htmlcontent += "<li>" + element.content + "      by" + element.creatorrealname + "       于" + element.createrealtime + "</li>"; 
+            res.data.content.forEach(function (element) {
+                htmlcontent += "<li>" + element.content + "      by" + element.creatorrealname + "       于" + element.createrealtime + "</li>";
             })
             htmlcontent += "</ul>";
             that.formArticleFeedback.getItem("historyFeedbacks").attachHTML(htmlcontent);

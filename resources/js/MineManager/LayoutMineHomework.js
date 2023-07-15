@@ -16,6 +16,7 @@ import {
 import { LayoutAssignHomework, WindowAssignHomework } from "./layoutAssignHomework";
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
+import hljs from "highlight.js";
 import dayjs from "dayjs";
 
 marked.setOptions({
@@ -771,7 +772,7 @@ var LayoutMineHomework = ({
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });
@@ -911,7 +912,7 @@ var LayoutMineHomework = ({
             module.innerHTML = html;
             var blocks = module.querySelectorAll('pre code');
             blocks.forEach((block) => {
-                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                 block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                 block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
             });
@@ -972,7 +973,7 @@ var LayoutMineHomework = ({
             module.innerHTML = html;
             var blocks = module.querySelectorAll('pre code');
             blocks.forEach((block) => {
-                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                 block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                 block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
             });

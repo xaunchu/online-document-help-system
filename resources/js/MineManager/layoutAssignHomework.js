@@ -14,6 +14,7 @@ import {
 
 import { Helpers } from "../kinghelpers";
 import { marked } from "marked";
+import hljs from "highlight.js";
 import dayjs from "dayjs";
 
 marked.setOptions({
@@ -82,13 +83,13 @@ var LayoutAssignHomework = ({
         var that = this;
         var isFullScreen = false;
         this.windowAssignHomework.header.events.on("click", function (id) {
-            switch(id){
+            switch (id) {
                 case "fullscreen":
                     if (isFullScreen) {
-                        that.windowAssignHomework.header.data.update("fullscreen", {icon: "dxi dxi-arrow-expand"})
+                        that.windowAssignHomework.header.data.update("fullscreen", { icon: "dxi dxi-arrow-expand" })
                         that.windowAssignHomework.unsetFullScreen();
                     } else {
-                        that.windowAssignHomework.header.data.update("fullscreen", {icon: "dxi dxi-arrow-collapse"})
+                        that.windowAssignHomework.header.data.update("fullscreen", { icon: "dxi dxi-arrow-collapse" })
                         that.windowAssignHomework.setFullScreen();
                     }
                     isFullScreen = !isFullScreen;
@@ -101,12 +102,12 @@ var LayoutAssignHomework = ({
         this.windowAssignHomework.footer.events.on("click", function (id) {
             if (id == "decline") {
                 that.windowAssignHomework.hide();
-            } else if (id == "accept"){
+            } else if (id == "accept") {
                 var categoryid = that.formAssignHomework.getItem("categoryid").getValue()
                 var createtime = that.formAssignHomework.getItem("createtime").getValue()
-                if(categoryid != "" && createtime != ""){
+                if (categoryid != "" && createtime != "") {
                     that.homeworkAssignModify(categoryid)
-                }else{
+                } else {
                     that.homeworkAssignReserve()
 
                 }
@@ -115,12 +116,12 @@ var LayoutAssignHomework = ({
     },
     windowAssignHomework_reload(parentId, categoryid, createtime) {
         var that = this;
-        if(categoryid != undefined && createtime != undefined){
+        if (categoryid != undefined && createtime != undefined) {
             // 保存后则保留，添加id并启动图片提交功能
             that.formAssignHomework.getItem("categoryid").setValue(categoryid)
             that.formAssignHomework.getItem("createtime").setValue(createtime)
             //this.fileForm.getItem("simplevault").enable()
-        }else{
+        } else {
             that.layoutAssignHomework = this.layoutAssignHomework_create()
             that.layoutAssignHomework_event()
             that.layoutAssignHomework_reload()
@@ -176,7 +177,7 @@ var LayoutAssignHomework = ({
         return mylayout;
     },
     layoutAssignHomework_event() {
-        
+
 
     },
     layoutAssignHomework_reload() {
@@ -214,18 +215,18 @@ var LayoutAssignHomework = ({
                         value: ""
                     },
                     {
-                        type:"spacer",
+                        type: "spacer",
                     },
                     {
-                        id:"name",
+                        id: "name",
                         type: "input",
                         width: "100%",
                         require: true,
-                        placeholder:"标题",
+                        placeholder: "标题",
                     }]
                 },
                 {
-                    type:"spacer",
+                    type: "spacer",
                 },
                 {
                     id: "content",
@@ -245,10 +246,10 @@ var LayoutAssignHomework = ({
     },
     formAssignHomework_event() {
         var that = this;
-        this.formAssignHomework.getItem("name").events.on("input", function(value){
+        this.formAssignHomework.getItem("name").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
-        this.formAssignHomework.getItem("content").events.on("input", function(value){
+        this.formAssignHomework.getItem("content").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
     },
@@ -284,28 +285,28 @@ var LayoutAssignHomework = ({
     formHomeworkDetails_reload() {
 
     },
-    htmlTheArticle_create(){},
-    htmlTheArticle_event(){},
-    htmlTheArticle_reload(){
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload() {
         var title = this.formAssignHomework.getItem("name").getValue()
         var content = this.formAssignHomework.getItem("content").getValue()
         var categoryid = this.formAssignHomework.getItem('categoryid').getValue()
         var createtime = this.formAssignHomework.getItem('createtime').getValue()
-        
+
         // {MEDIALABEL} 替换为真实路径X
         var reg = new RegExp("{MEDIALABEL}", "ig")
 
-        content = content.replace(reg, '/storage/media/'+
-        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + categoryid + '/');
+        content = content.replace(reg, '/storage/media/' +
+            dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + categoryid + '/');
 
         var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(content) + "</div></div>";
+            "<div class='lookup'>" + marked.parse(content) + "</div></div>";
         // 添加行号（在attachHTML前）
         var module = document.createElement("div");
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });
@@ -319,13 +320,13 @@ var LayoutAssignHomework = ({
         var name = this.formAssignHomework.getItem("name").getValue()
         var content = this.formAssignHomework.getItem("content").getValue()
         var parentId = this.formAssignHomework.getItem("parentId").getValue()
-        if(name.trim() == ''){
+        if (name.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "标题不能为空，请输入标题",
                 buttons: ["关闭"],
             });
-        }else if(content.trim() == ''){
+        } else if (content.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "作业内容不能为空，请输入作业内容",
@@ -336,20 +337,20 @@ var LayoutAssignHomework = ({
             name: name,
             content: content,
             parentId: parentId,
-            _token: that.getCSRF()      
+            _token: that.getCSRF()
         })
-        .then(function (res) {
-            switch(res.type) {
-                case 'success':
-                    AlertDHX({
-                        header: res.msg,
-                        text: "作业创建成功，您可以添加附件了",
-                        buttons: ["好的"],
-                        buttonsAlignment: "right"
-                    })
-                    break;
-            }
-        })
+            .then(function (res) {
+                switch (res.type) {
+                    case 'success':
+                        AlertDHX({
+                            header: res.msg,
+                            text: "作业创建成功，您可以添加附件了",
+                            buttons: ["好的"],
+                            buttonsAlignment: "right"
+                        })
+                        break;
+                }
+            })
     },
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;

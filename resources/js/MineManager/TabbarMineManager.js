@@ -30,8 +30,8 @@ var TabbarMineManager = ({
                 { id: "layoutMineMemos", tab: "速记" },
                 { id: "layoutMineArticles", tab: "文章" },
                 { id: "layoutMineAlbums", tab: "文集" },
-                { id: "layoutMineHomework", tab: "课程" },
                 { id: "layoutMineCategories", tab: "类别" },
+                { id: "layoutMineHomework", tab: "课程" },
             ],
         });
         return mytabbar;

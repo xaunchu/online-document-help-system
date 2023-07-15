@@ -18,6 +18,7 @@ import {
     awaitRedraw as AwaitRedrawDHX
 } from "dhx-suite-package";
 import { marked } from 'marked';
+import hljs from "highlight.js";
 import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -25,7 +26,6 @@ import 'highlight.js/styles/atom-one-dark.css'
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
@@ -943,7 +943,7 @@ var LayoutMineAlbums = ({
                         module.innerHTML = fullHtml;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });
@@ -1170,33 +1170,27 @@ var LayoutMineAlbums = ({
     },
     treeMyCategories_reload() {
         var that = this;
-        var mytree = this.treeMyCategories;
-        var data = mytree.data;
         AjaxDHX.get("/MineManager/MyCategories/action")
             .then(function (res) {
-                switch (res.msgid) {
-                    case 200: // 正常获取数据
-
-                    case 201: // 获取空数据
-                        // MessageDHX({
-                        //     text: res.msg,
-                        //     expire: 1000,
-                        // });
-                        data.parse(res.data);
+                switch (res.type) {
+                    case "success": // 正常获取数据
+                        that.datatreeMyCategories.parse(res.data);
                         // 如果要选中的节点存在，则选中；否则，选中第1个节点。
                         var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
-                        mytree.selection.remove(); // 清除原来的选中
-                        if (categoryid && data.exists(categoryid)) {
-                            // 预置了要选中的节点，且该节点存在，则选中它
-                            mytree.selection.add(categoryid);
-                        } else if (sel) {
+                        that.treeMyCategories.selection.remove(); // 清除原来的选中
+                        if (sel) {
                             // 否则，选中原来的值
-                            mytree.selection.add(sel);
+                            that.treeMyCategories.selection.add(sel);
                         } else {
                             // 原来没有选中，则自动选中第1个节点
-                            let categoryid = data.getId(0);
-                            mytree.selection.add(categoryid);
+                            let categoryid = that.datatreeMyCategories.getId(0);
+                            that.treeMyCategories.selection.add(categoryid);
                         }
+                        break;
+                    case "warning": // 获取空数据
+                        break;
+                    case "error":
+                        Helpers.alertX(res.msg);
                         break;
                 }
             })
@@ -1228,33 +1222,29 @@ var LayoutMineAlbums = ({
     },
     treePublicCategories_reload() {
         var that = this;
-        var mytree = this.treePublicCategories;
-        var data = mytree.data;
         AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
             .then(function (res) {
-                switch (res.msgid) {
-                    case 200: // 正常获取数据
-
-                    case 201: // 获取空数据
-                        // MessageDHX({
-                        //     text: res.msg,
-                        //     expire: 1000,
-                        // });
-                        data.parse(res.data);
+                switch (res.type) {
+                    case "success": // 正常获取数据
+                        Helpers.messageX(res.msg);
+                        that.datatreePublicCategories.parse(res.data);
                         // 如果要选中的节点存在，则选中；否则，选中第1个节点。
                         var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
-                        mytree.selection.remove(); // 清除原来的选中
-                        if (categoryid && data.exists(categoryid)) {
-                            // 预置了要选中的节点，且该节点存在，则选中它
-                            mytree.selection.add(categoryid);
-                        } else if (sel) {
+                        that.treePublicCategories.selection.remove(); // 清除原来的选中
+                        if (sel) {
                             // 否则，选中原来的值
-                            mytree.selection.add(sel);
+                            that.treePublicCategories.selection.add(sel);
                         } else {
                             // 原来没有选中，则自动选中第1个节点
-                            let categoryid = data.getId(0);
-                            mytree.selection.add(categoryid);
+                            let categoryid = that.datatreePublicCategories.getId(0);
+                            that.treePublicCategories.selection.add(categoryid);
                         }
+                        break;
+                    case "warning": // 获取空数据
+                        Helpers.alertX(res.msg);
+                        break;
+                    case "error": // 获取空数据
+                        Helpers.alertX(res.msg);
                         break;
                 }
             })
