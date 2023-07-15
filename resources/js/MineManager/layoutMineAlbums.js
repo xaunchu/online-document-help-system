@@ -1,5 +1,6 @@
 /* 文集 */
-import { DataCollection,
+import {
+    DataCollection,
     Layout as LayoutDHX,
     TreeCollection,
     Toolbar as ToolbarDHX,
@@ -28,7 +29,7 @@ const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
-    highlight: function(code, lang) {
+    highlight: function (code, lang) {
         const language = hljs.getLanguage(lang) ? lang : 'bash';
         return hljs.highlight(code, { language }).value;
     },
@@ -76,19 +77,19 @@ var LayoutMineAlbums = ({
     layoutAlbumSubmit: null,
     toolbarAlbumSubmit: null,
 
-    init(){
+    init() {
         // layoutMineAlbums
         this.layoutMineAlbums = this.layoutMineAlbums_create()
         this.layoutMineAlbums_event()
         this.layoutMineAlbums_reload()
         return this.layoutMineAlbums
     },
-    reload(){
+    reload() {
         this.toolbarAlbums_reload()
         this.gridAlbums_reload()
         this.toolbarAlbumCatalog_reload()
     },
-    layoutMineAlbums_create(){
+    layoutMineAlbums_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
             cols: [
@@ -98,14 +99,14 @@ var LayoutMineAlbums = ({
                     collapsable: true,
                     type: "none",
                     rows: [{
-                            id: "toolbarAlbums"
-                        },
-                        {
-                            id: "gridAlbums"
-                        },
-                        {
-                            id: "paginationAlbums"
-                        }
+                        id: "toolbarAlbums"
+                    },
+                    {
+                        id: "gridAlbums"
+                    },
+                    {
+                        id: "paginationAlbums"
+                    }
                     ],
                 },
                 {
@@ -117,10 +118,10 @@ var LayoutMineAlbums = ({
 
         return mylayout;
     },
-    layoutMineAlbums_event(){
+    layoutMineAlbums_event() {
 
     },
-    layoutMineAlbums_reload(){
+    layoutMineAlbums_reload() {
         // toolbarAlbums
         this.toolbarAlbums = this.toolbarAlbums_create()
         this.toolbarAlbums_event()
@@ -169,7 +170,7 @@ var LayoutMineAlbums = ({
         this.layoutAlbumSubmit_reload()
         this.popupAlbumSubmit.attach(this.layoutAlbumSubmit)
     },
-    tabbarAlbum_create(){
+    tabbarAlbum_create() {
         var that = this;
         var mytabbar = new TabbarDHX(null, {
             mode: "top",
@@ -178,67 +179,67 @@ var LayoutMineAlbums = ({
             tabAlign: "middle",
             activeTab: "Catalog",
             views: [
-                {   id:"Catalog", tab: "目录" },
-                {   id:"Preview", tab: "预览" },
+                { id: "Catalog", tab: "目录" },
+                { id: "Preview", tab: "预览" },
             ]
         });
         return mytabbar;
     },
-    tabbarAlbum_event(){
+    tabbarAlbum_event() {
 
     },
-    tabbarAlbum_reload(){
+    tabbarAlbum_reload() {
         var mytabbar = this.tabbarAlbum
         mytabbar.getCell("Catalog").attach(this.layoutAlbumCatalog)
         mytabbar.getCell("Preview").attach(this.layoutAlbumPreview)
     },
-    layoutAlbumCatalog_create(){
+    layoutAlbumCatalog_create() {
         var mylayout = new LayoutDHX(null, {
             type: "none",
             rows: [{
-                    id: "toolbarAlbumCatalog"
-                },
-                {
-                    id: "gridAlbumCatalog"
-                },
-                {
-                    id: "paginationAlbumCatalog"
-                }
+                id: "toolbarAlbumCatalog"
+            },
+            {
+                id: "gridAlbumCatalog"
+            },
+            {
+                id: "paginationAlbumCatalog"
+            }
             ],
         })
         return mylayout;
     },
-    layoutAlbumCatalog_event(){
+    layoutAlbumCatalog_event() {
 
     },
-    layoutAlbumCatalog_reload(){
+    layoutAlbumCatalog_reload() {
 
     },
-    layoutAlbumPreview_create(){
+    layoutAlbumPreview_create() {
         var mylayout = new LayoutDHX(null, {
-            type:  "line",
-            rows:[
-            {
-                id: "lookup_content",
-                resizable: true,
-                cols: [
-                    {
-                        id: "htmlTheAlbum",
-                        padding: 20,
-                    },
-                    {
-                        id: "lookup_righttool",
-                        width:"content",
-                    }
-                ]
-            }]
+            type: "line",
+            rows: [
+                {
+                    id: "lookup_content",
+                    resizable: true,
+                    cols: [
+                        {
+                            id: "htmlTheAlbum",
+                            padding: 20,
+                        },
+                        {
+                            id: "lookup_righttool",
+                            width: "content",
+                        }
+                    ]
+                }]
         })
         return mylayout;
     },
-    layoutAlbumPreview_event(){
+    layoutAlbumPreview_event() {
 
     },
-    layoutAlbumPreview_reload(){
+    layoutAlbumPreview_reload() {
 
     },
     toolbarAlbums_create() {
@@ -264,29 +265,29 @@ var LayoutMineAlbums = ({
                 case "delete":
                     var albumid = that.gridAlbums.selection.getCell().row.id;
                     var albumIsMine = that.gridAlbums.selection.getCell().row.isMine;
-                    if(albumid.length != 0){
+                    if (albumid.length != 0) {
                         ConfirmDHX({
                             header: "确认删除?",
                             text: "一旦删除不可恢复，确定要删除或取消收藏这些文集吗？",
                             buttons: ["取消", "确认"],
                         })
-                        .then(function(id){
-                            if(id){
-                                if(albumIsMine){
-                                    that.myalbumDelete(albumid);
-                                }else{
-                                    that.myalbumDiscard(albumid);
+                            .then(function (id) {
+                                if (id) {
+                                    if (albumIsMine) {
+                                        that.myalbumDelete(albumid);
+                                    } else {
+                                        that.myalbumDiscard(albumid);
+                                    }
+                                    that.gridAlbums_reload();
                                 }
-                                that.gridAlbums_reload();
-                            }
-                        })
+                            })
                     }
                     break;
                 case "refresh":
                     that.datagridAlbums.removeAll()
                     that.datagridAlbumCatalog.removeAll()
                     that.gridAlbums_reload();
-                    if(that.gridAlbums.selection.getCell()!=undefined){
+                    if (that.gridAlbums.selection.getCell() != undefined) {
                         var albumid = that.gridAlbums.selection.getCell().row.id;
                         that.gridAlbumCatalog_reload(albumid);
                         that.htmlTheAlbum_reload(albumid)
@@ -301,7 +302,7 @@ var LayoutMineAlbums = ({
                         indent: 0
                     });
                     that.popupAlbumSubmit.hide()
-                    break;         
+                    break;
             }
         });
         myevents.on("inputChange", function (id, newValue) {
@@ -344,13 +345,13 @@ var LayoutMineAlbums = ({
                 type: "input",
                 placeholder: "请输入查找关键字",
                 tooltip:
-                "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
+                    "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
                 icon: "dxi dxi-magnify",
             },
         ];
         that.datatoolbarAlbums.parse(mydata);
     },
-    gridAlbums_create(){
+    gridAlbums_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
@@ -375,8 +376,8 @@ var LayoutMineAlbums = ({
                     sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
-                        return row.isMine? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
-                        : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
+                        return row.isMine ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
+                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
                     },
                 },
                 {
@@ -395,7 +396,7 @@ var LayoutMineAlbums = ({
                     sortable: false,
                     header: [{ text: "创建日期", align: "center" }],
                     align: "center",
-                    template: function(text, row, col){
+                    template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
                     },
                 },
@@ -405,16 +406,16 @@ var LayoutMineAlbums = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridAlbums_event(){
+    gridAlbums_event() {
         var that = this;
         var myevents = this.gridAlbums.events;
-        myevents.on("afterSelect", function(row, col){
+        myevents.on("afterSelect", function (row, col) {
             var albumid = row.id
             var albumIsMine = row.isMine
-            if(albumIsMine){
+            if (albumIsMine) {
                 that.toolbarAlbumCatalog.enable("add")
                 that.toolbarAlbumCatalog.enable("delete")
-            }else{
+            } else {
                 that.toolbarAlbumCatalog.disable("add")
                 that.toolbarAlbumCatalog.disable("delete")
             }
@@ -422,30 +423,30 @@ var LayoutMineAlbums = ({
             that.htmlTheAlbum_reload(albumid)
         });
     },
-    gridAlbums_reload(newValue = ""){
+    gridAlbums_reload(newValue = "") {
         var that = this;
         AjaxDHX.get("/MineManager/GridAlbums/action", {})
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridAlbums.parse(res.data);
-                    that.selectDefaultRows_gridAlbums();
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridAlbums.parse(res.data);
+                        that.selectDefaultRows_gridAlbums();
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     selectDefaultRows_gridAlbums() {
         Helpers.selectDefaultRows_grid(this.gridAlbums, this.datagridAlbums);
     },
-    paginationAlbums_create(){
+    paginationAlbums_create() {
         var mypagination = new PaginationDHX(null, {
             css: "dhx_widget--no-border_top",
             data: this.gridAlbums.data
@@ -453,10 +454,10 @@ var LayoutMineAlbums = ({
         mypagination.setPageSize(20)
         return mypagination;
     },
-    paginationAlbums_event(){
+    paginationAlbums_event() {
 
     },
-    paginationAlbums_reload(){
+    paginationAlbums_reload() {
 
     },
     toolbarAlbumCatalog_create() {
@@ -474,11 +475,11 @@ var LayoutMineAlbums = ({
             var articleids = that.getSelectedIds(that.gridAlbumCatalog);
             switch (id) {
                 case "add":
-                    if(that.gridAlbums.selection.getCell() == undefined){
+                    if (that.gridAlbums.selection.getCell() == undefined) {
                         that.popupArticleAdd = that.popupArticleAdd_create()
                         that.popupArticleAdd.attachHTML("<div style='color: #0288d1;padding: 20px; font-size: 20px; color: 'blue'; text-align: center'>请先在左侧选中文集</div>")
                         that.popupArticleAdd.show(document.querySelector("[data-dhx-id=add]"));
-                    }else{
+                    } else {
                         that.formArticleAdd = that.formArticleAdd_create()
                         that.formArticleAdd_reload()
                         that.formArticleAdd_event()
@@ -489,17 +490,17 @@ var LayoutMineAlbums = ({
                     break;
                 case "delete":
                     var albumid = that.gridAlbums.selection.getCell().row.id;
-                    if(articleids.length != 0){
+                    if (articleids.length != 0) {
                         ConfirmDHX({
                             header: "确认取消",
                             text: "确定要取消收藏此文章吗？",
                             buttons: ["取消", "确认"],
                         })
-                        .then(function(id){
-                            if(id){
-                                that.myAlbumCatalogDelete(albumid, articleids);
-                            }
-                        })
+                            .then(function (id) {
+                                if (id) {
+                                    that.myAlbumCatalogDelete(albumid, articleids);
+                                }
+                            })
                     }
                     break;
                 case "refresh":
@@ -523,10 +524,10 @@ var LayoutMineAlbums = ({
         var that = this;
         var mydata = [
             {
-              id: "add",
-              icon: "dxi dxi-plus",
-              value: "添加",
-              count: 0,
+                id: "add",
+                icon: "dxi dxi-plus",
+                value: "添加",
+                count: 0,
             },
             {
                 id: "delete",
@@ -546,13 +547,13 @@ var LayoutMineAlbums = ({
                 type: "input",
                 placeholder: "请输入查找关键字",
                 tooltip:
-                "可输入作者或文章标题的部分关键字，可同时包含多个关键字，以空格分隔。",
+                    "可输入作者或文章标题的部分关键字，可同时包含多个关键字，以空格分隔。",
                 icon: "dxi dxi-magnify",
             },
         ];
         that.datatoolbarAlbumCatalog.parse(mydata);
     },
-    gridAlbumCatalog_create(){
+    gridAlbumCatalog_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
@@ -568,7 +569,7 @@ var LayoutMineAlbums = ({
                     align: "center",
                     template: function (text, row, col) {
                         return that.datagridAlbumCatalog.getIndex(row.id) + 1;
-                },
+                    },
                 },
                 {
                     autoWidth: true,
@@ -588,7 +589,7 @@ var LayoutMineAlbums = ({
                     header: [{ text: "修改日期", align: "left" }],
                     align: "center",
                     htmlEnable: true,
-                    template: function(text, row, col){
+                    template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
                     },
                 },
@@ -598,49 +599,49 @@ var LayoutMineAlbums = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridAlbumCatalog_event(){
+    gridAlbumCatalog_event() {
         var that = this;
         var myevents = this.gridAlbumCatalog.events;
-        myevents.on("afterRowDrag", function(data, events) {
+        myevents.on("afterRowDrag", function (data, events) {
             let albumid = that.gridAlbums.selection.getCell().row.id;
             let start = that.datagridAlbumCatalog.getItem(data.start).rank
-            if(data.target != null){
+            if (data.target != null) {
                 let target;
-                if(data.target[0] != 'u'){
+                if (data.target[0] != 'u') {
                     target = that.datagridAlbumCatalog.getItem(data.target).rank
-                }else{
+                } else {
                     target = 2147483647; // 数据库int最大值
                 }
                 that.myAlbumCatalogRankChange(albumid, start, target)
-            }else{
+            } else {
             }
         });
     },
-    gridAlbumCatalog_reload(albumid){
+    gridAlbumCatalog_reload(albumid) {
         var that = this;
-        AjaxDHX.get("/MineManager/GridAlbumCatalog/action", {albumid: albumid})
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                case "warning": // 为空
-                    Helpers.messageX(res.msg);
-                    that.datagridAlbumCatalog.parse(res.data);
-                    AwaitRedrawDHX().then(function() {
-                        that.selectDefaultRows_gridAlbumCatalog();
-                    })
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+        AjaxDHX.get("/MineManager/GridAlbumCatalog/action", { albumid: albumid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                    case "warning": // 为空
+                        Helpers.messageX(res.msg);
+                        that.datagridAlbumCatalog.parse(res.data);
+                        AwaitRedrawDHX().then(function () {
+                            that.selectDefaultRows_gridAlbumCatalog();
+                        })
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     selectDefaultRows_gridAlbumCatalog() {
         Helpers.selectDefaultRows_grid(this.gridAlbumCatalog, this.datagridAlbumCatalog);
     },
-    paginationAlbumCatalog_create(){
+    paginationAlbumCatalog_create() {
         var mypagination = new PaginationDHX(null, {
             css: "dhx_widget--no-border_top",
             data: this.gridAlbumCatalog.data
@@ -648,25 +649,25 @@ var LayoutMineAlbums = ({
         mypagination.setPageSize(20)
         return mypagination;
     },
-    paginationAlbumCatalog_event(){
+    paginationAlbumCatalog_event() {
 
     },
-    paginationAlbumCatalog_reload(){
+    paginationAlbumCatalog_reload() {
 
     },
-    popupAlbumNew_create(){
+    popupAlbumNew_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupAlbumNew_event(){
+    popupAlbumNew_event() {
 
     },
-    popupAlbumNew_reload(){
+    popupAlbumNew_reload() {
 
     },
-    formAlbumNew_create(){
+    formAlbumNew_create() {
         var myform = new FormDHX(null, {
             css: "dhx_widget--bg_white",
             width: "100%",
@@ -706,13 +707,13 @@ var LayoutMineAlbums = ({
         })
         return myform;
     },
-    formAlbumNew_event(){
+    formAlbumNew_event() {
         var that = this;
         var myevents = this.formAlbumNew.getItem("button").events;
-        myevents.on("click", function(){
+        myevents.on("click", function () {
             var albumname = that.formAlbumNew.getItem("input").getValue();
             var remark = that.formAlbumNew.getItem("textarea").getValue();
-            if(albumname.trim() == ''){
+            if (albumname.trim() == '') {
                 AlertDHX({
                     header: "！！包含空字符串",
                     text: "文集名称不能为空，请输入文集名称",
@@ -738,27 +739,27 @@ var LayoutMineAlbums = ({
                         break;
                 }
             })
-            .catch(function (err) {
-                console.log(err);
-            });
+                .catch(function (err) {
+                    console.log(err);
+                });
         })
     },
-    formAlbumNew_reload(){
+    formAlbumNew_reload() {
 
     },
-    popupArticleAdd_create(){
+    popupArticleAdd_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupArticleAdd_event(){
+    popupArticleAdd_event() {
 
     },
-    popupArticleAdd_reload(){
+    popupArticleAdd_reload() {
 
     },
-    formArticleAdd_create(){
+    formArticleAdd_create() {
         var myform = new FormDHX(null, {
             css: "dhx_widget--bg_white",
             width: "100%",
@@ -792,14 +793,14 @@ var LayoutMineAlbums = ({
         })
         return myform;
     },
-    formArticleAdd_event(){
+    formArticleAdd_event() {
         var that = this;
-        this.formArticleAdd.getItem("input").events.on("input",function(value){
-            that.datagridFormArticles.filter(function(item){
+        this.formArticleAdd.getItem("input").events.on("input", function (value) {
+            that.datagridFormArticles.filter(function (item) {
                 return item.title.includes(value);
             });
         });
-        this.formArticleAdd.getItem("button").events.on("click", function(){
+        this.formArticleAdd.getItem("button").events.on("click", function () {
             var albumid = that.gridAlbums.selection.getCell().row.id;
             var articleids = that.getSelectedIds(that.gridFormArticles)
             AjaxDHX.post("/MineManager/AlbumCatalogAdd/action", {
@@ -807,25 +808,25 @@ var LayoutMineAlbums = ({
                 articleids: articleids,
                 _token: that.getCSRF(),
             })
-            .then(function (res) {
-                switch (res.type) {
-                    case "success":
-                        Helpers.messageX(res.msg);
-                        that.gridAlbumCatalog_reload(albumid);
-                        that.popupArticleAdd.hide();
-                        break;
-                    case "warning":
-                        break;
-                    case "error":
-                        break;
-                }
-            })
-            .catch(function (err) {
-                console.log(err);
-            });
+                .then(function (res) {
+                    switch (res.type) {
+                        case "success":
+                            Helpers.messageX(res.msg);
+                            that.gridAlbumCatalog_reload(albumid);
+                            that.popupArticleAdd.hide();
+                            break;
+                        case "warning":
+                            break;
+                        case "error":
+                            break;
+                    }
+                })
+                .catch(function (err) {
+                    console.log(err);
+                });
         })
     },
-    formArticleAdd_reload(){
+    formArticleAdd_reload() {
         var that = this
         this.gridFormArticles = this.gridFormArticles_create()
         this.gridFormArticles_event()
@@ -854,11 +855,11 @@ var LayoutMineAlbums = ({
                     id: "user",
                     header: [{ text: "U", align: "center" }],
                     align: "center",
-                    sortable:false,
+                    sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
-                        return row.isMine? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
-                        : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
+                        return row.isMine ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
+                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
                     },
                 },
                 {
@@ -876,113 +877,113 @@ var LayoutMineAlbums = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridFormArticles_event(){
+    gridFormArticles_event() {
 
     },
     gridFormArticles_reload() {
         var that = this;
         var albumid = that.gridAlbums.selection.getCell().row.id;
-        AjaxDHX.get("/MineManager/GridArticlesNotInclude/action", {albumid: albumid})
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridFormArticles.parse(res.data);
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+        AjaxDHX.get("/MineManager/GridArticlesNotInclude/action", { albumid: albumid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridFormArticles.parse(res.data);
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     htmlTheAlbum_create() { },
     htmlTheAlbum_event() { },
     htmlTheAlbum_reload(albumid) {
         var that = this;
         that.layoutAlbumPreview.getCell("htmlTheAlbum").attachHTML("")
-        AjaxDHX.get("/MineManager/AlbumPreview/action", {albumid: albumid})
-        .then(function(res){
-            switch (res.type) {
-                case "success":
-                    var fullHtml = "<div class='mine-album'>";
-                    let barinfoAlbum = "<div style='padding: 0; overflow:hidden'><table  style='text-align: center;' width=80%>" +
-                        "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data['creator'] + "</td>" +
-                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data["createtime"]).fromNow() + "</td>" +
-                        "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
-                        "<td><i class='iconfont icon-shoucang'></i> " + res.data['collectNum'] + "</td>" +
-                        "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
-                        // "<td><i class='iconfont icon-fabu'></i></td><td>" + dayjs.unix(res.data["modifytime"]).fromNow() + "</td>" +
-                        // "<td><i class='iconfont icon-备注'> " + res.data['remark'] + "</td>" +
-                        "</tr></table></div>";
-                    fullHtml = fullHtml + "<div class='albumname'>" + marked.parse(res.data['name']) + "</div>" +
-                    "<div class='description'>" + marked.parse(barinfoAlbum) + "</div>";
-                    for(let i=0; i<res.data['articles'].length; ++i){
-                        let barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-                        "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data['articles'][i]['author'] + "</td>" +
-                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data['articles'][i]["createtime"]).fromNow() + "</td>" +
-                        "<td><i class='iconfont icon-dianzan'></i> " + res.data['articles'][i]['likeNum'] + "</td>" +
-                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data['articles'][i]['citeNum'] + "</td>" +
-                        "<td><i class='iconfont icon-pinglun'></i> " + res.data['articles'][i]['commentNum'] + "</td>" +
-                        // "<td><i class='iconfont icon-fabu'></i> " + dayjs.unix(res.data['articles'][i]["modifytime"]).fromNow() + "</td>" +
-                        "</tr></table></div>";
-                        fullHtml = fullHtml + "<div class='split'></div>" +
-                        "<div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
-                        "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div>"
-                    }
-                    fullHtml = fullHtml + "/<div>"
-                    // 添加行号（在attachHTML前）
-                    var module = document.createElement("div");
-                    module.innerHTML = fullHtml;
-                    var blocks = module.querySelectorAll('pre code');
-                    blocks.forEach((block) => {
-                        hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
-                        block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-                        block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-                    });
-                    that.layoutAlbumPreview.getCell("htmlTheAlbum").attachHTML(module.innerHTML);
-                    // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-                    AwaitRedrawDHX().then(function() {
-                        var module = document.getElementsByClassName("mine-album")[0];
+        AjaxDHX.get("/MineManager/AlbumPreview/action", { albumid: albumid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        var fullHtml = "<div class='mine-album'>";
+                        let barinfoAlbum = "<div style='padding: 0; overflow:hidden'><table  style='text-align: center;' width=80%>" +
+                            "<tr>" +
+                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data['creator'] + "</td>" +
+                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data["createtime"]).fromNow() + "</td>" +
+                            "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
+                            "<td><i class='iconfont icon-shoucang'></i> " + res.data['collectNum'] + "</td>" +
+                            "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
+                            // "<td><i class='iconfont icon-fabu'></i></td><td>" + dayjs.unix(res.data["modifytime"]).fromNow() + "</td>" +
+                            // "<td><i class='iconfont icon-备注'> " + res.data['remark'] + "</td>" +
+                            "</tr></table></div>";
+                        fullHtml = fullHtml + "<div class='albumname'>" + marked.parse(res.data['name']) + "</div>" +
+                            "<div class='description'>" + marked.parse(barinfoAlbum) + "</div>";
+                        for (let i = 0; i < res.data['articles'].length; ++i) {
+                            let barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
+                                "<tr>" +
+                                "<td><i class='iconfont icon-zuozhe'></i> " + res.data['articles'][i]['author'] + "</td>" +
+                                "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data['articles'][i]["createtime"]).fromNow() + "</td>" +
+                                "<td><i class='iconfont icon-dianzan'></i> " + res.data['articles'][i]['likeNum'] + "</td>" +
+                                "<td><i class='iconfont icon-yinyong1'></i> " + res.data['articles'][i]['citeNum'] + "</td>" +
+                                "<td><i class='iconfont icon-pinglun'></i> " + res.data['articles'][i]['commentNum'] + "</td>" +
+                                // "<td><i class='iconfont icon-fabu'></i> " + dayjs.unix(res.data['articles'][i]["modifytime"]).fromNow() + "</td>" +
+                                "</tr></table></div>";
+                            fullHtml = fullHtml + "<div class='split'></div>" +
+                                "<div class='title'>" + marked.parse(res.data['articles'][i]["title"]) + "</div>" +
+                                "<div class='description'>" + marked.parse(barinfo) + "</div>" +
+                                "<div class='lookup'>" + marked.parse(res.data['articles'][i]["content"]) + "</div>"
+                        }
+                        fullHtml = fullHtml + "/<div>"
+                        // 添加行号（在attachHTML前）
+                        var module = document.createElement("div");
+                        module.innerHTML = fullHtml;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            let copy = document.createElement('div')
-                            copy.classList.add('hljs-copy')
-                            copy.innerText = '复制'
-                            block.style.position = "relative";
-                            block.appendChild(copy)
-                            //添加点击事件
-                            copy.addEventListener('click', () => {
-                                let textarea = document.createElement('textarea')
-                                document.body.appendChild(textarea);
-                                textarea.setAttribute('readonly', 'readonly')
-                                textarea.value = block.innerText.substr(0, block.innerText.length - 2);
-                                textarea.select();
-                                navigator.clipboard.writeText(textarea.value)
-                                copy.innerText = '复制成功'
-                                document.body.removeChild(textarea);
-                            })
-                            //鼠标移入显示复制按钮
-                            block.addEventListener('mouseout', () => {
-                                copy.innerText = '复制';
-                                copy.style.display = "none";
-                            })
-                            block.addEventListener('mouseover', () => {
-                                copy.style.display = "block"
-                            })
+                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });
-                    });
-                    break;
-            }
-        }).catch(function (err) {
-            console.log(err);
-        });
+                        that.layoutAlbumPreview.getCell("htmlTheAlbum").attachHTML(module.innerHTML);
+                        // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
+                        AwaitRedrawDHX().then(function () {
+                            var module = document.getElementsByClassName("mine-album")[0];
+                            var blocks = module.querySelectorAll('pre code');
+                            blocks.forEach((block) => {
+                                let copy = document.createElement('div')
+                                copy.classList.add('hljs-copy')
+                                copy.innerText = '复制'
+                                block.style.position = "relative";
+                                block.appendChild(copy)
+                                //添加点击事件
+                                copy.addEventListener('click', () => {
+                                    let textarea = document.createElement('textarea')
+                                    document.body.appendChild(textarea);
+                                    textarea.setAttribute('readonly', 'readonly')
+                                    textarea.value = block.innerText.substr(0, block.innerText.length - 2);
+                                    textarea.select();
+                                    navigator.clipboard.writeText(textarea.value)
+                                    copy.innerText = '复制成功'
+                                    document.body.removeChild(textarea);
+                                })
+                                //鼠标移入显示复制按钮
+                                block.addEventListener('mouseout', () => {
+                                    copy.innerText = '复制';
+                                    copy.style.display = "none";
+                                })
+                                block.addEventListener('mouseover', () => {
+                                    copy.style.display = "block"
+                                })
+                            });
+                        });
+                        break;
+                }
+            }).catch(function (err) {
+                console.log(err);
+            });
     },
     getSelectedIds(object) {
         var ids = [];
@@ -998,22 +999,22 @@ var LayoutMineAlbums = ({
             albumid: albumid,
             _token: that.getCSRF(),
         })
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridAlbums.remove(albumid);
-                    that.datagridAlbumCatalog.removeAll();
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridAlbums.remove(albumid);
+                        that.datagridAlbumCatalog.removeAll();
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     myalbumDiscard(albumid) {
         var that = this;
@@ -1021,24 +1022,24 @@ var LayoutMineAlbums = ({
             albumid: albumid,
             _token: that.getCSRF(),
         })
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridAlbums.remove(albumid);
-                    that.datagridAlbumCatalog.removeAll();
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridAlbums.remove(albumid);
+                        that.datagridAlbumCatalog.removeAll();
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    myAlbumCatalogRankChange(albumid, start, target){
+    myAlbumCatalogRankChange(albumid, start, target) {
         var that = this;
         AjaxDHX.post("/MineManager/AlbumCatalogRankChange/action", {
             albumid: albumid,
@@ -1046,51 +1047,51 @@ var LayoutMineAlbums = ({
             target: target,
             _token: that.getCSRF(),
         })
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    // Helpers.messageX(res.msg);
-                    that.gridAlbumCatalog_reload(albumid);
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        // Helpers.messageX(res.msg);
+                        that.gridAlbumCatalog_reload(albumid);
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    myAlbumCatalogDelete(albumid, articleids){
+    myAlbumCatalogDelete(albumid, articleids) {
         var that = this;
         AjaxDHX.delete("/MineManager/AlbumCatalogDelete/action", {
             albumid: albumid,
             articleids: articleids,
             _token: that.getCSRF(),
         })
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridAlbumCatalog.remove(articleids);
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridAlbumCatalog.remove(articleids);
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    layoutAlbumSubmit_create(){
+    layoutAlbumSubmit_create() {
         var mylayout = new LayoutDHX(null, {
             width: 400,
             height: 600,
             type: "line",
-            rows:[
+            rows: [
                 {
                     //id: "gridArticleCategories",
                     cols: [
@@ -1112,10 +1113,10 @@ var LayoutMineAlbums = ({
         })
         return mylayout;
     },
-    layoutAlbumSubmit_event(){
+    layoutAlbumSubmit_event() {
 
     },
-    layoutAlbumSubmit_reload(){
+    layoutAlbumSubmit_reload() {
         this.toolbarAlbumSubmit = this.toolbarAlbumSubmit_create()
         this.toolbarAlbumSubmit_event()
         this.toolbarAlbumSubmit_reload()
@@ -1133,16 +1134,16 @@ var LayoutMineAlbums = ({
         this.layoutAlbumSubmit.getCell('treeMyCategories').attach(this.treeMyCategories);
         this.layoutAlbumSubmit.getCell('treePublicCategories').attach(this.treePublicCategories);
     },
-    popupAlbumSubmit_create(){
+    popupAlbumSubmit_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupAlbumSubmit_event(){
+    popupAlbumSubmit_event() {
 
     },
-    popupAlbumSubmit_reload(){
+    popupAlbumSubmit_reload() {
 
     },
     treeMyCategories_create() {
@@ -1152,7 +1153,7 @@ var LayoutMineAlbums = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
             data: this.datatreeMyCategories,
@@ -1172,36 +1173,36 @@ var LayoutMineAlbums = ({
         var mytree = this.treeMyCategories;
         var data = mytree.data;
         AjaxDHX.get("/MineManager/MyCategories/action")
-        .then(function (res) {
-            switch (res.msgid) {
-                case 200: // 正常获取数据
-                    
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    data.parse(res.data);
-                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
-                    var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
-                    mytree.selection.remove(); // 清除原来的选中
-                    if (categoryid && data.exists(categoryid)) {
-                        // 预置了要选中的节点，且该节点存在，则选中它
-                        mytree.selection.add(categoryid);
-                    } else if (sel) {
-                        // 否则，选中原来的值
-                        mytree.selection.add(sel);
-                    } else {
-                        // 原来没有选中，则自动选中第1个节点
-                        let categoryid = data.getId(0);
-                        mytree.selection.add(categoryid);
-                    }
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 200: // 正常获取数据
+
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        data.parse(res.data);
+                        // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                        var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
+                        mytree.selection.remove(); // 清除原来的选中
+                        if (categoryid && data.exists(categoryid)) {
+                            // 预置了要选中的节点，且该节点存在，则选中它
+                            mytree.selection.add(categoryid);
+                        } else if (sel) {
+                            // 否则，选中原来的值
+                            mytree.selection.add(sel);
+                        } else {
+                            // 原来没有选中，则自动选中第1个节点
+                            let categoryid = data.getId(0);
+                            mytree.selection.add(categoryid);
+                        }
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     treePublicCategories_create() {
         var mytree = new TreeDHX(null, {
@@ -1210,7 +1211,7 @@ var LayoutMineAlbums = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
             data: this.datatreePublicCategories,
@@ -1230,38 +1231,38 @@ var LayoutMineAlbums = ({
         var mytree = this.treePublicCategories;
         var data = mytree.data;
         AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
-        .then(function (res) {
-            switch (res.msgid) {
-                case 200: // 正常获取数据
-                    
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    data.parse(res.data);
-                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
-                    var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
-                    mytree.selection.remove(); // 清除原来的选中
-                    if (categoryid && data.exists(categoryid)) {
-                        // 预置了要选中的节点，且该节点存在，则选中它
-                        mytree.selection.add(categoryid);
-                    } else if (sel) {
-                        // 否则，选中原来的值
-                        mytree.selection.add(sel);
-                    } else {
-                        // 原来没有选中，则自动选中第1个节点
-                        let categoryid = data.getId(0);
-                        mytree.selection.add(categoryid);
-                    }
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 200: // 正常获取数据
+
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        data.parse(res.data);
+                        // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                        var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
+                        mytree.selection.remove(); // 清除原来的选中
+                        if (categoryid && data.exists(categoryid)) {
+                            // 预置了要选中的节点，且该节点存在，则选中它
+                            mytree.selection.add(categoryid);
+                        } else if (sel) {
+                            // 否则，选中原来的值
+                            mytree.selection.add(sel);
+                        } else {
+                            // 原来没有选中，则自动选中第1个节点
+                            let categoryid = data.getId(0);
+                            mytree.selection.add(categoryid);
+                        }
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    toolbarAlbumSubmit_create(){
+    toolbarAlbumSubmit_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
@@ -1284,11 +1285,11 @@ var LayoutMineAlbums = ({
         });
         return mytoolbar;
     },
-    toolbarAlbumSubmit_event(){
+    toolbarAlbumSubmit_event() {
         var that = this;
         var myevents = this.toolbarAlbumSubmit.events;
-        myevents.on("click", function(id){
-            switch(id){
+        myevents.on("click", function (id) {
+            switch (id) {
                 case 'yes':
                     var albumids = that.getSelectedIds(that.gridAlbums);
                     var publicCategoryies = that.treePublicCategories.selection.getId();
@@ -1308,7 +1309,7 @@ var LayoutMineAlbums = ({
             }
         })
     },
-    toolbarAlbumSubmit_reload(){
+    toolbarAlbumSubmit_reload() {
 
     },
     albumsSubmit(albumids, categories) {
@@ -1317,7 +1318,7 @@ var LayoutMineAlbums = ({
             albumids: albumids,
             categories: categories,
             _token: that.getCSRF()
-        }).then(function(res) {
+        }).then(function (res) {
             MessageDHX({
                 text: res.msg,
                 expire: 1000
@@ -1330,8 +1331,6 @@ var LayoutMineAlbums = ({
     },
 })
 
-var layoutMineAlbums = LayoutMineAlbums.init()
-
-export{
-    layoutMineAlbums
+export {
+    LayoutMineAlbums
 }

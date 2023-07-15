@@ -1,20 +1,19 @@
-/* 查看 */
 import 'default-passive-events';
-import { DataCollection, 
-         Layout as LayoutDHX,
-         Menu as MenuDHX,
-         ContextMenu,
-} from "dhx-suite-package";
-import { Grid as GridDHX } from "dhx-suite-package";
-import { Pagination as PaginationDHX } from "dhx-suite-package";
-import { ajax as AjaxDHX } from "dhx-suite-package";
+import {
+    DataCollection,
+    Layout as LayoutDHX,
+    Menu as MenuDHX,
+    ContextMenu,
+    Grid as GridDHX,
+    Pagination as PaginationDHX,
+    ajax as AjaxDHX,
+    TreeCollection,
+    Tree as TreeDHX
+} from 'dhx-suite-package';
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
-import { TreeCollection } from 'dhx-suite-package';
-import { Tree as TreeDHX } from 'dhx-suite-package';
 import { Helpers } from "../kinghelpers";
-import { castArray } from 'lodash';
 
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
@@ -39,18 +38,16 @@ var LayoutMineCategories = ({
     // treeMyCategories: null,
     // datatreeMyCategories: TreeCollection(),
 
-    init(){
-        // layout
+    init() {
         this.layoutMineCategories = this.layoutMineCategories_create()
         this.layoutMineCategories_event()
         this.layoutMineCategories_reload()
         return this.layoutMineCategories;
-
     },
     // reload(){
     //     this.gridMyCategories_reload()
     // },
-    layoutMineCategories_create(){
+    layoutMineCategories_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
             cols: [
@@ -69,15 +66,15 @@ var LayoutMineCategories = ({
         });
         return mylayout;
     },
-    layoutMineCategories_event(){
+    layoutMineCategories_event() {
 
     },
-    layoutMineCategories_reload(){
+    layoutMineCategories_reload() {
         // CategoriesgirdMyCategories
         this.treeMyCategories = this.treeMyCategories_create()
         this.treeMyCategories_event()
         this.treeMyCategories_reload()
-        
+
         this.layoutMineCategories.getCell("treeMyCategories").attach(this.treeMyCategories)
         // gridArticlesCategories
         this.gridArticlesCategories = this.gridArticlesCategories_create()
@@ -93,7 +90,7 @@ var LayoutMineCategories = ({
         // //this.menuEditCatagory_event()
         // this.menuEditCatagory_reload()
     },
-    treeMyCategories_create(){
+    treeMyCategories_create() {
         var that = this;
         var mytree = new TreeDHX("tree", {
             width: "100%",
@@ -102,51 +99,51 @@ var LayoutMineCategories = ({
             dropBehaviour: "complex",
             data: this.dataMyCategories,
             editable: true,
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
-            
+
         });
         return mytree;
     },
-    treeMyCategories_event(){
+    treeMyCategories_event() {
         var that = this;
         var myevents = that.treeMyCategories.events;
         // document.getElementsByClassName("dhx_tree_template__button remove").addEventListener("click", function(id) {
         //     CategoryDelete(id);
         // })
-        myevents.on("cellClick", function(row, col, e){
+        myevents.on("cellClick", function (row, col, e) {
             that.gridArticlesCategories_reload(row.id)
         })
-        myevents.on("afterEditEnd", function(value, id) {
+        myevents.on("afterEditEnd", function (value, id) {
             that.CategoryRename(value, id);
         })
-        myevents.on("afterDrag", function(data, events) {
+        myevents.on("afterDrag", function (data, events) {
             //that.CategoryDrag(data, events);
         })
-        myevents.on("cancelDrop", function(data, events) {
-            if(data.target == "tree") {
+        myevents.on("cancelDrop", function (data, events) {
+            if (data.target == "tree") {
                 return false;
             }
             else
                 that.CategoryDrag(data, events);
         })
-        myevents.on("itemRightClick", function(id, e) {
+        myevents.on("itemRightClick", function (id, e) {
             that.menuEditCatagory_event(id)
 
         })
-        myevents.on("itemRightClick", function(id, e) {
+        myevents.on("itemRightClick", function (id, e) {
 
-        }) 
-    },
-    treeMyCategories_reload(){
-        var that = this;
-        AjaxDHX.get("/MineManager/MyCategories/action")
-        .then(function(res){
-            that.dataMyCategories.add(res.data);
         })
     },
-    gridArticlesCategories_create(){
+    treeMyCategories_reload() {
+        var that = this;
+        AjaxDHX.get("/MineManager/MyCategories/action")
+            .then(function (res) {
+                that.dataMyCategories.add(res.data);
+            })
+    },
+    gridArticlesCategories_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
@@ -177,15 +174,15 @@ var LayoutMineCategories = ({
         });
         return mygrid;
     },
-    gridArticlesCategories_event(){
+    gridArticlesCategories_event() {
 
     },
-    gridArticlesCategories_reload(categoryid){
+    gridArticlesCategories_reload(categoryid) {
         var that = this;
-        AjaxDHX.get("/MineManager/GridArticlesTree/action",{categoryid: categoryid})
-        .then(function(res){
-            that.datagridArticlesCategories.parse(res.data);
-        })
+        AjaxDHX.get("/MineManager/GridArticlesTree/action", { categoryid: categoryid })
+            .then(function (res) {
+                that.datagridArticlesCategories.parse(res.data);
+            })
     },
     menuMyCategories_create() {
         var mymenu = new ContextMenu(null, {
@@ -195,13 +192,13 @@ var LayoutMineCategories = ({
     },
     menuMyCategories_event() {
         var that = this;
-        document.querySelector("[data-dhx-root-id=tree]").addEventListener("contextmenu", function(e) {
+        document.querySelector("[data-dhx-root-id=tree]").addEventListener("contextmenu", function (e) {
             e.preventDefault();
             that.menuMyCategories.showAt(e);
         });
         var myevents = this.menuMyCategories.events;
-        myevents.on("click", function(id, e) {
-            switch(id) {
+        myevents.on("click", function (id, e) {
+            switch (id) {
                 case 'createCategories':
                     AjaxDHX.post('/MineManager/MyCategoriesCreate/action', {
                         //parentId: that.getSelectedIds(that.treeMyCategories),
@@ -209,9 +206,9 @@ var LayoutMineCategories = ({
                         name: "新建类别（双击修改）",
                         _token: that.getCSRF()
                     })
-                    .then(function (res){
-                        that.dataMyCategories.add(res.data.category);
-                    });
+                        .then(function (res) {
+                            that.dataMyCategories.add(res.data.category);
+                        });
                     break;
                 case "deleteCategories":
                     AjaxDHX.delete('/MineManager/MyCategoriesDelete/action', {
@@ -243,7 +240,7 @@ var LayoutMineCategories = ({
                 id: "renameCategories",
                 type: "menuItem",
                 value: "重命名",
-                icon : "dxi dxi-delete"
+                icon: "dxi dxi-delete"
             },
             {
                 id: "changeState",
@@ -297,8 +294,8 @@ var LayoutMineCategories = ({
         AjaxDHX.delete('/MineManager/MyCategoriesDelte/action', {
             categoryid: id,
             _token: that.getCSRF()
-        }).then(function(res) {
-            switch(res.type){
+        }).then(function (res) {
+            switch (res.type) {
                 case "success":
                     break;
                 case "warning":
@@ -313,7 +310,7 @@ var LayoutMineCategories = ({
             nameChange: value,
             _token: that.getCSRF()
         }).then(function (res) {
-            switch(res.type) {
+            switch (res.type) {
                 case 'success':
                     console.log("success");
                     break;
@@ -328,7 +325,7 @@ var LayoutMineCategories = ({
             dragData: data,
             _token: that.getCSRF(),
         }).then(function (res) {
-            switch(res.type) {
+            switch (res.type) {
                 case 'success':
                     break;
                 case 'warning':
@@ -352,8 +349,6 @@ var LayoutMineCategories = ({
     },
 })
 
-var layoutMineCategories = LayoutMineCategories.init()
-
-export{
-    layoutMineCategories
+export {
+    LayoutMineCategories
 }

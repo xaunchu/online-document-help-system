@@ -1,5 +1,6 @@
 /* 文章 */
-import { DataCollection,
+import {
+    DataCollection,
     Layout as LayoutDHX,
     TreeCollection,
     Toolbar as ToolbarDHX,
@@ -29,7 +30,7 @@ const hljs = require('highlight.js');
 
 marked.setOptions({
     renderer: new marked.Renderer(),
-    highlight: function(code, lang) {
+    highlight: function (code, lang) {
         const language = hljs.getLanguage(lang) ? lang : 'bash';
         return hljs.highlight(code, { language }).value;
     },
@@ -57,7 +58,7 @@ var LayoutMineArticles = ({
     popupArticleSubmit: null,
     layoutArticleSubmit: null,
     toolbarArticleSubmit: null,
-    
+
     gridArticleCategories: null,
     datagridArticleCategories: null,
     toolbarArticleKeywords: null,
@@ -70,21 +71,21 @@ var LayoutMineArticles = ({
     treePublicCategories: null,
     datatreePublicCategories: new TreeCollection(),
 
-    init(){
+    init() {
         // layoutMineArticles
         this.layoutMineArticles = this.layoutMineArticles_create()
         this.layoutMineArticles_event()
         this.layoutMineArticles_reload()
         return this.layoutMineArticles;
     },
-    reload(){
+    reload() {
         this.toolbarArticles_reload()
         this.gridArticles_reload()
     },
-    layoutMineArticles_create(){
+    layoutMineArticles_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
-            cols:[
+            cols: [
                 {
                     header: "文章",
                     resizable: true,
@@ -108,7 +109,7 @@ var LayoutMineArticles = ({
                         },
                         {
                             id: "sidebarTheArticle",
-                            width:"content",
+                            width: "content",
                         }
                     ]
                 }
@@ -116,10 +117,10 @@ var LayoutMineArticles = ({
         });
         return mylayout;
     },
-    layoutMineArticles_event(){
+    layoutMineArticles_event() {
 
     },
-    layoutMineArticles_reload(){
+    layoutMineArticles_reload() {
         // toolbarArticles
         this.toolbarArticles = this.toolbarArticles_create()
         this.toolbarArticles_event()
@@ -172,13 +173,13 @@ var LayoutMineArticles = ({
                     // that.gridArticles_reload();
                     break;
                 case "delete":
-                    if(articleids.length != 0){
+                    if (articleids.length != 0) {
                         ConfirmDHX({
                             header: "确认删除?",
                             text: "一旦删除不可恢复，确定要删除或取消收藏这些文章吗？",
                             buttons: ["取消", "确认"],
-                        }).then(function(id){
-                            if(id){
+                        }).then(function (id) {
+                            if (id) {
                                 that.articlesDelete(articleids);
                                 console.log("已确认删除id为" + articleids + "的文章")
                             }
@@ -186,7 +187,7 @@ var LayoutMineArticles = ({
                     }
                     break;
                 case "modify":
-                    if(articleids.length == 1){
+                    if (articleids.length == 1) {
                         LayoutMineModify.windowArticleModify_reload(articleids[0])
                         windowArticleModify.show()
                     }
@@ -213,15 +214,15 @@ var LayoutMineArticles = ({
                         indent: 0
                     });
                     that.popupArticleSubmit.hide()
-                    break;         
+                    break;
             }
         });
         myevents.on("inputChange", function (id, newValue) {
-          switch (id) {
-            case "keywords":
-              that.gridArticles_reload();
-              break;
-          }
+            switch (id) {
+                case "keywords":
+                    that.gridArticles_reload();
+                    break;
+            }
         });
     },
     toolbarArticles_reload() {
@@ -259,7 +260,7 @@ var LayoutMineArticles = ({
                 type: "input",
                 placeholder: "请输入查找关键字",
                 tooltip:
-                "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
+                    "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
                 icon: "dxi dxi-magnify",
             },
         ];
@@ -291,8 +292,8 @@ var LayoutMineArticles = ({
                     sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
-                        return row.isMine? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
-                        : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
+                        return row.isMine ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
+                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
                     },
                 },
                 {
@@ -307,7 +308,7 @@ var LayoutMineArticles = ({
                 {
                     width: 40,
                     id: "status",
-                    header: [{ text: "文章状态" ,align: "center"}],
+                    header: [{ text: "文章状态", align: "center" }],
                     align: "left",
                     htmlEnable: true,
                     template: function (text, row, col) {
@@ -351,19 +352,19 @@ var LayoutMineArticles = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridArticles_event(){
+    gridArticles_event() {
         var that = this;
         var myevents = this.gridArticles.events;
-        myevents.on("beforeSelect", function(row, column, e){
-            AwaitRedrawDHX().then(function() {
+        myevents.on("beforeSelect", function (row, column, e) {
+            AwaitRedrawDHX().then(function () {
                 var cells = that.gridArticles.selection.getCells()
-                if(cells.length == 1){
-                    if(cells[0].row.isMine == true){
+                if (cells.length == 1) {
+                    if (cells[0].row.isMine == true) {
                         that.toolbarArticles.enable("modify")
-                    }else{
+                    } else {
                         that.toolbarArticles.disable("modify")
                     }
-                }else{
+                } else {
                     that.toolbarArticles.disable("modify")
                 }
                 that.htmlTheArticle_reload(row.id);
@@ -374,22 +375,22 @@ var LayoutMineArticles = ({
     gridArticles_reload() {
         var that = this;
         AjaxDHX.get("/MineManager/GridArticles/action", {})
-        .then(function (res) {
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridArticles.parse(res.data)
-                    that.selectDefaultRows_gridArticles()
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridArticles.parse(res.data)
+                        that.selectDefaultRows_gridArticles()
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
@@ -400,102 +401,102 @@ var LayoutMineArticles = ({
     sidebarTheArticle_create() {
         var that = this;
         var mysidebar = new SidebarDHX(null, {
-                collapsed: true,
-                data: [
-                    {
-                        id: "articleid",
-                        value: "",
-                    },
-                    {
-                        id: "articleLike",
-                        value: "点赞",
-                        icon: "iconfont icon-dianzan"
-                    },
-                    {
-                        id: "articleFavorite",
-                        value: "收藏",
-                        icon: "iconfont icon-shoucang"
-                    },
-                    {
-                        id: "articleShare",
-                        value: "分享",
-                        icon: "iconfont icon-fenxiang"
+            collapsed: true,
+            data: [
+                {
+                    id: "articleid",
+                    value: "",
+                },
+                {
+                    id: "articleLike",
+                    value: "点赞",
+                    icon: "iconfont icon-dianzan"
+                },
+                {
+                    id: "articleFavorite",
+                    value: "收藏",
+                    icon: "iconfont icon-shoucang"
+                },
+                {
+                    id: "articleShare",
+                    value: "分享",
+                    icon: "iconfont icon-fenxiang"
 
-                    },
-                    {
-                        id: "articleComment",
-                        value: "评论",
-                        icon: "iconfont icon-pinglun"
-                    },
-                    {
-                        id: "articleKeywords",
-                        value: "关键字",
-                        // icon: "iconfont icon-guanjianci"
-                        icon: "dxi dxi-link-variant"
-                    },
-                    {
-                        id: "articleModify",
-                        value: "修改",
-                        icon: "iconfont icon-xiugai"
-                    },
-                    {
-                        type: "spacer"
-                    },
-                    {
-                        id: "articleDownload",
-                        value: "下载",
-                        icon: "iconfont icon-xiazai2"
-                    }
-                ]
+                },
+                {
+                    id: "articleComment",
+                    value: "评论",
+                    icon: "iconfont icon-pinglun"
+                },
+                {
+                    id: "articleKeywords",
+                    value: "关键字",
+                    // icon: "iconfont icon-guanjianci"
+                    icon: "dxi dxi-link-variant"
+                },
+                {
+                    id: "articleModify",
+                    value: "修改",
+                    icon: "iconfont icon-xiugai"
+                },
+                {
+                    type: "spacer"
+                },
+                {
+                    id: "articleDownload",
+                    value: "下载",
+                    icon: "iconfont icon-xiazai2"
+                }
+            ]
         });
         mysidebar.hide("articleid")
         mysidebar.hide("articleModify")
         return mysidebar;
     },
-    sidebarTheArticle_event(){
+    sidebarTheArticle_event() {
         var that = this;
         var myevents = this.sidebarTheArticle.events;
         myevents.on("click", function (id) {
             switch (id) {
                 case "articleLike":
                     that.sidebarTheArticle.data.getItem(id).icon =
-                    (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-dianzan") ?
-                    "iconfont icon-dianzan1" : "iconfont icon-dianzan"
+                        (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-dianzan") ?
+                            "iconfont icon-dianzan1" : "iconfont icon-dianzan"
                     that.sidebarTheArticle.data.getItem(id).value =
-                    (that.sidebarTheArticle.data.getItem(id).value == "点赞") ?
-                    "取消点赞" : "点赞"
+                        (that.sidebarTheArticle.data.getItem(id).value == "点赞") ?
+                            "取消点赞" : "点赞"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleLike", {articleid: that.gridArticles.selection.getCell().row.id, _token: that.getCSRF()})
-                    .then(function(res){
-                        if(res.data == 1){
-                            that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan1"
-                            that.sidebarTheArticle.paint();
-                        }else{
-                            that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan"
-                            that.sidebarTheArticle.paint();
-                        }
-                    })
+                    AjaxDHX.post("/articleLike", { articleid: that.gridArticles.selection.getCell().row.id, _token: that.getCSRF() })
+                        .then(function (res) {
+                            if (res.data == 1) {
+                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan1"
+                                that.sidebarTheArticle.paint();
+                            } else {
+                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan"
+                                that.sidebarTheArticle.paint();
+                            }
+                        })
                     break;
                 case "articleFavorite":
                     that.sidebarTheArticle.data.getItem(id).icon =
-                    (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-shoucang") ?
-                    "iconfont icon-shoucang1" : "iconfont icon-shoucang"
+                        (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-shoucang") ?
+                            "iconfont icon-shoucang1" : "iconfont icon-shoucang"
                     that.sidebarTheArticle.data.getItem(id).value =
-                    (that.sidebarTheArticle.data.getItem(id).value == "收藏") ?
-                    "取消收藏" : "收藏"
+                        (that.sidebarTheArticle.data.getItem(id).value == "收藏") ?
+                            "取消收藏" : "收藏"
                     that.sidebarTheArticle.paint();
-                    AjaxDHX.post("/articleFavorite", {articleid: that.gridArticles.selection.getCell().row.id, _token: that.getCSRF()})
-                    .then(function(res){
-                        if(res.data == 1){
-                            that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
-                            that.sidebarTheArticle.paint();
-                            that.gridArticles_reload();
-                        }else{
-                            that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang"
-                            that.sidebarTheArticle.paint();
-                            that.gridArticles_reload();
-                        }
-                    })
+                    AjaxDHX.post("/articleFavorite", { articleid: that.gridArticles.selection.getCell().row.id, _token: that.getCSRF() })
+                        .then(function (res) {
+                            if (res.data == 1) {
+                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
+                                that.sidebarTheArticle.paint();
+                                that.gridArticles_reload();
+                            } else {
+                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-shoucang"
+                                that.sidebarTheArticle.paint();
+                                that.gridArticles_reload();
+                            }
+                        })
                     break;
                 case "articleShare":
                     break;
@@ -519,62 +520,62 @@ var LayoutMineArticles = ({
             }
         });
     },
-    sidebarTheArticle_reload(articleid){
+    sidebarTheArticle_reload(articleid) {
         var that = this;
-        AjaxDHX.get("/articleProperties",{articleid: articleid})
-        .then(function(res){
-            if(res.data['isLike'] == 1){
-                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
-                that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
-            }else{
-                that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
-                that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
-            }
-            if(res.data['isFavorite'] == 1){
-                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
-            }else{
-                that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
-            }
-            if (res.data['isMine'] == 1) {
-                that.sidebarTheArticle.show("articleModify")
-            } else {
-                that.sidebarTheArticle.hide("articleModify")
-            }
-            that.sidebarTheArticle.paint();
-        })
+        AjaxDHX.get("/articleProperties", { articleid: articleid })
+            .then(function (res) {
+                if (res.data['isLike'] == 1) {
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+                    that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
+                } else {
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+                    that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
+                }
+                if (res.data['isFavorite'] == 1) {
+                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang1"
+                } else {
+                    that.sidebarTheArticle.data.getItem("articleFavorite").icon = "iconfont icon-shoucang"
+                }
+                if (res.data['isMine'] == 1) {
+                    that.sidebarTheArticle.show("articleModify")
+                } else {
+                    that.sidebarTheArticle.hide("articleModify")
+                }
+                that.sidebarTheArticle.paint();
+            })
     },
-    popupArticleKeywords_create(){
+    popupArticleKeywords_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupArticleKeywords_event(){
+    popupArticleKeywords_event() {
 
     },
-    popupArticleKeywords_reload(){
+    popupArticleKeywords_reload() {
 
     },
 
-    popupArticleSubmit_create(){
+    popupArticleSubmit_create() {
         var mypopup = new PopupDHX({
             css: "dhx_widget--bordered",
         })
         return mypopup;
     },
-    popupArticleSubmit_event(){
+    popupArticleSubmit_event() {
 
     },
-    popupArticleSubmit_reload(){
+    popupArticleSubmit_reload() {
 
     },
 
-    layoutArticleSubmit_create(){
+    layoutArticleSubmit_create() {
         var mylayout = new LayoutDHX(null, {
             width: 400,
             height: 600,
             type: "line",
-            rows:[
+            rows: [
                 {
                     //id: "gridArticleCategories",
                     cols: [
@@ -596,10 +597,10 @@ var LayoutMineArticles = ({
         })
         return mylayout;
     },
-    layoutArticleSubmit_event(){
+    layoutArticleSubmit_event() {
 
     },
-    layoutArticleSubmit_reload(){
+    layoutArticleSubmit_reload() {
         this.toolbarArticleSubmit = this.toolbarArticleSubmit_create()
         this.toolbarArticleSubmit_event()
         this.toolbarArticleSubmit_reload()
@@ -617,12 +618,12 @@ var LayoutMineArticles = ({
         this.layoutArticleSubmit.getCell('treeMyCategories').attach(this.treeMyCategories);
         this.layoutArticleSubmit.getCell('treePublicCategories').attach(this.treePublicCategories);
     },
-    layoutArticleKeywords_create(){
+    layoutArticleKeywords_create() {
         var mylayout = new LayoutDHX(null, {
             width: 200,
             height: 300,
             type: "line",
-            rows:[
+            rows: [
                 {
                     id: "toolbarArticleKeywords",
                     height: 'content',
@@ -634,10 +635,10 @@ var LayoutMineArticles = ({
         })
         return mylayout;
     },
-    layoutArticleKeywords_event(){
+    layoutArticleKeywords_event() {
 
     },
-    layoutArticleKeywords_reload(){
+    layoutArticleKeywords_reload() {
         this.toolbarArticleKeywords = this.toolbarArticleKeywords_create()
         this.toolbarArticleKeywords_event()
         this.toolbarArticleKeywords_reload()
@@ -647,7 +648,7 @@ var LayoutMineArticles = ({
         this.gridArticleKeywords_reload()
         this.layoutArticleKeywords.getCell('gridArticleKeywords').attach(this.gridArticleKeywords)
     },
-    toolbarArticleKeywords_create(){
+    toolbarArticleKeywords_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
@@ -672,13 +673,13 @@ var LayoutMineArticles = ({
         });
         return mytoolbar;
     },
-    toolbarArticleKeywords_event(){
-        
-    },
-    toolbarArticleKeywords_reload(){
+    toolbarArticleKeywords_event() {
 
     },
-    toolbarArticleSubmit_create(){
+    toolbarArticleKeywords_reload() {
+
+    },
+    toolbarArticleSubmit_create() {
         var mytoolbar = new ToolbarDHX(null, {
             css: "dhx_widget--bg_white",
             navigationType: "pointer",
@@ -701,21 +702,21 @@ var LayoutMineArticles = ({
         });
         return mytoolbar;
     },
-    toolbarArticleSubmit_event(){
+    toolbarArticleSubmit_event() {
         var that = this;
         var myevents = this.toolbarArticleSubmit.events;
-        myevents.on("click", function(id){
-            switch(id){
+        myevents.on("click", function (id) {
+            switch (id) {
                 case 'yes':
                     var articleids = that.getSelectedIds(that.gridArticles);
                     var publicCategoryies = that.treeMyCategories.selection.getId();
                     var myCategories = that.treePublicCategories.selection.getId();
 
                     var categories = new Array()
-                    
-                    if(publicCategoryies != null)
+
+                    if (publicCategoryies != null)
                         categories.push(publicCategoryies)
-                    if(myCategories != null)
+                    if (myCategories != null)
                         categories.push(myCategories)
 
                     that.articlesSubmit(articleids, categories);
@@ -726,10 +727,10 @@ var LayoutMineArticles = ({
             }
         })
     },
-    toolbarArticleSubmit_reload(){
+    toolbarArticleSubmit_reload() {
 
     },
-    gridArticleKeywords_create(){
+    gridArticleKeywords_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
@@ -750,28 +751,28 @@ var LayoutMineArticles = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridArticleKeywords_event(){
+    gridArticleKeywords_event() {
 
     },
-    gridArticleKeywords_reload(){
+    gridArticleKeywords_reload() {
         var that = this;
         var articleid = this.sidebarTheArticle.data.getItem("articleid").value;
-        AjaxDHX.get("/GridArticleKeywords/action", {articleid: articleid})
-        .then(function(res){
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridArticleKeywords.parse(res.data)
-                    console.log(that.datagridArticleKeywords)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
+        AjaxDHX.get("/GridArticleKeywords/action", { articleid: articleid })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridArticleKeywords.parse(res.data)
+                        console.log(that.datagridArticleKeywords)
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
     },
-    gridArticleCategories_create(){
+    gridArticleCategories_create() {
         var that = this;
         var mygrid = new GridDHX(null, {
             selection: "row",
@@ -792,25 +793,25 @@ var LayoutMineArticles = ({
         mygrid.scrollView.config.autoHide = false;
         return mygrid;
     },
-    gridArticleCategories_event(){
+    gridArticleCategories_event() {
 
     },
-    gridArticleCategories_reload(){
+    gridArticleCategories_reload() {
         var that = this;
         AjaxDHX.get("/MineManager/ArticleSubmit/GetCategories")
-        .then(function(res){
-            switch (res.type) {
-                case "success":
-                    Helpers.messageX(res.msg);
-                    that.datagridArticleCategories.parse(res.data)
-                    //console.log(that.datagridArticleKeywords)
-                    break;
-                case "warning":
-                    break;
-                case "error":
-                    break;
-            }
-        })
+            .then(function (res) {
+                switch (res.type) {
+                    case "success":
+                        Helpers.messageX(res.msg);
+                        that.datagridArticleCategories.parse(res.data)
+                        //console.log(that.datagridArticleKeywords)
+                        break;
+                    case "warning":
+                        break;
+                    case "error":
+                        break;
+                }
+            })
     },
     treeMyCategories_create() {
         var mytree = new TreeDHX(null, {
@@ -819,7 +820,7 @@ var LayoutMineArticles = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
             data: this.datatreeMyCategories,
@@ -839,36 +840,36 @@ var LayoutMineArticles = ({
         var mytree = this.treeMyCategories;
         var data = mytree.data;
         AjaxDHX.get("/MineManager/MyCategories/action")
-        .then(function (res) {
-            switch (res.msgid) {
-                case 200: // 正常获取数据
-                    
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    data.parse(res.data);
-                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
-                    var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
-                    mytree.selection.remove(); // 清除原来的选中
-                    if (categoryid && data.exists(categoryid)) {
-                        // 预置了要选中的节点，且该节点存在，则选中它
-                        mytree.selection.add(categoryid);
-                    } else if (sel) {
-                        // 否则，选中原来的值
-                        mytree.selection.add(sel);
-                    } else {
-                        // 原来没有选中，则自动选中第1个节点
-                        let categoryid = data.getId(0);
-                        mytree.selection.add(categoryid);
-                    }
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 200: // 正常获取数据
+
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        data.parse(res.data);
+                        // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                        var sel = that.treeMyCategories.selection.getId(); // 原来选中的节点
+                        mytree.selection.remove(); // 清除原来的选中
+                        if (categoryid && data.exists(categoryid)) {
+                            // 预置了要选中的节点，且该节点存在，则选中它
+                            mytree.selection.add(categoryid);
+                        } else if (sel) {
+                            // 否则，选中原来的值
+                            mytree.selection.add(sel);
+                        } else {
+                            // 原来没有选中，则自动选中第1个节点
+                            let categoryid = data.getId(0);
+                            mytree.selection.add(categoryid);
+                        }
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     treePublicCategories_create() {
         var mytree = new TreeDHX(null, {
@@ -877,7 +878,7 @@ var LayoutMineArticles = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
             data: this.datatreePublicCategories,
@@ -897,38 +898,38 @@ var LayoutMineArticles = ({
         var mytree = this.treePublicCategories;
         var data = mytree.data;
         AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
-        .then(function (res) {
-            switch (res.msgid) {
-                case 200: // 正常获取数据
-                    
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    data.parse(res.data);
-                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
-                    var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
-                    mytree.selection.remove(); // 清除原来的选中
-                    if (categoryid && data.exists(categoryid)) {
-                        // 预置了要选中的节点，且该节点存在，则选中它
-                        mytree.selection.add(categoryid);
-                    } else if (sel) {
-                        // 否则，选中原来的值
-                        mytree.selection.add(sel);
-                    } else {
-                        // 原来没有选中，则自动选中第1个节点
-                        let categoryid = data.getId(0);
-                        mytree.selection.add(categoryid);
-                    }
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 200: // 正常获取数据
+
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        data.parse(res.data);
+                        // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                        var sel = that.treePublicCategories.selection.getId(); // 原来选中的节点
+                        mytree.selection.remove(); // 清除原来的选中
+                        if (categoryid && data.exists(categoryid)) {
+                            // 预置了要选中的节点，且该节点存在，则选中它
+                            mytree.selection.add(categoryid);
+                        } else if (sel) {
+                            // 否则，选中原来的值
+                            mytree.selection.add(sel);
+                        } else {
+                            // 原来没有选中，则自动选中第1个节点
+                            let categoryid = data.getId(0);
+                            mytree.selection.add(categoryid);
+                        }
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-    htmlTheArticle_create() { }, 
+    htmlTheArticle_create() { },
     htmlTheArticle_event() { },
     htmlTheArticle_reload(articleid) {
         var that = this;
@@ -955,11 +956,11 @@ var LayoutMineArticles = ({
 
                     // 渲染$$包裹的数学公式为行间公式
                     if (matches) {
-                    matches.forEach(function (match) {
-                        var math = match.slice(2, -2); // 去除$$包裹
-                        var renderedMath = "<div class='katex-display'>" + katex.renderToString(math, { throwOnError: false }) + "</div>";
-                        renderedContent = renderedContent.replace(match, renderedMath);
-                    });
+                        matches.forEach(function (match) {
+                            var math = match.slice(2, -2); // 去除$$包裹
+                            var renderedMath = "<div class='katex-display'>" + katex.renderToString(math, { throwOnError: false }) + "</div>";
+                            renderedContent = renderedContent.replace(match, renderedMath);
+                        });
                     }
 
                     // 使用正则表达式提取出$包裹的数学公式
@@ -968,11 +969,11 @@ var LayoutMineArticles = ({
 
                     // 渲染$包裹的数学公式为行内公式
                     if (matches) {
-                    matches.forEach(function (match) {
-                        var math = match.slice(1, -1); // 去除$包裹
-                        var renderedMath = "<span class='katex-inline'>" + katex.renderToString(math, { throwOnError: false }) + "</span>";
-                        renderedContent = renderedContent.replace(match, renderedMath);
-                    });
+                        matches.forEach(function (match) {
+                            var math = match.slice(1, -1); // 去除$包裹
+                            var renderedMath = "<span class='katex-inline'>" + katex.renderToString(math, { throwOnError: false }) + "</span>";
+                            renderedContent = renderedContent.replace(match, renderedMath);
+                        });
                     }
 
                     var html = "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
@@ -989,7 +990,7 @@ var LayoutMineArticles = ({
                     });
                     that.layoutMineArticles.getCell("htmlTheArticle").attachHTML(module.innerHTML);
                     // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-                    AwaitRedrawDHX().then(function() {
+                    AwaitRedrawDHX().then(function () {
                         var module = document.getElementsByClassName("mine-article")[0];
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
@@ -1025,12 +1026,12 @@ var LayoutMineArticles = ({
             console.log(err);
         });
     },
-    articlesDelete(articleids){
+    articlesDelete(articleids) {
         var that = this;
         AjaxDHX.delete("/MineManager/ArticlesDelete/action", {
             articleids: articleids,
             _token: that.getCSRF(),
-        }).then(function(res){
+        }).then(function (res) {
             that.datagridArticles.remove(articleids)
             MessageDHX({
                 text: res.msg,
@@ -1038,20 +1039,20 @@ var LayoutMineArticles = ({
             })
         })
     },
-    articlesSubmit(articleids, categories){
+    articlesSubmit(articleids, categories) {
         var that = this;
         AjaxDHX.post("/MineManager/ArticleSubmit/action", {
             categories: categories,
             articleids: articleids,
             _token: that.getCSRF()
         })
-        .then(function(res) {
-            MessageDHX({
-                text: res.msg,
-                expire: 1000
+            .then(function (res) {
+                MessageDHX({
+                    text: res.msg,
+                    expire: 1000
+                })
+                that.gridArticles_reload();
             })
-            that.gridArticles_reload();
-        })
     },
     getSelectedIds(object) {
         var ids = [];
@@ -1066,8 +1067,6 @@ var LayoutMineArticles = ({
     },
 })
 
-var layoutMineArticles = LayoutMineArticles.init()
-
-export{
-    layoutMineArticles
+export {
+    LayoutMineArticles
 }

@@ -13,7 +13,7 @@ import {
 } from "dhx-suite-package";
 import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
 import { layoutDiscoveryManager } from "./DiscoveryManager/layoutDiscoveryManager";
-import { layoutMineManager } from "./MineManager/layoutMineManager";
+import { TabbarMineManager } from "./MineManager/TabbarMineManager";
 import { layoutDocsManager } from "./DocsManager/layoutDocsManager";
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 
@@ -163,7 +163,7 @@ export default {
           { id: "layoutDiscoveryManager", tab: "发现" },
           { id: "layoutCategoriesManager", tab: "类别" },
           { id: "layoutAuditManager", tab: "审核" },
-          { id: "layoutMineManager", tab: "我的" },
+          { id: "tabbarMineManager", tab: "我的" },
           { id: "layoutDocsManager", tab: "帮助" },
           // {   id:"layoutAboutUs", tab: "关于我们" },
         ],
@@ -182,8 +182,8 @@ export default {
         .getCell("layoutAuditManager")
         .attach(layoutAuditManager);
       this.tabbarContainer
-        .getCell("layoutMineManager")
-        .attach(layoutMineManager);
+        .getCell("tabbarMineManager")
+        .attach(TabbarMineManager.init());
       this.tabbarContainer
         .getCell("layoutDocsManager")
         .attach(layoutDocsManager);

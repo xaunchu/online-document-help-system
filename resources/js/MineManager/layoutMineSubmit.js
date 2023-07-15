@@ -1,7 +1,8 @@
 /* 我的文集 */
 import { copy } from "clipboard";
 import dayjs from "dayjs";
-import { DataCollection,
+import {
+    DataCollection,
     Layout as LayoutDHX,
     List as ListDHX,
     Form as FormDHX,
@@ -16,7 +17,7 @@ import { Helpers } from "../kinghelpers";
 const hljs = require('highlight.js');
 marked.setOptions({
     renderer: new marked.Renderer(),
-    highlight: function(code, lang) {
+    highlight: function (code, lang) {
         const language = hljs.getLanguage(lang) ? lang : 'bash';
         return hljs.highlight(code, { language }).value;
     },
@@ -30,9 +31,9 @@ marked.setOptions({
 
 function template(item) {
     let template = "<div class='list_item'>";
-        template += "<div class='item_name'>" + item.name; +"</div>";
-        template += "<div class='item_name'>" + "<img src='" + item.html; + "' alt=''/></div>";
-        template += "</div>";
+    template += "<div class='item_name'>" + item.name; +"</div>";
+    template += "<div class='item_name'>" + "<img src='" + item.html; + "' alt=''/></div>";
+    template += "</div>";
     return template;
 };
 
@@ -50,12 +51,12 @@ var LayoutMineSubmit = ({
     // 1.3.2
     listFiles: null,
     datalistFiles: new DataCollection(),
-    init(){
+    init() {
         this.windowArticleSubmit = this.windowArticleSubmit_create()
         this.windowArticleSubmit_event()
         return this.windowArticleSubmit;
     },
-    windowArticleSubmit_create(){
+    windowArticleSubmit_create() {
         var mywindow = new WindowDHX({
             title: "新建文章",
             width: "960",
@@ -87,17 +88,17 @@ var LayoutMineSubmit = ({
         mywindow.footer.data.add({ type: "spacer" });
         return mywindow;
     },
-    windowArticleSubmit_event(){
+    windowArticleSubmit_event() {
         var that = this;
         var isFullScreen = false;
         this.windowArticleSubmit.header.events.on("click", function (id) {
-            switch(id){
+            switch (id) {
                 case "fullscreen":
                     if (isFullScreen) {
-                        that.windowArticleSubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-expand"})
+                        that.windowArticleSubmit.header.data.update("fullscreen", { icon: "dxi dxi-arrow-expand" })
                         that.windowArticleSubmit.unsetFullScreen();
                     } else {
-                        that.windowArticleSubmit.header.data.update("fullscreen", {icon: "dxi dxi-arrow-collapse"})
+                        that.windowArticleSubmit.header.data.update("fullscreen", { icon: "dxi dxi-arrow-collapse" })
                         that.windowArticleSubmit.setFullScreen();
                     }
                     isFullScreen = !isFullScreen;
@@ -110,25 +111,25 @@ var LayoutMineSubmit = ({
         this.windowArticleSubmit.footer.events.on("click", function (id) {
             if (id == "decline") {
                 that.windowArticleSubmit.hide();
-            } else if (id == "accept"){
+            } else if (id == "accept") {
                 var articleid = that.submitForm.getItem("articleid").getValue()
                 var createtime = that.submitForm.getItem("createtime").getValue()
-                if(articleid != "" && createtime != ""){
+                if (articleid != "" && createtime != "") {
                     that.articleModify()
-                }else{
+                } else {
                     that.articleReserve()
                 }
             }
         });
     },
-    windowArticleSubmit_reload(articleid, createtime){
+    windowArticleSubmit_reload(articleid, createtime) {
         var that = this;
-        if(articleid != undefined && createtime != undefined){
+        if (articleid != undefined && createtime != undefined) {
             // 保存后则保留，添加id并启动图片提交功能
             this.submitForm.getItem("articleid").setValue(articleid)
             this.submitForm.getItem("createtime").setValue(createtime)
             this.fileForm.getItem("simplevault").enable()
-        }else{
+        } else {
             this.layoutMineSubmit = this.layoutMineSubmit_create()
             this.layoutMineSubmit_event()
             this.layoutMineSubmit_reload()
@@ -155,7 +156,7 @@ var LayoutMineSubmit = ({
                             id: "editorForm1",
                             header: "在线编辑",
                             resizable: true,
-                            rows:[
+                            rows: [
                                 {
                                     id: "submitForm",
                                     align: "end",
@@ -194,7 +195,7 @@ var LayoutMineSubmit = ({
                     header: "预览",
                     collapsable: true,
                     align: "right",
-                    rows:[
+                    rows: [
                         {
                             id: "htmlTheArticle",
                             padding: "0 20px",
@@ -231,7 +232,7 @@ var LayoutMineSubmit = ({
         this.layoutMineSubmit.getCell("submitFiles").attach(this.listFiles)
     },
 
-    submitForm_create(){
+    submitForm_create() {
         var myform = new FormDHX(null, {
             height: 48,
             cols: [{
@@ -247,30 +248,30 @@ var LayoutMineSubmit = ({
                 value: ""
             },
             {
-                type:"spacer",
+                type: "spacer",
             },
             {
-                id:"title",
+                id: "title",
                 type: "input",
                 width: "100%",
                 require: true,
-                placeholder:"标题",
+                placeholder: "标题",
             }]
         })
         myform.getItem("articleid").hide();
         myform.getItem("createtime").hide();
         return myform;
     },
-    submitForm_event(){
+    submitForm_event() {
         var that = this;
-        this.submitForm.getItem("title").events.on("input", function(value){
+        this.submitForm.getItem("title").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
     },
-    submitForm_reload(){
+    submitForm_reload() {
 
     },
-    editorForm_create(){
+    editorForm_create() {
         var myform = new FormDHX(null, {
             width: "100%",
             height: "100%",
@@ -288,13 +289,13 @@ var LayoutMineSubmit = ({
         })
         return myform;
     },
-    editorForm_event(){
+    editorForm_event() {
         var that = this;
-        this.editorForm.getItem("textareaEditor").events.on("input", function(value){
+        this.editorForm.getItem("textareaEditor").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
     },
-    editorForm_reload(){
+    editorForm_reload() {
 
     },
     fileForm_create() {
@@ -322,16 +323,16 @@ var LayoutMineSubmit = ({
     fileForm_event() {
         var that = this;
         var myevents = this.fileForm.getItem("simplevault").events;
-        myevents.on("change", function(files, value) {
+        myevents.on("change", function (files, value) {
             // FileReader 读取本地图片，也要保证左(simplevault)右(listFiles)统一。资源占用不算多，这里已是较优解
             var fileids = []; // 保留目前simplevault所有的文件id，第 2 步要用
             // 1.simplevault的文件有新增时，添加到右侧列表
             // 左有右有则跳过，左有右无则在右添加
-            for(let i=0; i<files.length; ++i){
+            for (let i = 0; i < files.length; ++i) {
                 var file = files[i];
                 var id = file["id"];
                 fileids.push(id);
-                if(!that.datalistFiles.exists(id)){
+                if (!that.datalistFiles.exists(id)) {
                     var title = file.file["name"];
                     var array = new Array();
                     array["id"] = id;
@@ -339,7 +340,7 @@ var LayoutMineSubmit = ({
                     // 本地url
                     var reader = new FileReader();
                     reader.readAsDataURL(files[i].file);
-                    reader.onload = function(e){
+                    reader.onload = function (e) {
                         array["html"] = this.result; // 每一轮只会新上传的那个，所以只读一次的办法是必要的
                     }
                     that.datalistFiles.add([array])
@@ -347,8 +348,8 @@ var LayoutMineSubmit = ({
             }
             // 2.simplevault的文件有删除时，从右侧列表删除
             // 右有左有则跳过，右有左无则在右删除
-            that.datalistFiles.forEach(function(item, index, array) {
-                if(!fileids.includes(item.id)){
+            that.datalistFiles.forEach(function (item, index, array) {
+                if (!fileids.includes(item.id)) {
                     that.datalistFiles.remove(item.id)
                 }
             });
@@ -361,14 +362,14 @@ var LayoutMineSubmit = ({
                 _token: that.getCSRF(),
             })
         });
-        myevents.on("beforeUploadFile", function(files, value) {
+        myevents.on("beforeUploadFile", function (files, value) {
             // console.log("beforeUploadFile", files, value);
         });
-        myevents.on("uploadComplete", function(files, value) {
+        myevents.on("uploadComplete", function (files, value) {
             // console.log("uploadComplete", files, value);
         });
-        myevents.on("uploadFile", function(file, value, res) {
-            if(!res.msgid==200){
+        myevents.on("uploadFile", function (file, value, res) {
+            if (!res.msgid == 200) {
                 AlertDHX({
                     header: res.msg,
                     text: "图片提交失败",
@@ -381,7 +382,7 @@ var LayoutMineSubmit = ({
     fileForm_reload() {
 
     },
-    listFiles_create(){
+    listFiles_create() {
         var mylist = new ListDHX(null, {
             dragMode: true,
             data: this.datalistFiles,
@@ -389,39 +390,39 @@ var LayoutMineSubmit = ({
         })
         return mylist;
     },
-    listFiles_event(){
+    listFiles_event() {
         var that = this;
         var myevents = this.listFiles.events;
-        myevents.on("click", function(id, e){
+        myevents.on("click", function (id, e) {
             var files = that.fileForm.getItem("simplevault").getValue();
             var name;
-            for(let i=0; i<files.length; ++i){
+            for (let i = 0; i < files.length; ++i) {
                 var file = files[i]
-                if(id == file["id"]){
+                if (id == file["id"]) {
                     name = file["file"]["name"];
                     break;
                 }
             }
-            var md5name = "<" 
+            var md5name = "<"
             var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
             navigator.clipboard.writeText(mdLink)
-            .then(function(id){
-                MessageDHX({
-                    text: "已复制，粘贴在需要显示的位置即可",
-                    expire: 2000,
-                });
-            })
+                .then(function (id) {
+                    MessageDHX({
+                        text: "已复制，粘贴在需要显示的位置即可",
+                        expire: 2000,
+                    });
+                })
         })
-        myevents.on("doubleClick", function(list){
+        myevents.on("doubleClick", function (list) {
             console.log("双击查看图片")
         })
     },
-    listFiles_reload(){
+    listFiles_reload() {
 
     },
-    htmlTheArticle_create(){},
-    htmlTheArticle_event(){},
-    htmlTheArticle_reload(){
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload() {
         var title = this.submitForm.getItem("title").getValue()
         var content = this.editorForm.getItem("textareaEditor").getValue()
         var articleid = this.submitForm.getItem('articleid').getValue()
@@ -429,11 +430,11 @@ var LayoutMineSubmit = ({
         // {MEDIALABEL} 替换为真实路径X
         var reg = new RegExp("{MEDIALABEL}", "ig")
 
-        content = content.replace(reg, '/storage/media/'+
-        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
+        content = content.replace(reg, '/storage/media/' +
+            dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
 
         var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(content) + "</div></div>";
+            "<div class='lookup'>" + marked.parse(content) + "</div></div>";
         // 添加行号（在attachHTML前）
         var module = document.createElement("div");
         module.innerHTML = html;
@@ -445,18 +446,18 @@ var LayoutMineSubmit = ({
         });
         this.layoutMineSubmit.getCell("htmlTheArticle").attachHTML(module.innerHTML);
     },
-    articleReserve(){
+    articleReserve() {
         var that = this
         var title = this.submitForm.getItem("title").getValue()
         var articleid = this.submitForm.getItem("articleid").getValue()
         var content = this.editorForm.getItem("textareaEditor").getValue()
-        if(title.trim() == ''){
+        if (title.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "标题不能为空，请输入标题",
                 buttons: ["关闭"],
             });
-        }else if(content.trim() == ''){
+        } else if (content.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "文章内容不能为空，请输入文章内容",
@@ -468,7 +469,7 @@ var LayoutMineSubmit = ({
             content: content,
             articleid: articleid,
             _token: that.getCSRF(),
-        }).then(function(res){
+        }).then(function (res) {
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
@@ -495,18 +496,18 @@ var LayoutMineSubmit = ({
             console.log(err);
         });
     },
-    articleModify(){
+    articleModify() {
         var that = this
         var title = this.submitForm.getItem("title").getValue()
         var articleid = this.submitForm.getItem("articleid").getValue()
         var content = this.editorForm.getItem("textareaEditor").getValue()
-        if(title.trim() == ''){
+        if (title.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "标题不能为空，请输入标题",
                 buttons: ["关闭"],
             });
-        }else if(content.trim() == ''){
+        } else if (content.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "文章内容不能为空，请输入文章内容",
@@ -518,7 +519,7 @@ var LayoutMineSubmit = ({
             content: content,
             articleid: articleid,
             _token: that.getCSRF(),
-        }).then(function(res){
+        }).then(function (res) {
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
@@ -557,13 +558,13 @@ var LayoutMineModify = ({
     // 1.3.2
     listFiles: null,
     datalistFiles: new DataCollection(),
-    init(){
+    init() {
         this.windowArticleModify = this.windowArticleModify_create()
         this.windowArticleModify_event()
         this.windowArticleModify_reload()
         return this.windowArticleModify;
     },
-    windowArticleModify_create(){
+    windowArticleModify_create() {
         var mywindow = new WindowDHX({
             title: "修改文章",
             width: "960",
@@ -595,17 +596,17 @@ var LayoutMineModify = ({
         mywindow.footer.data.add({ type: "spacer" });
         return mywindow;
     },
-    windowArticleModify_event(){
+    windowArticleModify_event() {
         var that = this;
         var isFullScreen = false;
         this.windowArticleModify.header.events.on("click", function (id) {
-            switch(id){
+            switch (id) {
                 case "fullscreen":
                     if (isFullScreen) {
-                        that.windowArticleModify.header.data.update("fullscreen", {icon: "dxi dxi-arrow-expand"})
+                        that.windowArticleModify.header.data.update("fullscreen", { icon: "dxi dxi-arrow-expand" })
                         that.windowArticleModify.unsetFullScreen();
                     } else {
-                        that.windowArticleModify.header.data.update("fullscreen", {icon: "dxi dxi-arrow-collapse"})
+                        that.windowArticleModify.header.data.update("fullscreen", { icon: "dxi dxi-arrow-collapse" })
                         that.windowArticleModify.setFullScreen();
                     }
                     isFullScreen = !isFullScreen;
@@ -618,47 +619,47 @@ var LayoutMineModify = ({
         this.windowArticleModify.footer.events.on("click", function (id) {
             if (id == "decline") {
                 that.windowArticleModify.hide();
-            } else if (id == "accept"){
+            } else if (id == "accept") {
                 that.articleModify()
             }
         });
     },
-    windowArticleModify_reload(articleid){
+    windowArticleModify_reload(articleid) {
         var that = this;
         this.layoutMineModify = this.layoutMineModify_create()
         this.layoutMineModify_event()
         this.layoutMineModify_reload()
         this.windowArticleModify.attach(this.layoutMineModify)
-        if(articleid!=undefined){
-            AjaxDHX.get("/MineManager/ArticleModify/original",{articleid: articleid})
-            .then(function(res){
-                switch (res.type) {
-                    case "success":
-                        Helpers.messageX(res.msg);
-                        that.submitForm.getItem("articleid").setValue(res.data['articleid'])
-                        that.submitForm.getItem("createtime").setValue(res.data['createtime'])
-                        that.submitForm.getItem("title").setValue(res.data['title'])
-                        that.editorForm.getItem("textareaEditor").setValue(res.data['content'])
-                        var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(res.data['title']) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(res.data['preview']) + "</div></div>";
-                        // 添加行号（在attachHTML前）
-                        var module = document.createElement("div");
-                        module.innerHTML = html;
-                        var blocks = module.querySelectorAll('pre code');
-                        blocks.forEach((block) => {
-                            hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
-                            block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-                            block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-                        });
-                        that.layoutMineModify.getCell("htmlTheArticle").attachHTML(module.innerHTML);
-                        break;
-                    case "warning":
-                        break;
-                    case "error":
-                        break;
-                }
-            })
-        }else{
+        if (articleid != undefined) {
+            AjaxDHX.get("/MineManager/ArticleModify/original", { articleid: articleid })
+                .then(function (res) {
+                    switch (res.type) {
+                        case "success":
+                            Helpers.messageX(res.msg);
+                            that.submitForm.getItem("articleid").setValue(res.data['articleid'])
+                            that.submitForm.getItem("createtime").setValue(res.data['createtime'])
+                            that.submitForm.getItem("title").setValue(res.data['title'])
+                            that.editorForm.getItem("textareaEditor").setValue(res.data['content'])
+                            var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(res.data['title']) + "</div>" +
+                                "<div class='lookup'>" + marked.parse(res.data['preview']) + "</div></div>";
+                            // 添加行号（在attachHTML前）
+                            var module = document.createElement("div");
+                            module.innerHTML = html;
+                            var blocks = module.querySelectorAll('pre code');
+                            blocks.forEach((block) => {
+                                hljs.highlightBlock(block); // 版本12以上可能换为highlightElement
+                                block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
+                                block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
+                            });
+                            that.layoutMineModify.getCell("htmlTheArticle").attachHTML(module.innerHTML);
+                            break;
+                        case "warning":
+                            break;
+                        case "error":
+                            break;
+                    }
+                })
+        } else {
 
         }
     },
@@ -674,7 +675,7 @@ var LayoutMineModify = ({
                             id: "editorForm1",
                             header: "在线编辑",
                             resizable: true,
-                            rows:[
+                            rows: [
                                 {
                                     id: "submitForm",
                                     align: "end",
@@ -714,7 +715,7 @@ var LayoutMineModify = ({
                     header: "预览",
                     collapsable: true,
                     align: "right",
-                    rows:[
+                    rows: [
                         {
                             id: "htmlTheArticle",
                             padding: "0 20px",
@@ -751,7 +752,7 @@ var LayoutMineModify = ({
         this.layoutMineModify.getCell("submitFiles").attach(this.listFiles)
     },
 
-    submitForm_create(){
+    submitForm_create() {
         var myform = new FormDHX(null, {
             height: 48,
             cols: [{
@@ -767,30 +768,30 @@ var LayoutMineModify = ({
                 value: ""
             },
             {
-                type:"spacer",
+                type: "spacer",
             },
             {
-                id:"title",
+                id: "title",
                 type: "input",
                 width: "100%",
                 require: true,
-                placeholder:"标题",
+                placeholder: "标题",
             }]
         })
         myform.getItem("articleid").hide();
         myform.getItem("createtime").hide();
         return myform;
     },
-    submitForm_event(){
+    submitForm_event() {
         var that = this;
-        this.submitForm.getItem("title").events.on("input", function(value){
+        this.submitForm.getItem("title").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
     },
-    submitForm_reload(){
+    submitForm_reload() {
 
     },
-    editorForm_create(){
+    editorForm_create() {
         var myform = new FormDHX(null, {
             width: "100%",
             height: "100%",
@@ -808,13 +809,13 @@ var LayoutMineModify = ({
         })
         return myform;
     },
-    editorForm_event(){
+    editorForm_event() {
         var that = this;
-        this.editorForm.getItem("textareaEditor").events.on("input", function(value){
+        this.editorForm.getItem("textareaEditor").events.on("input", function (value) {
             that.htmlTheArticle_reload()
         })
     },
-    editorForm_reload(){
+    editorForm_reload() {
 
     },
     fileForm_create() {
@@ -842,16 +843,16 @@ var LayoutMineModify = ({
     fileForm_event() {
         var that = this;
         var myevents = this.fileForm.getItem("simplevault").events;
-        myevents.on("change", function(files, value) {
+        myevents.on("change", function (files, value) {
             // FileReader 读取本地图片，也要保证左(simplevault)右(listFiles)统一。资源占用不算多，这里已是较优解
             var fileids = []; // 保留目前simplevault所有的文件id，第 2 步要用
             // 1.simplevault的文件有新增时，添加到右侧列表
             // 左有右有则跳过，左有右无则在右添加
-            for(let i=0; i<files.length; ++i){
+            for (let i = 0; i < files.length; ++i) {
                 var file = files[i];
                 var id = file["id"];
                 fileids.push(id);
-                if(!that.datalistFiles.exists(id)){
+                if (!that.datalistFiles.exists(id)) {
                     var title = file.file["name"];
                     var array = new Array();
                     array["id"] = id;
@@ -859,7 +860,7 @@ var LayoutMineModify = ({
                     // 本地url
                     var reader = new FileReader();
                     reader.readAsDataURL(files[i].file);
-                    reader.onload = function(e){
+                    reader.onload = function (e) {
                         array["html"] = this.result; // 每一轮只会新上传的那个，所以只读一次的办法是必要的
                     }
                     that.datalistFiles.add([array])
@@ -867,8 +868,8 @@ var LayoutMineModify = ({
             }
             // 2.simplevault的文件有删除时，从右侧列表删除
             // 右有左有则跳过，右有左无则在右删除
-            that.datalistFiles.forEach(function(item, index, array) {
-                if(!fileids.includes(item.id)){
+            that.datalistFiles.forEach(function (item, index, array) {
+                if (!fileids.includes(item.id)) {
                     that.datalistFiles.remove(item.id)
                 }
             });
@@ -881,14 +882,8 @@ var LayoutMineModify = ({
                 _token: that.getCSRF(),
             })
         });
-        // myevents.on("beforeUploadFile", function(files, value) {
-        //     console.log("beforeUploadFile", files, value);
-        // });
-        // myevents.on("uploadComplete", function(files, value) {
-        //     console.log("uploadComplete", files, value);
-        // });
-        myevents.on("uploadFile", function(file, value, res) {
-            if(!res.msgid==200){
+        myevents.on("uploadFile", function (file, value, res) {
+            if (!res.msgid == 200) {
                 AlertDHX({
                     header: res.msg,
                     text: "图片提交失败",
@@ -901,7 +896,7 @@ var LayoutMineModify = ({
     fileForm_reload() {
 
     },
-    listFiles_create(){
+    listFiles_create() {
         var mylist = new ListDHX(null, {
             dragMode: true,
             data: this.datalistFiles,
@@ -909,39 +904,39 @@ var LayoutMineModify = ({
         })
         return mylist;
     },
-    listFiles_event(){
+    listFiles_event() {
         var that = this;
         var myevents = this.listFiles.events;
-        myevents.on("click", function(id, e){
+        myevents.on("click", function (id, e) {
             var files = that.fileForm.getItem("simplevault").getValue();
             var name;
-            for(let i=0; i<files.length; ++i){
+            for (let i = 0; i < files.length; ++i) {
                 var file = files[i]
-                if(id == file["id"]){
+                if (id == file["id"]) {
                     name = file["file"]["name"];
                     break;
                 }
             }
-            
+
             var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
             navigator.clipboard.writeText(mdLink)
-            .then(function(id){
-                MessageDHX({
-                    text: "已复制，粘贴在需要显示的位置即可",
-                    expire: 2000,
-                });
-            })
+                .then(function (id) {
+                    MessageDHX({
+                        text: "已复制，粘贴在需要显示的位置即可",
+                        expire: 2000,
+                    });
+                })
         })
-        myevents.on("doubleClick", function(list){
+        myevents.on("doubleClick", function (list) {
             console.log("双击查看图片")
         })
     },
-    listFiles_reload(){
+    listFiles_reload() {
 
     },
-    htmlTheArticle_create(){},
-    htmlTheArticle_event(){},
-    htmlTheArticle_reload(){
+    htmlTheArticle_create() { },
+    htmlTheArticle_event() { },
+    htmlTheArticle_reload() {
         var title = this.submitForm.getItem("title").getValue()
         var content = this.editorForm.getItem("textareaEditor").getValue()
         var articleid = this.submitForm.getItem('articleid').getValue()
@@ -949,11 +944,11 @@ var LayoutMineModify = ({
         // {MEDIALABEL} 替换为真实路径
         var reg = new RegExp("{MEDIALABEL}", "ig")
 
-        content = content.replace(reg, '/storage/media/'+
-        dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
+        content = content.replace(reg, '/storage/media/' +
+            dayjs.unix(createtime).year() + '/' + (dayjs.unix(createtime).month() + 1) + '/' + dayjs.unix(createtime).date() + '/' + articleid + '/');
 
         var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(content) + "</div></div>";
+            "<div class='lookup'>" + marked.parse(content) + "</div></div>";
         // 添加行号（在attachHTML前）
         var module = document.createElement("div");
         module.innerHTML = html;
@@ -965,18 +960,18 @@ var LayoutMineModify = ({
         });
         this.layoutMineModify.getCell("htmlTheArticle").attachHTML(module.innerHTML);
     },
-    articleModify(){
+    articleModify() {
         var that = this
         var title = this.submitForm.getItem("title").getValue()
         var articleid = this.submitForm.getItem("articleid").getValue()
         var content = this.editorForm.getItem("textareaEditor").getValue()
-        if(title.trim() == ''){
+        if (title.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "标题不能为空，请输入标题",
                 buttons: ["关闭"],
             });
-        }else if(content.trim() == ''){
+        } else if (content.trim() == '') {
             AlertDHX({
                 header: "！！包含空字符串",
                 text: "文章内容不能为空，请输入文章内容",
@@ -988,7 +983,7 @@ var LayoutMineModify = ({
             content: content,
             articleid: articleid,
             _token: that.getCSRF(),
-        }).then(function(res){
+        }).then(function (res) {
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
@@ -1016,7 +1011,7 @@ var LayoutMineModify = ({
 var windowArticleSubmit = LayoutMineSubmit.init();
 var windowArticleModify = LayoutMineModify.init();
 
-export{
+export {
     windowArticleSubmit,
     LayoutMineSubmit,
     windowArticleModify,
