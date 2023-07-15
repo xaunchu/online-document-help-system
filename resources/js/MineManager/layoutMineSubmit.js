@@ -440,7 +440,7 @@ var LayoutMineSubmit = ({
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block);
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });
@@ -647,7 +647,7 @@ var LayoutMineModify = ({
                             module.innerHTML = html;
                             var blocks = module.querySelectorAll('pre code');
                             blocks.forEach((block) => {
-                                hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+                                hljs.highlightElement(block);
                                 block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                                 block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                             });
@@ -954,7 +954,7 @@ var LayoutMineModify = ({
         module.innerHTML = html;
         var blocks = module.querySelectorAll('pre code');
         blocks.forEach((block) => {
-            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+            hljs.highlightElement(block);
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });

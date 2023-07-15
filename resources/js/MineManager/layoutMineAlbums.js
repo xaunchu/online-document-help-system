@@ -912,11 +912,11 @@ var LayoutMineAlbums = ({
                         var fullHtml = "<div class='mine-album'>";
                         let barinfoAlbum = "<div style='padding: 0; overflow:hidden'><table  style='text-align: center;' width=80%>" +
                             "<tr>" +
-                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data['creator'] + "</td>" +
-                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data["createtime"]).fromNow() + "</td>" +
-                            "<td><i class='iconfont icon-dianzan'></i> " + res.data['likeNum'] + "</td>" +
+                            "<td><i class='mdi mdi-account'></i> " + res.data['creator'] + "</td>" +
+                            "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data["createtime"]).fromNow() + "</td>" +
+                            "<td><i class='mdi mdi-thumb-up'></i> " + res.data['likeNum'] + "</td>" +
                             "<td><i class='iconfont icon-shoucang'></i> " + res.data['collectNum'] + "</td>" +
-                            "<td><i class='iconfont icon-pinglun'></i> " + res.data['commentNum'] + "</td>" +
+                            "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data['commentNum'] + "</td>" +
                             // "<td><i class='iconfont icon-fabu'></i></td><td>" + dayjs.unix(res.data["modifytime"]).fromNow() + "</td>" +
                             // "<td><i class='iconfont icon-备注'> " + res.data['remark'] + "</td>" +
                             "</tr></table></div>";
@@ -925,11 +925,11 @@ var LayoutMineAlbums = ({
                         for (let i = 0; i < res.data['articles'].length; ++i) {
                             let barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
                                 "<tr>" +
-                                "<td><i class='iconfont icon-zuozhe'></i> " + res.data['articles'][i]['author'] + "</td>" +
-                                "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data['articles'][i]["createtime"]).fromNow() + "</td>" +
-                                "<td><i class='iconfont icon-dianzan'></i> " + res.data['articles'][i]['likeNum'] + "</td>" +
-                                "<td><i class='iconfont icon-yinyong1'></i> " + res.data['articles'][i]['citeNum'] + "</td>" +
-                                "<td><i class='iconfont icon-pinglun'></i> " + res.data['articles'][i]['commentNum'] + "</td>" +
+                                "<td><i class='mdi mdi-account'></i> " + res.data['articles'][i]['author'] + "</td>" +
+                                "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data['articles'][i]["createtime"]).fromNow() + "</td>" +
+                                "<td><i class='mdi mdi-thumb-up'></i> " + res.data['articles'][i]['likeNum'] + "</td>" +
+                                "<td><i class='mdi mdi-comment-quote'></i> " + res.data['articles'][i]['citeNum'] + "</td>" +
+                                "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data['articles'][i]['commentNum'] + "</td>" +
                                 // "<td><i class='iconfont icon-fabu'></i> " + dayjs.unix(res.data['articles'][i]["modifytime"]).fromNow() + "</td>" +
                                 "</tr></table></div>";
                             fullHtml = fullHtml + "<div class='split'></div>" +
@@ -943,7 +943,7 @@ var LayoutMineAlbums = ({
                         module.innerHTML = fullHtml;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+                            hljs.highlightElement(block);
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });

@@ -370,11 +370,11 @@ var LayoutAuditManager = ({
                 case "success":
                     var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
-                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
-                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
-                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "<td><i class='mdi mdi-account'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='mdi mdi-thumb-up'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='mdi mdi-comment-quote'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
                     var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
@@ -384,7 +384,7 @@ var LayoutAuditManager = ({
                     module.innerHTML = html;
                     var blocks = module.querySelectorAll('pre code');
                     blocks.forEach((block) => {
-                        hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+                        hljs.highlightElement(block);
                         block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                         block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                     });

@@ -109,9 +109,10 @@ var LayoutDiscoveryManager = ({
             //css: "dhx_layout-cell--no-border_bottom",
             cols: [
                 {
-                    width: "40%",
+                    width: "30%",
                     header: "浏览",
                     id: "layoutBrowse",
+                    full: false,
                     resizable: true,
                     collapsable: true,
 
@@ -272,62 +273,53 @@ var LayoutDiscoveryManager = ({
             {
                 id: "latest",
                 type: "navItem",
-                value: "最新",
-                html: '<span class="mdi mdi-new-box"></span>',
+                tooltip: "最新",
+                icon: "mdi mdi-new-box",
                 twoState: true, active: false
             },
             {
                 id: "like",
                 type: "navItem",
-                value: "最多点赞",
-                html: '<span class="mdi mdi-thumb-up"></span>',
                 tooltip: "最多点赞",
+                icon: "mdi mdi-thumb-up",
                 twoState: true, active: false
             },
             {
                 id: "cite",
                 type: "navItem",
-                value: "最多收藏",
                 tooltip: "最多收藏",
-                html: '<span class="mdi mdi-message-star"></span>',
+                icon: "mdi mdi-message-star",
                 twoState: true, active: false
             },
             {
                 id: "read",
                 type: "navItem",
-                value: "最多阅读",
                 tooltip: "最多阅读",
-                html: '<span class="mdi mdi-clipboard-search"></span>',
+                icon: "mdi mdi-clipboard-search",
                 twoState: true, active: false
             },
             {
                 id: "comment",
                 type: "navItem",
-                value: "最多评论",
                 tooltip: "最多评论",
-                html: '<span class="mdi mdi-comment"></span>',
+                icon: "mdi mdi-comment",
                 twoState: true, active: false
-            },
-            {
-                id: "keywords",
-                type: "input",
-                icon: "dxi dxi-magnify",
-                placeholder: "请输入关键字",
-                tooltip: "通过关键字筛选"
-            },
-            {
-                id: "clear",
-                icon: "iconfont icon-qingchu",
-                value: "清除"
             },
             {
                 type: "spacer",
             },
             {
+                id: "keywords",
+                type: "input",
+                icon: "mdi mdi-magnify",
+                width: 120,
+                placeholder: "请输入关键字",
+                tooltip: "通过关键字筛选"
+            },
+            {
                 id: "collapse",
-                type: "button",
-                value: "收起",
-                html: '<span class="mdi mdi-arrow-left"></span>'
+                type: "navItem",
+                icon: "mdi mdi-chevron-left",
             },
         ]
         this.datatoolbarDiscovery.parse(mydata);
@@ -345,7 +337,7 @@ var LayoutDiscoveryManager = ({
                 {
                     width: 30,
                     id: "cntr",
-                    header: [{ text: "No.", align: "left" }],
+                    header: [{ text: "#", align: "left" }],
                     align: "center",
                     sortable: false,
                     template: function (text, row, col) {
@@ -370,7 +362,7 @@ var LayoutDiscoveryManager = ({
                     autoWidth: true,
                     id: "type",
                     width: 30,
-                    header: [{ text: "类型", align: "left" }],
+                    header: [{ text: "", align: "left" }],
                     align: "right",
                     template: function (text, row, col) {
                         if (row.title) {
@@ -391,7 +383,7 @@ var LayoutDiscoveryManager = ({
                 {
                     width: 100,
                     id: "createtime",
-                    header: [{ text: "发布于", align: "center" }],
+                    header: [{ text: "发布", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
@@ -433,10 +425,12 @@ var LayoutDiscoveryManager = ({
                     }
                     break;
                 case "warning":
-                    Helpers.alertX(res.msg);
+                    Helpers.messageX(res.msg);
+                    that.datagridArticles.removeAll();
                     break;
                 case "error":
-                    Helpers.alertX(res.msg);
+                    Helpers.messageX(res.msg);
+                    that.datagridArticles.removeAll();
                     break;
             }
         });
@@ -502,11 +496,11 @@ var LayoutDiscoveryManager = ({
                 case "success":
                     var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
-                        "<td><i class='iconfont icon-zuozhe'></i> " + res.data.creatorrealname + "</td>" +
-                        "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-                        "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
-                        "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
-                        "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
+                        "<td><i class='mdi mdi-account'></i> " + res.data.creatorrealname + "</td>" +
+                        "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                        "<td><i class='mdi mdi-thumb-up'></i> " + res.data.likes + "</td>" +
+                        "<td><i class='mdi mdi-comment-quote'></i> " + res.data.cites + "</td>" +
+                        "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data.comments + "</td>" +
                         "</tr></table></div>";
                     var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
@@ -516,7 +510,7 @@ var LayoutDiscoveryManager = ({
                     module.innerHTML = html;
                     var blocks = module.querySelectorAll('pre code');
                     blocks.forEach((block) => {
-                        hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+                        hljs.highlightElement(block);
                         block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                         block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                     });
@@ -573,14 +567,13 @@ var LayoutDiscoveryManager = ({
             .then(function (res) {
                 switch (res.type) {
                     case 'success':
-                        var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
-                            "<tr>" +
-                            "<td><i class='iconfont icon-zuozhe'></i> " + res.data.albumcreatorrealname + "</td>" +
-                            "<td><i class='iconfont icon-shijian'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-                            "<td><i class='iconfont icon-dianzan'></i> " + res.data.likes + "</td>" +
-                            "<td><i class='iconfont icon-yinyong1'></i> " + res.data.cites + "</td>" +
-                            "<td><i class='iconfont icon-pinglun'></i> " + res.data.comments + "</td>" +
-                            "</tr></table></div>";
+                        var barinfo = "<table style='text-align: center;'width=80%><tr>" +
+                            "<td><i class='mdi mdi-account'></i> " + res.data.albumcreatorrealname + "</td>" +
+                            "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
+                            "<td><i class='mdi mdi-thumb-up'></i> " + res.data.likes + "</td>" +
+                            "<td><i class='mdi mdi-comment-quote'></i> " + res.data.cites + "</td>" +
+                            "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data.comments + "</td>" +
+                            "</tr></table>";
 
                         var catalog = "<h1>目录:</h1><div>";
                         var article_content = "";
@@ -591,7 +584,7 @@ var LayoutDiscoveryManager = ({
                             var article_content1 =
                                 "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
                                 "<tr>" +
-                                "<td><i class='iconfont icon-zuozhe'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
+                                "<td><i class='mdi mdi-account'></i> " + res.data.articlecreatorrealname[i] + "</td>" +
                                 "</tr></table></div>";
                             article_content = '<div id="' + 'id-' + i + '">' +
                                 "<div class='discovery'><div class='title'>" + marked.parse(res.data.articles[i].title) + "</div>" +
@@ -603,15 +596,7 @@ var LayoutDiscoveryManager = ({
                             border-radius: 50%;cursor: pointer;}</style>";
                             album_content += article_content;
                         }
-                        // res.data.articles.forEach((value)=>{
-
-                        //     i++;                      
-                        // })  
                         catalog += "</div>";
-
-                        // var toTop="<div style='background-color: rgb(129, 192, 242);position: fixed;right: 45px;\
-                        //             bottom: 10px;text-align: center;width: 60px;height: 60px;line-height: 60px;\
-                        //             color: #fff;border-radius: 50%;display:none;cursor: pointer'>返回顶部</div>";
 
                         var html = "<div id='Top' class='discovery' style='overflow:scroll'><div class='title'>" + marked.parse(res.data.name) + "</div>" +
                             "<div class='description'>" + marked.parse(barinfo) + "</div>" +
@@ -621,7 +606,7 @@ var LayoutDiscoveryManager = ({
                         module.innerHTML = html;
                         var blocks = module.querySelectorAll('pre code');
                         blocks.forEach((block) => {
-                            hljs.highlightElement(block); // 版本12以上可能换为highlightElement
+                            hljs.highlightElement(block);
                             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
                             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
                         });
@@ -704,7 +689,7 @@ var LayoutDiscoveryManager = ({
                 {
                     id: "articleLike",
                     value: "点赞",
-                    icon: "iconfont icon-dianzan"
+                    icon: "mdi mdi-thumb-up"
                 },
                 {
                     id: "articleFavorite",
@@ -719,7 +704,7 @@ var LayoutDiscoveryManager = ({
                 {
                     id: "articleComment",
                     value: "评论",
-                    icon: "iconfont icon-pinglun",
+                    icon: "mdi mdi-comment-text-multiple",
                     css: "sidebar_count"
                 },
                 {
@@ -748,8 +733,8 @@ var LayoutDiscoveryManager = ({
             switch (id) { //todo
                 case "articleLike":
                     that.sidebarTheArticle.data.getItem(id).icon =
-                        (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-dianzan") ?
-                            "iconfont icon-dianzan1" : "iconfont icon-dianzan"
+                        (that.sidebarTheArticle.data.getItem(id).icon == "mdi mdi-thumb-up") ?
+                            "mdi mdi-thumb-up1" : "mdi mdi-thumb-up"
                     that.sidebarTheArticle.data.getItem(id).value =
                         (that.sidebarTheArticle.data.getItem(id).value == "点赞") ?
                             "取消点赞" : "点赞"
@@ -757,10 +742,10 @@ var LayoutDiscoveryManager = ({
                     AjaxDHX.post("/articleLike", { articleid: that.sidebarTheArticle.data.getItem('articleid').value, _token: that.getCSRF() })
                         .then(function (res) {
                             if (res.data == 1) {
-                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan1"
+                                that.sidebarTheArticle.data.getItem(id).icon = "mdi mdi-thumb-up1"
                                 that.sidebarTheArticle.paint();
                             } else {
-                                that.sidebarTheArticle.data.getItem(id).icon = "iconfont icon-dianzan"
+                                that.sidebarTheArticle.data.getItem(id).icon = "mdi mdi-thumb-up"
                                 that.sidebarTheArticle.paint();
                             }
                         })
@@ -828,10 +813,10 @@ var LayoutDiscoveryManager = ({
         AjaxDHX.get("/articleProperties", { articleid: articleid })
             .then(function (res) {
                 if (res.data['isLike'] == 1) {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan1"
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "mdi mdi-thumb-up1"
                     that.sidebarTheArticle.data.getItem("articleLike").value = "取消点赞"
                 } else {
-                    that.sidebarTheArticle.data.getItem("articleLike").icon = "iconfont icon-dianzan"
+                    that.sidebarTheArticle.data.getItem("articleLike").icon = "mdi mdi-thumb-up"
                     that.sidebarTheArticle.data.getItem("articleLike").value = "点赞"
                 }
                 if (res.data['isFavorite'] == 1) {
