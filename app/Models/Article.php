@@ -70,6 +70,7 @@ class Article extends Model
             'media',
             $createtime->year,
             $createtime->month,
+            $createtime->day,
             $this->id,
             '',
         ]);
