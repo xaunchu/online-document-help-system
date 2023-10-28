@@ -1,7 +1,7 @@
 <template>
   <html lang="zh-cn">
-    <div style="display: flex; height: 100%">
-      <div style="height: 100%; width: 100%" ref="reflayoutTopcontainer"></div>
+    <div style="display: flex; height: auto">
+      <div style="height: auto; width: 100%" ref="reflayoutTopcontainer"></div>
     </div>
   </html>
 </template>

@@ -332,6 +332,7 @@ var LayoutDiscoveryManager = ({
             selection: "row",
             keyNavigation: true,
             data: this.datagridArticles,
+            height: "auto",
             columns: [
                 {
                     width: 30,
