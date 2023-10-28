@@ -12,7 +12,7 @@ import {
   Tabbar as TabbarDHX,
 } from "dhx-suite-package";
 import { Helpers } from "./kinghelpers";
-import { layoutDiscoveryManager } from "./DiscoveryManager/layoutDiscoveryManager";
+import { LayoutDiscoveryManager } from "./DiscoveryManager/LayoutDiscoveryManager1";
 import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
@@ -245,7 +245,7 @@ export default {
     tabbarContainer_reload(orgid) {
       this.tabbarContainer
         .getCell("layoutDiscoveryManager")
-        .attach(layoutDiscoveryManager);
+        .attach(LayoutDiscoveryManager.init());
       this.tabbarContainer
         .getCell("layoutCategoriesManager")
         .attach(layoutCategoriesManager);

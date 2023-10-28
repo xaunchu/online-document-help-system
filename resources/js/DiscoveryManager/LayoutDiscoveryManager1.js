@@ -69,6 +69,7 @@ function templateComments(item) {
 }
 
 var LayoutDiscoveryManager = ({
+    orgid: null,
     // 0
     layoutDiscoveryManager: null,
     // 1
@@ -95,7 +96,9 @@ var LayoutDiscoveryManager = ({
     layoutArticleComment: null,
     dataviewArticleComment: null,
     dataDataviewArticleComment: new DataCollection(),
-    init() {
+    init(orgid) {
+        this.orgid = orgid;
+        this.layoutDiscoveryManager && this.layoutDiscoveryManager.destructor();
         this.layoutDiscoveryManager = this.layoutDiscoveryManager_create();
         this.layoutDiscoveryManager_event();
         this.layoutDiscoveryManager_reload();
@@ -274,28 +277,32 @@ var LayoutDiscoveryManager = ({
                 type: "navItem",
                 tooltip: "最新",
                 icon: "mdi mdi-new-box",
-                twoState: true, active: false
+                twoState: true,
+                active: true,
             },
             {
-                id: "like",
+                id: "mostliked",
                 type: "navItem",
                 tooltip: "最多点赞",
                 icon: "mdi mdi-thumb-up",
-                twoState: true, active: false
+                twoState: true,
+                active: false
             },
             {
-                id: "cite",
+                id: "mostcited",
                 type: "navItem",
                 tooltip: "最多收藏",
                 icon: "mdi mdi-message-star",
-                twoState: true, active: false
+                twoState: true,
+                active: false
             },
             {
-                id: "read",
+                id: "mostread",
                 type: "navItem",
                 tooltip: "最多阅读",
                 icon: "mdi mdi-clipboard-search",
-                twoState: true, active: false
+                twoState: true,
+                active: false
             },
             {
                 id: "comment",
@@ -323,7 +330,7 @@ var LayoutDiscoveryManager = ({
         ]
         this.datatoolbarDiscovery.parse(mydata);
     },
-    getInputValue_toolbarDiscovery() {
+    getKeywords_toolbarDiscovery() {
         return Helpers.getInputValue_toolbar(this.toolbarDiscovery, "keywords");
     },
     gridArticles_create() {
@@ -407,14 +414,37 @@ var LayoutDiscoveryManager = ({
     },
     gridArticles_reload(criteria) {
         var that = this;
-        var keywords = this.getInputValue_toolbarDiscovery();
-        AjaxDHX.get("/DiscoveryManager/GridArticlesLoad/action", {
-            criteria: criteria,
-            keywords: keywords,
-        }).then(function (res) {
+        let title = "加载文章";
+        var url, data = {};
+        switch (criteria) {
+            case "mostliked":
+                url = "/DiscoveryManager/GridArticlesMostliked/action";
+                data = {};
+                break;
+            case "mostcited":
+                url = "/DiscoveryManager/GridArticlesMostcited/action";
+                data = {};
+                break;
+            case "mostread":
+                url = "/DiscoveryManager/GridArticlesMostread/action";
+                data = {};
+                break;
+            case "mostcommented":
+                url = "/DiscoveryManager/GridArticlesMostcommented/action";
+                data = {};
+                break;
+            case "latest":
+            default:
+                url = "/DiscoveryManager/GridArticlesLatest/action";
+                data = {
+                    keywords: this.getKeywords_toolbarDiscovery(),
+                };
+        }
+        var keywords = this.getKeywords_toolbarDiscovery();
+        AjaxDHX.get(url, data).then(function (res) {
+            that.datagridArticles.removeAll();
             switch (res.type) {
                 case "success":
-                    Helpers.messageX(res.msg);
                     let selectedIds = that.getSelectedIds_gridArticles(); // 假设原来有选中行
                     that.gridArticles.data.parse(res.data);
                     if (keywords.length == 0 && selectedIds.length > 0) { // 如果原来有选中行，则仍然选中这些行
@@ -423,35 +453,21 @@ var LayoutDiscoveryManager = ({
                     if (keywords.length == 0 && that.getSelectedIds_gridArticles().length == 0) { // 虽然尝试选中，但如果实际没有选中行，则选中默认行
                         that.selectDefaultRows_gridArticles();
                     }
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
-                    Helpers.messageX(res.msg);
-                    that.datagridArticles.removeAll();
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "error":
-                    Helpers.messageX(res.msg);
+                    Helpers.messageX(res.msg, title);
                     that.datagridArticles.removeAll();
                     break;
             }
+        }).catch(e => {
+            Helpers.alertX("出现意外错误！", title);
         });
-        AjaxDHX.get("/DiscoveryManager/GridAlbum/action",
-            {
-                criteria: criteria
-            }).then(function (res) {
-                switch (res.type) {
-                    case "success":
-                        Helpers.messageX(res.msg);
-                        that.gridArticles.data.add(res.data);
-                        that.selectDefaultRows_gridArticles();
-                        break;
-                    case "warning":
-                        break;
-                    case "error":
-                        break;
-                }
-            });
     },
-    getSelectedIds() {
+    getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);
     },
     selectRows_gridArticles(rowids) {
@@ -1201,21 +1217,8 @@ var LayoutDiscoveryManager = ({
     OneGateEnable(id) {
 
     },
-    getSelectedIds(object) {
-        var ids = [];
-        var cells = object.selection.getCells();
-        for (var i = 0; i < cells.length; i++) {
-            ids.push(cells[i].row.id);
-        }
-        return ids;
-    },
-    getCSRF() {
-        return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
-    },
-})
-
-var layoutDiscoveryManager = LayoutDiscoveryManager.init();
+});
 
 export {
-    layoutDiscoveryManager
+    LayoutDiscoveryManager
 }
