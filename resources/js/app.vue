@@ -12,7 +12,7 @@ import {
   Tabbar as TabbarDHX,
 } from "dhx-suite-package";
 import { Helpers } from "./kinghelpers";
-import { LayoutDiscoveryManager } from "./DiscoveryManager/LayoutDiscoveryManager1";
+import { LayoutDiscoveryManager } from "./DiscoveryManager/LayoutDiscoveryManager";
 import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesManager";
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
