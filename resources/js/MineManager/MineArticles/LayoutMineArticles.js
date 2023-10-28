@@ -21,8 +21,6 @@ import hljs from "highlight.js";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 import "../katex.min.css";
-
-
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
@@ -76,9 +74,7 @@ let LayoutMineArticles = ({
 
     init(orgid) {
         this.orgid = orgid;
-        if (this.layoutMineArticles) {
-            this.layoutMineArticles.destructor();
-        }
+        this.layoutMineArticles && this.layoutMineArticles.destructor();
         this.layoutMineArticles = this.layoutMineArticles_create()
         this.layoutMineArticles_event()
         this.layoutMineArticles_reload()
@@ -96,10 +92,11 @@ let LayoutMineArticles = ({
                     width: "35%",
                     full: false,
                     type: "none",
-                    id: "articles",
+                    id: "colArticles",
                     rows: [
                         {
-                            id: "toolbarArticles"
+                            id: "toolbarArticles",
+                            height: "content",
                         },
                         {
                             id: "gridArticles"
@@ -126,12 +123,12 @@ let LayoutMineArticles = ({
     layoutMineArticles_event() {
         let that = this;
         this.layoutMineArticles.events.on("afterExpand", function (id) {
-            if (id == "articles") {
+            if (id == "colArticles") {
                 that.layoutMineArticles.getCell(id).config.full = false;
             }
         });
         this.layoutMineArticles.events.on("afterCollapse", function (id) {
-            if (id == "articles") {
+            if (id == "colArticles") {
                 that.layoutMineArticles.getCell(id).config.full = true;
             }
         });
@@ -149,7 +146,7 @@ let LayoutMineArticles = ({
         this.gridArticles && this.gridArticles.destructor();
         this.gridArticles = this.gridArticles_create();
         this.gridArticles_event();
-        this.gridArticles_reload();
+        this.gridArticles_reload(true);
         this.layoutMineArticles
             .getCell("gridArticles")
             .attach(this.gridArticles);
@@ -210,7 +207,8 @@ let LayoutMineArticles = ({
                     }
                     break;
                 case "refresh":
-                    that.gridArticles_reload();
+                    that.toolbarArticles.setState({ keywords: "" });
+                    that.gridArticles_reload(true);
                     break;
                 case "release":
                     that.layoutArticleSubmit_reload()
@@ -282,6 +280,9 @@ let LayoutMineArticles = ({
         ];
         this.datatoolbarArticles.parse(mydata);
     },
+    getKeywords_toolbarArticles() {
+        return Helpers.getInputValue_toolbar(this.toolbarArticles, "keywords");
+    },
     // 2
     gridArticles_create() {
         var that = this;
@@ -290,6 +291,8 @@ let LayoutMineArticles = ({
             keyNavigation: true,
             multiselection: true,
             data: this.datagridArticles,
+            autoHeight: true,
+            height: "auto",
             columns: [
                 {
                     width: 40,
@@ -309,13 +312,14 @@ let LayoutMineArticles = ({
                     sortable: false,
                     htmlEnable: true,
                     template: function (text, row, col) {
-                        return row.isMine ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
-                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>";
+                        return (row.isMine
+                            ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
+                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>");
                     },
                 },
                 {
-                    autoWidth: true,
                     id: "title",
+                    autoWidth: true,
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
                     template: function (text, row, col) {
@@ -389,26 +393,29 @@ let LayoutMineArticles = ({
             })
         });
     },
-    gridArticles_reload() {
+    gridArticles_reload(sel = false) {
         var that = this;
         let title = "获取我的文章列表";
-        AjaxDHX
-            .get("/MineManager/MineArticles/GridArticles/action")
-            .then(function (res) {
-                switch (res.type) {
-                    case "success":
-                        Helpers.messageX(res.msg);
-                        that.datagridArticles.parse(res.data)
-                        that.selectDefaultRows_gridArticles()
-                        break;
-                    case "warning":
-                        break;
-                    case "error":
-                        break;
-                }
-            }).catch(function (err) {
-                Helpers.alertX("发生意外错误！", title);
-            });
+        AjaxDHX.get("/MineManager/MineArticles/GridArticles/action", {
+            keywords: this.getKeywords_toolbarArticles(),
+        }).then(function (res) {
+            that.datagridArticles.removeAll();
+            switch (res.type) {
+                case "success":
+                    that.datagridArticles.parse(res.data.articles);
+                    if (sel) that.selectDefaultRows_gridArticles();
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "warning":
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "error":
+                    Helpers.alertX(res.msg, title);
+                    break;
+            }
+        }).catch(e => {
+            Helpers.alertX("发生意外错误！", title);
+        });
     },
     getSelectedIds_gridArticles() {
         return Helpers.getSelectedIds_grid(this.gridArticles);

@@ -10,10 +10,12 @@ use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
 use App\Http\Controllers\CommonManager\GridArticleKeywords;
 
+// 1.DiscoveryManager
+use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
+//
 use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLoad;
 use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
-use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesLikedController;
 use App\Http\Controllers\DiscoveryManager\GridArticlesCitedController;
@@ -22,18 +24,17 @@ use App\Http\Controllers\DiscoveryManager\GridAlbumArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheAlbumController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheCategoryController;
-
+// 2.Categories
 use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
 use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
-
+// 3.AuditManager
 use App\Http\Controllers\AuditManager\GridArticlesController;
 use App\Http\Controllers\AuditManager\HtmlArticleController;
 use App\Http\Controllers\AuditManager\AuditController;
 use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
 use App\Http\Controllers\AuditManager\HistoryFeedbackController;
-
-
+// 4.MineManager
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
 // 
@@ -127,13 +128,15 @@ Route::prefix('General')->group(function () {
 
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
-    //加载文章
-    Route::prefix('GridArticlesLoad')->group(function () {
-        Route::get('action', [GridArticlesLoad::class, 'action']);
-    });
     // 最新文章
     Route::prefix('GridArticlesLatest')->group(function () {
         Route::get('action', [GridArticlesLatestController::class, 'action']);
+    });
+
+
+    //加载文章
+    Route::prefix('GridArticlesLoad')->group(function () {
+        Route::get('action', [GridArticlesLoad::class, 'action']);
     });
     // 查找文章
     Route::prefix('GridArticlesResult')->group(function () {

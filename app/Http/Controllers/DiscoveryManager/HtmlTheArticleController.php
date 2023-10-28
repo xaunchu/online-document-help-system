@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\DiscoveryManager;
 
 use App\Models\Article;
+use GResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class HtmlTheArticleController extends ModuleDiscoveryManagerController
 {
-    /**
-     * Class constructor.
-     */
     public function __construct()
     {
         parent::__construct(109, '文章内容');
@@ -29,18 +28,17 @@ class HtmlTheArticleController extends ModuleDiscoveryManagerController
      *      8. cites - 引用数
      *      9. comments - 评论数
      */
-    public function action(Request $req)
+    public function action(Request $req): Response
     {
         // <200
-        if ($res = $this->action_validate($req)) {
-            return $res;
-        }
+        $gres = $this->action_validate($req);
+        if (!$gres->issuccess()) return $gres();
+
         // >=200
         $article = Article::find($req->articleid);
-        return $this->respond_process(
+        return $this->respond_success(
             200,
             '获取文章信息成功！',
-            'success',
             [
                 'id' => $article->id,
                 'title' => $article->title,
@@ -49,14 +47,14 @@ class HtmlTheArticleController extends ModuleDiscoveryManagerController
                 'creatorrealname' => $article->creators()->first()->realname,
                 'createtime' => $article->createtime,
                 'likes' => $article->likes()->count(),
-                'cites' => $article->categories()->where('type','album')->count(),
+                'cites' => $article->categories()->where('type', 'album')->count(),
                 'comments' => $article->comments()->count(),
             ]
-        );
+        )();
     }
-    private function action_validate(Request $req)
+    private function action_validate(Request $req): GResponse
     {
         // 通过验证
-        return false;
+        return $this->respond_success(0, '通过验证！');
     }
 }

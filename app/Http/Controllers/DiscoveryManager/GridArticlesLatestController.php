@@ -3,47 +3,48 @@
 namespace App\Http\Controllers\DiscoveryManager;
 
 use App\Models\Article;
+use GResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class GridArticlesLatestController extends ModuleDiscoveryManagerController
 {
-    /**
-     * Class constructor.
-     */
     public function __construct()
     {
         parent::__construct(102, '最新文章列表');
     }
-    public function action(Request $req)
+    public function action(Request $req): Response
     {
         // <200
-        if ($res = $this->action_validate($req)) {
-            return $res;
-        }
+        $gres = $this->action_validate($req);
+        if (!$gres->issuccess()) return $gres();
 
         // >=200
         $articles = Article::select([
             'id',
             'title',
+            DB::raw('false AS isalbum'),
             'createtime',
-        ])
-            ->where([
-                ['isdeleted', 'n'],
-                ['status', 'confirmed'],
-            ])
+        ])->where([
+            ['isdeleted', 'n'],
+            ['status', 'confirmed'],
+        ]);
+        $articles = querykeywords($articles, ['title'], $req->keywords)
             ->orderBy('createtime', 'desc')
             ->limit(20)
             ->get();
-        return $this->respond_process(
+        return $this->respond_success(
             200,
             '获取最新文章成功！',
-            'success',
-            $articles
-        );
+            [
+                'articles' => $articles,
+            ]
+        )();
     }
-    private function action_validate(Request $req)
+    private function action_validate(Request $req): GResponse
     {
         // 通过验证
-        return false;
+        return $this->respond_success(0, '通过验证！');
     }
 }

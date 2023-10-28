@@ -5,22 +5,10 @@ namespace App\Http\Controllers\MineManager\MineArticles;
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
-use App\Models\Artclick;
-use App\Models\Artlike;
-use App\Models\Category;
-use App\Models\User;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
 
 class GridArticlesController extends ModuleMineManagerController
 {
-    /** 构造函数
-     */
     public function __construct()
     {
         parent::__construct(201, '我的文章');
@@ -41,58 +29,44 @@ class GridArticlesController extends ModuleMineManagerController
         }
 
         // >=200
-        $uids = Auth::user()->users()->pluck('uuid');
-
-        // >=200
-        // 我的文章
         $articles = Article::select([
             'id',
             'title',
             'createtime',
             'modifytime',
             'status'
-        ])->where('isdeleted', 'n')
-        ->whereIn('creatoruuid', $uids)
-        ->orderByDesc('modifytime')->get();
-        $articles->each(function ($item, $key) {
-            $item['isMine'] = true;
-            return $item;
-        });
+        ])->where([
+            ['isdeleted', 'n'],
+            ['creatoruuid', Auth::user()->uuid],
+        ]);
+        $articles = querykeywords($articles, ['title'], $req->keywords)
+            ->orderByDesc('modifytime')
+            ->get();
         // 收藏文章
-        $collectArticles = Article::select([
-            'id',
-            'title',
-            'createtime',
-            'modifytime',
-            'status'
-        ])
-        ->whereHas('favorites', function ($query) {
-            $query->where('creatoruuid', Auth::user()->uuid);
-        })->get();
-        $collectArticles->each(function ($item, $key) {
-            $item['isMine'] = false;
-            return $item;
-        });
+        // $collectArticles = Article::select([
+        //     'id',
+        //     'title',
+        //     'createtime',
+        //     'modifytime',
+        //     'status'
+        // ])
+        //     ->whereHas('favorites', function ($query) {
+        //         $query->where('creatoruuid', Auth::user()->uuid);
+        //     })->get();
+        // $collectArticles->each(function ($item, $key) {
+        //     $item['isMine'] = false;
+        //     return $item;
+        // });
         // 连接
-        $articles = $articles->push($collectArticles)->flatten();
+        // $articles = $articles->push($collectArticles)->flatten();
 
-        if ($articles->count() != 0) {
-            return $this->respond_process(
-                200,
-                '获取文章数据成功！',
-                'success',
-                $articles,
-                []
-            );
-        } else {
-            return $this->respond_process(
-                201,
-                '没有匹配的文章记录！',
-                'warning',
-                [],
-                []
-            );
-        }
+        return  $this->respond_success(
+            200,
+            '获取文章成功！',
+            [
+                "articles" => $articles,
+            ]
+        )();
     }
 
     private function action_validate(Request $req)

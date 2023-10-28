@@ -111,13 +111,24 @@ var LayoutDiscoveryManager = ({
             //css: "dhx_layout-cell--no-border_bottom",
             cols: [
                 {
-                    width: "30%",
+                    width: 500,
                     header: "浏览",
-                    id: "layoutBrowse",
+                    id: "colArticles",
                     full: false,
                     resizable: true,
                     collapsable: true,
-
+                    rows: [
+                        {
+                            id: "toolbarDiscovery",
+                            height: "content",
+                        },
+                        {
+                            id: "gridArticles"
+                        },
+                        {
+                            id: "paginationArticles"
+                        },
+                    ],
                 },
                 {
                     resizable: true,
@@ -138,27 +149,48 @@ var LayoutDiscoveryManager = ({
         return mylayout;
     },
     layoutDiscoveryManager_event() {
-        var that = this
-        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterCollapse", function () {
-            that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = true;
-            that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
+        var that = this;
+        this.layoutDiscoveryManager.getCell("colArticles").events.on("afterCollapse", function () {
+            that.layoutDiscoveryManager.getCell("colArticles").config.full = true;
+            that.layoutDiscoveryManager.getCell("colArticles").paint();
         })
-        this.layoutDiscoveryManager.getCell("layoutBrowse").events.on("afterExpand", function () {
-            that.layoutDiscoveryManager.getCell("layoutBrowse").config.full = false;
-            that.layoutDiscoveryManager.getCell("layoutBrowse").paint();
+        this.layoutDiscoveryManager.getCell("colArticles").events.on("afterExpand", function () {
+            that.layoutDiscoveryManager.getCell("colArticles").config.full = false;
+            that.layoutDiscoveryManager.getCell("colArticles").paint();
         })
     },
     layoutDiscoveryManager_reload() {
-        // 1.1 tabbarRanks
-        this.layoutBrowse = this.layoutBrowse_create();
-        this.layoutBrowse_event();
-        this.layoutBrowse_reload();
-
+        // 1
+        this.toolbarDiscovery && this.toolbarDiscovery.destructor();
+        this.toolbarDiscovery = this.toolbarDiscovery_create();
+        this.toolbarDiscovery_event();
+        this.toolbarDiscovery_reload();
         this.layoutDiscoveryManager
-            .getCell("layoutBrowse")
-            .attach(this.layoutBrowse);
+            .getCell("toolbarDiscovery")
+            .attach(this.toolbarDiscovery);
+        // 2
+        this.gridArticles && this.gridArticles.destructor();
+        this.gridArticles = this.gridArticles_create();
+        this.gridArticles_event();
+        this.gridArticles_reload("latest", true);
+        this.layoutDiscoveryManager
+            .getCell("gridArticles")
+            .attach(this.gridArticles);
+        // 3
+        this.paginationArticles && this.paginationArticles.destructor();
+        this.paginationArticles = this.paginationArticles_create();
+        this.paginationArticles_event();
+        this.paginationArticles_reload();
+        this.layoutDiscoveryManager
+            .getCell("paginationArticles")
+            .attach(this.paginationArticles);
+        // 5
         this.sidebarTheArticle = this.sidebarTheArticle_create();
         this.sidebarTheArticle_event();
+        this.layoutDiscoveryManager
+            .getCell("sidebarTheArticle")
+            .attach(this.sidebarTheArticle);
+        return;
         this.popupArticleComment = this.popupArticleComment_create()
         this.popupArticleComment_event()
         this.popupArticleComment_reload()
@@ -177,53 +209,8 @@ var LayoutDiscoveryManager = ({
         this.formArticleComment_event()
         this.formArticleComment_reload()
         this.layoutArticleComment.getCell('formArticleComment').attach(this.formArticleComment)
-        this.layoutDiscoveryManager
-            .getCell("sidebarTheArticle")
-            .attach(this.sidebarTheArticle);
     },
     // 1
-    // 1.1
-    layoutBrowse_create() {
-        var mylayout = new LayoutDHX(null, {
-            rows: [
-                {
-                    id: "toolbarDiscovery",
-                    height: "content",
-                },
-                {
-                    id: "gridArticles"
-                },
-                {
-                    id: "paginationArticles"
-                }
-            ]
-        })
-        return mylayout;
-    },
-    layoutBrowse_event() {
-        var that = this
-    },
-    layoutBrowse_reload() {
-        this.toolbarDiscovery = this.toolbarDiscovery_create();
-        this.toolbarDiscovery_event();
-        this.toolbarDiscovery_reload();
-        this.layoutBrowse
-            .getCell('toolbarDiscovery')
-            .attach(this.toolbarDiscovery);
-        this.gridArticles = this.gridArticles_create();
-        this.gridArticles_event();
-        this.gridArticles_reload('latest', '');
-        this.layoutBrowse
-            .getCell("gridArticles")
-            .attach(this.gridArticles);
-        this.paginationArticles = this.paginationArticles_create();
-        this.paginationArticles_event();
-        this.paginationArticles_reload();
-        this.layoutBrowse
-            .getCell("paginationArticles")
-            .attach(this.paginationArticles);
-
-    },
     toolbarDiscovery_create() {
         var mytoolbar = new ToolbarDHX(null, {
             data: this.datatoolbarDiscovery,
@@ -232,25 +219,17 @@ var LayoutDiscoveryManager = ({
     },
     toolbarDiscovery_event() {
         var that = this;
-        var myevents = that.toolbarDiscovery.events;
-        myevents.on("inputChange", function (id, keywords) {
-            if (id == "keywords") {
-                var criteria = "latest";
-                if (that.toolbarDiscovery.getState("latest")) {
-                    criteria = "latest"
-                } else if (that.toolbarDiscovery.getState("like")) {
-                    criteria = "like"
-                } else if (that.toolbarDiscovery.getState("cite")) {
-                    criteria = "cite"
-                } else if (that.toolbarDiscovery.getState("read")) {
-                    criteria = "read"
-                } else if (that.toolbarDiscovery.getState("comment")) {
-                    criteria = "comment"
-                }
-                that.gridArticles_reload(criteria);
+        this.toolbarDiscovery.events.on("inputChange", function (id, keywords) {
+            switch (id) {
+                case "keywords":
+                    that.gridArticles_reload("latest", false);
+                    break;
             }
+            // if (that.toolbarDiscovery.getState("comment")) {
+            //     criteria = "comment";
+            // }
         });
-        myevents.on("click", function (id) {
+        this.toolbarDiscovery.events.on("click", function (id) {
             if (id == "clear") {
                 this.setState({ search: "" });
                 that.gridArticles_reload(criteria);
@@ -260,8 +239,8 @@ var LayoutDiscoveryManager = ({
                 that.gridArticles_reload(criteria);
             }
             if (id == "collapse") {
-                that.layoutDiscoveryManager.getCell("layoutBrowse").config.collapsable = true
-                that.layoutDiscoveryManager.getCell("layoutBrowse").collapse()
+                that.layoutDiscoveryManager.getCell("colArticles").config.collapsable = true
+                that.layoutDiscoveryManager.getCell("colArticles").collapse()
             }
         });
     },
@@ -340,9 +319,10 @@ var LayoutDiscoveryManager = ({
             keyNavigation: true,
             data: this.datagridArticles,
             height: "auto",
+            autoHeight: true,
             columns: [
                 {
-                    width: 30,
+                    width: 50,
                     id: "cntr",
                     header: [{ text: "#", align: "left" }],
                     align: "center",
@@ -352,8 +332,8 @@ var LayoutDiscoveryManager = ({
                     },
                 },
                 {
-                    autoWidth: true,
                     id: "title",
+                    autoWidth: true,
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
                     template: function (text, row, col) {
@@ -366,26 +346,21 @@ var LayoutDiscoveryManager = ({
                     },
                 },
                 {
-                    autoWidth: true,
-                    id: "type",
-                    width: 30,
-                    header: [{ text: "", align: "left" }],
-                    align: "right",
-                    template: function (text, row, col) {
-                        if (row.title) {
-                            return '<span class="mdi mdi-book"></span>';
-                        } else {
-                            return '<span class="mdi mdi-book-multiple"></span>';
-                        }
-                    },
-                    tooltipTemplate: function (value, row, col) {
-                        if (row.title) {
-                            return "文章";
-                        } else {
-                            return "文集";
-                        }
-                    },
+                    id: "isalbum",
+                    width: 40,
+                    header: [{ text: "类型", align: "center" }],
+                    align: "center",
                     htmlEnable: true,
+                    template: isalbum => {
+                        return (isalbum
+                            ? `<span class="mdi mdi-book-multiple"></span>`
+                            : `<span class="mdi mdi-book"></span>`);
+                    },
+                    tooltipTemplate: isalbum => {
+                        return (isalbum
+                            ? "文集"
+                            : "文章");
+                    },
                 },
                 {
                     width: 100,
@@ -404,16 +379,21 @@ var LayoutDiscoveryManager = ({
     },
     gridArticles_event() {
         var that = this;
-        this.gridArticles.events.on("afterSelect", function (row) {
-            if (row.title)
-                that.articlePreview(that.gridArticles, row.id)
-            else if (row.name) {
+        this.gridArticles.events.on("AfterSelect", function (row, col) {
+            if (row.isalbum) {
+                Helpers.alertX('显示文集，开发中');
+                return;
                 that.albumPreview(that.gridArticles, row.id)
+            } else {
+                that.htmlTheArticle_reload(row.id);
+                // this.sidebarTheArticle_reload(row.id)
+                // this.cancelOtherSelect(grid);
+
             }
         });
     },
-    gridArticles_reload(criteria) {
-        var that = this;
+    gridArticles_reload(criteria, sel = false) {
+        let that = this;
         let title = "加载文章";
         var url, data = {};
         switch (criteria) {
@@ -440,19 +420,12 @@ var LayoutDiscoveryManager = ({
                     keywords: this.getKeywords_toolbarDiscovery(),
                 };
         }
-        var keywords = this.getKeywords_toolbarDiscovery();
         AjaxDHX.get(url, data).then(function (res) {
             that.datagridArticles.removeAll();
             switch (res.type) {
                 case "success":
-                    let selectedIds = that.getSelectedIds_gridArticles(); // 假设原来有选中行
-                    that.gridArticles.data.parse(res.data);
-                    if (keywords.length == 0 && selectedIds.length > 0) { // 如果原来有选中行，则仍然选中这些行
-                        that.selectRows_gridArticles(selectedIds);
-                    }
-                    if (keywords.length == 0 && that.getSelectedIds_gridArticles().length == 0) { // 虽然尝试选中，但如果实际没有选中行，则选中默认行
-                        that.selectDefaultRows_gridArticles();
-                    }
+                    that.datagridArticles.parse(res.data.articles);
+                    if (sel) that.selectDefaultRows_gridArticles();
                     Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
@@ -460,7 +433,6 @@ var LayoutDiscoveryManager = ({
                     break;
                 case "error":
                     Helpers.messageX(res.msg, title);
-                    that.datagridArticles.removeAll();
                     break;
             }
         }).catch(e => {
