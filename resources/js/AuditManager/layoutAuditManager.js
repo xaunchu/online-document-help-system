@@ -256,10 +256,10 @@ var LayoutAuditManager = ({
                     },
                 },
                 {
-                    width: 40,
+                    width: 55,
                     id: "status",
-                    header: [{ text: "文章状态" }],
-                    align: "left",
+                    header: [{ text: "状态" }],
+                    align: "center",
                     htmlEnable: true,
                     template: function (text, row, col) {
                         switch (row.status) {
