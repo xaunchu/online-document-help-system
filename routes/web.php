@@ -226,13 +226,14 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         // 添加
         Route::prefix('InsertArticle')->group(function () {
             Route::get('can', [InsertArticleController::class, 'can']);
+            Route::get('form', [InsertArticleController::class, 'form']);
             Route::post('action', [InsertArticleController::class, 'action']);
         });
         // 修改
         Route::prefix('ModifyArticle')->group(function () {
             Route::get('can', [ModifyArticleController::class, 'can']);
             Route::get('form', [ModifyArticleController::class, 'form']);
-            Route::post('action', [ModifyArticleController::class, 'action']);
+            Route::put('action', [ModifyArticleController::class, 'action']);
         });
         // 保存
         Route::prefix('UploadMedia')->group(function () {

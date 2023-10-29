@@ -70,7 +70,7 @@ var WindowUpsertArticle = ({
     // 00
     windowUpsertArticle_create() {
         var mywindow = new WindowDHX({
-            title: "新建文章",
+            title: "新建/编辑文章",
             width: 800,
             height: 500,
             resizable: true,
@@ -246,14 +246,8 @@ var WindowUpsertArticle = ({
     },
     formTitle_event() {
         var that = this;
-        var typing = false;
         this.formTitle.getItem("title").events.on("change", title => {
             that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
-            // setTimeout(function () {
-            //     if (typing) {
-            //         that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
-            //     }
-            // }, 0);
         });
     },
     // formTitle_reload() {},
@@ -294,7 +288,7 @@ var WindowUpsertArticle = ({
                     that.mediapath = res.data.mediapath;
                     that.formTitle.getItem("title").setValue(res.data.title);
                     that.formArticle.getItem("content").setValue(res.data.content);
-                    that.htmlTheArticle_reload();
+                    that.htmlTheArticle_reload(res.data.title, res.data.content);
                     Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
@@ -458,6 +452,7 @@ var WindowUpsertArticle = ({
     },
     InsertArticle() {
         let that = this;
+        let title = "保存添加的文章";
         if (!this.formTitle.validate()) {
             Helpers.alertX("文章标题表单验证失败！");
             return;
@@ -466,78 +461,58 @@ var WindowUpsertArticle = ({
             Helpers.alertX("文章内容表单验证失败！");
             return;
         }
-        AjaxDHX.post("/MineManager/InsertArticle/action", {
+        AjaxDHX.post("/MineManager/MineArticles/InsertArticle/action", {
+            orgid: this.orgid,
             title: this.formTitle.getItem("title").getValue(),
             content: this.formArticle.getItem("content").getValue(),
             _token: Helpers.getCSRF(),
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    Helpers.messageX(res.msg);
-                    that.windowUpsertArticle_reload(res.data.article.id, res.data.article.createtime)
-                    AlertDHX({
-                        header: res.msg,
-                        text: "文章已保存成功，您可以添加图片和视频了",
-                        buttons: ["好的"],
-                        buttonsAlignment: "right"
-                    })
+                    that.articleid = res.data.articleid;
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
-                    AlertDHX({
-                        header: res.msg,
-                        text: "文章保存失败",
-                        buttons: ["好的"],
-                        buttonsAlignment: "right"
-                    })
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "error":
+                    Helpers.alertX(res.msg, title);
                     break;
             }
-        }).catch(function (err) {
-            console.log(err);
+        }).catch(e => {
+            Helpers.alertX("出现意外错误！", title);
         });
     },
     ModifyArticle() {
-        var that = this
-        var title = this.formArticle.getItem("title").getValue()
-        var articleid = this.formArticle.getItem("articleid").getValue()
-        var content = this.formArticle.getItem("content").getValue()
-        if (title.trim() == '') {
-            AlertDHX({
-                header: "！！包含空字符串",
-                text: "标题不能为空，请输入标题",
-                buttons: ["关闭"],
-            });
-        } else if (content.trim() == '') {
-            AlertDHX({
-                header: "！！包含空字符串",
-                text: "文章内容不能为空，请输入文章内容",
-                buttons: ["关闭"],
-            });
+        let that = this
+        let title = "保存修改的文章";
+        if (!this.formTitle.validate()) {
+            Helpers.alertX("文章标题表单验证失败！");
+            return;
         }
-        AjaxDHX.post("/MineManager/ModifyArticle/action", {
-            title: title,
-            content: content,
-            articleid: articleid,
+        if (!this.formArticle.validate) {
+            Helpers.alertX("文章内容表单验证失败！");
+            return;
+        }
+        AjaxDHX.put("/MineManager/MineArticles/ModifyArticle/action", {
+            articleid: this.articleid,
+            title: this.formTitle.getItem("title").getValue(),
+            content: this.formArticle.getItem("content").getValue(),
             _token: Helpers.getCSRF(),
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    Helpers.messageX(res.msg);
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
-                    AlertDHX({
-                        header: res.msg,
-                        text: "文章提交失败",
-                        buttons: ["好的"],
-                        buttonsAlignment: "right"
-                    })
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "error":
+                    Helpers.alertX(res.msg, title);
                     break;
             }
-        }).catch(function (err) {
-            console.log(err);
+        }).catch(e => {
+            Helpers.alertX("出现意外错误！", title);
         });
     },
 });
