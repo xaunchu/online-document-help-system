@@ -219,7 +219,7 @@ var LayoutDiscoveryManager = ({
     },
     toolbarDiscovery_event() {
         var that = this;
-        this.toolbarDiscovery.events.on("inputChange", function (id, keywords) {
+        this.toolbarDiscovery.events.on("input", function (id, keywords) {
             switch (id) {
                 case "keywords":
                     that.gridArticles_reload("latest", false);

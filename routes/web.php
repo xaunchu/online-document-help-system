@@ -62,7 +62,6 @@ use App\Http\Controllers\MineManager\MineCategories\CategoryDeleteController;
 use App\Http\Controllers\MineManager\MineCategories\TreeMyCategoriesController;
 
 
-use App\Http\Controllers\MineManager\MineSubmit\ArticleReserveController;
 use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
 use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
@@ -236,9 +235,6 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
             Route::post('action', [ModifyArticleController::class, 'action']);
         });
         // 保存
-        Route::prefix('ArticleReserve')->group(function () {
-            Route::post('action', [ArticleReserveController::class, 'action']);
-        });
         Route::prefix('UploadMedia')->group(function () {
             // Route::post('action', [MediaUploadController::class, 'action']);
             Route::post('action', [MediaUploadController::class, 'action']);

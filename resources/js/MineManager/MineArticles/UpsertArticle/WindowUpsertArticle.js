@@ -36,14 +36,14 @@ function template(item) {
     return template;
 };
 
-var WindowInsertModifyArticle = ({
+var WindowUpsertArticle = ({
     orgid: null,
     articleid: 0,
     mediapath: null,
     // 00
-    windowInsertModifyArticle: null,
+    windowUpsertArticle: null, // 外层窗口
     // 0
-    layoutInsertModifyArticle: null,
+    layoutUpsertArticle: null,
     // 1.formTitle
     formTitle: null,
     // 2.formArticle
@@ -61,18 +61,18 @@ var WindowInsertModifyArticle = ({
         this.orgid = orgid;
         this.articleid = articleid;
 
-        this.windowInsertModifyArticle && this.windowInsertModifyArticle.destructor();
-        this.windowInsertModifyArticle = this.windowInsertModifyArticle_create()
-        this.windowInsertModifyArticle_event()
-        this.windowInsertModifyArticle_reload();
-        return this.windowInsertModifyArticle;
+        this.windowUpsertArticle && this.windowUpsertArticle.destructor();
+        this.windowUpsertArticle = this.windowUpsertArticle_create()
+        this.windowUpsertArticle_event()
+        this.windowUpsertArticle_reload();
+        return this.windowUpsertArticle;
     },
     // 00
-    windowInsertModifyArticle_create() {
+    windowUpsertArticle_create() {
         var mywindow = new WindowDHX({
             title: "新建文章",
-            width: "75%",
-            height: "75%",
+            width: 800,
+            height: 500,
             resizable: true,
             movable: true,
             closable: false,
@@ -96,49 +96,52 @@ var WindowInsertModifyArticle = ({
         mywindow.footer.data.add({ type: "spacer" });
         return mywindow;
     },
-    windowInsertModifyArticle_event() {
+    windowUpsertArticle_event() {
         let that = this;
         var isFullScreen = false;
-        this.windowInsertModifyArticle.header.events.on("click", function (id) {
+        this.windowUpsertArticle.header.events.on("click", function (id) {
             switch (id) {
                 case "fullscreen":
                     if (isFullScreen) {
-                        that.windowInsertModifyArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-expand" })
-                        that.windowInsertModifyArticle.unsetFullScreen();
+                        that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-expand" })
+                        that.windowUpsertArticle.unsetFullScreen();
                     } else {
-                        that.windowInsertModifyArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-collapse" })
-                        that.windowInsertModifyArticle.setFullScreen();
+                        that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-collapse" })
+                        that.windowUpsertArticle.setFullScreen();
                     }
                     isFullScreen = !isFullScreen;
                     break;
                 case "close":
-                    that.windowInsertModifyArticle.hide();
+                    that.windowUpsertArticle.hide();
+                    that.windowUpsertArticle.destructor();
                     break;
             }
         });
-        this.windowInsertModifyArticle.footer.events.on("click", function (id) {
-            if (id == "close") {
-                that.windowInsertModifyArticle.hide();
-            } else if (id == "ok") {
-                var articleid = that.formArticle.getItem("articleid").getValue()
-                var createtime = that.formArticle.getItem("createtime").getValue()
-                if (articleid != "" && createtime != "") {
-                    that.articleModify()
-                } else {
-                    that.articleReserve()
-                }
+        this.windowUpsertArticle.footer.events.on("click", function (id) {
+            switch (id) {
+                case "close":
+                    that.windowUpsertArticle.hide();
+                    that.windowUpsertArticle.destructor();
+                    break;
+                case "ok":
+                    if (that.articleid != 0) {
+                        that.ModifyArticle()
+                    } else {
+                        that.InsertArticle()
+                    }
+                    break;
             }
         });
     },
-    windowInsertModifyArticle_reload() {
-        this.layoutInsertModifyArticle && this.layoutInsertModifyArticle.destructor();
-        this.layoutInsertModifyArticle = this.layoutInsertModifyArticle_create()
-        this.layoutInsertModifyArticle_event()
-        this.layoutInsertModifyArticle_reload()
-        this.windowInsertModifyArticle.attach(this.layoutInsertModifyArticle)
+    windowUpsertArticle_reload() {
+        this.layoutUpsertArticle && this.layoutUpsertArticle.destructor();
+        this.layoutUpsertArticle = this.layoutUpsertArticle_create()
+        this.layoutUpsertArticle_event()
+        this.layoutUpsertArticle_reload()
+        this.windowUpsertArticle.attach(this.layoutUpsertArticle)
     },
     // 0
-    layoutInsertModifyArticle_create() {
+    layoutUpsertArticle_create() {
         var mylayout = new LayoutDHX(null, {
             type: "none",
             cols: [
@@ -189,15 +192,15 @@ var WindowInsertModifyArticle = ({
         });
         return mylayout;
     },
-    layoutInsertModifyArticle_event() {
+    layoutUpsertArticle_event() {
     },
-    layoutInsertModifyArticle_reload() {
+    layoutUpsertArticle_reload() {
         // 1.formTitle
         this.formTitle && this.formTitle.destructor();
         this.formTitle = this.formTitle_create();
         this.formTitle_event();
         // this.formTitle_reload()  合并到 formArticle_reload
-        this.layoutInsertModifyArticle
+        this.layoutUpsertArticle
             .getCell("formTitle")
             .attach(this.formTitle);
         // 2.formArticle
@@ -205,7 +208,7 @@ var WindowInsertModifyArticle = ({
         this.formArticle = this.formArticle_create();
         this.formArticle_event();
         this.formArticle_reload();
-        this.layoutInsertModifyArticle
+        this.layoutUpsertArticle
             .getCell("formArticle")
             .attach(this.formArticle);
         // 3.formFilesUpload
@@ -213,7 +216,7 @@ var WindowInsertModifyArticle = ({
         this.formFilesUpload = this.formFilesUpload_create();
         this.formFilesUpload_event();
         this.formFilesUpload_reload();
-        this.layoutInsertModifyArticle
+        this.layoutUpsertArticle
             .getCell("formFilesUpload")
             .attach(this.formFilesUpload);
         // 4.listFiles
@@ -221,7 +224,7 @@ var WindowInsertModifyArticle = ({
         this.listFiles = this.listFiles_create();
         this.listFiles_event();
         this.listFiles_reload();
-        this.layoutInsertModifyArticle
+        this.layoutUpsertArticle
             .getCell("listFiles")
             .attach(this.listFiles);
         // 5.htmlTheArticle
@@ -231,7 +234,7 @@ var WindowInsertModifyArticle = ({
         var myform = new FormDHX(null, {
             rows: [
                 {
-                    id: "title",
+                    name: "title",
                     type: "input",
                     width: "100%",
                     require: true,
@@ -243,8 +246,14 @@ var WindowInsertModifyArticle = ({
     },
     formTitle_event() {
         var that = this;
-        this.formTitle.getItem("title").events.on("input", function (value) {
-            that.htmlTheArticle_reload();
+        var typing = false;
+        this.formTitle.getItem("title").events.on("change", title => {
+            that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
+            // setTimeout(function () {
+            //     if (typing) {
+            //         that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
+            //     }
+            // }, 0);
         });
     },
     // formTitle_reload() {},
@@ -265,13 +274,13 @@ var WindowInsertModifyArticle = ({
         return myform;
     },
     formArticle_event() {
-        var that = this;
-        this.formArticle.getItem("content").events.on("input", function (value) {
-            that.htmlTheArticle_reload()
+        let that = this;
+        this.formArticle.getItem("content").events.on("change", function (content) {
+            that.htmlTheArticle_reload(that.formTitle.getItem("title").getValue(), content);
         })
     },
     formArticle_reload() {
-        var that = this;
+        let that = this;
         if (this.articleid == 0) {
             return;
         }
@@ -282,11 +291,11 @@ var WindowInsertModifyArticle = ({
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    Helpers.messageX(res.msg, title);
-                    that.mediapath = res.data['mediapath'];
-                    that.formTitle.getItem("title").setValue(res.data['title']);
-                    that.formArticle.getItem("content").setValue(res.data['content'])
+                    that.mediapath = res.data.mediapath;
+                    that.formTitle.getItem("title").setValue(res.data.title);
+                    that.formArticle.getItem("content").setValue(res.data.content);
                     that.htmlTheArticle_reload();
+                    Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
                     Helpers.alertX(res.msg, title);
@@ -295,7 +304,7 @@ var WindowInsertModifyArticle = ({
                     Helpers.alertX(res.msg, title);
                     break;
             }
-        }).catch(function (err) {
+        }).catch(e => {
             Helpers.alertX("发生意外错误！", title);
         });
     },
@@ -424,9 +433,9 @@ var WindowInsertModifyArticle = ({
     },
     htmlTheArticle_create() { },
     htmlTheArticle_event() { },
-    htmlTheArticle_reload() {
-        let title = this.formTitle.getItem("title").getValue()
-        let content = this.formArticle.getItem("content").getValue()
+    htmlTheArticle_reload(title, content) {
+        // let title = this.formTitle.getItem("title").getValue()
+        // let content = this.formArticle.getItem("content").getValue()
         // {MEDIALABEL} 替换为真实路径X
         let reg = new RegExp("{MEDIALABEL}", "ig")
 
@@ -443,38 +452,29 @@ var WindowInsertModifyArticle = ({
             block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
             block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
         });
-        this.layoutInsertModifyArticle
+        this.layoutUpsertArticle
             .getCell("htmlTheArticle")
             .attachHTML(module.innerHTML);
     },
-    articleReserve() {
-        var that = this
-        var title = this.formArticle.getItem("title").getValue()
-        var articleid = this.formArticle.getItem("articleid").getValue()
-        var content = this.formArticle.getItem("content").getValue()
-        if (title.trim() == '') {
-            AlertDHX({
-                header: "！！包含空字符串",
-                text: "标题不能为空，请输入标题",
-                buttons: ["关闭"],
-            });
-        } else if (content.trim() == '') {
-            AlertDHX({
-                header: "！！包含空字符串",
-                text: "文章内容不能为空，请输入文章内容",
-                buttons: ["关闭"],
-            });
+    InsertArticle() {
+        let that = this;
+        if (!this.formTitle.validate()) {
+            Helpers.alertX("文章标题表单验证失败！");
+            return;
         }
-        AjaxDHX.post("/MineManager/ArticleReserve/action", {
-            title: title,
-            content: content,
-            articleid: articleid,
+        if (!this.formArticle.validate) {
+            Helpers.alertX("文章内容表单验证失败！");
+            return;
+        }
+        AjaxDHX.post("/MineManager/InsertArticle/action", {
+            title: this.formTitle.getItem("title").getValue(),
+            content: this.formArticle.getItem("content").getValue(),
             _token: Helpers.getCSRF(),
         }).then(function (res) {
             switch (res.type) {
                 case "success":
                     Helpers.messageX(res.msg);
-                    that.windowInsertModifyArticle_reload(res.data.article.id, res.data.article.createtime)
+                    that.windowUpsertArticle_reload(res.data.article.id, res.data.article.createtime)
                     AlertDHX({
                         header: res.msg,
                         text: "文章已保存成功，您可以添加图片和视频了",
@@ -497,7 +497,7 @@ var WindowInsertModifyArticle = ({
             console.log(err);
         });
     },
-    articleModify() {
+    ModifyArticle() {
         var that = this
         var title = this.formArticle.getItem("title").getValue()
         var articleid = this.formArticle.getItem("articleid").getValue()
@@ -515,7 +515,7 @@ var WindowInsertModifyArticle = ({
                 buttons: ["关闭"],
             });
         }
-        AjaxDHX.post("/MineManager/ArticleModify/action", {
+        AjaxDHX.post("/MineManager/ModifyArticle/action", {
             title: title,
             content: content,
             articleid: articleid,
@@ -544,7 +544,7 @@ var WindowInsertModifyArticle = ({
 
 // var LayoutMineModify = ({
 //     // 0
-//     windowArticleModify: null,
+//     windowModifyArticle: null,
 //     layoutMineModify: null,
 //     // 1.1
 //     formArticle: null,
@@ -556,12 +556,12 @@ var WindowInsertModifyArticle = ({
 //     listFiles: null,
 //     datalistFiles: new DataCollection(),
 //     init() {
-//         this.windowArticleModify = this.windowArticleModify_create()
-//         this.windowArticleModify_event()
-//         this.windowArticleModify_reload()
-//         return this.windowArticleModify;
+//         this.windowModifyArticle = this.windowModifyArticle_create()
+//         this.windowModifyArticle_event()
+//         this.windowModifyArticle_reload()
+//         return this.windowModifyArticle;
 //     },
-//     windowArticleModify_create() {
+//     windowModifyArticle_create() {
 //         var mywindow = new WindowDHX({
 //             title: "修改文章",
 //             width: "960",
@@ -593,42 +593,42 @@ var WindowInsertModifyArticle = ({
 //         mywindow.footer.data.add({ type: "spacer" });
 //         return mywindow;
 //     },
-//     windowArticleModify_event() {
+//     windowModifyArticle_event() {
 //         var that = this;
 //         var isFullScreen = false;
-//         this.windowArticleModify.header.events.on("click", function (id) {
+//         this.windowModifyArticle.header.events.on("click", function (id) {
 //             switch (id) {
 //                 case "fullscreen":
 //                     if (isFullScreen) {
-//                         that.windowArticleModify.header.data.update("fullscreen", { icon: "dxi dxi-arrow-expand" })
-//                         that.windowArticleModify.unsetFullScreen();
+//                         that.windowModifyArticle.header.data.update("fullscreen", { icon: "dxi dxi-arrow-expand" })
+//                         that.windowModifyArticle.unsetFullScreen();
 //                     } else {
-//                         that.windowArticleModify.header.data.update("fullscreen", { icon: "dxi dxi-arrow-collapse" })
-//                         that.windowArticleModify.setFullScreen();
+//                         that.windowModifyArticle.header.data.update("fullscreen", { icon: "dxi dxi-arrow-collapse" })
+//                         that.windowModifyArticle.setFullScreen();
 //                     }
 //                     isFullScreen = !isFullScreen;
 //                     break;
 //                 case "close":
-//                     that.windowArticleModify.hide();
+//                     that.windowModifyArticle.hide();
 //                     break;
 //             }
 //         });
-//         this.windowArticleModify.footer.events.on("click", function (id) {
+//         this.windowModifyArticle.footer.events.on("click", function (id) {
 //             if (id == "close") {
-//                 that.windowArticleModify.hide();
+//                 that.windowModifyArticle.hide();
 //             } else if (id == "ok") {
-//                 that.articleModify()
+//                 that.ModifyArticle()
 //             }
 //         });
 //     },
-//     windowArticleModify_reload(articleid) {
+//     windowModifyArticle_reload(articleid) {
 //         var that = this;
 //         this.layoutMineModify = this.layoutMineModify_create()
 //         this.layoutMineModify_event()
 //         this.layoutMineModify_reload()
-//         this.windowArticleModify.attach(this.layoutMineModify)
+//         this.windowModifyArticle.attach(this.layoutMineModify)
 //         if (articleid != undefined) {
-//             AjaxDHX.get("/MineManager/ArticleModify/original", { articleid: articleid })
+//             AjaxDHX.get("/MineManager/ModifyArticle/original", { articleid: articleid })
 //                 .then(function (res) {
 //                     switch (res.type) {
 //                         case "success":
@@ -955,7 +955,7 @@ var WindowInsertModifyArticle = ({
 //         });
 //         this.layoutMineModify.getCell("htmlTheArticle").attachHTML(module.innerHTML);
 //     },
-//     articleModify() {
+//     ModifyArticle() {
 //         var that = this
 //         var title = this.formArticle.getItem("title").getValue()
 //         var articleid = this.formArticle.getItem("articleid").getValue()
@@ -973,7 +973,7 @@ var WindowInsertModifyArticle = ({
 //                 buttons: ["关闭"],
 //             });
 //         }
-//         AjaxDHX.post("/MineManager/ArticleModify/action", {
+//         AjaxDHX.post("/MineManager/ModifyArticle/action", {
 //             title: title,
 //             content: content,
 //             articleid: articleid,
@@ -1004,5 +1004,5 @@ var WindowInsertModifyArticle = ({
 // })
 
 export {
-    WindowInsertModifyArticle,
+    WindowUpsertArticle,
 }

@@ -12,9 +12,7 @@ import {
 } from "dhx-suite-package";
 import { marked } from 'marked';
 import { Helpers } from "../../kinghelpers";
-import {
-    WindowInsertModifyArticle
-} from "./InsertModifyArticle/WindowInsertModifyArticle";
+import { WindowUpsertArticle } from "./UpsertArticle/WindowUpsertArticle";
 import dayjs from "dayjs";
 import katex from 'katex';
 import hljs from "highlight.js";
@@ -47,7 +45,7 @@ let LayoutMineArticles = ({
     // 2.col1.row2
     gridArticles: null,
     datagridArticles: new DataCollection(),
-    // 2.1 InsertModifyArticle
+    // 2.1 UpsertArticle
     // 3.col2.col1
     htmlTheArticle: null,
     // 4.col2.col2
@@ -225,7 +223,7 @@ let LayoutMineArticles = ({
                     break;
             }
         });
-        this.toolbarArticles.events.on("inputChange", function (id, keywords) {
+        this.toolbarArticles.events.on("input", function (id, keywords) {
             switch (id) {
                 case "keywords":
                     that.gridArticles_reload();
@@ -375,23 +373,26 @@ let LayoutMineArticles = ({
     },
     gridArticles_event() {
         var that = this;
-        var myevents = this.gridArticles.events;
-        myevents.on("beforeSelect", function (row, column, e) {
-            AwaitRedrawDHX().then(function () {
-                var cells = that.gridArticles.selection.getCells()
-                if (cells.length == 1) {
-                    if (cells[0].row.isMine == true) {
-                        that.toolbarArticles.enable("modify")
-                    } else {
-                        that.toolbarArticles.disable("modify")
-                    }
-                } else {
-                    that.toolbarArticles.disable("modify")
-                }
-                that.htmlTheArticle_reload(row.id);
-                that.sidebarTheArticle_reload(row.id);
-            })
+        this.gridArticles.events.on("AfterSelect", (row, col, e) => {
+            that.htmlTheArticle_reload(row.id);
+            that.sidebarTheArticle_reload(row.id);
         });
+        // this.gridArticles.events.on("beforeSelect", function (row, column, e) {
+        //     AwaitRedrawDHX().then(function () {
+        //         var cells = that.gridArticles.selection.getCells()
+        //         if (cells.length == 1) {
+        //             if (cells[0].row.isMine == true) {
+        //                 that.toolbarArticles.enable("modify")
+        //             } else {
+        //                 that.toolbarArticles.disable("modify")
+        //             }
+        //         } else {
+        //             that.toolbarArticles.disable("modify")
+        //         }
+        //         that.htmlTheArticle_reload(row.id);
+        //         that.sidebarTheArticle_reload(row.id);
+        //     })
+        // });
     },
     gridArticles_reload(sel = false) {
         var that = this;
@@ -423,16 +424,13 @@ let LayoutMineArticles = ({
     selectDefaultRows_gridArticles() {
         Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
     },
-    // 2.1 InsertModifyArticle
+    // 2.1 UpsertArticle
     tryInsertArticle() {
         let that = this;
         let title = "检测是否有权添加新文章";
-        AjaxDHX.get(
-            "/MineManager/MineArticles/InsertArticle/can",
-            {
-                orgid: this.orgid,
-            }
-        ).then(function (res) {
+        AjaxDHX.get("/MineManager/MineArticles/InsertArticle/can", {
+            orgid: this.orgid,
+        }).then(function (res) {
             switch (res.type) {
                 case "error":
                     Helpers.alertX(res.msg, title);
@@ -442,10 +440,10 @@ let LayoutMineArticles = ({
                     break;
                 case "success":
                     Helpers.messageX(res.msg, title);
-                    WindowInsertModifyArticle.init(that.orgid, 0).show();
+                    WindowUpsertArticle.init(that.orgid, 0).show();
                     break;
             }
-        }).catch(function (err) {
+        }).catch(e => {
             Helpers.alertX("发生意外错误！", title);
         });
     },
@@ -473,7 +471,7 @@ let LayoutMineArticles = ({
                     break;
                 case "success":
                     Helpers.messageX(res.msg, title);
-                    WindowInsertModifyArticle.init(that.orgid, articleids[0]).show();
+                    WindowUpsertArticle.init(that.orgid, articleids[0]).show();
                     break;
             }
         }).catch(function (err) {

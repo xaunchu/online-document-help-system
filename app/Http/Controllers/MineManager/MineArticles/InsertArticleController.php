@@ -5,45 +5,43 @@ namespace App\Http\Controllers\MineManager\MineArticles;
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
 use App\Models\Article;
-use App\Models\Category;
-use App\Models\Catarticle;
+use GResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class InsertArticleController extends ModuleMineManagerController
 {
-    /** 构造函数
-     */
     public function __construct()
     {
         parent::__construct(201, '添加文章');
     }
-    private function common_validate(Request $req)
+    private function common_validate(Request $req): GResponse
     {
         // 通过验证
-        return false;
+        return $this->respond_success(0, '通过验证！');
     }
-    public function can(Request $req)
+    public function can(Request $req): Response
     {
         // <200
-        if ($res = $this->can_validate($req)) {
-            return $res;
-        }
+        $gres = $this->can_validate($req);
+        if (!$gres->issuccess()) return $gres();
 
         // >=200
-        return $this->respond_process(
+        return $this->respond_success(
             200,
             '有权添加文章！',
-            'success',
-            true
-        );
+            [
+                'can' => true,
+            ]
+        )();
     }
-    private function can_validate(Request $req)
+    private function can_validate(Request $req): GResponse
     {
-        if ($res = $this->common_validate($req)) {
-            return $res;
-        }
+        $gres = $this->common_validate($req);
+        if (!$gres->issuccess()) return $gres;
+
         // 通过验证
-        return false;
+        return $this->respond_success(0, '通过验证！');
     }
     /**
      * “我”可能以1种角色提交：
@@ -57,63 +55,50 @@ class InsertArticleController extends ModuleMineManagerController
      * @return Mix 结果。
      *  200. 获取文章信息成功。
      */
-    public function action(Request $req)
+    public function action(Request $req): Response
     {
         // <200
-        // 验证 title 和 content
-        if ($res = $this->action_validate($req)) {
-            return $res;
-        }
+        $gres = $this->action_validate($req);
+        if (!$gres->issuccess()) return $gres();
 
         // >=200
-        $articleids = $req->articleids;
-        $categoryids = $req->categoryids;
-        $success = Article::where('id', $articleids)
-            ->update([
-                'status' => 2,
-                'modifytime' => time(),
-                'modifieruuid' => Auth::user()->uuid
-            ]);
+        $article = new Article();
+        $article->title = $req->title;
+        $article->content = $req->content;
+        $article->creatoruuid = Auth::user()->uuid;
+        $article->createtime = time();
+        $article->modifieruuid = Auth::user()->uuid;
+        $article->modifytime = time();
 
-        $catarticle = new Catarticle();
-        $catarticle->categoryid = $categoryids;
-        $catarticle->articleid = $articleids;
-        $catarticle->createtime = time();
-        $catarticle->rank = 0;
-        $catarticle->save();
+        $success = $article->save();
 
         if ($success) {
-            return $this->respond_process(
+            return $this->respond_success(
                 200,
                 '文章提交成功！',
-                'success',
                 [
                     'article' => [
-                        'id' => $articles->id,
-                        'title' => $articles->title,
-                        'content' => $articles->content,
-                        'creatoruuid' => $articles->creatoruuid,
-                        'createtime' => $articles->createtime,
-                        'modifieruuid' => $articles->modifieruuid,
-                        'modifytime' => $articles->modifytime,
+                        'id' => $article->id,
+                        'title' => $article->title,
+                        'content' => $article->content,
+                        'creatoruuid' => $article->creatoruuid,
+                        'createtime' => $article->createtime,
+                        'modifieruuid' => $article->modifieruuid,
+                        'modifytime' => $article->modifytime,
                     ],
-                ],
-                []
-            );
+                ]
+            )();
         } else {
-            return $this->respond_process(
-                201,
-                '文章提交失败！',
-                'warning',
-                [],
-                []
-            );
+            return $this->respond_error(201, '文章提交失败！')();
         }
     }
 
-    private function action_validate(Request $req)
+    private function action_validate(Request $req): GResponse
     {
+        $gres = $this->common_validate($req);
+        if (!$gres->issuccess()) return $gres;
+
         // 通过验证
-        return false;
+        return $this->respond_success(0, '通过验证！');
     }
 }
