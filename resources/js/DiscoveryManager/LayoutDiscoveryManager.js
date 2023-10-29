@@ -225,11 +225,23 @@ var LayoutDiscoveryManager = ({
                     that.gridArticles_reload("latest", false);
                     break;
             }
-            // if (that.toolbarDiscovery.getState("comment")) {
-            //     criteria = "comment";
-            // }
         });
         this.toolbarDiscovery.events.on("click", function (id) {
+            switch (id) {
+                case "mostliked":
+                case "mostcited":
+                case "mostread":
+                case "mostcommented":
+                    that.gridArticles_reload(id, true);
+                    break;
+                case "refresh":
+                    that.toolbarDiscovery.setState({ keywords: "" });
+                    that.gridArticles_reload("latest", true);
+                    break;
+                case "collapse":
+                    that.layoutDiscoveryManager.getCell("colArticles").toggle();
+                    break;
+            }
             if (id == "clear") {
                 this.setState({ search: "" });
                 that.gridArticles_reload(criteria);
@@ -239,8 +251,6 @@ var LayoutDiscoveryManager = ({
                 that.gridArticles_reload(criteria);
             }
             if (id == "collapse") {
-                that.layoutDiscoveryManager.getCell("colArticles").config.collapsable = true
-                that.layoutDiscoveryManager.getCell("colArticles").collapse()
             }
         });
     },
@@ -258,6 +268,7 @@ var LayoutDiscoveryManager = ({
                 icon: "mdi mdi-new-box",
                 twoState: true,
                 active: true,
+                disabled: true,
             },
             {
                 id: "mostliked",
@@ -265,7 +276,8 @@ var LayoutDiscoveryManager = ({
                 tooltip: "最多点赞",
                 icon: "mdi mdi-thumb-up",
                 twoState: true,
-                active: false
+                active: false,
+                disabled: true,
             },
             {
                 id: "mostcited",
@@ -273,7 +285,8 @@ var LayoutDiscoveryManager = ({
                 tooltip: "最多收藏",
                 icon: "mdi mdi-message-star",
                 twoState: true,
-                active: false
+                active: false,
+                disabled: true,
             },
             {
                 id: "mostread",
@@ -281,14 +294,17 @@ var LayoutDiscoveryManager = ({
                 tooltip: "最多阅读",
                 icon: "mdi mdi-clipboard-search",
                 twoState: true,
-                active: false
+                active: false,
+                disabled: true,
             },
             {
                 id: "comment",
                 type: "navItem",
                 tooltip: "最多评论",
                 icon: "mdi mdi-comment",
-                twoState: true, active: false
+                twoState: true,
+                active: false,
+                disabled: true,
             },
             {
                 type: "spacer",
@@ -297,9 +313,13 @@ var LayoutDiscoveryManager = ({
                 id: "keywords",
                 type: "input",
                 icon: "mdi mdi-magnify",
-                width: 120,
-                placeholder: "请输入关键字",
-                tooltip: "通过关键字筛选"
+                width: 100,
+                placeholder: "输入关键字",
+                tooltip: "通过关键字筛选",
+            },
+            {
+                id: "refresh",
+                icon: "mdi mdi-refresh",
             },
             {
                 id: "collapse",

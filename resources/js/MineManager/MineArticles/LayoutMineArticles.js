@@ -204,19 +204,15 @@ let LayoutMineArticles = ({
                         })
                     }
                     break;
+                case "publish":
+                    that.tryPublishArticles();
+                    break;
+                case "unpublish":
+                    that.tryUnpublishArticles();
+                    break;
                 case "refresh":
                     that.toolbarArticles.setState({ keywords: "" });
                     that.gridArticles_reload(true);
-                    break;
-                case "release":
-                    that.layoutArticleSubmit_reload()
-                    that.popupArticleSubmit.show(document.querySelector("[data-dhx-id=release]"), {
-                        centering: true,
-                        auto: true,
-                        mode: "left",
-                        indent: 0
-                    });
-                    that.popupArticleSubmit.hide()
                     break;
                 case "collapse":
                     that.layoutMineArticles.getCell("articles").toggle();
@@ -245,13 +241,18 @@ let LayoutMineArticles = ({
             },
             {
                 id: "delete",
-                icon: "mdi mdi-delete",
+                icon: "mdi mdi-delete red",
                 tooltip: "删除",
             },
             {
-                id: "release",
-                tooltip: "发布",
-                icon: "mdi mdi-rocket-launch"
+                id: "publish",
+                tooltip: "提交审核并发布",
+                icon: "mdi mdi-publish blue"
+            },
+            {
+                id: "unpublish",
+                tooltip: "撤销",
+                icon: "mdi mdi-publish-off red"
             },
             {
                 type: "spacer",
@@ -487,6 +488,82 @@ let LayoutMineArticles = ({
                     break;
             }
         }).catch(function (err) {
+            Helpers.alertX("发生意外错误！", title);
+        });
+    },
+    // 2.x PublishArticles
+    tryPublishArticles() {
+        let that = this;
+        let title = "尝试提交文章";
+        let articleids = this.getSelectedIds_gridArticles();
+        if (articleids.length == 0) {
+            Helpers.alertX("请选中要提交的文章！", title);
+            return;
+        }
+        this.PublishArticles(articleids);
+    },
+    PublishArticles(articleids) {
+        let that = this;
+        let title = "提交发表文章";
+        AjaxDHX.put("/MineManager/MineArticles/PublishArticles/action", {
+            articleids: articleids,
+            _token: Helpers.getCSRF(),
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    articleids.forEach(articleid => {
+                        that.datagridArticles.update(articleid, {
+                            status: "applied",
+                        });
+                    });
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "warning":
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "error":
+                    Helpers.alertX(res.msg, title);
+                    break;
+            }
+        }).catch(e => {
+            Helpers.alertX("发生意外错误！", title);
+        });
+    },
+    // 2.x Unpublish
+    tryUnpublishArticles() {
+        let that = this;
+        let title = "尝试撤销文章";
+        let articleids = this.getSelectedIds_gridArticles();
+        if (articleids.length == 0) {
+            Helpers.alertX("请选中要撤销的文章！", title);
+            return;
+        }
+        this.UnpublishArticles(articleids);
+    },
+    UnpublishArticles(articleids) {
+        let that = this;
+        let title = "撤销发表文章";
+        AjaxDHX.put("/MineManager/MineArticles/UnpublishArticles/action", {
+            articleids: articleids,
+            _token: Helpers.getCSRF(),
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    articleids.forEach(articleid => {
+                        that.datagridArticles.update(articleid, {
+                            status: "reediting",
+                        });
+                    });
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "warning":
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "error":
+                    Helpers.alertX(res.msg, title);
+                    break;
+            }
+        }).catch(e => {
             Helpers.alertX("发生意外错误！", title);
         });
     },

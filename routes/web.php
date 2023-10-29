@@ -74,6 +74,8 @@ use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
+use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
+use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -234,6 +236,14 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
             Route::get('can', [ModifyArticleController::class, 'can']);
             Route::get('form', [ModifyArticleController::class, 'form']);
             Route::put('action', [ModifyArticleController::class, 'action']);
+        });
+        // 提交发表
+        Route::prefix('PublishArticles')->group(function () {
+            Route::put('action', [PublishArticlesController::class, 'action']);
+        });
+        // 撤销发表
+        Route::prefix('UnpublishArticles')->group(function () {
+            Route::put('action', [UnpublishArticlesController::class, 'action']);
         });
         // 保存
         Route::prefix('UploadMedia')->group(function () {

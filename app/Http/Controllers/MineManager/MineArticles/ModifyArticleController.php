@@ -17,6 +17,11 @@ class ModifyArticleController extends ModuleMineManagerController
   }
   private function common_validate(Request $req): GResponse
   {
+    // articleid
+    $article = Article::find($req->articleid);
+    if ($article->creatoruuid != Auth::user()->uuid) {
+      return $this->respond_error(101, '只有作者本人可以修改！');
+    }
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
