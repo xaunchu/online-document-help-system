@@ -248,11 +248,11 @@ var LayoutAuditManager = ({
                 },
                 {
                     width: 80,
-                    id: "createtime",
+                    id: "modifytime",
                     header: [{ text: "发布于", align: "left" }],
                     align: "center",
-                    template: function (text, row, col) {
-                        return dayjs.unix(text).fromNow();
+                    template: modifytime => {
+                        return dayjs.unix(modifytime).fromNow();
                     },
                 },
                 {
