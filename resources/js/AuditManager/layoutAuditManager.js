@@ -71,11 +71,11 @@ var LayoutAuditManager = ({
 
     //0
     layoutAuditManager_create() {
-        var myout = new LayoutDHX(null, {
+        var mylayout = new LayoutDHX(null, {
             type: "line",
             cols: [
                 {
-                    width: "30%",
+                    width: 512,
                     header: "工作区",
                     rows: [
                         {
@@ -99,14 +99,14 @@ var LayoutAuditManager = ({
                         },
                         {
                             id: "siderbarAudit",
-                            width: "10%",
+                            width: "content",
                         }
                     ]
 
                 }
             ]
         })
-        return myout;
+        return mylayout;
     },
     layoutAuditManager_event() {
 
@@ -173,7 +173,7 @@ var LayoutAuditManager = ({
                         add: true,
                         smartFilter: true,
                     })
-            } else if (id == "Clear") {
+            } else if (id == "refresh") {
                 that.gridArticles_reload("");
             }
 
@@ -182,21 +182,8 @@ var LayoutAuditManager = ({
     toolbarAudit_reload() {
         var mydata = [
             {
-                id: "search",
-                width: 230,
-                type: "input",
-                icon: "dxi dxi-magnify",
-                placeholder: "请输入关键字",
-                tooltip: "通过关键字筛选"
-            },
-            {
-                id: "clear",
-                icon: "iconfont icon-qingchu",
-                value: "清除"
-            },
-            {
                 id: "filter",
-                //icon: ""
+                icon: "mdi mdi-filter-outline",
                 type: "selectButton",
                 value: "文章状态",
                 items: [
@@ -206,7 +193,27 @@ var LayoutAuditManager = ({
                     { value: "再编辑", id: "reedited" },
                     { value: "清空", id: "Clear" },
                 ]
-            }
+            },
+            {
+                type: "spacer",
+            },
+            {
+                id: "keywords",
+                width: 100,
+                type: "input",
+                icon: "dxi dxi-magnify",
+                placeholder: "请输入关键字",
+                tooltip: "通过关键字筛选"
+            },
+            {
+                id: "refresh",
+                icon: "mdi mdi-refresh",
+            },
+            {
+                id: "collapse",
+                type: "navItem",
+                icon: "mdi mdi-chevron-left",
+            },
         ];
         this.datatoolbarAudit.parse(mydata);
     },
@@ -218,14 +225,15 @@ var LayoutAuditManager = ({
             multiselection: true,
             keyNavigation: true,
             data: this.datagridArticles,
-            height: 40,
+            height: "auto",
+            autoHeight: true,
             headerRowHeight: 40,
             columns: [
                 {
-                    width: 30,
+                    width: 50,
                     id: "cntr",
                     noHeader: true,
-                    header: [{ text: "No.", align: "left" }],
+                    header: [{ text: "#", align: "center" }],
                     align: "center",
                     sortable: false,
                     template: function (text, row, col) {
@@ -239,7 +247,7 @@ var LayoutAuditManager = ({
                     align: "left",
                 },
                 {
-                    width: 70,
+                    width: 80,
                     id: "createtime",
                     header: [{ text: "发布于", align: "left" }],
                     align: "center",
@@ -297,8 +305,12 @@ var LayoutAuditManager = ({
         var that = this;
         AjaxDHX.get("AuditManager/GridArticles/action", { keywords: keywords })
             .then(function (res) {
-                that.gridArticles.data.parse(res.data);
+                that.gridArticles.data.parse(res.data.articles);
+                that.selectDefaultRows_gridArticles();
             });
+    },
+    selectDefaultRows_gridArticles() {
+        Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
     },
     formArticleFeedback_create() {
         var that = this;
@@ -448,27 +460,18 @@ var LayoutAuditManager = ({
             collapsed: true,
             data: [
                 {
-                    id: "articleid",
-                    value: "",
-                },
-                {
-                    id: "confirming",
+                    id: "confirm",
                     value: "通过",
                     icon: "dxi dxi-check"
                 },
                 {
-                    id: "rejecting",
-                    value: "不通过",
+                    id: "reject",
+                    value: "驳回",
                     icon: "dxi dxi-close"
                 },
                 {
-                    id: "reediting",
-                    value: "再编辑",
-                    icon: "dxi dxi-file-excel"
-                },
-                {
                     id: "withdraw",
-                    value: "撤回操作",
+                    value: "撤回操作", // 改回applied
                     icon: "dxi dxi-redo",
                     css: "sidebar_count"
                 },
@@ -477,18 +480,8 @@ var LayoutAuditManager = ({
                     value: "审核备注",
                     icon: "dxi dxi-pencil",
                 },
-                {
-                    type: "spacer"
-                },
-                {
-                    id: "articleDownload",
-                    value: "下载",
-                    icon: "iconfont icon-xiazai2"
-                }
             ]
         });
-        mysidebar.hide("articleid")
-        mysidebar.hide("author")
         return mysidebar;
     },
 

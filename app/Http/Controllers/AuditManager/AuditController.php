@@ -3,58 +3,43 @@
 namespace App\Http\Controllers\AuditManager;
 
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use SebastianBergmann\Type\TypeName;
-use App\Models\User;
 use App\Models\Article;
-use Exception;
+use GResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 
 class AuditController extends ModuleAuditManagerController
 {
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct(102, '审核文章操作');
     }
-   
-    public function action(Request $req) {
+
+    public function action(Request $req): Response
+    {
         // < 200
-        if($res = $this->action_validate($req)){
-            return $res;
-        }
+        $gres = $this->action_validate($req);
+        if (!$gres->issuccess()) return $gres();
+
         // >= 200
         $criteria = $req->criteria;
         $articleid = $req->articleid;
-        switch($criteria)
-        {
-            case "confirming":
+        switch ($criteria) {
+            case "confirm":
                 Article::where('id', $articleid)
-                ->update(['status' => 5]);
+                    ->update(['status' => 'confirmed']);
                 break;
-            case "rejecting":
+            case "reject":
                 Article::where('id', $articleid)
-                ->update(['status' => 3]);
-                break;
-            case "reediting":
-                Article::where('id', $articleid)
-                ->update(['status' => 4]);
+                    ->update(['status' => 'rejected']);
                 break;
         }
-        return $this->respond_process(
-            200,
-            '审核成功！',
-            'success',
-            [],
-            ['articleids']
-        );
+        return $this->respond_success(200, '审核成功！')();
     }
-    private function action_validate(Request $req) {
-        // if ($res = $this->validate_articleid_available($req)) {
-        //     return $res;
-        // }
-        //通过验证
-        return false;
+    private function action_validate(Request $req): GResponse
+    {
+        if (Auth::id() != 15750) return $this->respond_error(101, '您没有权限审核')();
+        // 通过验证
+        return $this->respond_success(0, '通过验证！');
     }
 }
