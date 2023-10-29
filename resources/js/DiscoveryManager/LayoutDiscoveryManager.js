@@ -336,36 +336,27 @@ var LayoutDiscoveryManager = ({
                     autoWidth: true,
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
-                    template: function (text, row, col) {
-                        if (row.title) {
-                            return row.title;
-                        }
-                        else if (row.name) {
-                            return row.name;
-                        }
-                    },
-                },
-                {
-                    id: "isalbum",
-                    width: 40,
-                    header: [{ text: "类型", align: "center" }],
-                    align: "center",
                     htmlEnable: true,
-                    template: isalbum => {
-                        return (isalbum
-                            ? `<span class="mdi mdi-book-multiple"></span>`
-                            : `<span class="mdi mdi-book"></span>`);
-                    },
-                    tooltipTemplate: isalbum => {
-                        return (isalbum
-                            ? "文集"
-                            : "文章");
+                    template: (title, row) => {
+                        return (
+                            row.isalbum
+                                ? `<span class="mdi mdi-book-multiple"></span>`
+                                : `<span class="mdi mdi-book"></span>`
+                        ) + title;
                     },
                 },
                 {
-                    width: 100,
+                    width: 80,
                     id: "createtime",
-                    header: [{ text: "发布", align: "center" }],
+                    htmlEnable: true,
+                    header: [{
+                        text: `<span class="mdi mdi-calendar-clock"></span>`,
+                        align: "center",
+                        tooltip: true,
+                        tooltipTemplate: () => {
+                            return "发布时间";
+                        },
+                    }],
                     align: "center",
                     template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();

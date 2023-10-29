@@ -34,14 +34,21 @@ class GridArticlesController extends ModuleMineManagerController
             'title',
             'createtime',
             'modifytime',
-            'status'
+            'status',
+            'creatoruuid',
         ])->where([
             ['isdeleted', 'n'],
             ['creatoruuid', Auth::user()->uuid],
         ]);
         $articles = querykeywords($articles, ['title'], $req->keywords)
             ->orderByDesc('modifytime')
-            ->get();
+            ->get()
+            ->map(function ($article) {
+                $a = json_decode(json_encode($article));
+                $a->isMine = $article->creatoruuid == Auth::user()->uuid;
+                $a->isAlbum = false;
+                return $a;
+            });
         // 收藏文章
         // $collectArticles = Article::select([
         //     'id',

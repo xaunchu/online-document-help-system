@@ -150,6 +150,7 @@ export default {
             header: "概览",
             resizable: true,
             collapsable: true,
+            collapsed: true,
             rows: [
               {
                 id: "layoutArticlesSearch",

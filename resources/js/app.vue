@@ -269,4 +269,16 @@ export default {
 @import "@mdi/font/css/materialdesignicons.min.css";
 @import "dhx-suite-package/codebase/suite.min.css";
 @import "../css/markdown/default.css";
+.red {
+  color: red;
+}
+.green {
+  color: green;
+}
+.blue {
+  color: blue;
+}
+.gray {
+  color: gray;
+}
 </style>

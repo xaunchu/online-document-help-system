@@ -16,18 +16,19 @@
         body,
         #article {
             width: 100%;
-            height: 100%;
+            height: auto;
             margin: 0px;
             padding: 0px;
-            overflow: hidden;
         }
     </style>
     <script>
-        var globalArticleid="{{ $id }}";
+        var globalArticleid = "{{ $id }}";
     </script>
 </head>
-    <body>
-        <div id="article"></div>
-        <script src="{{ asset('js/article.js') }}"></script>
-    </body>
+
+<body>
+    <div id="article"></div>
+    <script src="{{ asset('js/article.js') }}"></script>
+</body>
+
 </html>

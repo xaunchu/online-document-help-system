@@ -87,7 +87,7 @@ let LayoutMineArticles = ({
                     header: "文章列表",
                     resizable: true,
                     collapsable: true,
-                    width: "35%",
+                    width: 512,
                     full: false,
                     type: "none",
                     id: "colArticles",
@@ -236,22 +236,22 @@ let LayoutMineArticles = ({
             {
                 id: "insert",
                 icon: "mdi mdi-plus",
-                value: "添加",
+                tooltip: "添加",
             },
             {
                 id: "modify",
-                value: "修改",
+                tooltip: "修改",
                 icon: "mdi mdi-pencil",
             },
             {
                 id: "delete",
                 icon: "mdi mdi-delete",
-                value: "删除",
+                tooltip: "删除",
             },
             {
                 id: "release",
-                value: "发布",
-                icon: "mdi mdi-arrow-up"
+                tooltip: "发布",
+                icon: "mdi mdi-rocket-launch"
             },
             {
                 type: "spacer",
@@ -291,11 +291,12 @@ let LayoutMineArticles = ({
             data: this.datagridArticles,
             autoHeight: true,
             height: "auto",
+            headerTooltip: true,
             columns: [
                 {
-                    width: 40,
                     id: "cntr",
-                    header: [{ text: "No.", align: "left" }],
+                    width: 40,
+                    header: [{ text: "#", align: "center" }],
                     align: "center",
                     sortable: false,
                     template: function (text, row, col) {
@@ -303,31 +304,34 @@ let LayoutMineArticles = ({
                     },
                 },
                 {
-                    width: 40,
-                    id: "user",
-                    header: [{ text: "U", align: "center" }],
-                    align: "center",
-                    sortable: false,
-                    htmlEnable: true,
-                    template: function (text, row, col) {
-                        return (row.isMine
-                            ? "<i id='myalbum_detail', class='iconfont icon-shoucang'></i>"
-                            : "<i id='myalbum_detail', class='iconfont icon-shoucang1'></i>");
-                    },
-                },
-                {
                     id: "title",
                     autoWidth: true,
                     header: [{ text: "标题", align: "left" }],
                     align: "left",
-                    template: function (text, row, col) {
-                        return row.title
+                    htmlEnable: true,
+                    template: (title, row) => {
+                        return (
+                            row.isMine
+                                ? `<span class="mdi mdi-account blue" title="我的"></span>`
+                                : `<span class="mdi mdi-account gray"></span>`
+                        ) + (
+                                row.isAlbum
+                                    ? `<span class="mdi mdi-book-multiple blue" title="我的"></span>`
+                                    : `<span class="mdi mdi-book gray"></span>`)
+                            + title
                     },
                 },
                 {
-                    width: 40,
                     id: "status",
-                    header: [{ text: "文章状态", align: "center" }],
+                    width: 40,
+                    header: [{
+                        text: "<span class='mdi mdi-list-status'></span>",
+                        tooltip: true,
+                        tooltipTemplate: () => {
+                            return "状态";
+                        },
+                        align: "center"
+                    }],
                     align: "left",
                     htmlEnable: true,
                     template: function (text, row, col) {
@@ -356,10 +360,18 @@ let LayoutMineArticles = ({
                     }
                 },
                 {
-                    width: 70,
+                    width: 80,
                     id: "modifytime",
                     sortable: false,
-                    header: [{ text: "编辑日期", align: "center" }],
+                    htmlEnable: true,
+                    header: [{
+                        text: `<span class="mdi mdi-calendar-clock"></span>`,
+                        align: "center",
+                        tooltip: true,
+                        tooltipTemplate: () => {
+                            return "最后修改时间";
+                        },
+                    }],
                     align: "center",
                     template: function (text, row, col) {
                         return dayjs.unix(text).fromNow();
@@ -491,34 +503,32 @@ let LayoutMineArticles = ({
                 {
                     id: "articleLike",
                     value: "点赞",
-                    icon: "mdi mdi-thumb-up"
+                    icon: "mdi mdi-thumb-up",
                 },
                 {
                     id: "articleFavorite",
                     value: "收藏",
-                    icon: "iconfont icon-shoucang"
+                    icon: "mdi mdi-heart",
                 },
                 {
                     id: "articleShare",
                     value: "分享",
-                    icon: "iconfont icon-fenxiang"
-
+                    icon: "mdi mdi-share-variant",
                 },
                 {
                     id: "articleComment",
                     value: "评论",
-                    icon: "mdi mdi-comment-text-multiple"
+                    icon: "mdi mdi-comment-text-multiple",
                 },
                 {
                     id: "articleKeywords",
                     value: "关键字",
-                    // icon: "iconfont icon-guanjianci"
-                    icon: "dxi dxi-link-variant"
+                    icon: "dxi dxi-link-variant",
                 },
                 {
                     id: "articleModify",
                     value: "修改",
-                    icon: "iconfont icon-xiugai"
+                    icon: "mdi mdi-pencil",
                 },
                 {
                     type: "spacer"
@@ -526,8 +536,8 @@ let LayoutMineArticles = ({
                 {
                     id: "articleDownload",
                     value: "下载",
-                    icon: "iconfont icon-xiazai2"
-                }
+                    icon: "mdi mdi-download",
+                },
             ]
         });
         mysidebar.hide("articleid")
@@ -560,8 +570,9 @@ let LayoutMineArticles = ({
                     break;
                 case "articleFavorite":
                     that.sidebarTheArticle.data.getItem(id).icon =
-                        (that.sidebarTheArticle.data.getItem(id).icon == "iconfont icon-shoucang") ?
-                            "iconfont icon-shoucang1" : "iconfont icon-shoucang"
+                        (that.sidebarTheArticle.data.getItem(id).icon == "mdi mdi-heart")
+                            ? "mdi mdi-heart"
+                            : "mdi mdi-heart-outline";
                     that.sidebarTheArticle.data.getItem(id).value =
                         (that.sidebarTheArticle.data.getItem(id).value == "收藏") ?
                             "取消收藏" : "收藏"
