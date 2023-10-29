@@ -117,13 +117,15 @@ var LayoutDiscoveryManager = ({
                     full: false,
                     resizable: true,
                     collapsable: true,
+                    align: "start",
                     rows: [
                         {
                             id: "toolbarDiscovery",
                             height: "content",
                         },
                         {
-                            id: "gridArticles"
+                            id: "gridArticles",
+                            height: "content",
                         },
                         {
                             id: "paginationArticles"
@@ -461,9 +463,7 @@ var LayoutDiscoveryManager = ({
             css: "dhx_widget--no-border_top",
             data: this.gridArticles.data
         });
-        var pageHeight = window.innerHeight;
-        var itemHeight = 40;
-        var itemsPerPage = Math.floor(pageHeight / itemHeight);
+        var itemsPerPage = 25;
         mypagination.setPageSize(itemsPerPage);
         return mypagination;
     },

@@ -32,7 +32,7 @@ class GridArticlesLatestController extends ModuleDiscoveryManagerController
         ]);
         $articles = querykeywords($articles, ['title'], $req->keywords)
             ->orderBy('createtime', 'desc')
-            ->limit(20)
+            ->limit(100)
             ->get();
         return $this->respond_success(
             200,
