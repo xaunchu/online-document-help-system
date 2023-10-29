@@ -693,12 +693,12 @@ var LayoutDiscoveryManager = ({
                 {
                     id: "articleFavorite",
                     value: "收藏",
-                    icon: "iconfont icon-shoucang"
+                    icon: "mdi mdi-heart"
                 },
                 {
                     id: "articleShare",
                     value: "分享",
-                    icon: "iconfont icon-fenxiang"
+                    icon: "mdi mdi-share-variant"
                 },
                 {
                     id: "articleComment",
@@ -709,20 +709,10 @@ var LayoutDiscoveryManager = ({
                 {
                     id: "articleModify",
                     value: "修改",
-                    icon: "iconfont icon-xiugai"
+                    icon: "mdi mdi-pencil"
                 },
-                {
-                    type: "spacer"
-                },
-                {
-                    id: "articleDownload",
-                    value: "下载",
-                    icon: "iconfont icon-xiazai2"
-                }
             ]
         });
-        mysidebar.hide("articleid")
-        mysidebar.hide("author")
         return mysidebar;
     },
     sidebarTheArticle_event() {
