@@ -60,9 +60,11 @@ class ModifyArticleController extends ModuleMineManagerController
       200,
       '获取文章原始信息成功！',
       [
-        'title' => $article->title,
-        'content' => $article->content,
-        'mediapath' => $article->mediapath(),
+        'article' => [
+          'title' => $article->title,
+          'content' => $article->content,
+          'mediapath' => $article->mediapath(),
+        ],
       ]
     )();
   }
@@ -111,9 +113,6 @@ class ModifyArticleController extends ModuleMineManagerController
             'id' => $article->id,
             'title' => $article->title,
             'content' => $article->content,
-            'creatoruuid' => $article->creatoruuid,
-            'createtime' => $article->createtime,
-            'modifieruuid' => $article->modifieruuid,
             'modifytime' => $article->modifytime,
           ],
         ]

@@ -32,10 +32,8 @@ class GridArticlesController extends ModuleMineManagerController
         $articles = Article::select([
             'id',
             'title',
-            'createtime',
             'modifytime',
             'status',
-            'creatoruuid',
         ])->where([
             ['isdeleted', 'n'],
             ['creatoruuid', Auth::user()->uuid],

@@ -437,6 +437,9 @@ let LayoutMineArticles = ({
     selectDefaultRows_gridArticles() {
         Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
     },
+    selectRows_gridArticles(articleids) {
+        Helpers.selectRows_grid(this.gridArticles, articleids);
+    },
     // 2.1 UpsertArticle
     tryInsertArticle() {
         let that = this;
@@ -452,8 +455,8 @@ let LayoutMineArticles = ({
                     Helpers.messageX(res.msg, title);
                     break;
                 case "success":
+                    WindowUpsertArticle.init(that.orgid, 0, that).show();
                     Helpers.messageX(res.msg, title);
-                    WindowUpsertArticle.init(that.orgid, 0).show();
                     break;
             }
         }).catch(e => {
@@ -484,7 +487,7 @@ let LayoutMineArticles = ({
                     break;
                 case "success":
                     Helpers.messageX(res.msg, title);
-                    WindowUpsertArticle.init(that.orgid, articleids[0]).show();
+                    WindowUpsertArticle.init(that.orgid, articleids[0], that).show();
                     break;
             }
         }).catch(function (err) {
