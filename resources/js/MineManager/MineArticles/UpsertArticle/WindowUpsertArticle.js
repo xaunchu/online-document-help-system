@@ -511,6 +511,8 @@ var WindowUpsertArticle = ({
       switch (res.type) {
         case "success":
           that.father.datagridArticles.update(res.data.article.id, res.data.article);
+          that.father.htmlTheArticle_reload(res.data.article.id);
+          that.father.sidebarTheArticle_reload(res.data.article.id);
           Helpers.messageX(res.msg, title);
           break;
         case "warning":
