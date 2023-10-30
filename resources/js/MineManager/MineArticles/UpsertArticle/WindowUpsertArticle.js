@@ -469,7 +469,7 @@ var WindowUpsertArticle = ({
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    that.articleid = res.data.articleid;
+                    that.articleid = res.data.article.id;
                     Helpers.messageX(res.msg, title);
                     break;
                 case "warning":
