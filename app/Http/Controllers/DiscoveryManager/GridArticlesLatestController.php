@@ -25,7 +25,7 @@ class GridArticlesLatestController extends ModuleDiscoveryManagerController
             'id',
             'title',
             DB::raw('false AS isalbum'),
-            'createtime',
+            'modifytime',
         ])->where([
             ['isdeleted', 'n'],
             ['status', 'confirmed'],

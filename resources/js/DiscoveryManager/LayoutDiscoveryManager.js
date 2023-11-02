@@ -369,7 +369,7 @@ var LayoutDiscoveryManager = ({
                 },
                 {
                     width: 80,
-                    id: "createtime",
+                    id: "modifytime",
                     htmlEnable: true,
                     header: [{
                         text: `<span class="mdi mdi-calendar-clock"></span>`,
@@ -380,8 +380,8 @@ var LayoutDiscoveryManager = ({
                         },
                     }],
                     align: "center",
-                    template: function (text, row, col) {
-                        return dayjs.unix(text).fromNow();
+                    template: function (modifytime, row, col) {
+                        return dayjs.unix(modifytime).fromNow();
                     },
                 },
             ],
