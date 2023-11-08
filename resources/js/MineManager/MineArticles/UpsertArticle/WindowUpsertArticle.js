@@ -321,16 +321,16 @@ var WindowUpsertArticle = ({
           label: "上传文件帮助：",
           helpMessage: "上传图片或视频，单击右侧列表复制链接，把它粘贴在文本框需要的位置即可",
           singleRequest: true,
-          target: "/MineManager/UploadMedia/action"
+          autosend: true,
+          target: "/MineManager/MineArticles/UploadMedia/action"
         },
       ],
     });
     return myform;
   },
   formFilesUpload_event() {
-    var that = this;
-    var myevents = this.formFilesUpload.getItem("simplevault").events;
-    myevents.on("change", function (files, value) {
+    let that = this;
+    this.formFilesUpload.getItem("simplevault").events.on("change", function (files, value) {
       // FileReader 读取本地图片，也要保证左(simplevault)右(listFiles)统一。资源占用不算多，这里已是较优解
       var fileids = []; // 保留目前simplevault所有的文件id，第 2 步要用
       // 1.simplevault的文件有新增时，添加到右侧列表
@@ -361,21 +361,18 @@ var WindowUpsertArticle = ({
         }
       });
       // 上传
-      var articleid = that.formArticle.getItem('articleid').getValue()
-      var createtime = that.formArticle.getItem('createtime').getValue()
       that.formFilesUpload.getItem("simplevault").send({
-        articleid: articleid,
-        createtime: createtime,
+        articleid: this.articleid,
         _token: Helpers.getCSRF(),
       })
     });
-    myevents.on("beforeUploadFile", function (files, value) {
+    this.formFilesUpload.getItem("simplevault").events.on("beforeUploadFile", function (files, value) {
       // console.log("beforeUploadFile", files, value);
     });
-    myevents.on("uploadComplete", function (files, value) {
+    this.formFilesUpload.getItem("simplevault").events.on("uploadComplete", function (files, value) {
       // console.log("uploadComplete", files, value);
     });
-    myevents.on("uploadFile", function (file, value, res) {
+    this.formFilesUpload.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
       if (!res.msgid == 200) {
         AlertDHX({
           header: res.msg,
