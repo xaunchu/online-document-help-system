@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\MineManager\MineSubmit;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
-use Illuminate\Http\Request;
 use App\Models\Article;
+use Illuminate\Http\Request;
 use App\Models\Attachment;
 use Exception;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 
 class MediaUploadController extends ModuleMineManagerController
 {
@@ -37,49 +39,26 @@ class MediaUploadController extends ModuleMineManagerController
 
         // >=200
         try {
-            $files = $req->file('simplevault');
-            if (!is_array($files)) {
-                $files = [$files];
-            }
-            foreach ($files as $file) {
+            $article = Article::find($req->articleid);
+            $files = $req->file('file');
+            if (!is_array($files)) $files = [$files];
+            $files = collect($files);
+            $files->each(function ($file) use ($article) {
                 $attachment = new Attachment();
-                $attachment->articleid = $req->articleid;
+                $attachment->articleid = $article->id;
                 $attachment->name = $file->getClientOriginalName();
-                $attachment->ext = 'jpg';
-                $time = time();
-                $articleid = $req->articleid;
-
-                //$size = $file->getSize();
-                $extension = $file->extension();
-                //$article->filesize += $size;
-                $tmp_name = $file->getPathname();
-
-                $createtime = Carbon::createFromTimestamp($time);
-                $year = $createtime->year;
-                $month = $createtime->month;
-                $day = $createtime->day;
-                $id = $articleid;
-                $name_md5 = $id . "_" . md5($name) . "." . $extension;
-                // 最终文件存放位置
-                // $dir = Storage::path("public/media/".$year."/".$month."/".$dat."/".$id."/");
-                // 临时文件存放位置
-                $dir = Storage::path("public/media/" . $year . "/" . $month . "/" . $day . "/" . $id . "/");
-                // 如果没有 $dir 目录，需要创建它，$dir 目录权限为 777
-                if (!file_exists($dir)) {
-                    mkdir($dir, 0777, true);
-                }
-                // 判断当期目录下的 $dir 目录是否存在该文件
-                if (file_exists($name_md5)) {
-                    // $name 文件已经存在。;
-                } else {
-                    // 文件存储在: $dir.$name
-                    move_uploaded_file($tmp_name, $dir . $name_md5);
-                }
-            }
+                $attachment->ext = $file->extension();
+                $attachment->salt = rand();
+                $attachment->creatoruuid = Auth::user()->uuid;
+                $attachment->createtime = time();
+                $attachment->modifieruuid = Auth::user()->uuid;
+                $attachment->modifytime = time();
+                $attachment->save();
+                $file->storeAs($article->mediapath(), $attachment->filename());
+            });
             $success = true;
         } catch (Exception $e) {
             $success = false;
-            echo ($e);
         }
 
         if ($success) {

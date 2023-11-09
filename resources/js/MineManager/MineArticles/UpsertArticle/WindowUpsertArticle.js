@@ -362,7 +362,7 @@ var WindowUpsertArticle = ({
       });
       // 上传
       that.formFilesUpload.getItem("simplevault").send({
-        articleid: this.articleid,
+        articleid: that.articleid,
         _token: Helpers.getCSRF(),
       })
     });
@@ -396,9 +396,8 @@ var WindowUpsertArticle = ({
     return mylist;
   },
   listFiles_event() {
-    var that = this;
-    var myevents = this.listFiles.events;
-    myevents.on("click", function (id, e) {
+    let that = this;
+    this.listFiles.events.on("click", function (id, e) {
       var files = that.formFilesUpload.getItem("simplevault").getValue();
       var name;
       for (let i = 0; i < files.length; ++i) {
@@ -418,7 +417,7 @@ var WindowUpsertArticle = ({
           });
         })
     })
-    myevents.on("doubleClick", function (list) {
+    this.listFiles.events.on("doubleClick", function (list) {
       console.log("双击查看图片")
     })
   },

@@ -66,6 +66,21 @@ class Article extends Model
         $createtime = Carbon::createFromTimestamp($this->createtime);
         // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
         $media_path = '/' . implode('/', [
+            'public',
+            'media',
+            $createtime->year,
+            $createtime->month,
+            $createtime->day,
+            $this->id,
+            '',
+        ]);
+        return $media_path;
+    }
+    public function mediaurl()
+    {
+        $createtime = Carbon::createFromTimestamp($this->createtime);
+        // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
+        $media_path = '/' . implode('/', [
             'storage',
             'media',
             $createtime->year,
@@ -78,7 +93,7 @@ class Article extends Model
     }
     public function htmlContent()
     {
-        return str_replace('{MEDIALABEL}', $this->mediapath(), $this->content);
+        return str_replace('{MEDIALABEL}', $this->mediaurl(), $this->content);
     }
 
     // 包含它自己的类别及引用（cite）到它的文集
