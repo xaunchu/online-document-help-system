@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import {
   DataCollection,
+  DataView as DataViewDHX,
   Layout as LayoutDHX,
   List as ListDHX,
   Form as FormDHX,
@@ -27,12 +28,13 @@ marked.setOptions({
   smartypants: true,
 });
 
-function template(item) {
-  let template = "<div class='list_item'>";
-  template += "<div class='item_name'>" + item.name; +"</div>";
-  template += "<div class='item_name'>" + "<img src='" + item.filename; + "' alt=''/></div>";
-  template += "</div>";
-  return template;
+function template({ name, url, filename }) {
+  return `
+    <div class="list_item">
+      <img src="${url}${filename}" style="width: 150px; float: left; margin-right: 10px;">
+      <h3 style="margin: 0">${name}</h3>
+    </div>
+  `;
 };
 
 var WindowUpsertArticle = ({
@@ -48,11 +50,11 @@ var WindowUpsertArticle = ({
   formTitle: null,
   // 2.formArticle
   formArticle: null,
-  // 3.formFilesUpload
-  formFilesUpload: null,
-  // 4.listFiles
-  listFiles: null,
-  datalistFiles: new DataCollection(),
+  // 3.formUploadAttachments
+  formUploadAttachments: null,
+  // 4.dataviewAttachments
+  dataviewAttachments: null,
+  datadataviewAttachments: new DataCollection(),
   // 5.htmlTheArticle
   // 6.InsertArticle
   // 7.ModifyArticle
@@ -63,8 +65,8 @@ var WindowUpsertArticle = ({
     this.father = father;
     //
     this.windowUpsertArticle && this.windowUpsertArticle.destructor();
-    this.windowUpsertArticle = this.windowUpsertArticle_create()
-    this.windowUpsertArticle_event()
+    this.windowUpsertArticle = this.windowUpsertArticle_create();
+    this.windowUpsertArticle_event();
     this.windowUpsertArticle_reload();
     return this.windowUpsertArticle;
   },
@@ -81,33 +83,27 @@ var WindowUpsertArticle = ({
       modal: true,
     });
     mywindow.header.data.add({ type: "spacer" }, 2);
-    mywindow.header.data.add({ icon: "mdi mdi-arrow-expand", id: "fullscreen" }, 3);
-    mywindow.header.data.add({ icon: "mdi mdi-close", id: "close" }, 4);
-    mywindow.footer.data.add({ type: "spacer" });
-    mywindow.footer.data.add({
-      type: "button",
-      value: "关闭",
-      id: "close"
-    });
-    mywindow.footer.data.add({
+    mywindow.header.data.add({
       type: "button",
       value: "保存",
       id: "ok",
-    });
-    mywindow.footer.data.add({ type: "spacer" });
+    }, 3);
+    mywindow.header.data.add({ type: "spacer" }, 4);
+    mywindow.header.data.add({ icon: "mdi mdi-arrow-expand", id: "fullscreen" }, 5);
+    mywindow.header.data.add({ icon: "mdi mdi-close", id: "close" }, 6);
+    mywindow.setFullScreen();
     return mywindow;
   },
   windowUpsertArticle_event() {
     let that = this;
-    var isFullScreen = false;
     this.windowUpsertArticle.header.events.on("click", function (id) {
       switch (id) {
         case "fullscreen":
-          if (isFullScreen) {
-            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-expand" })
+          if (that.windowUpsertArticle.isFullScreen()) {
+            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-expand" });
             that.windowUpsertArticle.unsetFullScreen();
           } else {
-            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-collapse" })
+            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-collapse" });
             that.windowUpsertArticle.setFullScreen();
           }
           isFullScreen = !isFullScreen;
@@ -116,30 +112,23 @@ var WindowUpsertArticle = ({
           that.windowUpsertArticle.hide();
           that.windowUpsertArticle.destructor();
           break;
-      }
-    });
-    this.windowUpsertArticle.footer.events.on("click", function (id) {
-      switch (id) {
-        case "close":
-          that.windowUpsertArticle.hide();
-          that.windowUpsertArticle.destructor();
-          break;
         case "ok":
           if (that.articleid != 0) {
-            that.ModifyArticle()
+            that.formUploadAttachments.getItem("simplevault").selectFile();
+            return;
+            that.ModifyArticle();
           } else {
-            that.InsertArticle()
+            that.InsertArticle();
           }
-          break;
       }
     });
   },
   windowUpsertArticle_reload() {
     this.layoutUpsertArticle && this.layoutUpsertArticle.destructor();
-    this.layoutUpsertArticle = this.layoutUpsertArticle_create()
-    this.layoutUpsertArticle_event()
-    this.layoutUpsertArticle_reload()
-    this.windowUpsertArticle.attach(this.layoutUpsertArticle)
+    this.layoutUpsertArticle = this.layoutUpsertArticle_create();
+    this.layoutUpsertArticle_event();
+    this.layoutUpsertArticle_reload();
+    this.windowUpsertArticle.attach(this.layoutUpsertArticle);
   },
   // 0
   layoutUpsertArticle_create() {
@@ -159,7 +148,7 @@ var WindowUpsertArticle = ({
               id: "formArticle",
             },
             {
-              id: "listFiles",
+              id: "dataviewAttachments",
               header: "附件列表",
               height: "50%",
               collapsable: true,
@@ -172,7 +161,7 @@ var WindowUpsertArticle = ({
           id: "colTheArticle",
           rows: [
             {
-              id: "formFilesUpload",
+              id: "formUploadAttachments",
               header: "添加附件（保存后可添加）",
               height: "content",
               resizable: false,
@@ -212,22 +201,22 @@ var WindowUpsertArticle = ({
     this.layoutUpsertArticle
       .getCell("formArticle")
       .attach(this.formArticle);
-    // 3.formFilesUpload
-    this.formFilesUpload && this.formFilesUpload.destructor();
-    this.formFilesUpload = this.formFilesUpload_create();
-    this.formFilesUpload_event();
-    this.formFilesUpload_reload();
+    // 3.formUploadAttachments
+    this.formUploadAttachments && this.formUploadAttachments.destructor();
+    this.formUploadAttachments = this.formUploadAttachments_create();
+    this.formUploadAttachments_event();
+    this.formUploadAttachments_reload();
     this.layoutUpsertArticle
-      .getCell("formFilesUpload")
-      .attach(this.formFilesUpload);
-    // 4.listFiles
-    this.listFiles && this.listFiles.destructor();
-    this.listFiles = this.listFiles_create();
-    this.listFiles_event();
-    this.listFiles_reload();
+      .getCell("formUploadAttachments")
+      .attach(this.formUploadAttachments);
+    // 4.dataviewAttachments
+    this.dataviewAttachments && this.dataviewAttachments.destructor();
+    this.dataviewAttachments = this.dataviewAttachments_create();
+    this.dataviewAttachments_event();
+    this.dataviewAttachments_reload();
     this.layoutUpsertArticle
-      .getCell("listFiles")
-      .attach(this.listFiles);
+      .getCell("dataviewAttachments")
+      .attach(this.dataviewAttachments);
     // 5.htmlTheArticle
   },
   // 1
@@ -305,7 +294,7 @@ var WindowUpsertArticle = ({
     });
   },
   // 3
-  formFilesUpload_create() {
+  formUploadAttachments_create() {
     var zh_cn = {
       simpleVaultText: "上传图片或视频",
       simpleVaultLabel: "上传文件"
@@ -317,6 +306,7 @@ var WindowUpsertArticle = ({
         {
           name: "simplevault",
           type: "simpleVault",
+          hidden: true,
           css: "bg_white",
           label: "上传文件帮助：",
           helpMessage: "上传图片或视频，单击右侧列表复制链接，把它粘贴在文本框需要的位置即可",
@@ -328,47 +318,10 @@ var WindowUpsertArticle = ({
     });
     return myform;
   },
-  formFilesUpload_event() {
+  formUploadAttachments_event() {
     let that = this;
-    this.formFilesUpload.getItem("simplevault").events.on("change", function (files, value) {
-      return;
-      // FileReader 读取本地图片，也要保证左(simplevault)右(listFiles)统一。资源占用不算多，这里已是较优解
-      var fileids = []; // 保留目前simplevault所有的文件id，第 2 步要用
-      // 1.simplevault的文件有新增时，添加到右侧列表
-      // 左有右有则跳过，左有右无则在右添加
-      for (let i = 0; i < files.length; ++i) {
-        var file = files[i];
-        var id = file["id"];
-        fileids.push(id);
-        if (!that.datalistFiles.exists(id)) {
-          var title = file.file["name"];
-          var array = new Array();
-          array["id"] = id;
-          array["name"] = title;
-          // 本地url
-          var reader = new FileReader();
-          reader.readAsDataURL(files[i].file);
-          reader.onload = function (e) {
-            array["html"] = this.result; // 每一轮只会新上传的那个，所以只读一次的办法是必要的
-          }
-          that.datalistFiles.add([array])
-        }
-      }
-      // 2.simplevault的文件有删除时，从右侧列表删除
-      // 右有左有则跳过，右有左无则在右删除
-      that.datalistFiles.forEach(function (item, index, array) {
-        if (!fileids.includes(item.id)) {
-          that.datalistFiles.remove(item.id)
-        }
-      });
-      // 上传
-      that.formFilesUpload.getItem("simplevault").send({
-        articleid: that.articleid,
-        _token: Helpers.getCSRF(),
-      })
-    });
-    this.formFilesUpload.getItem("simplevault").events.on("beforeUploadFile", function (file, value) {
-      that.formFilesUpload.getItem("simplevault").setProperties({
+    this.formUploadAttachments.getItem("simplevault").events.on("beforeUploadFile", function (file, value) {
+      that.formUploadAttachments.getItem("simplevault").setProperties({
         params: {
           _token: Helpers.getCSRF(),
           articleid: that.articleid,
@@ -376,14 +329,15 @@ var WindowUpsertArticle = ({
       });
       return true;
     });
-    this.formFilesUpload.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
+    this.formUploadAttachments.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
       let title = "上传附件";
       switch (res.type) {
         case "success":
           res.data.attachments.forEach(attachment => {
-            that.datalistFiles.add(attachment, 0);
+            attachment.url = that.mediaurl;
+            that.datadataviewAttachments.add(attachment, 0);
           });
-          that.formFilesUpload.getItem("simplevault").clear();
+          that.formUploadAttachments.getItem("simplevault").clear();
           Helpers.messageX(res.msg, title);
           break;
         case "warning":
@@ -395,29 +349,31 @@ var WindowUpsertArticle = ({
       }
     });
   },
-  formFilesUpload_reload() {
+  formUploadAttachments_reload() {
 
   },
   // 4
-  listFiles_create() {
-    var mylist = new ListDHX(null, {
-      dragMode: true,
-      data: this.datalistFiles,
+  dataviewAttachments_create() {
+    let mylist = new DataViewDHX(null, {
+      data: this.datadataviewAttachments,
+      gap: 10,
+      itemsInRow: 5,
+      keyNavigation: true,
       template: template,
     })
     return mylist;
   },
-  listFiles_event() {
+  dataviewAttachments_event() {
     let that = this;
-    this.listFiles.events.on("click", function (id, e) {
-      var item = that.datalistFiles.getItem(id);
+    this.dataviewAttachments.events.on("click", function (id, e) {
+      var item = that.datadataviewAttachments.getItem(id);
       navigator.clipboard.writeText(
         `\n\n![` + item.name + `]({MEDIALABEL}` + item.filename + `)`
       ).then(id => {
         Helpers.messageX("已复制，粘贴到需要显示的位置", "复制", 2000);
       });
       return;
-      var files = that.formFilesUpload.getItem("simplevault").getValue();
+      var files = that.formUploadAttachments.getItem("simplevault").getValue();
       var name;
       for (let i = 0; i < files.length; ++i) {
         var file = files[i]
@@ -435,11 +391,11 @@ var WindowUpsertArticle = ({
           });
         })
     })
-    this.listFiles.events.on("doubleClick", function (list) {
+    this.dataviewAttachments.events.on("doubleClick", function (list) {
       console.log("双击查看图片")
     })
   },
-  listFiles_reload() {
+  dataviewAttachments_reload() {
 
   },
   // 5
@@ -453,8 +409,12 @@ var WindowUpsertArticle = ({
 
     content = content.replace(reg, this.mediaurl);
 
-    var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
-      "<div class='lookup' style='width:100%;height:100%;overflow:scroll;'>" + marked.parse(content) + "</div></div>";
+    var html = `
+      <div class="mine-submit-preview" style="height:auto;">
+        <div class="title">` + marked.parse(title) + `</div>
+        <div class="lookup" style="width:100%;height:auto;">` + marked.parse(content) + `</div>
+      </div>
+    `;
     // 添加行号（在attachHTML前）
     var module = document.createElement("div");
     module.innerHTML = html;
