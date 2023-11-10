@@ -85,6 +85,7 @@ class InsertArticleController extends ModuleMineManagerController
                         'createtime' => $article->createtime,
                         'modifieruuid' => $article->modifieruuid,
                         'modifytime' => $article->modifytime,
+                        'mediaurl' => $article->mediaurl(),
                     ],
                 ]
             )();

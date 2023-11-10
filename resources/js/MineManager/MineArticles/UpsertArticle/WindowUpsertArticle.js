@@ -392,7 +392,7 @@ var WindowUpsertArticle = ({
     this.dataviewAttachments.events.on("click", function (id, e) {
       var item = that.datadataviewAttachments.getItem(id);
       navigator.clipboard.writeText(
-        `\n\n![` + item.name + `]({MEDIALABEL}` + item.filename + `)`
+        `\n![` + item.name + `]({MEDIALABEL}` + item.filename + `)\n`
       ).then(id => {
         Helpers.messageX("已复制，粘贴到需要显示的位置", "复制", 2000);
       });
@@ -527,8 +527,10 @@ var WindowUpsertArticle = ({
       switch (res.type) {
         case "success":
           that.articleid = res.data.article.id;
+          that.mediaurl = res.data.article.mediaurl;
           that.father.datagridArticles.add(res.data.article, 0);
           that.father.selectRows_gridArticles([that.articleid]);
+          that.toolbarTheArticle.enable("Attachments");
           Helpers.messageX(res.msg, title);
           break;
         case "warning":
