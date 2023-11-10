@@ -2,9 +2,10 @@ import dayjs from "dayjs";
 import {
   DataCollection,
   DataView as DataViewDHX,
+  Form as FormDHX,
   Layout as LayoutDHX,
   List as ListDHX,
-  Form as FormDHX,
+  Toolbar as ToolbarDHX,
   Window as WindowDHX,
   alert as AlertDHX,
   message as MessageDHX,
@@ -14,6 +15,7 @@ import {
 import { marked } from 'marked';
 import hljs from "highlight.js";
 import { Helpers } from "../../../kinghelpers";
+import { TreeCollection } from "dhx-suite-package";
 marked.setOptions({
   renderer: new marked.Renderer(),
   highlight: function (code, lang) {
@@ -31,7 +33,7 @@ marked.setOptions({
 function template({ name, url, filename }) {
   return `
     <div class="list_item">
-      <img src="${url}${filename}" style="width: 150px; float: left; margin-right: 10px;">
+      <img src="${url}${filename}" style="width: 120px; float: left; margin-right: 15px;">
       <h3 style="margin: 0">${name}</h3>
     </div>
   `;
@@ -46,19 +48,21 @@ var WindowUpsertArticle = ({
   windowUpsertArticle: null, // 外层窗口
   // 0
   layoutUpsertArticle: null,
-  // 1.formTitle
-  formTitle: null,
-  // 2.formArticle
+  // 1.formArticle
   formArticle: null,
-  // 3.formUploadAttachments
-  formUploadAttachments: null,
-  // 4.dataviewAttachments
+  // 2.toolbarAttachments
+  toolbarAttachments: null,
+  datatoolbarAttachments: new TreeCollection(),
+  // 3.dataviewAttachments
   dataviewAttachments: null,
   datadataviewAttachments: new DataCollection(),
+  // 4.toolbarTheArticle
+  toolbarTheArticle: null,
+  datatoolbarTheArticle: new TreeCollection(),
   // 5.htmlTheArticle
+
   // 6.InsertArticle
   // 7.ModifyArticle
-  // 8.UploadFile
   init(orgid, articleid, father) {
     this.orgid = orgid;
     this.articleid = articleid;
@@ -74,23 +78,18 @@ var WindowUpsertArticle = ({
   windowUpsertArticle_create() {
     var mywindow = new WindowDHX({
       title: "新建/编辑文章",
-      width: 800,
-      height: 500,
-      resizable: true,
-      movable: true,
-      closable: false,
-      footer: true,
+      closable: true,
       modal: true,
     });
-    mywindow.header.data.add({ type: "spacer" }, 2);
     mywindow.header.data.add({
       type: "button",
       value: "保存",
+      size: "medium",
+      icon: "mdi mdi-content-save",
       id: "ok",
-    }, 3);
-    mywindow.header.data.add({ type: "spacer" }, 4);
-    mywindow.header.data.add({ icon: "mdi mdi-arrow-expand", id: "fullscreen" }, 5);
-    mywindow.header.data.add({ icon: "mdi mdi-close", id: "close" }, 6);
+      circle: true,
+    }, 2);
+    mywindow.header.data.add({ type: "spacer" }, 3);
     mywindow.setFullScreen();
     return mywindow;
   },
@@ -98,24 +97,8 @@ var WindowUpsertArticle = ({
     let that = this;
     this.windowUpsertArticle.header.events.on("click", function (id) {
       switch (id) {
-        case "fullscreen":
-          if (that.windowUpsertArticle.isFullScreen()) {
-            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-expand" });
-            that.windowUpsertArticle.unsetFullScreen();
-          } else {
-            that.windowUpsertArticle.header.data.update("fullscreen", { icon: "mdi mdi-arrow-collapse" });
-            that.windowUpsertArticle.setFullScreen();
-          }
-          isFullScreen = !isFullScreen;
-          break;
-        case "close":
-          that.windowUpsertArticle.hide();
-          that.windowUpsertArticle.destructor();
-          break;
         case "ok":
           if (that.articleid != 0) {
-            that.formUploadAttachments.getItem("simplevault").selectFile();
-            return;
             that.ModifyArticle();
           } else {
             that.InsertArticle();
@@ -136,64 +119,66 @@ var WindowUpsertArticle = ({
       type: "none",
       cols: [
         {
-          resizable: true,
+          id: "formArticle",
           align: "start",
-          width: "50%",
+        },
+        {
+          id: "colAttachments",
+          header: "附件列表",
+          full: false,
+          width: 800,
+          collapsable: true,
+          hidden: true,
           rows: [
             {
-              id: "formTitle",
+              id: "toolbarAttachments",
               height: "content",
             },
             {
-              id: "formArticle",
-            },
-            {
               id: "dataviewAttachments",
-              header: "附件列表",
-              height: "50%",
-              collapsable: true,
-              resizable: true,
-              collapsed: true,
             },
           ],
         },
         {
           id: "colTheArticle",
+          header: "预览",
+          full: false,
+          width: 800,
+          resizable: true,
+          collapsable: true,
           rows: [
             {
-              id: "formUploadAttachments",
-              header: "添加附件（保存后可添加）",
+              id: "toolbarTheArticle",
               height: "content",
-              resizable: false,
-              collapsable: true,
-              collapsed: true,
             },
             {
               id: "htmlTheArticle",
-              header: "预览",
-              collapsable: false,
-              padding: "0 20px",
-              height: "auto",
+              padding: "0 10px",
             }
           ],
-
         },
       ],
     });
     return mylayout;
   },
   layoutUpsertArticle_event() {
+    let that = this;
+    this.layoutUpsertArticle.getCell("colAttachments").events.on("afterCollapse", function (e) {
+      that.layoutUpsertArticle.getCell("colAttachments").config.full = true;
+    });
+    this.layoutUpsertArticle.getCell("colAttachments").events.on("afterExpand", function (e) {
+      that.layoutUpsertArticle.getCell("colAttachments").config.full = false;
+    });
+    this.layoutUpsertArticle.getCell("colTheArticle").events.on("afterCollapse", function (e) {
+      that.layoutUpsertArticle.getCell("colTheArticle").config.full = true;
+    });
+    this.layoutUpsertArticle.getCell("colTheArticle").events.on("afterExpand", function (e) {
+      that.layoutUpsertArticle.getCell("colTheArticle").config.full = false;
+    });
+
   },
   layoutUpsertArticle_reload() {
-    // 1.formTitle
-    this.formTitle && this.formTitle.destructor();
-    this.formTitle = this.formTitle_create();
-    this.formTitle_event();
-    // this.formTitle_reload()  合并到 formArticle_reload
-    this.layoutUpsertArticle
-      .getCell("formTitle")
-      .attach(this.formTitle);
-    // 2.formArticle
+    // 1.formArticle
     this.formArticle && this.formArticle.destructor();
     this.formArticle = this.formArticle_create();
     this.formArticle_event();
@@ -201,15 +186,15 @@ var WindowUpsertArticle = ({
     this.layoutUpsertArticle
       .getCell("formArticle")
       .attach(this.formArticle);
-    // 3.formUploadAttachments
-    this.formUploadAttachments && this.formUploadAttachments.destructor();
-    this.formUploadAttachments = this.formUploadAttachments_create();
-    this.formUploadAttachments_event();
-    this.formUploadAttachments_reload();
+    // 2.toolbarAttachments
+    this.toolbarAttachments && this.toolbarAttachments.destructor();
+    this.toolbarAttachments = this.toolbarAttachments_create();
+    this.toolbarAttachments_event();
+    this.toolbarAttachments_reload();
     this.layoutUpsertArticle
-      .getCell("formUploadAttachments")
-      .attach(this.formUploadAttachments);
-    // 4.dataviewAttachments
+      .getCell("toolbarAttachments")
+      .attach(this.toolbarAttachments);
+    // 3.dataviewAttachments
     this.dataviewAttachments && this.dataviewAttachments.destructor();
     this.dataviewAttachments = this.dataviewAttachments_create();
     this.dataviewAttachments_event();
@@ -217,52 +202,89 @@ var WindowUpsertArticle = ({
     this.layoutUpsertArticle
       .getCell("dataviewAttachments")
       .attach(this.dataviewAttachments);
+    // 4.toolbarArticle
+    this.toolbarTheArticle && this.toolbarTheArticle.destructor();
+    this.toolbarTheArticle = this.toolbarTheArticle_create();
+    this.toolbarTheArticle_event();
+    this.toolbarTheArticle_reload();
+    this.layoutUpsertArticle
+      .getCell("toolbarTheArticle")
+      .attach(this.toolbarTheArticle);
     // 5.htmlTheArticle
   },
   // 1
-  formTitle_create() {
+  formArticle_create() {
+    var zh_cn = {
+      simpleVaultText: "上传图片或视频",
+      simpleVaultLabel: "上传文件"
+    };
+    i18nDHX.setLocale("form", zh_cn);
     var myform = new FormDHX(null, {
       rows: [
+        {
+          name: "attachments",
+          type: "simpleVault",
+          hidden: true,
+          css: "bg_white",
+          label: "上传文件帮助：",
+          helpMessage: "上传图片或视频，单击右侧列表复制链接，把它粘贴在文本框需要的位置即可",
+          singleRequest: true,
+          autosend: true,
+          target: "/MineManager/MineArticles/UploadAttachments/action",
+
+        },
         {
           name: "title",
           type: "input",
-          width: "100%",
-          require: true,
-          placeholder: "请输入文章标题",
         },
-      ]
-    })
-    return myform;
-  },
-  formTitle_event() {
-    let that = this;
-    this.formTitle.getItem("title").events.on("change", title => {
-      that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
-    });
-  },
-  // formTitle_reload() {},
-
-  // 2
-  formArticle_create() {
-    var myform = new FormDHX(null, {
-      rows: [
         {
-          css: "textareaEditor",
           name: "content",
+          css: "textareaEditor",
           type: "textarea",
           placeholder: "在此开始...",
-          width: "100%",
-          height: "100%",
+          height: "90%",
         },
-      ]
-    })
+      ],
+    });
     return myform;
   },
   formArticle_event() {
     let that = this;
+    this.formArticle.getItem("title").events.on("change", title => {
+      that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
+    });
+
     this.formArticle.getItem("content").events.on("change", function (content) {
-      that.htmlTheArticle_reload(that.formTitle.getItem("title").getValue(), content);
-    })
+      that.htmlTheArticle_reload(that.formArticle.getItem("title").getValue(), content);
+    });
+    this.formArticle.getItem("attachments").events.on("beforeUploadFile", function (file, value) {
+      that.formArticle.getItem("attachments").setProperties({
+        params: {
+          _token: Helpers.getCSRF(),
+          articleid: that.articleid,
+        },
+      });
+      return true;
+    });
+    this.formArticle.getItem("attachments").events.on("uploadFile", function (file, value, res) {
+      let title = "上传附件";
+      switch (res.type) {
+        case "success":
+          res.data.attachments.forEach(attachment => {
+            attachment.url = that.mediaurl;
+            that.datadataviewAttachments.add(attachment, 0);
+          });
+          that.formArticle.getItem("attachments").clear();
+          Helpers.messageX(res.msg, title);
+          break;
+        case "warning":
+          Helpers.messageX(res.msg, title);
+          break;
+        case "error":
+          Helpers.alertX(res.msg, title);
+          break;
+      }
+    });
   },
   formArticle_reload() {
     let that = this;
@@ -277,7 +299,7 @@ var WindowUpsertArticle = ({
       switch (res.type) {
         case "success":
           that.mediaurl = res.data.article.mediaurl;
-          that.formTitle.getItem("title").setValue(res.data.article.title);
+          that.formArticle.getItem("title").setValue(res.data.article.title);
           that.formArticle.getItem("content").setValue(res.data.article.content);
           that.htmlTheArticle_reload(res.data.article.title, res.data.article.content);
           Helpers.messageX(res.msg, title);
@@ -293,66 +315,68 @@ var WindowUpsertArticle = ({
       Helpers.alertX("发生意外错误！", title);
     });
   },
-  // 3
-  formUploadAttachments_create() {
-    var zh_cn = {
-      simpleVaultText: "上传图片或视频",
-      simpleVaultLabel: "上传文件"
-    };
-    i18nDHX.setLocale("form", zh_cn);
-    var myform = new FormDHX(null, {
-      width: "100%",
-      rows: [
-        {
-          name: "simplevault",
-          type: "simpleVault",
-          hidden: true,
-          css: "bg_white",
-          label: "上传文件帮助：",
-          helpMessage: "上传图片或视频，单击右侧列表复制链接，把它粘贴在文本框需要的位置即可",
-          singleRequest: true,
-          autosend: true,
-          target: "/MineManager/MineArticles/UploadMedia/action"
-        },
-      ],
+  // 2.toolbarAttachments
+  toolbarAttachments_create() {
+    var mytoolbar = new ToolbarDHX(null, {
+      data: this.datatoolbarAttachments,
     });
-    return myform;
+    return mytoolbar;
   },
-  formUploadAttachments_event() {
+  toolbarAttachments_event() {
     let that = this;
-    this.formUploadAttachments.getItem("simplevault").events.on("beforeUploadFile", function (file, value) {
-      that.formUploadAttachments.getItem("simplevault").setProperties({
-        params: {
-          _token: Helpers.getCSRF(),
-          articleid: that.articleid,
-        },
-      });
-      return true;
-    });
-    this.formUploadAttachments.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
-      let title = "上传附件";
-      switch (res.type) {
-        case "success":
-          res.data.attachments.forEach(attachment => {
-            attachment.url = that.mediaurl;
-            that.datadataviewAttachments.add(attachment, 0);
-          });
-          that.formUploadAttachments.getItem("simplevault").clear();
-          Helpers.messageX(res.msg, title);
+    this.toolbarAttachments.events.on("click", function (id, e) {
+      switch (id) {
+        case "Article":
+          that.layoutUpsertArticle.getCell("colAttachments").hide();
+          that.layoutUpsertArticle.getCell("colTheArticle").show();
+          that.toolbarAttachments.setState({ Article: false, Attachments: true });
           break;
-        case "warning":
-          Helpers.messageX(res.msg, title);
+        case "upload":
+          that.formArticle.getItem("attachments").selectFile();
           break;
-        case "error":
-          Helpers.alertX(res.msg, title);
+        case "toggle":
+          that.layoutUpsertArticle.getCell("colAttachments").toggle();
           break;
       }
     });
   },
-  formUploadAttachments_reload() {
-
+  toolbarAttachments_reload() {
+    let mydata = [
+      {
+        id: "Article",
+        type: "navItem",
+        value: "预览",
+        twoState: true,
+        active: false,
+        group: "ArticleOrAttachments",
+      },
+      {
+        id: "Attachments",
+        type: "navItem",
+        value: "附件列表",
+        twoState: true,
+        active: true,
+        group: "ArticleOrAttachments",
+      },
+      {
+        type: "spacer",
+      },
+      {
+        id: "upload",
+        icon: "mdi mdi-cloud-upload",
+        value: "上传文件",
+      },
+      {
+        type: "spacer",
+      },
+      {
+        id: "toggle",
+        tooltip: "折叠",
+        icon: "mdi mdi-chevron-right",
+      },
+    ]; this.datatoolbarAttachments.parse(mydata);
   },
-  // 4
+  // 3
   dataviewAttachments_create() {
     let mylist = new DataViewDHX(null, {
       data: this.datadataviewAttachments,
@@ -373,36 +397,94 @@ var WindowUpsertArticle = ({
         Helpers.messageX("已复制，粘贴到需要显示的位置", "复制", 2000);
       });
       return;
-      var files = that.formUploadAttachments.getItem("simplevault").getValue();
-      var name;
-      for (let i = 0; i < files.length; ++i) {
-        var file = files[i]
-        if (id == file["id"]) {
-          name = file["file"]["name"];
-          break;
-        }
-      }
-      var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
-      navigator.clipboard.writeText(mdLink)
-        .then(function (id) {
-          MessageDHX({
-            text: "已复制，粘贴在需要显示的位置即可",
-            expire: 2000,
-          });
-        })
-    })
-    this.dataviewAttachments.events.on("doubleClick", function (list) {
-      console.log("双击查看图片")
-    })
+    });
   },
   dataviewAttachments_reload() {
-
+    let that = this;
+    let title = "加载附件";
+    AjaxDHX.get("/MineManager/MineArticles/DataviewAttachments/action", {
+      articleid: this.articleid,
+    }).then(function (res) {
+      that.datadataviewAttachments.removeAll();
+      switch (res.type) {
+        case "success":
+          var attachments = [];
+          res.data.attachments.forEach(attachment => {
+            attachment.url = that.mediaurl;
+            attachments.push(attachment);
+          });
+          that.datadataviewAttachments.parse(attachments);
+          Helpers.messageX(res.msg, title);
+          break;
+        case "warning":
+          Helpers.messageX(res.msg, title);
+          break;
+        case "error":
+          Helpers.alertX(res.msg, title);
+          break;
+      }
+    }).catch(e => {
+      Helpers.alertX("发生意外错误！", title);
+    });
   },
+  // 4.toolbarTheArticle
+  toolbarTheArticle_create() {
+    var mytoolbar = new ToolbarDHX(null, {
+      data: this.datatoolbarTheArticle,
+    });
+    return mytoolbar;
+  },
+  toolbarTheArticle_event() {
+    let that = this;
+    this.toolbarTheArticle.events.on("click", function (id, e) {
+      switch (id) {
+        case "Attachments":
+          that.layoutUpsertArticle.getCell("colTheArticle").hide();
+          that.layoutUpsertArticle.getCell("colAttachments").show();
+          that.toolbarTheArticle.setState({ Article: true, Attachments: false });
+          break;
+        case "toggle":
+          that.layoutUpsertArticle.getCell("colTheArticle").toggle();
+          break;
+      }
+    });
+  },
+  toolbarTheArticle_reload() {
+    let mydata = [
+      {
+        id: "Article",
+        type: "navItem",
+        value: "预览",
+        twoState: true,
+        active: true,
+        group: "ArticleOrAttachments",
+      },
+      {
+        id: "Attachments",
+        type: "navItem",
+        disabled: this.articleid == 0,
+        value: "附件列表",
+        twoState: true,
+        active: false,
+        group: "ArticleOrAttachments",
+      },
+      {
+        type: 'spacer'
+      },
+      {
+        id: "toggle",
+        tooltip: "折叠",
+        icon: "mdi mdi-chevron-right",
+      },
+    ];
+    this.datatoolbarTheArticle.parse(mydata);
+  },
+
   // 5
   htmlTheArticle_create() { },
   htmlTheArticle_event() { },
   htmlTheArticle_reload(title, content) {
-    // let title = this.formTitle.getItem("title").getValue()
+    // let title = this.formArticle.getItem("title").getValue()
     // let content = this.formArticle.getItem("content").getValue()
     // {MEDIALABEL} 替换为真实路径X
     let reg = new RegExp("{MEDIALABEL}", "ig")
@@ -432,17 +514,13 @@ var WindowUpsertArticle = ({
   InsertArticle() {
     let that = this;
     let title = "保存添加的文章";
-    if (!this.formTitle.validate()) {
-      Helpers.alertX("文章标题表单验证失败！");
-      return;
-    }
     if (!this.formArticle.validate) {
       Helpers.alertX("文章内容表单验证失败！");
       return;
     }
     AjaxDHX.post("/MineManager/MineArticles/InsertArticle/action", {
       orgid: this.orgid,
-      title: this.formTitle.getItem("title").getValue(),
+      title: this.formArticle.getItem("title").getValue(),
       content: this.formArticle.getItem("content").getValue(),
       _token: Helpers.getCSRF(),
     }).then(function (res) {
@@ -468,17 +546,13 @@ var WindowUpsertArticle = ({
   ModifyArticle() {
     let that = this
     let title = "保存修改的文章";
-    if (!this.formTitle.validate()) {
-      Helpers.alertX("文章标题表单验证失败！");
-      return;
-    }
     if (!this.formArticle.validate) {
       Helpers.alertX("文章内容表单验证失败！");
       return;
     }
     AjaxDHX.put("/MineManager/MineArticles/ModifyArticle/action", {
       articleid: this.articleid,
-      title: this.formTitle.getItem("title").getValue(),
+      title: this.formArticle.getItem("title").getValue(),
       content: this.formArticle.getItem("content").getValue(),
       _token: Helpers.getCSRF(),
     }).then(function (res) {

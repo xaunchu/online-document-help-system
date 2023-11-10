@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\MineManager\MineSubmit;
+namespace App\Http\Controllers\MineManager\MineArticles;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use App\Models\Article;
@@ -10,7 +10,7 @@ use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 
-class MediaUploadController extends ModuleMineManagerController
+class UploadAttachmentsController extends ModuleMineManagerController
 {
     /** 构造函数
      */

@@ -62,7 +62,7 @@ use App\Http\Controllers\MineManager\MineCategories\CategoryDeleteController;
 use App\Http\Controllers\MineManager\MineCategories\TreeMyCategoriesController;
 
 
-use App\Http\Controllers\MineManager\MineSubmit\MediaUploadController;
+use App\Http\Controllers\MineManager\MineArticles\UploadAttachmentsController;
 use App\Http\Controllers\MineManager\MineSubmit\AlbumSubmitController;
 
 use App\Http\Controllers\MineManager\MineHomework\ListCourseController;
@@ -74,6 +74,7 @@ use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
+use App\Http\Controllers\MineManager\MineArticles\DataviewAttachmentsController;
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 
@@ -245,10 +246,12 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         Route::prefix('UnpublishArticles')->group(function () {
             Route::put('action', [UnpublishArticlesController::class, 'action']);
         });
-        // 保存
-        Route::prefix('UploadMedia')->group(function () {
-            // Route::post('action', [MediaUploadController::class, 'action']);
-            Route::post('action', [MediaUploadController::class, 'action']);
+        // 上传附件
+        Route::prefix('UploadAttachments')->group(function () {
+            Route::post('action', [UploadAttachmentsController::class, 'action']);
+        });
+        Route::prefix('DataviewAttachments')->group(function () {
+            Route::get('action', [DataviewAttachmentsController::class, 'action']);
         });
     });
     Route::prefix('ArticlesDelete')->group(function () {
