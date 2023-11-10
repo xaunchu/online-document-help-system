@@ -487,6 +487,7 @@ let LayoutMineArticles = ({
                     break;
                 case "success":
                     Helpers.messageX(res.msg, title);
+
                     WindowUpsertArticle.init(that.orgid, articleids[0], that).show();
                     break;
             }

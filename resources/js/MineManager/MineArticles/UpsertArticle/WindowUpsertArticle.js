@@ -30,7 +30,7 @@ marked.setOptions({
 function template(item) {
   let template = "<div class='list_item'>";
   template += "<div class='item_name'>" + item.name; +"</div>";
-  template += "<div class='item_name'>" + "<img src='" + item.download; + "' alt=''/></div>";
+  template += "<div class='item_name'>" + "<img src='" + item.filename; + "' alt=''/></div>";
   template += "</div>";
   return template;
 };
@@ -39,7 +39,7 @@ var WindowUpsertArticle = ({
   orgid: null,
   father: null,
   articleid: 0,
-  mediapath: null,
+  mediaurl: null,
   // 00
   windowUpsertArticle: null, // 外层窗口
   // 0
@@ -148,7 +148,7 @@ var WindowUpsertArticle = ({
       cols: [
         {
           resizable: true,
-          align: "end",
+          align: "start",
           width: "50%",
           rows: [
             {
@@ -160,35 +160,34 @@ var WindowUpsertArticle = ({
             },
             {
               id: "listFiles",
-              minWidth: "100px",
-              width: "50%",
-              hidden: true,
-              // gravity: 4
-            },
-            {
-              header: "添加附件（保存后可添加）",
-              height: "content",
-              resizable: true,
-              collapsable: true,
-              collapsed: true,
+              header: "附件列表",
               height: "50%",
-              cols: [
-                {
-                  id: "formFilesUpload",
-                  // width: "50%",
-                  // gravity: 1
-                },
-              ]
+              collapsable: true,
+              resizable: true,
+              collapsed: true,
             },
           ],
         },
         {
-          resizable: true,
-          header: "预览",
-          collapsable: true,
-          align: "right",
-          id: "htmlTheArticle",
-          padding: "0 20px",
+          id: "colTheArticle",
+          rows: [
+            {
+              id: "formFilesUpload",
+              header: "添加附件（保存后可添加）",
+              height: "content",
+              resizable: false,
+              collapsable: true,
+              collapsed: true,
+            },
+            {
+              id: "htmlTheArticle",
+              header: "预览",
+              collapsable: false,
+              padding: "0 20px",
+              height: "auto",
+            }
+          ],
+
         },
       ],
     });
@@ -288,7 +287,7 @@ var WindowUpsertArticle = ({
     }).then(function (res) {
       switch (res.type) {
         case "success":
-          that.mediapath = res.data.article.mediapath;
+          that.mediaurl = res.data.article.mediaurl;
           that.formTitle.getItem("title").setValue(res.data.article.title);
           that.formArticle.getItem("content").setValue(res.data.article.content);
           that.htmlTheArticle_reload(res.data.article.title, res.data.article.content);
@@ -332,6 +331,7 @@ var WindowUpsertArticle = ({
   formFilesUpload_event() {
     let that = this;
     this.formFilesUpload.getItem("simplevault").events.on("change", function (files, value) {
+      return;
       // FileReader 读取本地图片，也要保证左(simplevault)右(listFiles)统一。资源占用不算多，这里已是较优解
       var fileids = []; // 保留目前simplevault所有的文件id，第 2 步要用
       // 1.simplevault的文件有新增时，添加到右侧列表
@@ -367,6 +367,15 @@ var WindowUpsertArticle = ({
         _token: Helpers.getCSRF(),
       })
     });
+    this.formFilesUpload.getItem("simplevault").events.on("beforeUploadFile", function (file, value) {
+      that.formFilesUpload.getItem("simplevault").setProperties({
+        params: {
+          _token: Helpers.getCSRF(),
+          articleid: that.articleid,
+        },
+      });
+      return true;
+    });
     this.formFilesUpload.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
       let title = "上传附件";
       switch (res.type) {
@@ -401,6 +410,13 @@ var WindowUpsertArticle = ({
   listFiles_event() {
     let that = this;
     this.listFiles.events.on("click", function (id, e) {
+      var item = that.datalistFiles.getItem(id);
+      navigator.clipboard.writeText(
+        `\n\n![` + item.name + `]({MEDIALABEL}` + item.filename + `)`
+      ).then(id => {
+        Helpers.messageX("已复制，粘贴到需要显示的位置", "复制", 2000);
+      });
+      return;
       var files = that.formFilesUpload.getItem("simplevault").getValue();
       var name;
       for (let i = 0; i < files.length; ++i) {
@@ -410,7 +426,6 @@ var WindowUpsertArticle = ({
           break;
         }
       }
-      var md5name = "<"
       var mdLink = "\n\n![" + name + "]({MEDIALABEL}" + name + ")\n\n"
       navigator.clipboard.writeText(mdLink)
         .then(function (id) {
@@ -436,10 +451,10 @@ var WindowUpsertArticle = ({
     // {MEDIALABEL} 替换为真实路径X
     let reg = new RegExp("{MEDIALABEL}", "ig")
 
-    content = content.replace(reg, this.mediapath);
+    content = content.replace(reg, this.mediaurl);
 
     var html = "<div class='mine-submit-preview'><div class='title'>" + marked.parse(title) + "</div>" +
-      "<div class='lookup'>" + marked.parse(content) + "</div></div>";
+      "<div class='lookup' style='width:100%;height:100%;overflow:scroll;'>" + marked.parse(content) + "</div></div>";
     // 添加行号（在attachHTML前）
     var module = document.createElement("div");
     module.innerHTML = html;

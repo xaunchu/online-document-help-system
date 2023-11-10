@@ -63,7 +63,7 @@ class ModifyArticleController extends ModuleMineManagerController
         'article' => [
           'title' => $article->title,
           'content' => $article->content,
-          'mediapath' => $article->mediapath(),
+          'mediaurl' => $article->mediaurl(),
         ],
       ]
     )();

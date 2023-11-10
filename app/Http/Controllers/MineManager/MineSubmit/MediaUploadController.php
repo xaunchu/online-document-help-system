@@ -39,8 +39,7 @@ class MediaUploadController extends ModuleMineManagerController
         $attachments = collect();
         try {
             $article = Article::find($req->articleid);
-            $files = $req->file('simplevault');
-            // dd($files);
+            $files = $req->file('file');
             if (!is_array($files)) $files = [$files];
             $files = collect($files);
             $attachments = $files->map(function (UploadedFile $file) use ($article) {
@@ -58,7 +57,7 @@ class MediaUploadController extends ModuleMineManagerController
                 return [
                     'id' => $attachment->id,
                     'name' => $attachment->name, // 标题
-                    'download' => $article->mediapath() . $attachment->filename(),
+                    'filename' => $attachment->filename(),
                 ];
             });
             $success = true;
