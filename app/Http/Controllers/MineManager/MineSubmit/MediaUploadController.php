@@ -7,8 +7,6 @@ use App\Models\Article;
 use Illuminate\Http\Request;
 use App\Models\Attachment;
 use Exception;
-use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 
@@ -38,12 +36,14 @@ class MediaUploadController extends ModuleMineManagerController
         if (!$gres->issuccess()) return $gres();
 
         // >=200
+        $attachments = collect();
         try {
             $article = Article::find($req->articleid);
-            $files = $req->file('file');
+            $files = $req->file('simplevault');
+            // dd($files);
             if (!is_array($files)) $files = [$files];
             $files = collect($files);
-            $files->each(function ($file) use ($article) {
+            $attachments = $files->map(function (UploadedFile $file) use ($article) {
                 $attachment = new Attachment();
                 $attachment->articleid = $article->id;
                 $attachment->name = $file->getClientOriginalName();
@@ -55,6 +55,11 @@ class MediaUploadController extends ModuleMineManagerController
                 $attachment->modifytime = time();
                 $attachment->save();
                 $file->storeAs($article->mediapath(), $attachment->filename());
+                return [
+                    'id' => $attachment->id,
+                    'name' => $attachment->name, // 标题
+                    'download' => $article->mediapath() . $attachment->filename(),
+                ];
             });
             $success = true;
         } catch (Exception $e) {
@@ -62,7 +67,9 @@ class MediaUploadController extends ModuleMineManagerController
         }
 
         if ($success) {
-            return $this->respond_success(200, '文件上传成功！')();
+            return $this->respond_success(200, '文件上传成功！', [
+                'attachments' => $attachments,
+            ])();
         } else {
             return $this->respond_error(201, '文件上传失败、文章提交失败！')();
         }

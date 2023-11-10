@@ -30,7 +30,7 @@ marked.setOptions({
 function template(item) {
   let template = "<div class='list_item'>";
   template += "<div class='item_name'>" + item.name; +"</div>";
-  template += "<div class='item_name'>" + "<img src='" + item.html; + "' alt=''/></div>";
+  template += "<div class='item_name'>" + "<img src='" + item.download; + "' alt=''/></div>";
   template += "</div>";
   return template;
 };
@@ -159,24 +159,25 @@ var WindowUpsertArticle = ({
               id: "formArticle",
             },
             {
+              id: "listFiles",
+              minWidth: "100px",
+              width: "50%",
+              hidden: true,
+              // gravity: 4
+            },
+            {
               header: "添加附件（保存后可添加）",
               height: "content",
               resizable: true,
               collapsable: true,
               collapsed: true,
-              height: "30%",
+              height: "50%",
               cols: [
                 {
                   id: "formFilesUpload",
-                  width: "50%",
+                  // width: "50%",
                   // gravity: 1
                 },
-                {
-                  id: "listFiles",
-                  minWidth: "100px",
-                  width: "50%",
-                  // gravity: 4
-                }
               ]
             },
           ],
@@ -366,21 +367,23 @@ var WindowUpsertArticle = ({
         _token: Helpers.getCSRF(),
       })
     });
-    this.formFilesUpload.getItem("simplevault").events.on("beforeUploadFile", function (files, value) {
-      // console.log("beforeUploadFile", files, value);
-    });
-    this.formFilesUpload.getItem("simplevault").events.on("uploadComplete", function (files, value) {
-      // console.log("uploadComplete", files, value);
-    });
     this.formFilesUpload.getItem("simplevault").events.on("uploadFile", function (file, value, res) {
-      if (!res.msgid == 200) {
-        AlertDHX({
-          header: res.msg,
-          text: "图片提交失败",
-          buttons: ["确认"],
-          buttonsAlignment: "right"
-        })
-      };
+      let title = "上传附件";
+      switch (res.type) {
+        case "success":
+          res.data.attachments.forEach(attachment => {
+            that.datalistFiles.add(attachment, 0);
+          });
+          that.formFilesUpload.getItem("simplevault").clear();
+          Helpers.messageX(res.msg, title);
+          break;
+        case "warning":
+          Helpers.messageX(res.msg, title);
+          break;
+        case "error":
+          Helpers.alertX(res.msg, title);
+          break;
+      }
     });
   },
   formFilesUpload_reload() {
