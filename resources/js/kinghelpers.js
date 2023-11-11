@@ -1,6 +1,12 @@
 /**
  * 该文件由Xauth项目维护
  * 
+ * @version 20231111
+ * 1.增加了selectDefaultItems_list()
+ * 2.废弃selectDefaultRows_list()
+ * 3.增加了getSelectedIds_dataview()
+ * 4.增加了selectItems_dataview()
+ * 5.增加了selectDefaultItems_dataview()
  * @version 20230925
  * 实现了默认选中树节点时，默认将所涉及的折叠节点展开。
  * @version 20230912
@@ -111,6 +117,24 @@ var Helpers = ({
             mylist.selection.add(ids[i]);
         }
     },
+    selectDefaultItems_list(mylist) {
+        var itemids = [];
+        var selectedIds = this.getSelectedIds_list(mylist);
+        selectedIds.forEach(id => {
+            if (mylist.data.exists(id)) itemids.push(id);
+        });
+        if (itemids.length == 0 && mylist.data.getLength() > 0) {
+            // 默认选中的为空，则选中第1条
+            itemids.push(mylist.data.getId(0));
+        }
+
+        if (itemids.length > 0) {
+            this.selectItems_list(mylist, itemids);
+        }
+    },
+    /**
+     * @deprecated
+     */
     selectDefaultRows_list(mylist) {
         var itemids = [];
         var selectedIds = this.getSelectedIds_list(mylist);
@@ -124,6 +148,35 @@ var Helpers = ({
 
         if (itemids.length > 0) {
             this.selectItems_list(mylist, itemids);
+        }
+    },
+    // dataview
+    getSelectedIds_dataview(mydataview) {
+        if (mydataview.multiselection) {
+            return mydataview.selection.getId();
+        } else {
+            return [mydataview.selection.getId()];
+        }
+    },
+    selectItems_dataview(mydataview, ids) {
+        mydataview.selection.remove();
+        for (var i = 0; i < ids.length; i++) {
+            mydataview.selection.add(ids[i]);
+        }
+    },
+    selectDefaultItems_dataview(mydataview) {
+        var itemids = [];
+        var selectedIds = this.getSelectedIds_dataview(mydataview);
+        selectedIds.forEach(id => {
+            if (mydataview.data.exists(id)) itemids.push(id);
+        });
+        if (itemids.length == 0 && mydataview.data.getLength() > 0) {
+            // 默认选中的为空，则选中第1条
+            itemids.push(mydataview.data.getId(0));
+        }
+
+        if (itemids.length > 0) {
+            this.selectItems_dataview(mydataview, itemids);
         }
     },
     // toolbar
