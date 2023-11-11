@@ -75,6 +75,7 @@ use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
 use App\Http\Controllers\MineManager\MineArticles\DataviewAttachmentsController;
+use App\Http\Controllers\MineManager\MineArticles\ModifyAttachmentNameController;
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 
@@ -252,6 +253,10 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
         });
         Route::prefix('DataviewAttachments')->group(function () {
             Route::get('action', [DataviewAttachmentsController::class, 'action']);
+        });
+        Route::prefix('ModifyAttachmentName')->group(function () {
+            Route::get('can', [ModifyAttachmentNameController::class, 'can']);
+            Route::put('action', [ModifyAttachmentNameController::class, 'action']);
         });
     });
     Route::prefix('ArticlesDelete')->group(function () {

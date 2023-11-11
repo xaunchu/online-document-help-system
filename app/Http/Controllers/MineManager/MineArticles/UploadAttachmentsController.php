@@ -56,7 +56,7 @@ class UploadAttachmentsController extends ModuleMineManagerController
                 $file->storeAs($article->mediapath(), $attachment->filename());
                 return [
                     'id' => $attachment->id,
-                    'name' => $attachment->name, // 标题
+                    'value' => $attachment->name, // 标题
                     'filename' => $attachment->filename(),
                     'ext' => $attachment->ext,
                 ];

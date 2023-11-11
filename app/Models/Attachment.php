@@ -21,4 +21,8 @@ class Attachment extends Model
             $this->ext
         );
     }
+    public function article()
+    {
+        return $this->hasOne('App\Models\Article', 'id', 'articleid');
+    }
 }

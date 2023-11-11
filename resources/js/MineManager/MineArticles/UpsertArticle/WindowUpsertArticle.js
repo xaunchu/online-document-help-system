@@ -16,6 +16,7 @@ import { marked } from 'marked';
 import hljs from "highlight.js";
 import { Helpers } from "../../../kinghelpers";
 import { TreeCollection } from "dhx-suite-package";
+import $ from "jquery";
 marked.setOptions({
   renderer: new marked.Renderer(),
   highlight: function (code, lang) {
@@ -435,24 +436,85 @@ var WindowUpsertArticle = ({
     let mylist = new DataViewDHX(null, {
       data: this.datadataviewAttachments,
       gap: 10,
-      multiselection: true,
+      multiselection: "ctrlClick",
       itemsInRow: 5,
       keyNavigation: true,
+      editable: true,
       template: this.template,
     })
     return mylist;
   },
   dataviewAttachments_event() {
-    return;
     let that = this;
-    this.dataviewAttachments.events.on("click", function (id, e) {
-      var item = that.datadataviewAttachments.getItem(id);
-      navigator.clipboard.writeText(
-        `\n![` + item.name + `]({MEDIALABEL}` + item.filename + `)\n`
-      ).then(id => {
-        Helpers.messageX("已复制，粘贴到需要显示的位置", "复制", 2000);
+    this.dataviewAttachments.events.on("beforeEditStart", function (id) {
+      let title = "检测是否有权修改附件名称";
+      var can = false;
+      $.ajax({
+        url: "/MineManager/MineArticles/ModifyAttachmentName/can",
+        async: false,
+        data: {
+          attachmentid: id,
+        },
+        method: "GET",
+        success: (res) => {
+          switch (res.type) {
+            case "success":
+              can = true;
+              that.datadataviewAttachments.getItem(id).oldvalue = that.datadataviewAttachments.getItem(id).value;
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              can = false;
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              can = false;
+              Helpers.alertX(res.msg, title);
+              break;
+          }
+        },
+        error: () => {
+          can = false;
+          Helpers.alertX("出现意外错误！", title);
+        }
       });
-      return;
+      return can;
+    });
+    this.dataviewAttachments.events.on("beforeEditEnd", function (value, id) {
+      if (that.datadataviewAttachments.getItem(id).oldvalue == value) return true;
+      let title = "修改附件名称";
+      var success = false;
+      $.ajax({
+        url: "/MineManager/MineArticles/ModifyAttachmentName/action",
+        async: false,
+        data: {
+          attachmentid: id,
+          name: value,
+          _token: Helpers.getCSRF(),
+        },
+        method: "PUT",
+        success: (res) => {
+          switch (res.type) {
+            case "success":
+              success = true;
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              success = false;
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              success = false;
+              Helpers.alertX(res.msg, title);
+              break;
+          }
+        },
+        error: () => {
+          success = false;
+          Helpers.alertX("出现意外错误！", title);
+        }
+      });
+      return success;
     });
   },
   dataviewAttachments_reload() {
@@ -486,7 +548,7 @@ var WindowUpsertArticle = ({
   getSelectedIds_dataviewAttachments() {
     return Helpers.getSelectedIds_dataview(this.dataviewAttachments);
   },
-  template({ name, url, filename, ext }) {
+  template({ value, url, filename, ext }) {
     var s = `<div class="list_item" style="text-align:center;">`;
     switch (ext) {
       case "jpg":
@@ -504,27 +566,27 @@ var WindowUpsertArticle = ({
         break;
       case "doc":
       case "docx":
-        s += `<span class="mdi mdi-microsoft-word mdi-48px" />`;
+        s += `<span class="mdi mdi-microsoft-word mdi-48px"/>`;
         break;
       default:
         s += `<span class="mdi mdi-file mdi-48px" />`;
     }
 
-    s += `<h3 style="margin: 0">${name}</h3>
+    s += `<h3 style="margin: 0">${value}</h3>
   </div>`;
     return s;
   },
   /**
    * 复制普通附件
    */
-  copyitem({ name, filename }) {
-    return `[${name}]({MEDIALABEL}${filename})`;
+  copyitem({ value, filename }) {
+    return `[${value}]({MEDIALABEL}${filename})`;
   },
   /**
    * 复制图片
    */
-  copyimage({ name, filename, percent = 100 }) {
-    return `<img src="{MEDIALABEL}${filename}" alt="${name}" style="zoom:${percent}%"/>`;
+  copyimage({ value, filename, percent = 100 }) {
+    return `<img src="{MEDIALABEL}${filename}" alt="${value}" style="zoom:${percent}%"/>`;
   },
   clipboardItems(percent = 100) {
     let that = this;
@@ -551,13 +613,13 @@ var WindowUpsertArticle = ({
         case "png":
         case "bmp":
           return that.copyimage({
-            name: attachment.name,
+            value: attachment.value,
             filename: attachment.filename,
             percent: percent,
           });
         default:
           return that.copyitem({
-            name: attachment.name,
+            value: attachment.value,
             filename: attachment.filename,
           });
       }

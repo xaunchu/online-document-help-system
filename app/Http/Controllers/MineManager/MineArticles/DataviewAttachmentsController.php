@@ -29,7 +29,7 @@ class DataviewAttachmentsController extends ModuleMineManagerController
             ->map(function ($attachment) {
                 $a = new stdClass();
                 $a->id = $attachment->id;
-                $a->name = $attachment->name;
+                $a->value = $attachment->name;
                 $a->filename = $attachment->filename();
                 $a->ext = $attachment->ext;
                 return $a;
