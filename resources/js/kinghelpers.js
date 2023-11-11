@@ -153,7 +153,7 @@ var Helpers = ({
     },
     // dataview
     getSelectedIds_dataview(mydataview) {
-        if (mydataview.multiselection) {
+        if (mydataview.config.multiselection) {
             return mydataview.selection.getId();
         } else {
             return [mydataview.selection.getId()];
