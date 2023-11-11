@@ -134,6 +134,7 @@ var Helpers = ({
     },
     /**
      * @deprecated
+     * 请使用selectDefaultItems_list
      */
     selectDefaultRows_list(mylist) {
         var itemids = [];
