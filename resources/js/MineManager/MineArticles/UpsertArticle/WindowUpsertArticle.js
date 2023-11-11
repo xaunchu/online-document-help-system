@@ -340,11 +340,34 @@ var WindowUpsertArticle = ({
         case "copy25":
           that.clipboardItems(25);
           break;
+        case "value_asc":
+        case "value_desc":
+        case "createtime_asc":
+        case "createtime_desc":
+        case "modifytime_asc":
+        case "modifytime_desc":
+          that.datadataviewAttachments.sort({
+            by: id.split("_")[0],
+            dir: id.split("_")[1],
+          });
+          break;
+        case "refresh":
+          that.toolbarAttachments.setState({ keywords: "" });
+          that.dataviewAttachments_reload(true);
+          break;
         case "toggle":
           that.layoutUpsertArticle.getCell("colAttachments").toggle();
           break;
       }
     });
+    this.toolbarAttachments.events.on("inputChange", function (id, keywords) {
+      switch (id) {
+        case "keywords":
+          that.dataviewAttachments_reload(false);
+          break;
+      }
+    });
+
   },
   toolbarAttachments_reload() {
     let mydata = [
@@ -404,6 +427,49 @@ var WindowUpsertArticle = ({
         ],
       },
       {
+        id: "sort",
+        icon: "mdi mdi-sort",
+        value: "排序",
+        items: [
+          {
+            id: "value_asc",
+            icon: "mdi mdi-sort-alphabetical-ascending",
+            value: "名称升序",
+          },
+          {
+            id: "value_desc",
+            icon: "mdi mdi-sort-alphabetical-descending",
+            value: "名称降序",
+          },
+          {
+            type: "separator",
+          },
+          {
+            id: "createtime_asc",
+            icon: "mdi mdi-sort-clock-ascending",
+            value: "创建时间升序",
+          },
+          {
+            id: "createtime_desc",
+            icon: "mdi mdi-sort-clock-descending",
+            value: "创建时间降序",
+          },
+          {
+            type: "separator",
+          },
+          {
+            id: "modifytime_asc",
+            icon: "mdi mdi-sort-clock-ascending-outline",
+            value: "修改时间升序",
+          },
+          {
+            id: "modifytime_desc",
+            icon: "mdi mdi-sort-clock-descending-outline",
+            value: "修改时间降序",
+          },
+        ],
+      },
+      {
         id: "delete",
         icon: "mdi mdi-delete red",
         tooltip: "删除",
@@ -430,6 +496,9 @@ var WindowUpsertArticle = ({
         icon: "mdi mdi-chevron-right",
       },
     ]; this.datatoolbarAttachments.parse(mydata);
+  },
+  getKeywords_toolbarAttachments() {
+    return Helpers.getInputValue_toolbar(this.toolbarAttachments, "keywords");
   },
   // 3
   dataviewAttachments_create() {
@@ -497,6 +566,10 @@ var WindowUpsertArticle = ({
           switch (res.type) {
             case "success":
               success = true;
+              that.datadataviewAttachments.update(id, {
+                value: value,
+                modifytime: (new Date()).getTime() / 1000,
+              });
               Helpers.messageX(res.msg, title);
               break;
             case "warning":
@@ -517,11 +590,12 @@ var WindowUpsertArticle = ({
       return success;
     });
   },
-  dataviewAttachments_reload() {
+  dataviewAttachments_reload(sel = false) {
     let that = this;
     let title = "加载附件";
     AjaxDHX.get("/MineManager/MineArticles/DataviewAttachments/action", {
       articleid: this.articleid,
+      keywords: this.getKeywords_toolbarAttachments(),
     }).then(function (res) {
       that.datadataviewAttachments.removeAll();
       switch (res.type) {
@@ -532,6 +606,7 @@ var WindowUpsertArticle = ({
             attachments.push(attachment);
           });
           that.datadataviewAttachments.parse(attachments);
+          if (sel) that.selectDefaultItems_dataviewAttachments();
           Helpers.messageX(res.msg, title);
           break;
         case "warning":
@@ -547,6 +622,9 @@ var WindowUpsertArticle = ({
   },
   getSelectedIds_dataviewAttachments() {
     return Helpers.getSelectedIds_dataview(this.dataviewAttachments);
+  },
+  selectDefaultItems_dataviewAttachments() {
+    Helpers.selectDefaultItems_dataview(this.dataviewAttachments);
   },
   template({ value, url, filename, ext }) {
     var s = `<div class="list_item" style="text-align:center;">`;

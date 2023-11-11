@@ -23,7 +23,8 @@ class DataviewAttachmentsController extends ModuleMineManagerController
 
         // >=200
         $attachments = Attachment
-            ::where('articleid', $req->articleid)
+            ::where('articleid', $req->articleid);
+        $attachments = querykeywords($attachments, ['name'], $req->keywords)
             ->orderBy('createtime', 'desc')
             ->get()
             ->map(function ($attachment) {
@@ -32,6 +33,8 @@ class DataviewAttachmentsController extends ModuleMineManagerController
                 $a->value = $attachment->name;
                 $a->filename = $attachment->filename();
                 $a->ext = $attachment->ext;
+                $a->createtime = $attachment->createtime;
+                $a->modifytime = $attachment->modifytime;
                 return $a;
             });
         return  $this->respond_success(
