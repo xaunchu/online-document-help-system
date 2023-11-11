@@ -388,6 +388,35 @@ var WindowUpsertArticle = ({
         value: "上传文件",
       },
       {
+        type: "separator",
+      },
+      {
+        id: "modify",
+        icon: "mdi mdi-text-box-edit",
+        tooltip: "修改图片标题",
+      },
+      {
+        id: "copy",
+        icon: "mdi mdi-content-copy",
+        value: "复制",
+        tooltip: "图像复制100%尺寸",
+        items: [
+          {
+            id: "copy75",
+            value: "75%",
+          },
+          {
+            id: "copy50",
+            value: "75%",
+          },
+          {
+            id: "copy25",
+            value: "25%",
+          },
+
+        ],
+      },
+      {
         type: "spacer",
       },
       {
@@ -402,6 +431,7 @@ var WindowUpsertArticle = ({
     let mylist = new DataViewDHX(null, {
       data: this.datadataviewAttachments,
       gap: 10,
+      multiselection: true,
       itemsInRow: 5,
       keyNavigation: true,
       template: template,
