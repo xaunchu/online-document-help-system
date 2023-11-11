@@ -57,9 +57,10 @@ var WindowUpsertArticle = ({
 
   // 6.InsertArticle
   // 7.ModifyArticle
-  init(orgid, articleid, father) {
+  init(orgid, articleid, mediaurl, father) {
     this.orgid = orgid;
     this.articleid = articleid;
+    this.mediaurl = mediaurl;
     this.father = father;
     //
     this.windowUpsertArticle && this.windowUpsertArticle.destructor();
@@ -292,7 +293,6 @@ var WindowUpsertArticle = ({
     }).then(function (res) {
       switch (res.type) {
         case "success":
-          that.mediaurl = res.data.article.mediaurl;
           that.formArticle.getItem("title").setValue(res.data.article.title);
           that.formArticle.getItem("content").setValue(res.data.article.content);
           that.htmlTheArticle_reload(res.data.article.title, res.data.article.content);

@@ -36,7 +36,8 @@ class ModifyArticleController extends ModuleMineManagerController
       200,
       '检测是否有权修改文章成功！',
       [
-        "can" => true,
+        'can' => true,
+        'mediaurl' => Article::find($req->articleid)->mediaurl(),
       ]
     )();
   }
@@ -63,7 +64,6 @@ class ModifyArticleController extends ModuleMineManagerController
         'article' => [
           'title' => $article->title,
           'content' => $article->content,
-          'mediaurl' => $article->mediaurl(),
         ],
       ]
     )();

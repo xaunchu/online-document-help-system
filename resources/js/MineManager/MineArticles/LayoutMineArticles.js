@@ -455,7 +455,7 @@ let LayoutMineArticles = ({
                     Helpers.messageX(res.msg, title);
                     break;
                 case "success":
-                    WindowUpsertArticle.init(that.orgid, 0, that).show();
+                    WindowUpsertArticle.init(that.orgid, 0, "", that).show();
                     Helpers.messageX(res.msg, title);
                     break;
             }
@@ -488,7 +488,7 @@ let LayoutMineArticles = ({
                 case "success":
                     Helpers.messageX(res.msg, title);
 
-                    WindowUpsertArticle.init(that.orgid, articleids[0], that).show();
+                    WindowUpsertArticle.init(that.orgid, articleids[0], res.data.mediaurl, that).show();
                     break;
             }
         }).catch(function (err) {
