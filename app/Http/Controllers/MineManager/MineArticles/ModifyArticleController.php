@@ -101,6 +101,7 @@ class ModifyArticleController extends ModuleMineManagerController
     $article = Article::find($req->articleid);
     $article->content = $req->content;
     $article->title = $req->title;
+    $article->status = 'editing';
     $article->modifieruuid = Auth::user()->uuid;
     $success = $article->save();
 
