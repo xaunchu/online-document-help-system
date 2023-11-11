@@ -30,35 +30,7 @@ marked.setOptions({
   smartypants: true,
 });
 
-function template({ name, url, filename, ext }) {
-  var s = `<div class="list_item" style="text-align:center;">`;
-  switch (ext) {
-    case "jpg":
-    case "jpeg":
-    case "png":
-    case "bmp":
-      s += `<img src="${url}${filename}" style="width:120px;"/>`;
-      break;
-    case "mp3":
-    case "wav":
-      s += `<span class="mdi mdi-file-music mdi-48px" />`;
-      break;
-    case "mp4":
-      s += `<span class="mdi mdi-video mdi-48px" />`;
-      break;
-    case "doc":
-    case "docx":
-      s += `<span class="mdi mdi-microsoft-word mdi-48px" />`;
-      break;
-    default:
-      s += `<span class="mdi mdi-file mdi-48px" />`;
-  }
 
-
-  s += `<h3 style="margin: 0">${name}</h3>
-  </div>`;
-  return s;
-};
 
 var WindowUpsertArticle = ({
   orgid: null,
@@ -355,6 +327,18 @@ var WindowUpsertArticle = ({
         case "upload":
           that.formArticle.getItem("attachments").selectFile();
           break;
+        case "copy100":
+          that.clipboardItems(100);
+          break;
+        case "copy75":
+          that.clipboardItems(75);
+          break;
+        case "copy50":
+          that.clipboardItems(50);
+          break;
+        case "copy25":
+          that.clipboardItems(25);
+          break;
         case "toggle":
           that.layoutUpsertArticle.getCell("colAttachments").toggle();
           break;
@@ -384,16 +368,11 @@ var WindowUpsertArticle = ({
       },
       {
         id: "upload",
-        icon: "mdi mdi-cloud-upload",
+        icon: "mdi mdi-cloud-upload blue",
         value: "上传文件",
       },
       {
         type: "separator",
-      },
-      {
-        id: "modify",
-        icon: "mdi mdi-text-box-edit",
-        tooltip: "修改图片标题",
       },
       {
         id: "copy",
@@ -402,23 +381,48 @@ var WindowUpsertArticle = ({
         tooltip: "图像复制100%尺寸",
         items: [
           {
+            id: "copy100",
+            icon: "mdi mdi-moon-full",
+            value: "100%图像尺寸/复制",
+          },
+          {
             id: "copy75",
-            value: "75%",
+            icon: "mdi mdi-moon-waning-gibbous",
+            value: "75%图像尺寸",
           },
           {
             id: "copy50",
-            value: "75%",
+            icon: "mdi mdi-moon-last-quarter",
+            value: "50%图像尺寸",
           },
           {
             id: "copy25",
-            value: "25%",
+            icon: "mdi mdi-moon-waning-crescent",
+            value: "25%图像尺寸",
           },
-
         ],
+      },
+      {
+        id: "delete",
+        icon: "mdi mdi-delete red",
+        tooltip: "删除",
       },
       {
         type: "spacer",
       },
+      {
+        id: "keywords",
+        type: "input",
+        icon: "mdi mdi-magnify",
+        width: 150,
+        placeholder: "输入关键字",
+        tooltip: "通过关键字筛选",
+      },
+      {
+        id: "refresh",
+        icon: "mdi mdi-refresh",
+      },
+
       {
         id: "toggle",
         tooltip: "折叠",
@@ -434,11 +438,12 @@ var WindowUpsertArticle = ({
       multiselection: true,
       itemsInRow: 5,
       keyNavigation: true,
-      template: template,
+      template: this.template,
     })
     return mylist;
   },
   dataviewAttachments_event() {
+    return;
     let that = this;
     this.dataviewAttachments.events.on("click", function (id, e) {
       var item = that.datadataviewAttachments.getItem(id);
@@ -478,6 +483,105 @@ var WindowUpsertArticle = ({
       Helpers.alertX("发生意外错误！", title);
     });
   },
+  getSelectedIds_dataviewAttachments() {
+    return Helpers.getSelectedIds_dataview(this.dataviewAttachments);
+  },
+  template({ name, url, filename, ext }) {
+    var s = `<div class="list_item" style="text-align:center;">`;
+    switch (ext) {
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "bmp":
+        s += `<img src="${url}${filename}" style="width:120px;"/>`;
+        break;
+      case "mp3":
+      case "wav":
+        s += `<span class="mdi mdi-file-music mdi-48px" />`;
+        break;
+      case "mp4":
+        s += `<span class="mdi mdi-video mdi-48px" />`;
+        break;
+      case "doc":
+      case "docx":
+        s += `<span class="mdi mdi-microsoft-word mdi-48px" />`;
+        break;
+      default:
+        s += `<span class="mdi mdi-file mdi-48px" />`;
+    }
+
+    s += `<h3 style="margin: 0">${name}</h3>
+  </div>`;
+    return s;
+  },
+  /**
+   * 复制普通附件
+   */
+  copyitem({ name, filename }) {
+    return `[${name}]({MEDIALABEL}${filename})`;
+  },
+  /**
+   * 复制图片
+   */
+  copyimage({ name, filename, percent = 100 }) {
+    return `<img src="{MEDIALABEL}${filename}" alt="${name}" style="zoom:${percent}%"/>`;
+  },
+  clipboardItems(percent = 100) {
+    let that = this;
+    let title = "复制附件文本";
+    var attachmentids = this.getSelectedIds_dataviewAttachments();
+    if (attachmentids.length == 0) {
+      Helpers.alertX("请选中要复制的附件！", title);
+      return;
+    }
+    switch (percent) {
+      case 100:
+      case 75:
+      case 50:
+      case 25:
+        break;
+      default:
+        percent = 100;
+    }
+    var s = attachmentids.map(attachmentid => {
+      var attachment = that.datadataviewAttachments.getItem(attachmentid);
+      switch (attachment.ext) {
+        case "jpg":
+        case "jpeg":
+        case "png":
+        case "bmp":
+          return that.copyimage({
+            name: attachment.name,
+            filename: attachment.filename,
+            percent: percent,
+          });
+        default:
+          return that.copyitem({
+            name: attachment.name,
+            filename: attachment.filename,
+          });
+      }
+    }).join("\n\n");
+    s = "\n" + s + "\n\n";
+
+    navigator
+      .clipboard
+      .writeText(s)
+      .then(id => {
+        Helpers.messageX("已复制，粘贴到需要显示的位置", title, 2000);
+      }).catch(e => {
+        const input = document.createElement("input");
+        document.body.appendChild(input);
+        input.setAttribute("value", s);
+        input.select();
+        if (document.execCommand("copy")) {
+          document.execCommand("copy");
+        }
+        document.body.removeChild(input);
+        Helpers.messageX("已复制，粘贴到需要显示的位置", title, 2000);
+      });
+  },
+
   // 4.toolbarTheArticle
   toolbarTheArticle_create() {
     var mytoolbar = new ToolbarDHX(null, {
