@@ -4,11 +4,9 @@ namespace App\Http\Controllers\MineManager\MineArticles;
 
 use App\Http\Controllers\MineManager\ModuleMineManagerController;
 use Illuminate\Http\Request;
-use App\Models\Article;
 use App\Models\Attachment;
 use GResponse;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use stdClass;
 
 class DataviewAttachmentsController extends ModuleMineManagerController
@@ -33,6 +31,7 @@ class DataviewAttachmentsController extends ModuleMineManagerController
                 $a->id = $attachment->id;
                 $a->name = $attachment->name;
                 $a->filename = $attachment->filename();
+                $a->ext = $attachment->ext;
                 return $a;
             });
         return  $this->respond_success(

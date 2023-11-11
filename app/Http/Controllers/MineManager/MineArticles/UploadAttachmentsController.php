@@ -58,6 +58,7 @@ class UploadAttachmentsController extends ModuleMineManagerController
                     'id' => $attachment->id,
                     'name' => $attachment->name, // 标题
                     'filename' => $attachment->filename(),
+                    'ext' => $attachment->ext,
                 ];
             });
             $success = true;

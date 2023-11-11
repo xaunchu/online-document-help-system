@@ -30,13 +30,34 @@ marked.setOptions({
   smartypants: true,
 });
 
-function template({ name, url, filename }) {
-  return `
-    <div class="list_item">
-      <img src="${url}${filename}" style="width: 120px; float: left; margin-right: 15px;">
-      <h3 style="margin: 0">${name}</h3>
-    </div>
-  `;
+function template({ name, url, filename, ext }) {
+  var s = `<div class="list_item" style="text-align:center;">`;
+  switch (ext) {
+    case "jpg":
+    case "jpeg":
+    case "png":
+    case "bmp":
+      s += `<img src="${url}${filename}" style="width:120px;"/>`;
+      break;
+    case "mp3":
+    case "wav":
+      s += `<span class="mdi mdi-file-music mdi-48px" />`;
+      break;
+    case "mp4":
+      s += `<span class="mdi mdi-video mdi-48px" />`;
+      break;
+    case "doc":
+    case "docx":
+      s += `<span class="mdi mdi-microsoft-word mdi-48px" />`;
+      break;
+    default:
+      s += `<span class="mdi mdi-file mdi-48px" />`;
+  }
+
+
+  s += `<h3 style="margin: 0">${name}</h3>
+  </div>`;
+  return s;
 };
 
 var WindowUpsertArticle = ({
