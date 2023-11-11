@@ -586,7 +586,7 @@ var WindowUpsertArticle = ({
    * 复制图片
    */
   copyimage({ value, filename, percent = 100 }) {
-    return `<img src="{MEDIALABEL}${filename}" alt="${value}" style="zoom:${percent}%"/>`;
+    return `<img alt="${value}" style="zoom:${percent}%" src="{MEDIALABEL}${filename}" />`;
   },
   clipboardItems(percent = 100) {
     let that = this;
