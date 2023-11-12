@@ -493,7 +493,7 @@ var LayoutDiscoveryManager = ({
         }).then(function (res) {
             switch (res.type) {
                 case "success":
-                    var barinfo = "<div style='padding: 0; overflow:scroll'><table style='text-align: center;'width=80%>" +
+                    var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
                         "<tr>" +
                         "<td><i class='mdi mdi-account'></i> " + res.data.creatorrealname + "</td>" +
                         "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
