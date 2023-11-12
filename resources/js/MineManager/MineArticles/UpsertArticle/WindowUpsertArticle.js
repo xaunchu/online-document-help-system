@@ -704,22 +704,23 @@ var WindowUpsertArticle = ({
     }).join("\n\n");
     s = "\n" + s + "\n\n";
 
-    navigator
-      .clipboard
-      .writeText(s)
-      .then(id => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(s).then(() => {
         Helpers.messageX("已复制，粘贴到需要显示的位置", title, 2000);
       }).catch(e => {
-        const input = document.createElement("input");
-        document.body.appendChild(input);
-        input.setAttribute("value", s);
-        input.select();
-        if (document.execCommand("copy")) {
-          document.execCommand("copy");
-        }
-        document.body.removeChild(input);
-        Helpers.messageX("已复制，粘贴到需要显示的位置", title, 2000);
+        Helpers.alertX("复制失败", title);
       });
+    } else {
+      const input = document.createElement("input");
+      document.body.appendChild(input);
+      input.setAttribute("value", s);
+      input.select();
+      if (document.execCommand("copy")) {
+        document.execCommand("copy");
+      }
+      document.body.removeChild(input);
+      Helpers.messageX("已复制，粘贴到需要显示的位置", title, 2000);
+    }
   },
 
   // 4.toolbarTheArticle
