@@ -304,7 +304,7 @@ export default {
 }
 
 .dhx_list_template_a__body {
-  width: 180px;
+  width: 220px;
 }
 
 .dhx_list_template_a__title {
