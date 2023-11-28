@@ -22,3 +22,8 @@ mix.js('resources/js/article.js', 'public/js')
         //
     ])
     .vue();
+mix.js('resources/js/contributors.js', 'public/js')
+    .postCss('resources/css/contributors.css', 'public/css', [
+        //
+    ])
+    .vue();

@@ -74,6 +74,8 @@ use App\Http\Controllers\MineManager\MineHomework\HomeworkOrCourseController;
 
 use App\Http\Controllers\ClientAuth\LoginController as ClientAuthLoginController;
 use App\Http\Controllers\ClientAuth\LogoutController as ClientAuthLogoutController;
+use App\Http\Controllers\Contributors\HtmlTheArticleController as ContributorsHtmlTheArticleController;
+use App\Http\Controllers\Contributors\ListContributorsController;
 use App\Http\Controllers\MineManager\MineArticles\DataviewAttachmentsController;
 use App\Http\Controllers\MineManager\MineArticles\ModifyAttachmentNameController;
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
@@ -101,7 +103,15 @@ Route::prefix('view')->group(function () {
         return view('article', ['id' => $id]);
     });
 });
-
+Route::prefix('Contributors')->group(function () {
+    Route::get('/index/{clientsystemname}', function ($clientsystemname) {
+        return view('contributors')->with('clientsystemname', $clientsystemname);
+    });
+    // 标题列表 
+    Route::get('list', [ListContributorsController::class, 'action']);
+    // 文章内容
+    Route::get('article', [ContributorsHtmlTheArticleController::class, 'action']);
+});
 Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');
 Route::get('/article', [CArticleController::class, 'action'])->middleware('logincheck');
 

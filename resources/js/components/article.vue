@@ -454,7 +454,6 @@ export default {
       return dayjs(dateUTC).fromNow();
     },
   },
-  beforeDestroy() {},
 };
 </script>
 
