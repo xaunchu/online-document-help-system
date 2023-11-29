@@ -215,7 +215,7 @@ let LayoutMineArticles = ({
                     that.gridArticles_reload(true);
                     break;
                 case "collapse":
-                    that.layoutMineArticles.getCell("articles").toggle();
+                    that.layoutMineArticles.getCell("colArticles").toggle();
                     break;
             }
         });
