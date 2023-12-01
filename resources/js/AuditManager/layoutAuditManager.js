@@ -76,22 +76,21 @@ var LayoutAuditManager = ({
             cols: [
                 {
                     width: 512,
-                    header: "工作区",
+                    header: "待审核文章列表",
+                    full: false,
+                    id: "colAudit",
+                    collapsable: true,
                     rows: [
                         {
                             id: "toolbarAudit",
                             height: "content",
-                            width: "content",
                         },
                         {
                             id: "gridArticles",
                         }
                     ],
-                    resizable: true,
-                    collapsable: true,
                 },
                 {
-                    resizable: true,
                     cols: [
                         {
                             id: "htmlArticle",
@@ -100,19 +99,25 @@ var LayoutAuditManager = ({
                         {
                             id: "siderbarAudit",
                             width: "content",
-                        }
-                    ]
-
-                }
-            ]
-        })
+                        },
+                    ],
+                },
+            ],
+        });
         return mylayout;
     },
     layoutAuditManager_event() {
-
+        const that = this;
+        this.layoutAuditManager.getCell("colAudit").events.on("afterCollapse", function (e) {
+            that.layoutAuditManager.getCell("colAudit").config.full = true;
+        });
+        this.layoutAuditManager.getCell("colAudit").events.on("afterExpand", function (e) {
+            that.layoutAuditManager.getCell("colAudit").config.full = false;
+        });
     },
     layoutAuditManager_reload() {
         //1.1.1
+        this.toolbarAudit && this.toolbarAudit.destructor();
         this.toolbarAudit = this.toolbarAudit_create()
         this.toolbarAudit_event()
         this.toolbarAudit_reload()
@@ -120,21 +125,28 @@ var LayoutAuditManager = ({
             .getCell("toolbarAudit")
             .attach(this.toolbarAudit)
         //1.2.1
+        this.gridArticles && this.gridArticles.destructor();
         this.gridArticles = this.gridArticles_create()
         this.gridArticles_event()
         this.gridArticles_reload("")
         this.layoutAuditManager
             .getCell("gridArticles")
             .attach(this.gridArticles)
+        //
+        this.siderbarAudit && this.siderbarAudit.destructor();
         this.siderbarAudit = this.siderbarAudit_create()
         this.siderbarAudit_event()
         this.siderbarAudit_reload()
         this.layoutAuditManager
             .getCell("siderbarAudit")
             .attach(this.siderbarAudit);
+        //
+        this.popupArticleFeedback && this.popupArticleFeedback.destructor();
         this.popupArticleFeedback = this.popupArticleFeedback_create()
         this.popupArticleFeedback_event()
         this.popupArticleFeedback_reload()
+        //
+        this.layoutArticleFeedback && this.layoutArticleFeedback.destructor();
         this.layoutArticleFeedback = this.layoutArticleFeedback_create()
         this.layoutArticleFeedback_event()
         this.layoutArticleFeedback_reload()
@@ -151,32 +163,42 @@ var LayoutAuditManager = ({
         return mytoolbar;
     },
     toolbarAudit_event() {
-        var that = this;
-        var myevents = that.toolbarAudit.events;
-        myevents.on("inputChange", function (id, newvalue) {
-            if (id == "search") {
-                var keywords = document.querySelector("[data-dhx-id=search]").value;
-                that.gridArticles_reload(keywords);
+        const that = this;
+        this.toolbarAudit.events.on("inputChange", function (id) {
+            switch (id) {
+                case "keywords":
+                    that.gridArticles_reload();
+                    break;
             }
         });
-        myevents.on("click", function (id, e) {
-            if (id == "applied" || id == "confirmed" || id == "reedited" || id == "rejected") {
-                that.gridArticles.data.filter({
-                    by: "status",
-                    match: id,
-                    compare: function (value, match, item) {
-                        //console.log(item);
-                        return value == id;
-                    }
-                },
-                    {
-                        add: true,
-                        smartFilter: true,
-                    })
-            } else if (id == "refresh") {
-                that.gridArticles_reload("");
+        this.toolbarAudit.events.on("click", function (id, e) {
+            switch (id) {
+                case "applied":
+                case "confirmed":
+                case "reedited":
+                case "rejected":
+                    that.gridArticles.data.filter(
+                        {
+                            by: "status",
+                            match: id,
+                            compare: function (value, match, item) {
+                                return value == id;
+                            },
+                        },
+                        {
+                            add: true,
+                            smartFilter: true,
+                        }
+                    );
+                    break;
+                case "refresh":
+                    that.toolbarAudit.setState({ keywords: "" });
+                    that.gridArticles_reload(true);
+                    break;
+                case "collapse":
+                    that.layoutAuditManager.getCell("colAudit").toggle();
+                    break;
             }
-
         });
     },
     toolbarAudit_reload() {
@@ -208,6 +230,7 @@ var LayoutAuditManager = ({
             {
                 id: "refresh",
                 icon: "mdi mdi-refresh",
+                tooltip: "刷新",
             },
             {
                 id: "collapse",
@@ -216,6 +239,9 @@ var LayoutAuditManager = ({
             },
         ];
         this.datatoolbarAudit.parse(mydata);
+    },
+    getKeywords_toolbarAudit() {
+        return Helpers.getInputValue_toolbar(this.toolbarAudit, "keywords");
     },
     //1.2
     gridArticles_create() {
@@ -298,16 +324,28 @@ var LayoutAuditManager = ({
             that.articlePreview(that.gridArticles, row.id)
         });
     },
-    // gridArticles_reload() {
-
-    // },
-    gridArticles_reload(keywords) {
-        var that = this;
-        AjaxDHX.get("AuditManager/GridArticles/action", { keywords: keywords })
-            .then(function (res) {
-                that.gridArticles.data.parse(res.data.articles);
-                that.selectDefaultRows_gridArticles();
-            });
+    gridArticles_reload(sel = false) {
+        const that = this;
+        const title = "加载审核文章列表";
+        AjaxDHX.get("AuditManager/GridArticles/action", {
+            keywords: this.getKeywords_toolbarAudit(),
+        }).then(function (res) {
+            switch (res.type) {
+                case "success":
+                    that.gridArticles.data.parse(res.data.articles);
+                    if (sel) that.selectDefaultRows_gridArticles();
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "warning":
+                    Helpers.messageX(res.msg, title);
+                    break;
+                case "error":
+                    Helpers.alertX(res.msg, title);
+                    break;
+            }
+        }).catch(e => {
+            Helpers.alertX("出现意外错误！", title);
+        });
     },
     selectDefaultRows_gridArticles() {
         Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
