@@ -1143,7 +1143,7 @@ let LayoutMineArticles = ({
 
                     var html = "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-                        "<div class='lookup'>" + marked.parse(renderedContent) + "</div></div>";
+                        "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
                     // 添加行号（在attachHTML前）
                     var module = document.createElement("div");
                     module.innerHTML = html;
