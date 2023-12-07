@@ -1115,31 +1115,31 @@ let LayoutMineArticles = ({
                         "</tr></table></div>";
 
                     // 使用正则表达式提取出$$包裹的数学公式
-                    var regex = /\$\$(.*?)\$\$/g;
-                    var matches = res.data.content.match(regex);
-                    var renderedContent = res.data.content;
+                    // var regex = /\$\$(.*?)\$\$/g;
+                    // var matches = res.data.content.match(regex);
+                    // var renderedContent = res.data.content;
 
                     // 渲染$$包裹的数学公式为行间公式
-                    if (matches) {
-                        matches.forEach(function (match) {
-                            var math = match.slice(2, -2); // 去除$$包裹
-                            var renderedMath = "<div class='katex-display'>" + katex.renderToString(math, { throwOnError: false }) + "</div>";
-                            renderedContent = renderedContent.replace(match, renderedMath);
-                        });
-                    }
+                    // if (matches) {
+                    //     matches.forEach(function (match) {
+                    //         var math = match.slice(2, -2); // 去除$$包裹
+                    //         var renderedMath = "<div class='katex-display'>" + katex.renderToString(math, { throwOnError: false }) + "</div>";
+                    //         renderedContent = renderedContent.replace(match, renderedMath);
+                    //     });
+                    // }
 
                     // 使用正则表达式提取出$包裹的数学公式
-                    regex = /\$(.*?)\$/g;
-                    matches = renderedContent.match(regex);
+                    // regex = /\$(.*?)\$/g;
+                    // matches = renderedContent.match(regex);
 
                     // 渲染$包裹的数学公式为行内公式
-                    if (matches) {
-                        matches.forEach(function (match) {
-                            var math = match.slice(1, -1); // 去除$包裹
-                            var renderedMath = "<span class='katex-inline'>" + katex.renderToString(math, { throwOnError: false }) + "</span>";
-                            renderedContent = renderedContent.replace(match, renderedMath);
-                        });
-                    }
+                    // if (matches) {
+                    //     matches.forEach(function (match) {
+                    //         var math = match.slice(1, -1); // 去除$包裹
+                    //         var renderedMath = "<span class='katex-inline'>" + katex.renderToString(math, { throwOnError: false }) + "</span>";
+                    //         renderedContent = renderedContent.replace(match, renderedMath);
+                    //     });
+                    // }
 
                     var html = "<div class='mine-article'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
                         "<div class='description'>" + marked.parse(barinfo) + "</div>" +
