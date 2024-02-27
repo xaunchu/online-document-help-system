@@ -245,11 +245,11 @@ var WindowUpsertArticle = ({
   },
   formArticle_event() {
     let that = this;
-    this.formArticle.getItem("title").events.on("change", title => {
+    this.formArticle.getItem("title").events.on("input", title => {
       that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
     });
 
-    this.formArticle.getItem("content").events.on("change", function (content) {
+    this.formArticle.getItem("content").events.on("input", function (content) {
       that.htmlTheArticle_reload(that.formArticle.getItem("title").getValue(), content);
     });
     this.formArticle.getItem("attachments").events.on("beforeUploadFile", function (file, value) {
