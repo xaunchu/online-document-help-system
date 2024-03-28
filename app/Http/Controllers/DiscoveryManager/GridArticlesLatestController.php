@@ -25,13 +25,14 @@ class GridArticlesLatestController extends ModuleDiscoveryManagerController
             'id',
             'title',
             DB::raw('false AS isalbum'),
+            'createtime',
             'modifytime',
         ])->where([
             ['isdeleted', 'n'],
             ['status', 'confirmed'],
         ]);
         $articles = querykeywords($articles, ['title'], $req->keywords)
-            ->orderBy('createtime', 'desc')
+            ->orderBy('modifytime', 'desc')
             ->limit(100)
             ->get();
         return $this->respond_success(

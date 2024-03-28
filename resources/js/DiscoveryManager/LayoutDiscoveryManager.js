@@ -380,8 +380,14 @@ var LayoutDiscoveryManager = ({
                         },
                     }],
                     align: "center",
-                    template: function (modifytime, row, col) {
+                    template: modifytime => {
                         return dayjs.unix(modifytime).fromNow();
+                    },
+                    tooltipTemplate: (modifytime, row) => {
+                        return (
+                            `创建时间：${dayjs.unix(row.createtime).format("YYYY-MM-DD HH:mm:ss")}（${dayjs.unix(row.createtime).fromNow()}）<br/>
+                             最后修改：${dayjs.unix(modifytime).format("YYYY-MM-DD HH:mm:ss")}（${dayjs.unix(modifytime).fromNow()}）`
+                        );
                     },
                 },
             ],
