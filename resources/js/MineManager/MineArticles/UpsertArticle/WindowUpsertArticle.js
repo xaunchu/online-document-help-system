@@ -33,7 +33,7 @@ marked.setOptions({
 
 
 
-var WindowUpsertArticle = ({
+const WindowUpsertArticle = ({
   orgid: null,
   father: null,
   articleid: 0,
@@ -63,13 +63,16 @@ var WindowUpsertArticle = ({
     this.mediaurl = mediaurl;
     this.father = father;
     //
-    this.windowUpsertArticle && this.windowUpsertArticle.destructor();
+    return this.windowUpsertArticle_init();
+  },
+  // 00
+  windowUpsertArticle_init() {
+    this.windowUpsertArticle_destroy();
     this.windowUpsertArticle = this.windowUpsertArticle_create();
     this.windowUpsertArticle_event();
     this.windowUpsertArticle_reload();
     return this.windowUpsertArticle;
   },
-  // 00
   windowUpsertArticle_create() {
     var mywindow = new WindowDHX({
       title: "新建/编辑文章",
@@ -102,13 +105,23 @@ var WindowUpsertArticle = ({
     });
   },
   windowUpsertArticle_reload() {
-    this.layoutUpsertArticle && this.layoutUpsertArticle.destructor();
+    this.windowUpsertArticle.attach(this.layoutUpsertArticle_init());
+  },
+  windowUpsertArticle_destroy() {
+    this.layoutUpsertArticle_destroy();
+    this.windowUpsertArticle && (
+      // this.windowUpsertArticle.destructor(),
+      this.windowUpsertArticle = null
+    );
+  },
+  // 0
+  layoutUpsertArticle_init() {
+    this.layoutUpsertArticle_destroy();
     this.layoutUpsertArticle = this.layoutUpsertArticle_create();
     this.layoutUpsertArticle_event();
     this.layoutUpsertArticle_reload();
-    this.windowUpsertArticle.attach(this.layoutUpsertArticle);
+    return this.layoutUpsertArticle;
   },
-  // 0
   layoutUpsertArticle_create() {
     var mylayout = new LayoutDHX(null, {
       type: "none",
@@ -174,13 +187,7 @@ var WindowUpsertArticle = ({
   },
   layoutUpsertArticle_reload() {
     // 1.formArticle
-    this.formArticle && this.formArticle.destructor();
-    this.formArticle = this.formArticle_create();
-    this.formArticle_event();
-    this.formArticle_reload();
-    this.layoutUpsertArticle
-      .getCell("formArticle")
-      .attach(this.formArticle);
+    this.layoutUpsertArticle.getCell("formArticle").attach(this.formArticle_init());
     // 2.toolbarAttachments
     this.toolbarAttachments && this.toolbarAttachments.destructor();
     this.toolbarAttachments = this.toolbarAttachments_create();
@@ -207,7 +214,17 @@ var WindowUpsertArticle = ({
       .attach(this.toolbarTheArticle);
     // 5.htmlTheArticle
   },
+  layoutUpsertArticle_destroy() {
+
+  },
   // 1
+  formArticle_init() {
+    this.formArticle_destroy();
+    this.formArticle = this.formArticle_create();
+    this.formArticle_event();
+    this.formArticle_reload();
+    return this.formArticle;
+  },
   formArticle_create() {
     var zh_cn = {
       simpleVaultText: "上传图片或视频",
@@ -245,7 +262,7 @@ var WindowUpsertArticle = ({
   },
   formArticle_event() {
     let that = this;
-    this.formArticle.getItem("title").events.on("input", title => {
+    this.formArticle.getItem("title").events.on("change", title => {
       that.htmlTheArticle_reload(title, that.formArticle.getItem("content").getValue());
     });
 
@@ -308,6 +325,9 @@ var WindowUpsertArticle = ({
     }).catch(e => {
       Helpers.alertX("发生意外错误！", title);
     });
+  },
+  formArticle_destroy() {
+    this.formArticle && (this.formArticle.destructor(), this.formArticle = null);
   },
   // 2.toolbarAttachments
   toolbarAttachments_create() {
