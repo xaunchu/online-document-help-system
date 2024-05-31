@@ -1,4 +1,3 @@
-/* 类别 */
 import {
     ajax as AjaxDHX,
     message as MessageDHX,
@@ -12,7 +11,7 @@ import {
 } from "dhx-suite-package";
 
 
-var LayoutCategoriesManager = ({
+const LayoutCategoriesManager = ({
     layoutCategoriesManager: null,
     toolbarCategories: null,
     treeFullcategories: null,
@@ -24,25 +23,25 @@ var LayoutCategoriesManager = ({
     datagridArticles: new DataCollection(),
 
 
-    init(){
+    init() {
         // layout
         this.layoutCategoriesManager = this.layoutCategoriesManager_create()
         this.layoutCategoriesManager_event()
         this.layoutCategoriesManager_reload()
         return this.layoutCategoriesManager;
     },
-    reload(){
+    reload() {
         this.treeFullcategories_reload()
     },
     layoutCategoriesManager_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
-            cols:[
+            cols: [
                 {
                     id: "trees_question",
                     resizable: true,
                     width: "300",
-                    rows:[
+                    rows: [
                         {
                             id: "toolbarCategories",
                             height: "content",
@@ -58,7 +57,7 @@ var LayoutCategoriesManager = ({
                         {
                             id: "trees_content",
                             cols: [
-                                {id: "tabbarSubCategories"},
+                                { id: "tabbarSubCategories" },
                             ]
                         }
                     ]
@@ -67,10 +66,10 @@ var LayoutCategoriesManager = ({
         });
         return mylayout;
     },
-    layoutCategoriesManager_event(){
+    layoutCategoriesManager_event() {
 
     },
-    layoutCategoriesManager_reload(){
+    layoutCategoriesManager_reload() {
         // toolbarCategories
         this.toolbarCategories = this.toolbarCategories_create()
         this.toolbarCategories_events()
@@ -99,18 +98,18 @@ var LayoutCategoriesManager = ({
         var mytoolbar = new ToolbarDHX(null, {
             data: [
                 {
-                    id:"trees_search",
+                    id: "trees_search",
                     type: "input",
                     icon: " iconfont icon-sousuo",
-                    placeholder:"请输入关键字",
+                    placeholder: "请输入关键字",
                     // value: "",
                     tooltip: "通过关键字筛选"
-                    
+
                 },
                 {
-                    id:"trees_clear",
+                    id: "trees_clear",
                     icon: "iconfont icon-qingchu",
-                    value:"清除"
+                    value: "清除"
                 }
             ],
         });
@@ -119,18 +118,18 @@ var LayoutCategoriesManager = ({
     toolbarCategories_events() {
         var that = this;
         var myevents = this.toolbarCategories.events;
-        myevents.on("inputChange",function(id,newvalue){
-            if(id=="trees_search"){
-                that.listCategories.data.filter(function(item){
+        myevents.on("inputChange", function (id, newvalue) {
+            if (id == "trees_search") {
+                that.listCategories.data.filter(function (item) {
                     return item.title.includes(newvalue);
                 });
-            }else{
+            } else {
                 that.listCategories.data.filter();
             }
         });
-        myevents.on("click",function(id){
-            if(id=="trees_clear"){
-                this.setState({search:""});
+        myevents.on("click", function (id) {
+            if (id == "trees_clear") {
+                this.setState({ search: "" });
                 that.reloadQuestions();
             }
         });
@@ -145,7 +144,7 @@ var LayoutCategoriesManager = ({
                 openFolder: "dxi dxi-view-sequential",
                 file: "dxi dxi-view-grid"
             },
-            template: function(item, isFolder) {
+            template: function (item, isFolder) {
                 return item.name;
             },
             data: this.datatreeFullcategories,
@@ -167,39 +166,39 @@ var LayoutCategoriesManager = ({
         var mytree = this.treeFullcategories;
         var data = mytree.data;
         AjaxDHX.get("/CategoriesManager/datatreeFullcategories")
-        .then(function (res) {
-            switch (res.msgid) {
-                case 200: // 正常获取数据
-                    data.parse(res.data);
-                    break;
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    data.parse(res.data);
-                    // 如果要选中的节点存在，则选中；否则，选中第1个节点。
-                    var sel = that.treeFullcategories.selection.getId(); // 原来选中的节点
-                    mytree.selection.remove(); // 清除原来的选中
-                    if (categoryid && data.exists(categoryid)) {
-                        // 预置了要选中的节点，且该节点存在，则选中它
-                        mytree.selection.add(categoryid);
-                    } else if (sel) {
-                        // 否则，选中原来的值
-                        mytree.selection.add(sel);
-                    } else {
-                        // 原来没有选中，则自动选中第1个节点
-                        let categoryid = data.getId(0);
-                        mytree.selection.add(categoryid);
-                        that.gridSubcategories_reload(categoryid);
-                        that.gridArticles_reload(categoryid);
-                    }
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 200: // 正常获取数据
+                        data.parse(res.data);
+                        break;
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        data.parse(res.data);
+                        // 如果要选中的节点存在，则选中；否则，选中第1个节点。
+                        var sel = that.treeFullcategories.selection.getId(); // 原来选中的节点
+                        mytree.selection.remove(); // 清除原来的选中
+                        if (categoryid && data.exists(categoryid)) {
+                            // 预置了要选中的节点，且该节点存在，则选中它
+                            mytree.selection.add(categoryid);
+                        } else if (sel) {
+                            // 否则，选中原来的值
+                            mytree.selection.add(sel);
+                        } else {
+                            // 原来没有选中，则自动选中第1个节点
+                            let categoryid = data.getId(0);
+                            mytree.selection.add(categoryid);
+                            that.gridSubcategories_reload(categoryid);
+                            that.gridArticles_reload(categoryid);
+                        }
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
 
     },
     tabbarSubCategories_create() {
@@ -242,7 +241,7 @@ var LayoutCategoriesManager = ({
                     header: [{ text: "作者", align: "center" }],
                     align: "left",
                     template: function (text, row, col) {
-                        return row.creator == undefined? '': row.creator['realname'];
+                        return row.creator == undefined ? '' : row.creator['realname'];
                     },
                 },
                 {
@@ -278,38 +277,38 @@ var LayoutCategoriesManager = ({
             categoryid: categoryid,
             keywords: "",
         })
-        .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
-                    AlertDHX({
-                        header: field,
-                        text: res.errs[field].join(""),
-                        buttons: ["关闭"],
-                    });
-                    }
-                    break;
-                case 101: // 未传入参数 keywords
-                    AlertDHX({
-                        header: "keywords",
-                        text: res.msg,
-                        buttons: ["关闭"],
-                    });
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
-                    // MessageDHX({
-                    //     text: res.msg,
-                    //     expire: 1000,
-                    // });
-                    that.datagridArticles.parse(res.data);
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 100: // 验证器未通过
+                        var field;
+                        for (field in res.errs) {
+                            AlertDHX({
+                                header: field,
+                                text: res.errs[field].join(""),
+                                buttons: ["关闭"],
+                            });
+                        }
+                        break;
+                    case 101: // 未传入参数 keywords
+                        AlertDHX({
+                            header: "keywords",
+                            text: res.msg,
+                            buttons: ["关闭"],
+                        });
+                        break;
+                    case 200: // 正常获取数据
+                    case 201: // 获取空数据
+                        // MessageDHX({
+                        //     text: res.msg,
+                        //     expire: 1000,
+                        // });
+                        that.datagridArticles.parse(res.data);
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
     gridSubcategories_create() {
         var that = this;
@@ -340,7 +339,7 @@ var LayoutCategoriesManager = ({
                     header: [{ text: "启用", align: "center" }],
                     align: "center",
                     template: function (text, row, col) {
-                        return (row.isenable == "y") ? "已启用": "未启用";
+                        return (row.isenable == "y") ? "已启用" : "未启用";
                     },
                 },
                 // {
@@ -381,39 +380,37 @@ var LayoutCategoriesManager = ({
             categoryid: categoryid,
             keywords: "",
         })
-        .then(function (res) {
-            switch (res.msgid) {
-                case 100: // 验证器未通过
-                    var field;
-                    for (field in res.errs) {
+            .then(function (res) {
+                switch (res.msgid) {
+                    case 100: // 验证器未通过
+                        var field;
+                        for (field in res.errs) {
+                            AlertDHX({
+                                header: field,
+                                text: res.errs[field].join(""),
+                                buttons: ["关闭"],
+                            });
+                        }
+                        break;
+                    case 101: // 未传入参数 keywords
                         AlertDHX({
-                            header: field,
-                            text: res.errs[field].join(""),
+                            header: "keywords",
+                            text: res.msg,
                             buttons: ["关闭"],
                         });
-                    }
-                    break;
-                case 101: // 未传入参数 keywords
-                    AlertDHX({
-                        header: "keywords",
-                        text: res.msg,
-                        buttons: ["关闭"],
-                    });
-                    break;
-                case 200: // 正常获取数据
-                case 201: // 获取空数据
-                    that.datagridSubcategories.parse(res.data);
-                    break;
-            }
-        })
-        .catch(function (err) {
-            console.log(err);
-        });
+                        break;
+                    case 200: // 正常获取数据
+                    case 201: // 获取空数据
+                        that.datagridSubcategories.parse(res.data);
+                        break;
+                }
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
     },
-})
+});
 
-var layoutCategoriesManager = LayoutCategoriesManager.init()
-
-export{
-    layoutCategoriesManager
+export {
+    LayoutCategoriesManager
 }

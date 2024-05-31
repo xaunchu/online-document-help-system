@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\General;
 
 use App\Models\Organization;
+use GResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -16,19 +17,18 @@ class MenuItemOrganizationsController extends ModuleGeneralController
     {
         $this->setMyCookie('orgid', $req->orgid);
     }
-    public function action(Request $req)
+    public function action(Request $req): Response
     {
         // <200
-        $res = $this->action_validate($req);
-        if ($res) return $res;
+        $gres = $this->action_validate($req);
+        if (!$gres->issuccess()) return $gres();
 
         // >=200
         $orgids = collect([69, 70]);
         if ($orgids->isNotEmpty()) {
-            return $this->respond_process(
+            return $this->respond_success(
                 200,
                 '获取部门列表成功！',
-                'success',
                 [
                     'default' => $this->getMyCookie('orgid'),
                     'organizations' =>
@@ -44,20 +44,14 @@ class MenuItemOrganizationsController extends ModuleGeneralController
                         ->orderBy('o.name')
                         ->get()
                 ]
-            );
+            )();
         } else {
-            return $this->respond_process(
-                201,
-                '没有可用的部门列表！',
-                'error',
-                [
-                    'organizations' => [],
-                ]
-            );
+            return $this->respond_warning(201, '没有可用的部门列表！')();
         }
     }
-    private function action_validate(Request $req)
+    private function action_validate(Request $req): GResponse
     {
-        return false;
+        // 通过验证
+        return $this->respond_success(0, '通过验证！');
     }
 }

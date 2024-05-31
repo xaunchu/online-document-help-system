@@ -13,8 +13,8 @@ import {
 } from "dhx-suite-package";
 import { Helpers } from "./kinghelpers";
 import { LayoutDiscoveryManager } from "./DiscoveryManager/LayoutDiscoveryManager";
-import { layoutCategoriesManager } from "./CategoriesManager/LayoutCategoriesManager1";
-import { layoutAuditManager } from "./AuditManager/LayoutAuditManager1";
+import { LayoutCategoriesManager } from "./CategoriesManager/LayoutCategoriesManager";
+import { LayoutAuditManager } from "./AuditManager/LayoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
 import { LayoutAboutUs } from "./AboutUs/LayoutAboutUs";
 
@@ -34,13 +34,13 @@ export default {
   },
   methods: {
     init() {
-      // layoutTopcontainer
-      this.layoutTopcontainer && this.layoutTopcontainer.destructor();
-      this.layoutTopcontainer = this.layoutTopcontainer_create(
-        this.$refs.reflayoutTopcontainer
-      );
+      this.layoutTopcontainer_init(this.$refs.reflayoutTopcontainer);
+    },
+    layoutTopcontainer_init(ref) {
+      this.layoutTopcontainer = this.layoutTopcontainer_create(ref);
       this.layoutTopcontainer_event();
       this.layoutTopcontainer_reload();
+      return this.layoutTopcontainer;
     },
     layoutTopcontainer_create(ref) {
       var mylayout = new LayoutDHX(ref, {
@@ -59,23 +59,20 @@ export default {
     },
     layoutTopcontainer_event() { },
     layoutTopcontainer_reload() {
-      // toolbarBrand
-      this.toolbarBrand && this.toolbarBrand.destructor();
+      this.layoutTopcontainer.getCell("toolbarBrand").attach(this.toolbarBrand_init());
+      this.layoutTopcontainer.getCell("tabbarContainer").attach(this.tabbarContainer_init());
+
+      this.toolbarBrand_reload();
+    },
+    // 1
+    toolbarBrand_init() {
       this.toolbarBrand = this.toolbarBrand_create();
       this.toolbarBrand_event();
-      this.toolbarBrand_reload();
-      this.layoutTopcontainer.getCell("toolbarBrand").attach(this.toolbarBrand);
-      // // tabbarContainer
-      this.tabbarContainer && this.tabbarContainer.destructor();
-      this.tabbarContainer = this.tabbarContainer_create();
-      this.tabbarContainer_event();
-      this.tabbarContainer_reload();
-      this.layoutTopcontainer
-        .getCell("tabbarContainer")
-        .attach(this.tabbarContainer);
+      // this.toolbarBrand_reload();
+      return this.toolbarBrand;
     },
     toolbarBrand_create() {
-      var mytoolbar = new ToolbarDHX(null, {
+      const mytoolbar = new ToolbarDHX(null, {
         data: this.datatoolbarBrand,
       });
       return mytoolbar;
@@ -225,6 +222,20 @@ export default {
           console.log(err);
         });
     },
+    toolbarBrand_destroy() {
+      const that = this;
+      this.datatoolbarBrand.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.toolbarBrand && (that.toolbarBrand.destructor(), that.toolbarBrand = null);
+      });
+    },
+    // 2
+    tabbarContainer_init() {
+      this.tabbarContainer = this.tabbarContainer_create();
+      this.tabbarContainer_event();
+      // this.tabbarContainer_reload(orgid);
+      return this.tabbarContainer;
+    },
     tabbarContainer_create() {
       var mytabbar = new TabbarDHX(null, {
         mode: "top",
@@ -242,19 +253,20 @@ export default {
     },
     tabbarContainer_event() { },
     tabbarContainer_reload(orgid) {
-      this.tabbarContainer
-        .getCell("layoutDiscoveryManager")
-        .attach(LayoutDiscoveryManager.init());
-      this.tabbarContainer
-        .getCell("layoutCategoriesManager")
-        .attach(layoutCategoriesManager);
-      this.tabbarContainer
-        .getCell("layoutAuditManager")
-        .attach(layoutAuditManager);
-      this.tabbarContainer
-        .getCell("tabbarMineManager")
-        .attach(TabbarMineManager.init(orgid));
+      this.tabbarContainer.getCell("layoutDiscoveryManager").attach(LayoutDiscoveryManager.init());
+      this.tabbarContainer.getCell("layoutCategoriesManager").attach(LayoutCategoriesManager.init());
+      this.tabbarContainer.getCell("layoutAuditManager").attach(LayoutAuditManager.init());
+      this.tabbarContainer.getCell("tabbarMineManager").attach(TabbarMineManager.init(orgid));
       this.tabbarContainer.getCell("layoutAboutUs").attach(LayoutAboutUs.init());
+
+      this.tabbarContainer.setActive("layoutDiscoveryManager");
+    },
+    tabbarContainer_destroy() {
+      const that = this;
+      // 对子元素的销毁
+      AwaitRedrawDHX().then(() => {
+        that.tabbarContainer && (that.tabbarContainer.destructor(), that.tabbarContainer = null);
+      });
     },
   },
   beforeDestroy() { },

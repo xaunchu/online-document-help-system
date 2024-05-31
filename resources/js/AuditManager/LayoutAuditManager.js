@@ -36,7 +36,7 @@ marked.setOptions({
     smartypants: true,
 });
 
-var LayoutAuditManager = ({
+const LayoutAuditManager = ({
     //0
     layoutAuditManager: null,
 
@@ -726,10 +726,8 @@ var LayoutAuditManager = ({
     getCSRF() {
         return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
     },
-})
-
-var layoutAuditManager = LayoutAuditManager.init()
+});
 
 export {
-    layoutAuditManager,
+    LayoutAuditManager
 }
