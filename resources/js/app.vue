@@ -1,5 +1,5 @@
 <template>
-  <div style="height: auto; width: 100%" ref="reflayoutTopcontainer"></div>
+  <div style="height: 100%; width: 100%" ref="reflayoutTopcontainer"></div>
 </template>
 <script>
 import "default-passive-events";

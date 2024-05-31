@@ -13,7 +13,7 @@
         body,
         #app {
             width: 100%;
-            height: auto;
+            height: 100%;
             margin: 0px;
             padding: 0px;
         }
