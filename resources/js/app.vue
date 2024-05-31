@@ -17,6 +17,7 @@ import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesMan
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
 import { layoutDocsManager } from "./DocsManager/layoutDocsManager";
+import { layoutAboutUs } from "./AboutUs/LayoutAboutUs1";
 
 export default {
   name: "layoutTopcontainer",
@@ -57,7 +58,7 @@ export default {
       });
       return mylayout;
     },
-    layoutTopcontainer_event() {},
+    layoutTopcontainer_event() { },
     layoutTopcontainer_reload() {
       // toolbarBrand
       this.toolbarBrand && this.toolbarBrand.destructor();
@@ -182,11 +183,11 @@ export default {
               // 定义第1个部门
               let selOrg =
                 res.data.default &&
-                that.datatoolbarBrand.exists(res.data.default)
+                  that.datatoolbarBrand.exists(res.data.default)
                   ? that.datatoolbarBrand.getItem(res.data.default)
                   : that.datatoolbarBrand.getItem(
-                      that.datatoolbarBrand.getId(0, "orgid")
-                    );
+                    that.datatoolbarBrand.getId(0, "orgid")
+                  );
               // 设置工具栏上显示的部门信息
               that.datatoolbarBrand.update("orgid", {
                 html: selOrg.html,
@@ -236,12 +237,12 @@ export default {
           { id: "layoutAuditManager", tab: "审核" },
           { id: "tabbarMineManager", tab: "我的" },
           { id: "layoutDocsManager", tab: "帮助" },
-          // {   id:"layoutAboutUs", tab: "关于我们" },
+          { id: "layoutAboutUs", tab: "关于我们" },
         ],
       });
       return mytabbar;
     },
-    tabbarContainer_event() {},
+    tabbarContainer_event() { },
     tabbarContainer_reload(orgid) {
       this.tabbarContainer
         .getCell("layoutDiscoveryManager")
@@ -258,27 +259,9 @@ export default {
       this.tabbarContainer
         .getCell("layoutDocsManager")
         .attach(layoutDocsManager);
-      // this.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
+      this.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
     },
   },
-  beforeDestroy() {},
+  beforeDestroy() { },
 };
 </script>
-
-<style>
-@import "@mdi/font/css/materialdesignicons.min.css";
-@import "dhx-suite-package/codebase/suite.min.css";
-@import "../css/markdown/default.css";
-.red {
-  color: red;
-}
-.green {
-  color: green;
-}
-.blue {
-  color: blue;
-}
-.gray {
-  color: gray;
-}
-</style>
