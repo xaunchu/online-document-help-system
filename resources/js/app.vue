@@ -17,7 +17,7 @@ import { layoutCategoriesManager } from "./CategoriesManager/layoutCategoriesMan
 import { layoutAuditManager } from "./AuditManager/layoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
 import { layoutDocsManager } from "./DocsManager/layoutDocsManager";
-import { layoutAboutUs } from "./AboutUs/LayoutAboutUs1";
+import { LayoutAboutUs } from "./AboutUs/LayoutAboutUs";
 
 export default {
   name: "layoutTopcontainer",
@@ -259,7 +259,7 @@ export default {
       this.tabbarContainer
         .getCell("layoutDocsManager")
         .attach(layoutDocsManager);
-      this.tabbarContainer.getCell("layoutAboutUs").attach(layoutAboutUs);
+      this.tabbarContainer.getCell("layoutAboutUs").attach(LayoutAboutUs.init());
     },
   },
   beforeDestroy() { },

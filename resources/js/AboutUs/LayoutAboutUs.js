@@ -28,7 +28,7 @@ const LayoutAboutUs = ({
       cols: [
         {
           id: "aboutus",
-          html: `<iframe src="https://docs.ecnulab.cn/Contributors/index/marking" width="100%" height="100%" style="border:none"/>`,
+          html: `<iframe src="https://docs.ecnulab.cn/Contributors/index/docs" width="100%" height="100%" style="border:none"/>`,
         }
       ]
     });
