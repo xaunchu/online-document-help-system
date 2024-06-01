@@ -72,7 +72,8 @@ const LayoutAuditManager = ({
     //0
     layoutAuditManager_create() {
         var mylayout = new LayoutDHX(null, {
-            type: "line",
+            type: "none",
+            css: "cellheight",
             cols: [
                 {
                     width: 512,

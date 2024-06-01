@@ -107,8 +107,8 @@ var LayoutDiscoveryManager = ({
     // 0
     layoutDiscoveryManager_create() {
         var mylayout = new LayoutDHX(null, {
-            type: "line",
-            //css: "dhx_layout-cell--no-border_bottom",
+            type: "none",
+            css: "cellheight",
             cols: [
                 {
                     width: 500,
@@ -125,10 +125,10 @@ var LayoutDiscoveryManager = ({
                         },
                         {
                             id: "gridArticles",
-                            height: "content",
                         },
                         {
-                            id: "paginationArticles"
+                            id: "paginationArticles",
+                            height: "content",
                         },
                     ],
                 },

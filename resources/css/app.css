@@ -1,7 +1,15 @@
 @import "@mdi/font/css/materialdesignicons.min.css";
 @import "dhx-suite-package/codebase/suite.min.css";
 @import "../css/markdown/default.css";
-
+.cellheight {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 2px;
+    position: sticky;
+    /* 内边距 */
+    /* border: 1px solid #ccc; */
+    /* 边框 */
+}
 .red {
     color: red;
 }

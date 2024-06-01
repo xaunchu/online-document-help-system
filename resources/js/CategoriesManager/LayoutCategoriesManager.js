@@ -36,6 +36,7 @@ const LayoutCategoriesManager = ({
     layoutCategoriesManager_create() {
         var mylayout = new LayoutDHX(null, {
             type: "line",
+            css: "cellheight",
             cols: [
                 {
                     id: "trees_question",

@@ -81,7 +81,8 @@ let LayoutMineArticles = ({
     // 0
     layoutMineArticles_create() {
         var mylayout = new LayoutDHX(null, {
-            type: "line",
+            type: "none",
+            css: "cellheight",
             cols: [
                 {
                     header: "文章列表",
