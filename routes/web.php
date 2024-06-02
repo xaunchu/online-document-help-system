@@ -95,7 +95,9 @@ use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 Route::get('/', function () {
     return view('app');
 })->middleware('logincheck');
-
+Route::get('/aboutus', function () {
+    return view('aboutus');
+});
 // 公开查看
 Route::prefix('view')->group(function () {
     // 文章
