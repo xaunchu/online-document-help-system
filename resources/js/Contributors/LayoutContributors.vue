@@ -280,6 +280,8 @@ export default {
               },
               hljs: {
                 style: "github",
+                enable: true,
+                lineNumber: true,
               }
             });
             break;
