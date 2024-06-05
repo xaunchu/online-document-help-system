@@ -88,7 +88,8 @@ export default {
               {
                 id: "vditorContributor",
                 padding: 10,
-                html: `<div id="vditorContributor" style="width:100%;overflow:auto;"></div>`,
+                css: "dhx_layout_cell_vditorContributor",
+                html: `<div id="vditorContributor" style="width:100%;"></div>`,
               },
             ],
           },
@@ -296,6 +297,10 @@ export default {
 @import "@mdi/font/css/materialdesignicons.min.css";
 @import "dhx-suite-package/codebase/suite.min.css";
 @import "../../css/markdown/default.css";
+
+.dhx_layout_cell_vditorContributor {
+  overflow: auto;
+}
 
 .dhx_list_template_a_box .dhx_list-item {
   padding: 0;
