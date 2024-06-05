@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 100%; width: 100%" ref="reflayoutTopcontainer"></div>
+  <div style="height: 100%; width: 100%;" ref="reflayoutContributors"></div>
 </template>
 <script>
 import {
@@ -20,133 +20,119 @@ import {
   awaitRedraw as AwaitRedrawDHX,
   Pagination as PaginationDHX,
 } from "dhx-suite-package";
-import { Helpers } from "../kinghelpers";
-import { marked } from "marked";
-import hljs from "highlight.js";
+import VditorPreview from "vditor/dist/method.min";
+import "vditor/dist/index.css";
+import { GStack, Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
-import "highlight.js/styles/atom-one-dark.css";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 
-marked.setOptions({
-  renderer: new marked.Renderer(),
-  highlight: function (code, lang) {
-    const language = hljs.getLanguage(lang) ? lang : "bash";
-    return hljs.highlight(code, { language }).value;
-  },
-  langPrefix: "hljs language-", // highlight.js css expects a top-level 'hljs' class.
-  pedantic: false,
-  gfm: true,
-  breaks: true,
-  smartLists: true,
-  smartypants: true,
-});
-
-function templateComments(item) {
-  let template =
-    "<div class='comment'><div class='comment-creator'>" +
-    item.creator +
-    "</div>" +
-    "<span class='comment-content'>" +
-    item.content +
-    "</span>" +
-    "<div class='comment-info'><span class='comment-time'>" +
-    dayjs.unix(item.createtime).fromNow() +
-    "</span>";
-  if (item.reply_count > 0) {
-    template +=
-      "<span class='comment-nreplies' commentid=" +
-      item.id +
-      ">" +
-      item.reply_count +
-      "条回复>></span>";
-  }
-  template += "<span class='comment-button-right'>";
-  if (item.isMine == 1) {
-    template +=
-      "<span class='comment-delete' commentid=" + item.id + ">删除</span>";
-  }
-  template +=
-    "<span class='comment-reply' commentid=" +
-    item.id +
-    " creator=" +
-    item.creator +
-    ">回复</span></span>" +
-    "</div>" +
-    "</div>";
-  return template;
-}
-
 export default {
-  name: "layoutTopcontainer",
+  name: "layoutContributors",
   data: () => ({
-    clientsystemname: null,
+    options: {},
     // 0
-    layoutTopcontainer: null,
+    layoutContributors: null,
     // 1
     listContributors: null,
     datalistContributors: new DataCollection(),
+    // 2
+    toolbarContributor: null,
+    datatoolbarContributor: new TreeCollection(),
+    // 3
+    vditorContributor: null,
   }),
   mounted() {
-    this.init(globalClientsystemname);
+    const that = this;
+    this.init(globalArgs);
+    AwaitRedrawDHX().then(() => {
+      that.reload();
+    });
   },
   methods: {
-    // 2. htmlTheArticle
-    init(clientsystemname) {
-      this.clientsystemname = clientsystemname;
-      this.layoutTopcontainer && this.layoutTopcontainer.destructor();
-      this.layoutTopcontainer = this.layoutTopcontainer_create(
-        this.$refs.reflayoutTopcontainer
-      );
-      this.layoutTopcontainer_event();
-      this.layoutTopcontainer_reload();
-      return this.layoutTopcontainer;
+    init(args = {}) {
+      this.options = { ...this.options, ...args };
+      this.layoutContributors_init({ ref: this.$refs.reflayoutContributors });
+      return this.layoutContributors;
+    },
+    reload() {
+      this.layoutContributors_reload();
     },
     // 0
-    layoutTopcontainer_create(ref) {
-      var mylayout = new LayoutDHX(ref, {
-        type: "wide",
-        css: "dhx_layout-cell--no-border_bottom",
+    layoutContributors_init(args = {}) {
+      this.layoutContributors_create(args.ref);
+      this.layoutContributors_event();
+      this.listContributors_init();
+      this.toolbarContributor_init();
+      this.vditorContributor_init();
+      this.layoutContributors.getCell("listContributors").attach(this.listContributors);
+      this.layoutContributors.getCell("toolbarContributor").attach(this.toolbarContributor);
+      return this.layoutContributors;
+    },
+    layoutContributors_create(ref) {
+      this.layoutContributors = new LayoutDHX(ref, {
+        type: "line",
         cols: [
           {
-            width: 350,
-            rows: [
-              {
-                id: "listContributors",
-                height: "100%",
-              },
-            ],
+            id: "listContributors",
           },
           {
+            id: "colContributor",
             rows: [
               {
-                id: "htmlTheArticle",
-                padding: 20,
+                id: "toolbarContributor",
+                height: "content",
+              },
+              {
+                id: "vditorContributor",
+                padding: 10,
+                html: `<div id="vditorContributor" style="width:100%;overflow:auto;"></div>`,
               },
             ],
           },
         ],
       });
+      if (this.options.device == "phone") {
 
-      return mylayout;
+      }
+      return this.layoutContributors;
     },
-    layoutTopcontainer_event() {
-      var that = this;
+    layoutContributors_event() {
+      const that = this;
     },
-    layoutTopcontainer_reload() {
+    layoutContributors_reload() {
       // 1
-      this.listContributors && this.listContributors.destructor();
-      this.listContributors = this.listContributors_create();
-      this.listContributors_event();
       this.listContributors_reload(true);
-      this.layoutTopcontainer
-        .getCell("listContributors")
-        .attach(this.listContributors);
-      // 2
+      this.toolbarContributor_reload();
     },
-    // 1
+    layoutContributors_reshape(isContributor = false) {
+      switch (this.options.device) {
+        case "phone":
+          if (isContributor) {
+            this.layoutContributors.getCell("listContributors").hide();
+            this.layoutContributors.getCell("colContributor").show();
+            this.layoutContributors.getCell("colContributor").config.width = "100%";
+          } else {
+            this.layoutContributors.getCell("listContributors").show();
+            this.layoutContributors.getCell("listContributors").config.width = "100%";
+            this.layoutContributors.getCell("colContributor").hide();
+          }
+          break;
+        case "desktop":
+        default:
+          this.layoutContributors.getCell("toolbarContributor").hide();
+          this.layoutContributors.getCell("listContributors").config.width = "30%";
+          this.layoutContributors.getCell("colContributor").config.width = "70%";
+      }
+    },
+    // 1.listContributors
+    listContributors_init() {
+      this.listContributors_create();
+      this.listContributors_event();
+      return this.listContributors;
+    },
     listContributors_create() {
       const template = ({ title, year, subtitle, avatar }) => {
         return `
@@ -163,28 +149,48 @@ export default {
         </div>
 	`;
       };
-      const mylist = new ListDHX(null, {
+      this.listContributors = new ListDHX(null, {
         css: "dhx_widget--bordered dhx_list_template_a_box",
         template: template,
         data: this.datalistContributors,
       });
-      return mylist;
+      return this.listContributors;
     },
     listContributors_event() {
       const that = this;
-      this.listContributors.selection.events.on("afterSelect", function (id) {
-        that.htmlTheArticle_reload(id);
+      this.listContributors.events.on("afterSelect", articleid => {
+        if (that.options.device == "phone") {
+          that.layoutContributors_reshape(true);
+        }
+        that.vditorContributor_reload(articleid);
       });
     },
     listContributors_reload(sel = false) {
       const that = this;
       const title = "加载贡献人员列表";
       AjaxDHX.get("/Contributors/list", {
-        clientsystemname: this.clientsystemname,
-      }).then(function (res) {
+        clientsystemname: this.options.clientsystemname,
+      }).then(res => {
+        that.datalistContributors.removeAll();
         switch (res.type) {
           case "success":
             that.datalistContributors.parse(res.data.articles);
+            if (
+              that.options.articleid != undefined
+              && res.data.articles.some(article => article.id === that.options.articleid)
+            ) {
+              if (that.options.device == "phone") {
+                that.selectItems_listContributors([that.options.articleid]);
+                that.layoutContributors_reshape(true);
+              } else {
+                that.layoutContributors_reshape();
+              }
+            } else {
+              if (that.options.device != "phone") {
+                that.selectDefaultItems_listContributors();
+              }
+              that.layoutContributors_reshape();
+            }
             if (sel) that.selectDefaultItems_listContributors();
             Helpers.messageX(res.msg, title);
             break;
@@ -195,64 +201,94 @@ export default {
             Helpers.alertX(res.msg, title);
             break;
         }
-      }).catch((e) => {
-        Helpers.alertX("发生意外错误！", title);
+      }).catch(err => {
+        Helpers.alertX(`发生意外错误！(${err})`, title);
       });
+    },
+    listContributors_destroy() { },
+    selectItems_listContributors(articleids) {
+      Helpers.selectItems_list(this.listContributors, articleids);
     },
     selectDefaultItems_listContributors() {
       Helpers.selectDefaultItems_list(this.listContributors);
     },
-    // 2
-    htmlTheArticle_create() { },
-    htmlTheArticle_event() { },
-    htmlTheArticle_reload(articleid) {
+    // 2.toolbarContributor
+    toolbarContributor_init() {
+      this.toolbarContributor_create();
+      this.toolbarContributor_event();
+      return this.toolbarContributor;
+    },
+    toolbarContributor_create() {
+      this.toolbarContributor = new ToolbarDHX(null, {
+        css: "dhx_widget--bg_white",
+        data: this.datatoolbarContributor,
+      });
+      return this.toolbarContributor;
+    },
+    toolbarContributor_event() {
       const that = this;
-      that.layoutTopcontainer.getCell("htmlTheArticle").attachHTML("");
+      this.toolbarContributor.events.on("click", function (id, e) {
+        switch (id) {
+          case "back":
+            that.listContributors.selection.remove();
+            that.layoutContributors_reshape(false);
+            break;
+          case "refresh":
+            break;
+        }
+      });
+    },
+    toolbarContributor_reload() {
+      const mydata = [
+        {
+          id: "back",
+          icon: "mdi mdi-format-list-bulleted",
+          value: "返回列表",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "refresh",
+          icon: "mdi mdi-refresh",
+          tooltip: "刷新",
+        },
+      ];
+      this.datatoolbarContributor.parse(mydata);
+    },
+    toolbarContributor_destroy() { },
+    // 3.vditorContributor
+    vditorContributor_init() {
+      this.vditorContributor_create();
+      this.vditorContributor_event();
+    },
+    vditorContributor_create() {
+      this.layoutContributors.getCell("vditorContributor").attachHTML(`<div id="vditorContributor"></div>`);
+    },
+    vditorContributor_event() { },
+    vditorContributor_reload(articleid) {
       AjaxDHX.get("/Contributors/article", {
         articleid: articleid,
       }).then(function (res) {
         switch (res.type) {
           case "success":
-            var html =
-              `<div class='discovery'><div class='title'>` +
-              marked.parse(res.data.title) +
-              `</div><div class='lookup'>` +
-              marked.parse(res.data.content) +
-              `</div></div>`;
-            var module = document.createElement("div");
-            module.innerHTML = html;
-            var blocks = module.querySelectorAll("pre code");
-            blocks.forEach((block) => {
-              hljs.highlightElement(block);
-              block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-              block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(
-                /\n/g,
-                `</li><li class="hljs-line">`
-              )}</li></ol>`;
-            });
-            that.layoutTopcontainer
-              .getCell("htmlTheArticle")
-              .attachHTML(module.innerHTML);
-            // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-            AwaitRedrawDHX().then(function () {
-              var module = document.getElementsByClassName("discovery")[0];
-              var blocks = module.querySelectorAll("pre code");
-              blocks.forEach((block) => {
-                let copy = document.createElement("div");
-                copy.classList.add("hljs-copy");
-                copy.innerText = "复制";
-                block.style.position = "relative";
-                block.appendChild(copy);
-
-              });
+            const vditorContributor = document.getElementById("vditorContributor");
+            VditorPreview.preview(vditorContributor, res.data.content, {
+              theme: {
+                current: "light",
+              },
+              hljs: {
+                style: "github",
+              }
             });
             break;
         }
-      })
-        .catch(function (err) {
-          console.log(err);
-        });
+      }).catch(function (err) {
+        console.log(err);
+      });
+
     },
+    vditorContributor_destroy() { },
   },
 };
 </script>

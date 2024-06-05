@@ -4,33 +4,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="X-CSRF-TOKEN" content="{{csrf_token()}}">
-  <link rel="stylesheet" href="{{asset('css/aboutus.css')}}">
+  <meta name="X-CSRF-TOKEN" content="{{ csrf_token() }}">
+  <link rel="stylesheet" href="{{ asset('css/misc.css') }}">
   <title>在线文档帮助系统</title>
 
   <style>
     html,
-    body {
+    body,
+    #misc {
       min-width: 700px;
       width: 100%;
       height: 100%;
       margin: 0px;
       padding: 0px;
+    }
+
+    #misc {
       overflow-y: hidden;
       overflow-x: scroll;
     }
   </style>
   <script>
-    window.addEventListener('resize', function() {
-      console.log('Window width: ' + window.innerWidth);
-      console.log('Window height: ' + window.innerHeight);
-    });
+    var globalArgs = {};
+    globalArgs.device = "{{ $device }}";
+    if (globalArgs.device == "desktop" && window.innerWidth < 768) globalArgs.device = "phone";
   </script>
 </head>
 
 <body>
-  <div id="aboutus"></div>
-  <script src="{{ asset('js/aboutus.js') }}"></script>
+  <div id="misc"></div>
+  <script src="{{ asset('js/misc.js') }}"></script>
 </body>
 
 </html>

@@ -80,6 +80,7 @@ use App\Http\Controllers\MineManager\MineArticles\DataviewAttachmentsController;
 use App\Http\Controllers\MineManager\MineArticles\ModifyAttachmentNameController;
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -95,8 +96,11 @@ use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 Route::get('/', function () {
     return view('app');
 })->middleware('logincheck');
-Route::get('/aboutus', function () {
-    return view('aboutus');
+Route::get('/misc', function (Request $req) {
+    return view('misc')->with([
+        'device' => getDevice($req),
+
+    ]);
 });
 // 公开查看
 Route::prefix('view')->group(function () {
@@ -106,8 +110,11 @@ Route::prefix('view')->group(function () {
     });
 });
 Route::prefix('Contributors')->group(function () {
-    Route::get('/index/{clientsystemname}', function ($clientsystemname) {
-        return view('contributors')->with('clientsystemname', $clientsystemname);
+    Route::get('/index/{clientsystemname}', function (Request $req, $clientsystemname) {
+        return view('contributors')->with([
+            'clientsystemname' => $clientsystemname,
+            'device' => getDevice($req),
+        ]);
     });
     // 标题列表 
     Route::get('list', [ListContributorsController::class, 'action']);

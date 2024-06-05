@@ -20,8 +20,8 @@ mix.js('resources/js/app.js', 'public/js')
         //
     ])
     .vue();
-mix.js('resources/js/aboutus.js', 'public/js')
-    .postCss('resources/css/aboutus.css', 'public/css', [
+mix.js('resources/js/misc.js', 'public/js')
+    .postCss('resources/css/misc.css', 'public/css', [
         //
     ])
     .vue();

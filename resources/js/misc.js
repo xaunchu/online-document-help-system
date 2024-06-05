@@ -1,7 +1,7 @@
 require('./bootstrap');
-import AboutUs from "./aboutus.vue";
+import AboutUs from "./misc.vue";
 import { createApp, h } from "vue";
 
 createApp({
   render: () => h(AboutUs)
-}).mount('#aboutus');
+}).mount('#misc');

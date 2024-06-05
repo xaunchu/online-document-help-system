@@ -12,6 +12,7 @@ import {
 // import { Helpers } from "../kinghelpers";
 
 const LayoutNavbar = ({
+  device: "desktop",
   // 0
   layoutNavbar: null,
   // 1
@@ -24,16 +25,21 @@ const LayoutNavbar = ({
   datatoolbarProfiles: new TreeCollection(),
 
   init(args = {}) {
-    return this.layoutNavbar_init(args);
+    if (args.device != "undefined") this.device = args.device;
+    this.layoutNavbar_init(args);
+    return this.layoutNavbar;
+
   },
-  layoutNavbar_init(args) {
-    this.layoutNavbar = this.layoutNavbar_create();
-    this.layoutNavbar_event();
+  reload(args = {}) {
     this.layoutNavbar_reload(args);
+  },
+  layoutNavbar_init(args = {}) {
+    this.layoutNavbar_create();
+    this.layoutNavbar_event();
     return this.layoutNavbar;
   },
-  layoutNavbar_create() {
-    const mylayout = new LayoutDHX(null, {
+  layoutNavbar_create(args = {}) {
+    this.layoutNavbar = new LayoutDHX(null, {
       cols: [
         {
           id: "toolbarLogo",
@@ -48,13 +54,14 @@ const LayoutNavbar = ({
         },
       ]
     });
-    return mylayout;
-  },
-  layoutNavbar_event() { },
-  layoutNavbar_reload(args) {
     this.layoutNavbar.getCell("toolbarLogo").attach(this.toolbarLogo_init());
     this.layoutNavbar.getCell("tabbarNavs").attach(this.tabbarNavs_init(args));
     this.layoutNavbar.getCell("toolbarProfiles").attach(this.toolbarProfiles_init());
+    return this.layoutNavbar;
+  },
+  layoutNavbar_event() { },
+  layoutNavbar_reload(args) {
+
   },
   layoutNavbar_destroy() {
     const that = this;
@@ -65,16 +72,16 @@ const LayoutNavbar = ({
   },
   // 1
   toolbarLogo_init() {
-    this.toolbarLogo = this.toolbarLogo_create();
+    this.toolbarLogo_create();
     this.toolbarLogo_event();
     this.toolbarLogo_reload();
     return this.toolbarLogo;
   },
   toolbarLogo_create() {
-    const mytoolbar = new ToolbarDHX(null, {
+    this.toolbarLogo = new ToolbarDHX(null, {
       data: this.datatoolbarLogo,
     });
-    return mytoolbar;
+    return this.toolbarLogo;
   },
   toolbarLogo_event() { },
   toolbarLogo_reload() {
@@ -97,14 +104,13 @@ const LayoutNavbar = ({
   },
   // 2
   tabbarNavs_init() {
-    this.tabbarNavs = this.tabbarNavs_create();
+    this.tabbarNavs_create();
     this.tabbarNavs_event();
-    this.tabbarNavs_reload();
     return this.tabbarNavs;
   },
   tabbarNavs_create() {
-    var mytabbar = new TabbarDHX(null, {
-      mode: "top",
+    this.tabbarNavs = new TabbarDHX(null, {
+      mode: this.device == "phone" ? "bottom" : "top",
       noContent: true,
       tabAlign: "center",
       activeTab: "layoutAboutUs",
@@ -116,7 +122,7 @@ const LayoutNavbar = ({
         { id: "layoutAboutUs", tab: "关于我们" },
       ],
     });
-    return mytabbar;
+    return this.tabbarNavs;
   },
   tabbarNavs_event() { },
   tabbarNavs_reload() {
@@ -126,16 +132,15 @@ const LayoutNavbar = ({
   tabbarNavs_destroy() { },
   // 3
   toolbarProfiles_init() {
-    this.toolbarProfiles = this.toolbarProfiles_create();
+    this.toolbarProfiles_create();
     this.toolbarProfiles_event();
-    this.toolbarProfiles_reload();
     return this.toolbarProfiles;
   },
   toolbarProfiles_create() {
-    const mytoolbar = new ToolbarDHX(null, {
+    this.toolbarProfiles = new ToolbarDHX(null, {
       data: this.datatoolbarProfiles,
     });
-    return mytoolbar;
+    return this.toolbarProfiles;
 
   },
   toolbarProfiles_event() { },
