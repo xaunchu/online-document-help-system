@@ -1,43 +1,57 @@
 <?php
 
+/**
+ * 该文件由Xauth项目维护
+ * 
+ * @version 20231213
+ */
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as AuthUser;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class User extends AuthUser
+class User extends Authenticatable
 {
-    use HasFactory;
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    public function users()
-    {
-        return User::where('uuid', $this->uuid)
-            ->get();
-    }
+  use HasFactory, Notifiable;
 
-    public function articles()
-    {
-        return $this->hasMany('App\Models\Article', 'creatoruuid', 'uuid');
-    }
+  /**
+   * The attributes that are mass assignable.
+   *
+   * @var array<int, string>
+   */
+  protected $fillable = [];
 
-    public function categories()
-    {
-        return $this->hasMany('App\Models\Category', 'creatoruuid', 'uuid');
-    }
+  /**
+   * The attributes that should be hidden for serialization.
+   *
+   * @var array<int, string>
+   */
+  protected $hidden = [];
 
-    public function favoriteAlbums()
-    {
-        return $this->belongsToMany('App\Models\Category', 'catfavorites', 'creatoruuid', 'categoryid', 'uuid');
-    }
+  /**
+   * The attributes that should be cast.
+   *
+   * @var array<string, string>
+   */
+  protected $casts = [];
+  public $timestamps = false;
+  protected $table = 'users';
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    tableid = 51,
+    tablename = '用户表';
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', env('APP_ID'), self::tableid);
+  }
 
-    public function favoriteArticles()
-    {
-        return $this->belongsToMany('App\Models\Article', 'artfavorites', 'creatoruuid', 'articleid', 'uuid');
-    }
-
-    public function memos()
-    {
-        return $this->hasMany('App\Models\Memo', 'creatoruuid', 'uuid');
-    }
+  public function users()
+  {
+    return self::where('uuid', $this->uuid)
+      ->get();
+  }
 }

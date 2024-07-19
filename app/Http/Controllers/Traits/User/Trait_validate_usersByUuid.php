@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * 该文件由Xauth项目维护
+ * 
+ * @version 20231219
+ * @version 20231213
+ */
+
+namespace App\Http\Controllers\Traits\User;
+
+use App\Http\Controllers\Traits\Trait_common;
+use App\Models\User;
+use GResponse;
+use Illuminate\Support\Collection;
+
+trait Trait_validate_usersByUuid
+{
+  use Trait_common;
+  abstract protected function validate_users(Collection $users, Collection $keys): ?GResponse;
+  static
+    $users23_default = 'users23_default',
+    $users23_no      = 'users23_no',     // 10
+    $users23_single  = 'users23_single', // 11
+    $users23_any     = 'users23_any';    // 12
+
+  protected function validate_usersByUuid(int $uuid, Collection $keys): GResponse
+  {
+    $vid = 23;
+    // 1
+    if (!validtable($keys, 'users' . $vid)) {
+      return null;
+    }
+
+    // 2
+    $users = User::where('uuid', $uuid)->get();
+    // 10:no
+    $gres = valid_key(10, self::$users23_no, User::fulltableid(), $users, $keys, $vid, function (Collection $users) {
+      return $users->isEmpty();
+    }, '用户不存在！', '用户并非不存在！');
+    if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
+    // 11:single
+    $gres = valid_key(11, self::$users23_single, User::fulltableid(), $users, $keys, $vid, function (Collection $users) {
+      return $users->count() == 1;
+    }, '用户有1个！', '用户并非有1个！');
+    if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
+    // 12:any
+    $gres = valid_key(12, self::$users23_any, User::fulltableid(), $users, $keys, $vid, function (Collection $users) {
+      return $users->isNotEmpty();
+    }, '用户存在！', '用户并不存在！');
+    if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
+
+    // 3
+    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
+    if (validtable($keys, 'tagclientsystems' . $vid)) {
+      klog(__FILE__, __LINE__, '存在未完成的验证！');
+    }
+
+    // 4
+    // 4.1 users
+    if ($users->isNotEmpty()) {
+      $gres_users = $this->validate_users($users, $keys);
+      if ($gres_users && !$gres_users->issuccess()) {
+        return $gres_users;
+      }
+    }
+
+    // 5
+    return $this->respond_success(0, '根据单位编号获取多个单位子系统验证成功');
+  }
+}

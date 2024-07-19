@@ -333,9 +333,9 @@ if (!function_exists('valid_key')) {
    * @param int $errno 验证错误编号
    * @param string $key 当前验证的参数名 
    * @param string $fulltableid 验证错误所处的完整数据表编号
+   * @param Mix $paras 用作闭包函数 callback的参数 
    * @param Collection &$keys 待验证的参数集合
    * @param int $vid 验证器局部编号
-   * @param Mix $paras 用作闭包函数 callback的参数 
    * @param Callback $callback 检测函数，验证正确返回true，否则返回false
    * @param string $msg_positive 正面错误信息 
    * @param string $msg_negative 反面错误信息，默认null

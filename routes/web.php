@@ -93,9 +93,10 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::get('/', function () {
+/*Route::get('/', function () {
     return view('app');
-})->middleware('logincheck');
+})->middleware('logincheck');*/
+
 Route::get('/misc', function (Request $req) {
     return view('misc')->with([
         'device' => getDevice($req),
@@ -374,7 +375,7 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
 
 
 // 返回认证系统主⻚
-Route::get('/xauth', function () {
+/*Route::get('/xauth', function () {
     if (!env('APP_DEBUG')) {
         return redirect(env('MIX_SERVER_URL'));
     }
@@ -383,7 +384,7 @@ Route::get('/xauth', function () {
 Route::prefix('secret')->group(function () {
     Route::get('login/{jwt}', [ClientAuthLoginController::class, 'action']);
     Route::get('logout/{jwt}', [ClientAuthLogoutController::class, 'action']);
-});
+});*/
 
 Route::get('/users/getinfo', function () {
     return response(
@@ -399,3 +400,5 @@ Route::get('/users/getinfo', function () {
         ]
     );
 });
+require __DIR__ . '/web_common.php';
+require __DIR__ . '/web_la.php';
