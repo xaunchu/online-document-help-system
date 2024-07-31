@@ -218,7 +218,7 @@ function LayoutNavbar() {
       this.toolbarProfiles.events.on("click", id => {
         switch (id) {
           case "login":
-            window.location = "/login";
+            window.location = "/home";
             break;
           case "logout":
             window.location = "/logout";
