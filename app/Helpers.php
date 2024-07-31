@@ -308,7 +308,7 @@ if (!function_exists('valid_keys')) {
    * 
    * @return 无
    */
-  function valid_keys(array $appnames = [], Collection $keys, array $keys_invalid = [], String $pathfile = '', int $line = 0)
+  function valid_keys(array $appnames, Collection $keys, array $keys_invalid = [], String $pathfile = '', int $line = 0)
   {
     if (!in_array(env('APP_NAME'), $appnames)) {
       $k = $keys->intersect($keys_invalid);
