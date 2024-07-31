@@ -32,20 +32,6 @@ Route::get('/home', function () {
 Route::get('/check', function () {
   return redirect()->route(Auth::check() ? 'home' : 'welcome');
 })->name('check');
-Route::get('/users/getinfo', function () {
-  return response([
-    'msgid' => Auth::check() ? 200 : 201,
-    'type' => Auth::check() ? 'success' : 'error',
-    'msg' => Auth::check() ? '获取用户信息成功！' : '获取用户信息失败！',
-    'errs' => [],
-    'data' => [
-      'realname' => Auth::check() ? Auth::user()->realname : '未登录',
-      'name' => Auth::check() ? Auth::user()->name : '',
-      'tagzhname' => Auth::check() ? Auth::user()->tagzhname : '',
-      'url' => env('APP_DEBUG') ? '' : env('MIX_SERVER_URL'),
-    ],
-  ]);
-});
 
 // Profile
 Route::prefix('profile')->group(function () {

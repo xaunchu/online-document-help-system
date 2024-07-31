@@ -1,8 +1,7 @@
 require('./bootstrap');
-import { createApp } from 'vue';
-import App from './home.vue';
+import Home from './home.vue';
+import { createApp, h } from "vue";
 
-//Vue.config.productionTip = false;
-
-createApp(App).mount('#home');
-
+createApp({
+  render: () => h(Home)
+}).mount('#home');

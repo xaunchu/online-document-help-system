@@ -20,9 +20,8 @@ import {
 
 import { LayoutNavbar } from "./components/LayoutNavbar";
 import { LayoutDashboard } from "./Dashboard/LayoutDashboard";
-import { LayoutRawusers } from "./Rawusers/LayoutRawusers";
-import { LayoutAdmin } from "./Admin/LayoutAdmin";
-import { LayoutMy } from "./My/LayoutMy";
+// import { LayoutCategories } from "./Categories/LayoutCategories";
+// import { LayoutMy } from "./My/LayoutMy";
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";
 import { Helpers, GStack } from "./kinghelpers";
 
@@ -34,8 +33,7 @@ export default {
     layoutTop: null, //顶层框架
     oLayoutNavbar: null,
     oLayoutDashboard: null,
-    oLayoutRawusers: null,
-    oLayoutAdmin: null,
+    oLayoutCategories: null,
     oLayoutMy: null,
     oLayoutAboutus: null,
   }),
@@ -63,9 +61,8 @@ export default {
       };
       this.oLayoutNavbar = LayoutNavbar();
       this.oLayoutDashboard = LayoutDashboard();
-      this.oLayoutRawusers = LayoutRawusers();
-      this.oLayoutAdmin = LayoutAdmin();
-      this.oLayoutMy = LayoutMy();
+      // this.oLayoutCategories = LayoutCategories();
+      // this.oLayoutMy = LayoutMy();
       this.oLayoutAboutus = LayoutAboutus();
       this.layoutTop_init();
       this.options.oGStack = new GStack(this, this.layoutTop.getCell("layoutMain"));
@@ -94,14 +91,11 @@ export default {
           case "layoutDashboard":
             that.options.oGStack.justload(this.oLayoutDashboard);
             break;
-          case "layoutRawusers":
-            that.options.oGStack.justload(this.oLayoutRawusers);
-            break;
-          case "layoutAdmin":
-            that.options.oGStack.justload(this.oLayoutAdmin);
+          case "layoutCategories":
+            // that.options.oGStack.justload(this.oLayoutCategories);
             break;
           case "layoutMy":
-            that.options.oGStack.justload(this.oLayoutMy);
+            // that.options.oGStack.justload(this.oLayoutMy);
             break;
           case "layoutAboutus":
             that.options.oGStack.justload(this.oLayoutAboutus);
@@ -133,7 +127,9 @@ export default {
     },
     layoutTop_destroy() {
       const that = this;
-      this.oLayoutNavbar.destroy(), this.oLayoutDashboard.destroy(), this.oLayoutRawusers.destroy();
+      this.oLayoutNavbar.destroy(), this.oLayoutDashboard.destroy()
+        // , this.oLayoutCategories.destroy()
+        ;
       AwaitRedrawDHX().then(() => {
         that.layoutTop && (that.layoutTop.destructor(), that.layoutTop = null);
       });

@@ -1,8 +1,7 @@
 require('./bootstrap');
-import { createApp } from 'vue';
-import App from './welcome.vue';
+import Welcome from './welcome.vue';
+import { createApp, h } from "vue";
 
-//Vue.config.productionTip = false;
-
-createApp(App).mount('#welcome');
-
+createApp({
+  render: () => h(Welcome)
+}).mount('#welcome');

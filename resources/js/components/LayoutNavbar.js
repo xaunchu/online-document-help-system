@@ -148,11 +148,11 @@ function LayoutNavbar() {
         {
           id: "imageHome",
           type: "imageButton",
-          src: "/imgs/thumbnail_xauth.jpg",
+          src: "/imgs/thumbnail_docs.jpg",
         },
         {
           id: "textHome",
-          value: "单点登录认证系统",
+          value: "共享文档系统",
           tooltip: "前往主页",
         },
         {
@@ -178,8 +178,8 @@ function LayoutNavbar() {
         activeTab: "layoutDashboard",
         views: [
           { id: "layoutDashboard", tab: "主页" },
-          { id: "layoutRawusers", tab: "自然人" },
-          { id: "layoutAdmin", tab: "管理" },
+          { id: "layoutCategories", tab: "类别" },
+          { id: "layoutAudit", tab: "审核" },
           { id: "layoutMy", tab: "我的" },
           { id: "layoutAboutus", tab: "关于" },
         ],
@@ -191,8 +191,8 @@ function LayoutNavbar() {
       const that = this;
       switch (this.options.src) {
         case "welcome":
-          this.tabbarNavs.removeTab("layoutRawusers");
-          this.tabbarNavs.removeTab("layoutAdmin");
+          this.tabbarNavs.removeTab("layoutCategories");
+          this.tabbarNavs.removeTab("layoutAudit");
           this.tabbarNavs.removeTab("layoutMy");
           break;
         case "home":
