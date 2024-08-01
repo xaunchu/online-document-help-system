@@ -400,8 +400,8 @@ function LayoutDashboard() {
           case "toggle":
             that.sidebarArticle.toggle();
             that.datasidebarArticle.getItem("toggle").icon = that.sidebarArticle.isCollapsed()
-              ? "mdi mdi-forwardburger"
-              : "mdi mdi-backburger";
+              ? "mdi mdi-backburger"
+              : "mdi mdi-forwardburger";
             break;
         }
       });
