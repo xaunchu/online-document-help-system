@@ -84,6 +84,7 @@ function LayoutDashboard() {
             id: "colArticles",
             header: "文章列表",
             width: 500,
+            full: false,
             resizable: true,
             collapsable: true,
             rows: [
@@ -111,7 +112,15 @@ function LayoutDashboard() {
       });
       return this.frame();
     },
-    layoutDashboard_event() { },
+    layoutDashboard_event() {
+      const that = this;
+      this.layoutDashboard.getCell("colArticles").events.on("afterCollapse", e => {
+        that.layoutDashboard.getCell("colArticles").config.full = true;
+      });
+      this.layoutDashboard.getCell("colArticles").events.on("afterExpand", e => {
+        that.layoutDashboard.getCell("colArticles").config.full = false;
+      });
+    },
     layoutDashboard_reload() {
       this.toolbarArticles_reload();
       this.listArticles_reload(true);
@@ -139,7 +148,22 @@ function LayoutDashboard() {
     toolbarArticles_event() {
       const that = this;
       this.toolbarArticles.events.on("click", id => {
-        that.listArticles_reload(true);
+        switch (id) {
+          case "latest":
+          case "clicks":
+          case "comments":
+          case "favorites":
+          case "likes":
+            that.listArticles_reload(true);
+            break;
+          case "collapse":
+            that.layoutDashboard.getCell("colArticles").toggle();
+            break;
+          case "refresh":
+            that.toolbarArticles.setState({ keywords: "" });
+            that.listArticles_reload(true);
+            break;
+        }
       });
       this.toolbarArticles.events.on("inputChange", id => {
         if (id == "keywords") {
@@ -203,7 +227,7 @@ function LayoutDashboard() {
           icon: "mdi mdi-refresh",
         },
         {
-          id: "collpase",
+          id: "collapse",
           icon: "mdi mdi-chevron-left",
         },
       ];
@@ -240,7 +264,7 @@ function LayoutDashboard() {
       const that = this;
       this.listArticles = new ListDHX(null, {
         data: this.datalistArticles,
-        itemHeight: 60,
+        itemHeight: 75,
         template: item => {
           const sortby = that.getActiveSortby_toolbarArticles();
           var subject;
@@ -258,7 +282,7 @@ function LayoutDashboard() {
               subject = `<span class="mdi mdi-thumb-up" style="text-align:right;"> ${item.likes ?? 0}</span>`;
               break;
             default:
-              subject = `<span class="mdi mdi-clock" style="text-align:right;"> ${dayjs.unix(item.modifytime).toNow()}</span>`;
+              subject = `<span class="mdi mdi-clock" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>`;
           }
           var row1 = `<div style="display:flex;justify-content: space-between;">
                     <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
