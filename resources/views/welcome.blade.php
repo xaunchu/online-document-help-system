@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="X-CSRF-TOKEN" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
-  <title>welcome!</title>
+  <title>共享文档系统</title>
 
   <style>
     html,

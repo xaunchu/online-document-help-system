@@ -348,6 +348,8 @@ function LayoutDashboard() {
     },
     vditorArticle_event() { },
     vditorArticle_reload(articleid) {
+      const that = this;
+      const title = "加载文章内容";
       AjaxDHX.get("/dashboard/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
@@ -371,6 +373,11 @@ function LayoutDashboard() {
                 lineNumber: true,
               }
             });
+            that.datasidebarArticle.getItem("click").count = res.data.clicks;
+            that.datasidebarArticle.getItem("favorite").count = res.data.favorites;
+            that.datasidebarArticle.getItem("like").count = res.data.likes;
+            that.datasidebarArticle.getItem("comment").count = res.data.comments;
+            that.sidebarArticle.paint();
             break;
         }
       }).catch(function (err) {
@@ -413,16 +420,28 @@ function LayoutDashboard() {
           icon: "mdi mdi-backburger",
         },
         {
+          type: "separator",
+        },
+        {
+          id: "click",
+          value: "点击",
+          icon: "mdi mdi-button-pointer",
+          tooltip: "点击",
+          countColor: "primary",
+        },
+        {
           id: "favorite",
           value: "收藏",
           icon: "mdi mdi-heart",
           tooltip: "收藏",
+          countColor: "primary",
         },
         {
           id: "like",
           value: "点赞",
           icon: "mdi mdi-thumb-up",
           tooltip: "点赞",
+          countColor: "primary",
         },
         {
           type: "spacer"
@@ -432,6 +451,7 @@ function LayoutDashboard() {
           value: "评论",
           icon: "mdi mdi-comment blue",
           tooltip: "评论",
+          countColor: "primary",
         },
       ];
       this.datasidebarArticle.parse(data);
