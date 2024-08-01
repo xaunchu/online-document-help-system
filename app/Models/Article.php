@@ -50,95 +50,89 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Article extends Model
 {
-    use HasFactory;
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = 'modifytime';
-    protected $fillable = [
-        'title',
-        'content',
-        'creatoruuid',
-        'modifyuuid'
-    ];
-    public function mediapath()
-    {
-        $createtime = Carbon::createFromTimestamp($this->createtime);
-        // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
-        $media_path = '/' . implode('/', [
-            'public',
-            'media',
-            $createtime->year,
-            $createtime->month,
-            $createtime->day,
-            $this->id,
-            '',
-        ]);
-        return $media_path;
-    }
-    public function mediaurl()
-    {
-        $createtime = Carbon::createFromTimestamp($this->createtime);
-        // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
-        $media_path = '/' . implode('/', [
-            'storage',
-            'media',
-            $createtime->year,
-            $createtime->month,
-            $createtime->day,
-            $this->id,
-            '',
-        ]);
-        return $media_path;
-    }
-    public function htmlContent()
-    {
-        return str_replace('{MEDIALABEL}', $this->mediaurl(), $this->content);
-    }
+  use HasFactory;
+  protected $dateFormat = "U";
+  public $timestamps = false;
+  const CREATED_AT = 'createtime';
+  const UPDATED_AT = 'modifytime';
+  protected $fillable = [
+    'title',
+    'content',
+    'creatoruuid',
+    'modifyuuid'
+  ];
+  public function mediapath()
+  {
+    $createtime = Carbon::createFromTimestamp($this->createtime);
+    // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
+    $media_path = '/' . implode('/', [
+      'public',
+      'media',
+      $createtime->year,
+      $createtime->month,
+      $createtime->day,
+      $this->id,
+      '',
+    ]);
+    return $media_path;
+  }
+  public function mediaurl()
+  {
+    $createtime = Carbon::createFromTimestamp($this->createtime);
+    // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
+    $media_path = '/' . implode('/', [
+      'storage',
+      'media',
+      $createtime->year,
+      $createtime->month,
+      $createtime->day,
+      $this->id,
+      '',
+    ]);
+    return $media_path;
+  }
+  public function htmlContent()
+  {
+    return str_replace('{MEDIALABEL}', $this->mediaurl(), $this->content);
+  }
 
-    // 包含它自己的类别及引用（cite）到它的文集
-    public function categories()
-    {
-        return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
-    }
+  public function admin()
+  {
+    return $this->hasOne('App\Models\User', 'id', 'adminuid');
+  }
+  // 包含它自己的类别及引用（cite）到它的文集
+  public function categories()
+  {
+    return  $this->belongsToMany('App\Models\Category', 'catarticles', 'articleid', 'categoryid', 'id');
+  }
 
-    /**
-     * 获得创建者列表
-     *
-     * 因为users.id使用的是身份编号，creatoruuid是自然人编号。在users表中可能有多条记录与之对应。
-     */
-    public function creators()
-    {
-        return $this->hasMany('App\Models\User', 'uuid', 'creatoruuid');
-    }
+  public function favorites()
+  {
+    return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
+  }
 
-    public function favorites()
-    {
-        return  $this->belongsToMany('App\Models\User', 'artfavorites', 'articleid', 'creatoruuid', 'id', 'uuid');
-    }
+  public function clicks()
+  {
+    return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
+  }
 
-    public function clicks()
-    {
-        return $this->hasMany('App\Models\Artclick', 'articleid', 'id');
-    }
+  public function feedback()
+  {
+    return $this->hasMany('App\Models\Artaudits', 'artid', 'id');
+  }
 
-    public function feedback()
-    {
-        return $this->hasMany('App\Models\Artaudits', 'artid', 'id');
-    }
+  public function likes()
+  {
+    return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
+  }
 
-    public function likes()
-    {
-        return $this->hasMany('App\Models\Artlike', 'articleid', 'id');
-    }
+  public function comments()
+  {
+    return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
+  }
 
-    public function comments()
-    {
-        return $this->hasMany('App\Models\Artcomment', 'articleid', 'id');
-    }
-
-    public function keywords()
-    {
-        return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
-    }
+  public function keywords()
+  {
+    return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
+  }
 }

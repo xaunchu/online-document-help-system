@@ -4,6 +4,7 @@ import {
   DataCollection,
   Layout as LayoutDHX,
   List as ListDHX,
+  Sidebar as SidebarDHX,
   Tabbar as TabbarDHX,
   Toolbar as ToolbarDHX,
   TreeCollection,
@@ -14,6 +15,8 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+import VditorPreview from "vditor/dist/method.min";
+import "vditor/dist/index.css";
 
 import { GStack, Helpers } from "../kinghelpers";
 //import { LayoutClientsystems } from "./LayoutClientsystems";
@@ -69,6 +72,7 @@ function LayoutDashboard() {
 
       this.layoutDashboard.getCell("toolbarArticles").attach(this.toolbarArticles_init());
       this.layoutDashboard.getCell("listArticles").attach(this.listArticles_init());
+      this.layoutDashboard.getCell("sidebarArticle").attach(this.sidebarArticle_init());
 
       return this.layoutDashboard;
     },
@@ -94,9 +98,14 @@ function LayoutDashboard() {
           },
           {
             id: "viditorArticle",
+            height: "100%",
+            padding: 10,
+            css: "dhx_layout_cell_vditorArticle",
+            html: `<div id="vditorArticle" style="width:100%;height:100%;"></div>`,
           },
           {
             id: "sidebarArticle",
+            width: "content",
           },
         ]
       });
@@ -106,6 +115,7 @@ function LayoutDashboard() {
     layoutDashboard_reload() {
       this.toolbarArticles_reload();
       this.listArticles_reload(true);
+      this.sidebarArticle_reload();
     },
     layoutDashboard_destroy() {
       const that = this;
@@ -263,7 +273,12 @@ function LayoutDashboard() {
       });
       return this.listArticles;
     },
-    listArticles_event() { },
+    listArticles_event() {
+      const that = this;
+      this.listArticles.events.on("afterSelect", id => {
+        that.vditorArticle_reload(id);
+      });
+    },
     listArticles_reload(sel = false) {
       const that = this;
       const title = "获取文章列表";
@@ -300,8 +315,110 @@ function LayoutDashboard() {
       Helpers.selectDefaultItems_list(this.listArticles);
     },
     // 3
+    vditorArticle_init() {
+      this.vditorArticle_create();
+      this.vditorArticle_event();
+    },
+    vditorArticle_create() {
+      this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle"></div>`);
+    },
+    vditorArticle_event() { },
+    vditorArticle_reload(articleid) {
+      AjaxDHX.get("/dashboard/articles/thearticle", {
+        articleid: articleid,
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            const vditorArticle = document.getElementById("vditorArticle");
+            VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
+              `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-button-pointer gray"> ${res.data.clicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-comment gray"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-heart gray"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-thumb-up gray"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<hr>` + res.data.content, {
+              theme: {
+                current: "light",
+              },
+              hljs: {
+                style: "github",
+                enable: true,
+                lineNumber: true,
+              }
+            });
+            break;
+        }
+      }).catch(function (err) {
+        console.log(err);
+      });
+
+    },
+    vditorArticle_destroy() { },
     // 4
-    // 5
+    sidebarArticle_init() {
+      this.sidebarArticle_create();
+      this.sidebarArticle_event();
+
+      return this.sidebarArticle;
+    },
+    sidebarArticle_create() {
+      this.sidebarArticle = new SidebarDHX(null, {
+        collapsed: true,
+        data: this.datasidebarArticle,
+      });
+      return this.frame();
+    },
+    sidebarArticle_event() {
+      const that = this;
+      this.sidebarArticle.events.on("click", id => {
+        switch (id) {
+          case "toggle":
+            that.sidebarArticle.toggle();
+            that.datasidebarArticle.getItem("toggle").icon = that.sidebarArticle.isCollapsed()
+              ? "mdi mdi-forwardburger"
+              : "mdi mdi-backburger";
+            break;
+        }
+      });
+    },
+    sidebarArticle_reload() {
+      const data = [
+        {
+          id: "toggle",
+          icon: "mdi mdi-backburger",
+        },
+        {
+          id: "favorite",
+          value: "收藏",
+          icon: "mdi mdi-heart",
+          tooltip: "收藏",
+        },
+        {
+          id: "like",
+          value: "点赞",
+          icon: "mdi mdi-thumb-up",
+          tooltip: "点赞",
+        },
+        {
+          type: "spacer"
+        },
+        {
+          id: "comment",
+          value: "评论",
+          icon: "mdi mdi-comment blue",
+          tooltip: "评论",
+        },
+      ];
+      this.datasidebarArticle.parse(data);
+    },
+    siderbarArticle_destroy() {
+      const that = this;
+      this.datasidebarArticle.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.siderbarArticle && (that.siderbarArticle.destructor(), that.siderbarArticle = null);
+      });
+    },
   });
   return o;
 }
