@@ -361,7 +361,7 @@ function LayoutDashboard() {
               `<span class="mdi mdi-comment gray"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="mdi mdi-heart gray"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="mdi mdi-thumb-up gray"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<hr>` + res.data.content, {
+              `<hr>\n` + res.data.content, {
               theme: {
                 current: "light",
               },
