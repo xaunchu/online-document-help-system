@@ -53,6 +53,7 @@ class ThearticleController extends ModuleDashboardController
         $artclick->articleid = $req->articleid;
         $artclick->creatoruuid = Auth::user()->uuid;
         $artclick->createtime = time();
+        $artclick->modifytime = time();
         $artclick->save();
       } else {
         $artclick = $artclicks->first();
