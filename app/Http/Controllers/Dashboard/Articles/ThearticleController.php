@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Dashboard\Articles;
 
 use App\Http\Controllers\Dashboard\ModuleDashboardController;
+use App\Models\Artclick;
 use App\Models\Article;
 use GResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 
 class ThearticleController extends ModuleDashboardController
 {
@@ -41,6 +43,23 @@ class ThearticleController extends ModuleDashboardController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
+    if (Auth::check()) {
+      $artclicks = Artclick::where([
+        ['articleid', $req->articleid],
+        ['creatoruuid', Auth::user()->uuid],
+      ])->get();
+      if ($artclicks->isEmpty()) {
+        $artclick = new Artclick();
+        $artclick->articleid = $req->articleid;
+        $artclick->creatoruuid = Auth::user()->uuid;
+        $artclick->createtime = time();
+        $artclick->save();
+      } else {
+        $artclick = $artclicks->first();
+        $artclick->modifytime = time();
+        $artclick->save();
+      }
+    }
     $article = Article::find($req->articleid);
     return $this->respond_success(
       200,
