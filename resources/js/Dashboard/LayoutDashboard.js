@@ -156,6 +156,7 @@ function LayoutDashboard() {
           active: false
         },
         {
+          id: "comments",
           icon: "mdi mdi-comment",
           tooltip: "评论最多",
           group: "sortby",
@@ -163,6 +164,7 @@ function LayoutDashboard() {
           active: false
         },
         {
+          id: "favorites",
           icon: "mdi mdi-heart",
           tooltip: "收藏最多",
           group: "sortby",
@@ -170,6 +172,7 @@ function LayoutDashboard() {
           active: false
         },
         {
+          id: "likes",
           icon: "mdi mdi-thumb-up",
           tooltip: "点赞最多",
           group: "sortby",
@@ -230,10 +233,26 @@ function LayoutDashboard() {
         itemHeight: 60,
         template: item => {
           const sortby = that.getActiveSortby_toolbarArticles();
-          
+          var subject;
+          switch (sortby) {
+            case "clicks":
+              subject = `<span class="mdi mdi-button-pointer" style="text-align:right;"> ${item.clicks ?? 0}</span>`;
+              break;
+            case "comments":
+              subject = `<span class="mdi mdi-comment" style="text-align:right;"> ${item.comments ?? 0}</span>`;
+              break;
+            case "favorites":
+              subject = `<span class="mdi mdi-heart" style="text-align:right;"> ${item.favorites ?? 0}</span>`;
+              break;
+            case "likes":
+              subject = `<span class="mdi mdi-thumb-up" style="text-align:right;"> ${item.likes ?? 0}</span>`;
+              break;
+            default:
+              subject = `<span class="mdi mdi-clock" style="text-align:right;"> ${dayjs.unix(item.modifytime).toNow()}</span>`;
+          }
           var row1 = `<div style="display:flex;justify-content: space-between;">
                     <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
-                    <span style="text-align:right;">${dayjs.unix(item.modifytime).toNow()}</span>
+                    ${subject}
                   </div>`;
           var row2 = `<div style="display:flex;justify-content: space-between;">
                     <span style="text-align:left;color: rgba(0, 0, 0, 0.5);font-size: 0.9em;text-indent: 1em;">${dayjs.unix(item.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span>
