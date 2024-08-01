@@ -75,18 +75,21 @@ use App\Http\Controllers\MineManager\MineArticles\DataviewAttachmentsController;
 use App\Http\Controllers\MineManager\MineArticles\ModifyAttachmentNameController;
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
+//// {{{{ Start
+use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;
+//// }}}} End
 use Illuminate\Http\Request;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the 'web' middleware group. Now create something great!
-|
-*/
+
+///// {{{{ Start
+Route::prefix('dashboard')->group(function () {
+  // Articles
+  Route::prefix('articles')->group(function () {
+    // Op101
+    Route::get('dataset', [DashboardArticlesDatasetController::class, 'action']);
+  });
+});
+///// }}}} End
 
 Route::get('/misc', function (Request $req) {
   return view('misc')->with([
