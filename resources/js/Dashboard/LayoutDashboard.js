@@ -38,7 +38,8 @@ function LayoutDashboard() {
     // 4
     sidebarArticle: null,
     datasidebarArticle: new TreeCollection(),
-
+    // a.点赞文章 LikeArticle
+    // b.收藏文章 FavoriteArticle
     frame() {
       return this.layoutDashboard;
     },
@@ -377,10 +378,29 @@ function LayoutDashboard() {
                 lineNumber: true,
               }
             });
-            that.datasidebarArticle.getItem("click").count = res.data.clicks, that.datasidebarArticle.getItem("click").icon = icon_click;
-            that.datasidebarArticle.getItem("favorite").count = res.data.favorites, that.datasidebarArticle.getItem("favorite").icon = icon_favorite;
-            that.datasidebarArticle.getItem("like").count = res.data.likes, that.datasidebarArticle.getItem("like").icon = icon_like;
-            that.datasidebarArticle.getItem("comment").count = res.data.comments, that.datasidebarArticle.getItem("comment").icon = icon_comment;
+            that.datasidebarArticle.update("click", {
+              count: res.data.clicks,
+              icon: icon_click,
+              clicked: res.data.clicked,
+            });
+            that.datasidebarArticle.update("favorite", {
+              count: res.data.favorites,
+              icon: icon_favorite,
+              favorited: res.data.favorited,
+              value: articleid,
+            });
+            that.datasidebarArticle.update("like", {
+              count: res.data.likes,
+              icon: icon_like,
+              liked: res.data.liked,
+              value: articleid,
+            });
+            that.datasidebarArticle.update("comment", {
+              count: res.data.comments,
+              icon: icon_comment,
+              commented: res.data.commented,
+              value: articleid,
+            });
             that.sidebarArticle.paint();
             break;
         }
@@ -413,6 +433,12 @@ function LayoutDashboard() {
             that.datasidebarArticle.getItem("toggle").icon = that.sidebarArticle.isCollapsed()
               ? "mdi mdi-backburger"
               : "mdi mdi-forwardburger";
+            break;
+          case "favorite":
+            alert(id);
+            break;
+          case "like":
+            that.tryLikeArticle(that.datasidebarArticle.getItem(id).value, that.datasidebarArticle.getItem(id).liked);
             break;
         }
       });
@@ -461,6 +487,43 @@ function LayoutDashboard() {
       this.datasidebarArticle.removeAll();
       AwaitRedrawDHX().then(() => {
         that.siderbarArticle && (that.siderbarArticle.destructor(), that.siderbarArticle = null);
+      });
+    },
+    // a.LikeArticle
+    tryLikeArticle(articleid, liked) {
+      const that = this;
+      const title = "检查是否可以点赞";
+      if (!articleid) {
+        Helpers.alertX("文章编号有误，不能点赞！", title);
+        return;
+      }
+      if (liked) {
+        Helpers.alertX("您已经点赞过，无需重复点赞！", title);
+        return;
+      }
+      this.LikeArticle(articleid);
+    },
+    LikeArticle(articleid) {
+      const that = this;
+      const title = "点赞";
+      AjaxDHX.post("/dashboard/articles/like", {
+        articleid: articleid,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.vditorArticle_reload(articleid);
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
   });

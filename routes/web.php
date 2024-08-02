@@ -77,8 +77,9 @@ use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 //// {{{{ Start
 // 1.Dashboard
-use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;
-use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;
+use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;        // Op101
+use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;  // Op102
+use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesLikeController;              // Op211
 
 //// }}}} End
 use Illuminate\Http\Request;
@@ -92,6 +93,8 @@ Route::prefix('dashboard')->group(function () {
     Route::get('dataset', [DashboardArticlesDatasetController::class, 'action']);
     // Op102
     Route::get('thearticle', [DashboardArticlesThearticleController::class, 'action']);
+    // Op211 
+    Route::post('like', [DashboardArticlesLikeController::class, 'action']);
   });
 });
 ///// }}}} End
