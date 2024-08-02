@@ -21,7 +21,7 @@ import {
 import { LayoutNavbar } from "./components/LayoutNavbar";
 import { LayoutDashboard } from "./Dashboard/LayoutDashboard";
 // import { LayoutCategories } from "./Categories/LayoutCategories";
-// import { LayoutMy } from "./My/LayoutMy";
+import { LayoutMy } from "./My/LayoutMy";
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";
 import { Helpers, GStack } from "./kinghelpers";
 
@@ -62,7 +62,7 @@ export default {
       this.oLayoutNavbar = LayoutNavbar();
       this.oLayoutDashboard = LayoutDashboard();
       // this.oLayoutCategories = LayoutCategories();
-      // this.oLayoutMy = LayoutMy();
+      this.oLayoutMy = LayoutMy();
       this.oLayoutAboutus = LayoutAboutus();
       this.layoutTop_init();
       this.options.oGStack = new GStack(this, this.layoutTop.getCell("layoutMain"));
@@ -95,7 +95,7 @@ export default {
             // that.options.oGStack.justload(this.oLayoutCategories);
             break;
           case "layoutMy":
-            // that.options.oGStack.justload(this.oLayoutMy);
+            that.options.oGStack.justload(this.oLayoutMy);
             break;
           case "layoutAboutus":
             that.options.oGStack.justload(this.oLayoutAboutus);
@@ -129,6 +129,7 @@ export default {
       const that = this;
       this.oLayoutNavbar.destroy(), this.oLayoutDashboard.destroy()
         // , this.oLayoutCategories.destroy()
+        , this.oLayoutMy.destroy()
         ;
       AwaitRedrawDHX().then(() => {
         that.layoutTop && (that.layoutTop.destructor(), that.layoutTop = null);

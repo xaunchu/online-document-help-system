@@ -86,6 +86,7 @@ use Illuminate\Http\Request;
 
 
 ///// {{{{ Start
+// 模块1：主页Dashboard
 Route::prefix('dashboard')->group(function () {
   // Articles
   Route::prefix('articles')->group(function () {
@@ -97,6 +98,16 @@ Route::prefix('dashboard')->group(function () {
     Route::post('like', [DashboardArticlesLikeController::class, 'action']);
   });
 });
+// 模块2：类别 Categories
+// 模块3：审核 Audits
+// 模块4：课程 Courses
+// 模块5：我的 My
+Route::middleware('authcheck')->prefix('my')->group(function () {
+  Route::get('test', function () {
+    return "Hello";
+  });
+});
+// 模块6：关于 Aboutus
 ///// }}}} End
 
 Route::get('/misc', function (Request $req) {
