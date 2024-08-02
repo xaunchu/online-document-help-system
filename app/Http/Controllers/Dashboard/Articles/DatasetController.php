@@ -89,7 +89,7 @@ class DatasetController extends ModuleDashboardController
         ])->groupBy('articleid');
         $articles = $articles
           ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS likes')
-          ->orderBy('sub.n');
+          ->orderByDesc('sub.n');
         break;
       default:
         $articles = $articles
