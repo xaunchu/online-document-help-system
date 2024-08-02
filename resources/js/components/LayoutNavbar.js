@@ -193,7 +193,8 @@ function LayoutNavbar() {
       switch (this.options.src) {
         case "welcome":
           this.tabbarNavs.removeTab("layoutCategories");
-          this.tabbarNavs.removeTab("layoutAudit");
+          this.tabbarNavs.removeTab("layoutAudits");
+          this.tabbarNavs.removeTab("layoutCourses");
           this.tabbarNavs.removeTab("layoutMy");
           break;
         case "home":
