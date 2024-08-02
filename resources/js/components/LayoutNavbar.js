@@ -179,7 +179,8 @@ function LayoutNavbar() {
         views: [
           { id: "layoutDashboard", tab: "主页" },
           { id: "layoutCategories", tab: "类别" },
-          { id: "layoutAudit", tab: "审核" },
+          { id: "layoutAudits", tab: "审核" },
+          { id: "layoutCourses", tab: "课程" },
           { id: "layoutMy", tab: "我的" },
           { id: "layoutAboutus", tab: "关于" },
         ],
