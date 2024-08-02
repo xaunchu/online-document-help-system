@@ -101,7 +101,7 @@ class DatasetController extends ModuleDashboardController
         $join->on('a.id', '=', 'sub.articleid');
       });
     }
-    $articles = querykeywords($articles, ['title'], $req->keywords)
+    $articles = querykeywords($articles, ['a.title', 'a.content', 'u.realname'], $req->keywords)
       ->limit(100)
       ->get();
     return $this->respond_success(

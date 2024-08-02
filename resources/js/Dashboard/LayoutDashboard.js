@@ -356,13 +356,17 @@ function LayoutDashboard() {
         switch (res.type) {
           case "success":
             const vditorArticle = document.getElementById("vditorArticle");
+            var icon_click = "mdi mdi-button-pointer " + (res.data.clicked ? "green" : "gray");
+            var icon_favorite = "mdi mdi-heart " + (res.data.favorited ? "green" : "gray");
+            var icon_like = "mdi mdi-thumb-up " + (res.data.liked ? "green" : "gray");
+            var icon_comment = "mdi mdi-comment " + (res.data.commented ? "green" : "gray");
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
               `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-button-pointer gray"> ${res.data.clicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-comment gray"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-heart gray"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-thumb-up gray"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="${icon_click}"> ${res.data.clicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="${icon_comment}"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="${icon_favorite}"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="${icon_like}"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<hr>\n` + res.data.content, {
               theme: {
                 current: "light",
@@ -373,15 +377,15 @@ function LayoutDashboard() {
                 lineNumber: true,
               }
             });
-            that.datasidebarArticle.getItem("click").count = res.data.clicks;
-            that.datasidebarArticle.getItem("favorite").count = res.data.favorites;
-            that.datasidebarArticle.getItem("like").count = res.data.likes;
-            that.datasidebarArticle.getItem("comment").count = res.data.comments;
+            that.datasidebarArticle.getItem("click").count = res.data.clicks, that.datasidebarArticle.getItem("click").icon = icon_click;
+            that.datasidebarArticle.getItem("favorite").count = res.data.favorites, that.datasidebarArticle.getItem("favorite").icon = icon_favorite;
+            that.datasidebarArticle.getItem("like").count = res.data.likes, that.datasidebarArticle.getItem("like").icon = icon_like;
+            that.datasidebarArticle.getItem("comment").count = res.data.comments, that.datasidebarArticle.getItem("comment").icon = icon_comment;
             that.sidebarArticle.paint();
             break;
         }
-      }).catch(function (err) {
-        console.log(err);
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
 
     },
@@ -425,21 +429,18 @@ function LayoutDashboard() {
         {
           id: "click",
           value: "点击",
-          icon: "mdi mdi-button-pointer",
           tooltip: "点击",
           countColor: "primary",
         },
         {
           id: "favorite",
           value: "收藏",
-          icon: "mdi mdi-heart",
           tooltip: "收藏",
           countColor: "primary",
         },
         {
           id: "like",
           value: "点赞",
-          icon: "mdi mdi-thumb-up",
           tooltip: "点赞",
           countColor: "primary",
         },
@@ -449,7 +450,6 @@ function LayoutDashboard() {
         {
           id: "comment",
           value: "评论",
-          icon: "mdi mdi-comment blue",
           tooltip: "评论",
           countColor: "primary",
         },

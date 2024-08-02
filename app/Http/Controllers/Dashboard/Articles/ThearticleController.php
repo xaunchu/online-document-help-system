@@ -18,24 +18,12 @@ class ThearticleController extends ModuleDashboardController
   }
   private function action_validate(Request $req): GResponse
   {
+    // articleid
+
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
-  /**
-   * 获取要查看的文章信息
-   *
-   * @param Integer $articleid 文章编号
-   * @return Mix 结果。返回字段包括：
-   *      1. articles.id
-   *      2. articles.title
-   *      3. articles.content
-   *      4. articles.creatoruuid
-   *      5. articles.creatorrealname
-   *      6. articles.createtime
-   *      7. likes - 点赞数
-   *      8. cites - 引用数
-   *      9. comments - 评论数
-   */
+
   public function action(Request $req): Response
   {
     // <200
@@ -69,14 +57,18 @@ class ThearticleController extends ModuleDashboardController
         'id' => $article->id,
         'title' => $article->title,
         'content' => $article->htmlContent(),
-        'adminrealname' => $article->admin->realname,
-        'createtime' => $article->createtime,
-        'modifytime' => $article->modifytime,
-        'clicks' => $article->clicks()->count(),
-        'comments' => $article->comments()->count(),
-        'favorites' => $article->favorites()->count(),
-        'likes' => $article->likes()->count(),
-        'cites' => $article->categories()->where('type', 'album')->count(),
+        'adminrealname' => $article->admin->realname,   // 作者
+        'createtime' => $article->createtime,           // 创建时间
+        'modifytime' => $article->modifytime,           // 最后修改时间
+        'clicks' => $article->clicks->count(),        // 点击数
+        'clicked' => Auth::check() ? $article->clicks->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否点击了
+        'comments' => $article->comments->count(),    // 评论数
+        'commented' => Auth::check() ? $article->comments->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
+        'favorites' => $article->favorites->count(),  // 收藏数
+        'favorited' => Auth::check() ? $article->favorites->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
+        'likes' => $article->likes->count(),          // 点赞数
+        'liked' => Auth::check() ? $article->likes->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
+        'cites' => $article->categories->where('type', 'album')->count(),
       ]
     )();
   }
