@@ -387,19 +387,19 @@ function LayoutDashboard() {
               count: res.data.favorites,
               icon: icon_favorite,
               favorited: res.data.favorited,
-              value: articleid,
+              articleid: articleid,
             });
             that.datasidebarArticle.update("like", {
               count: res.data.likes,
               icon: icon_like,
               liked: res.data.liked,
-              value: articleid,
+              articleid: articleid,
             });
             that.datasidebarArticle.update("comment", {
               count: res.data.comments,
               icon: icon_comment,
               commented: res.data.commented,
-              value: articleid,
+              articleid: articleid,
             });
             that.sidebarArticle.paint();
             break;
@@ -438,7 +438,7 @@ function LayoutDashboard() {
             alert(id);
             break;
           case "like":
-            that.tryLikeArticle(that.datasidebarArticle.getItem(id).value, that.datasidebarArticle.getItem(id).liked);
+            that.tryLikeArticle(that.datasidebarArticle.getItem(id).articleid, that.datasidebarArticle.getItem(id).liked);
             break;
         }
       });
