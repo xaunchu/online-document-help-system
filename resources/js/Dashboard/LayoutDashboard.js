@@ -19,7 +19,6 @@ import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 
 import { GStack, Helpers } from "../kinghelpers";
-//import { LayoutClientsystems } from "./LayoutClientsystems";
 
 function LayoutDashboard() {
   const o = ({
@@ -34,7 +33,7 @@ function LayoutDashboard() {
     listArticles: null,
     datalistArticles: new DataCollection(),
     // 3
-    viditorArticle: null,
+    vditorArticle: null,
     // 4
     sidebarArticle: null,
     datasidebarArticle: new TreeCollection(),
@@ -99,7 +98,7 @@ function LayoutDashboard() {
             ]
           },
           {
-            id: "viditorArticle",
+            id: "vditorArticle",
             height: "100%",
             padding: 10,
             css: "dhx_layout_cell_vditorArticle",

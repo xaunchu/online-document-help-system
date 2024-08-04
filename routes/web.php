@@ -5,21 +5,11 @@ use Illuminate\Support\Facades\Route;
 // 0.General
 use App\Http\Controllers\General\MenuItemOrganizationsController;
 
-use App\Http\Controllers\CommonManager\ArticleController as CArticleController;
 use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
 use App\Http\Controllers\CommonManager\GridArticleKeywords;
 
 // 1.DiscoveryManager
-use App\Http\Controllers\DiscoveryManager\GridArticlesLatestController;
-//
-use App\Http\Controllers\DiscoveryManager\GridArticlesController as DGridArticlesController;
-use App\Http\Controllers\DiscoveryManager\GridArticlesLoad;
-use App\Http\Controllers\DiscoveryManager\GridArticlesResultController;
-use App\Http\Controllers\DiscoveryManager\GridArticlesReadController;
-use App\Http\Controllers\DiscoveryManager\GridArticlesLikedController;
-use App\Http\Controllers\DiscoveryManager\GridArticlesCitedController;
 use App\Http\Controllers\DiscoveryManager\GridAlbumArticleController;
-use App\Http\Controllers\DiscoveryManager\HtmlTheArticleController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheAlbumController;
 use App\Http\Controllers\DiscoveryManager\HtmlTheCategoryController;
 // 2.Categories
@@ -36,7 +26,6 @@ use App\Http\Controllers\AuditManager\HistoryFeedbackController;
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
 // 
-use App\Http\Controllers\MineManager\MineArticles\GridArticlesController as MineGridArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\InsertArticleController;
 use App\Http\Controllers\MineManager\MineArticles\ModifyArticleController;
 
@@ -80,7 +69,10 @@ use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;        // Op101
 use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;  // Op102
 use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesLikeController;              // Op211
-
+// 5.My
+// Articles
+use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;
+use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;
 //// }}}} End
 use Illuminate\Http\Request;
 
@@ -103,8 +95,9 @@ Route::prefix('dashboard')->group(function () {
 // 模块4：课程 Courses
 // 模块5：我的 My
 Route::middleware('authcheck')->prefix('my')->group(function () {
-  Route::get('test', function () {
-    return "Hello";
+  Route::prefix('articles')->group(function () {
+    Route::get('dataset', [MyArticlesDatasetController::class, 'action']);
+    Route::get('thearticle', [MyArticlesThearticleController::class, 'action']);
   });
 });
 // 模块6：关于 Aboutus
@@ -135,14 +128,6 @@ Route::prefix('Contributors')->group(function () {
   // 文章内容
   Route::get('article', [ContributorsHtmlTheArticleController::class, 'action']);
 });
-Route::get('/articles', [DGridArticlesController::class, 'action'])->middleware('logincheck');
-Route::get('/article', [CArticleController::class, 'action'])->middleware('logincheck');
-
-// 文章操作
-Route::get('/articleProperties', [CArticleController::class, 'properties'])->middleware('logincheck');
-Route::post('/articleClick', [CArticleController::class, 'click'])->middleware('logincheck');
-Route::post('/articleLike', [CArticleController::class, 'like'])->middleware('logincheck');
-Route::post('/articleFavorite', [CArticleController::class, 'favorite'])->middleware('logincheck');
 Route::prefix('DataviewArticleComment')->group(function () {
   Route::get('action', [DataviewArticleCommentController::class, 'action']);
   Route::get('comment', [DataviewArticleCommentController::class, 'comment']);
@@ -164,32 +149,7 @@ Route::prefix('General')->group(function () {
 
 // 1. 发现
 Route::prefix('DiscoveryManager')->group(function () {
-  // 最新文章
-  Route::prefix('GridArticlesLatest')->group(function () {
-    Route::get('action', [GridArticlesLatestController::class, 'action']);
-  });
 
-
-  //加载文章
-  Route::prefix('GridArticlesLoad')->group(function () {
-    Route::get('action', [GridArticlesLoad::class, 'action']);
-  });
-  // 查找文章
-  Route::prefix('GridArticlesResult')->group(function () {
-    Route::get('action', [GridArticlesResultController::class, 'action']);
-  });
-  // 最多阅读文章
-  Route::prefix('GridArticlesRead')->group(function () {
-    Route::get('action', [GridArticlesReadController::class, 'action']);
-  });
-  // 最多点赞文章
-  Route::prefix('GridArticlesLiked')->group(function () {
-    Route::get('action', [GridArticlesLikedController::class, 'action']);
-  });
-  // 最多引用文章
-  Route::prefix('GridArticlesCited')->group(function () {
-    Route::get('action', [GridArticlesCitedController::class, 'action']);
-  });
   // 文集
   Route::prefix('GridAlbum')->group(function () {
     Route::get('action', [GridAlbumsController::class, 'action']);
@@ -197,10 +157,6 @@ Route::prefix('DiscoveryManager')->group(function () {
   // 文集中文章
   Route::prefix('GridAlbumArticle')->group(function () {
     Route::get('action', [GridAlbumArticleController::class, 'action']);
-  });
-  // 文章内容
-  Route::prefix('HtmlTheArticle')->group(function () {
-    Route::get('action', [HtmlTheArticleController::class, 'action']);
   });
   //文集内容
   Route::prefix('HtmlTheAlbum')->group(function () {
@@ -238,7 +194,7 @@ Route::prefix('AuditManager')->group(function () {
   });
 });
 // 4. 我的
-Route::middleware('logincheck')->prefix('MineManager')->group((function () {
+Route::middleware('authcheck')->prefix('MineManager')->group((function () {
   // 1.统计 Statistics
   Route::prefix('Most')->group(function () {
     Route::get('action', [ThumbController::class, 'action']);
@@ -257,9 +213,6 @@ Route::middleware('logincheck')->prefix('MineManager')->group((function () {
   });
   // 3.文章 MineArticles
   Route::prefix('MineArticles')->group(function () {
-    Route::prefix('GridArticles')->group(function () {
-      Route::get('action', [MineGridArticlesController::class, 'action']);
-    });
     // 添加
     Route::prefix('InsertArticle')->group(function () {
       Route::get('can', [InsertArticleController::class, 'can']);

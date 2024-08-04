@@ -9,6 +9,9 @@ function LayoutVditor() {
   const o = ({
     options: {
       _initted: false,
+      articleid: null,
+      title: null,
+      content: null,
     },
     // 0 
     layoutVditor: null,
@@ -49,6 +52,9 @@ function LayoutVditor() {
       this.options._initted = false;
     },
 
+    getValue() {
+      return this.vditorFoo.getValue();
+    },
     // 0
     layoutVditor_init() {
       this.layoutVditor_create();
@@ -103,9 +109,30 @@ function LayoutVditor() {
     toolbarVditor_reload() {
       const mydata = [
         {
+          id: "ok",
+          type: "button",
+          value: "保存并关闭",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          type: "button",
+          value: "关闭并取消",
+          color: "danger",
+        },
+        {
+          type: "spacer",
+        },
+        {
           id: "save",
+          type: "button",
           value: "保存",
-        }
+        },
+        {
+          type: "spacer",
+        },
       ];
       this.datatoolbarVditor.parse(mydata);
     },
@@ -130,6 +157,7 @@ function LayoutVditor() {
     },
     vditorFoo_event() { },
     vditorFoo_reload() {
+      const that = this;
       this.vditorFoo = new Vditor('vditor', {
         height: "100%",
         toolbarConfig: {

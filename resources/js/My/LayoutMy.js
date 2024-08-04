@@ -7,7 +7,7 @@ import { Helpers, GStack } from "../kinghelpers";
 import { LayoutVditor } from "../components/LayoutVditor";
 // import { TabbarMineStatistics } from './TabbarMineStatistics';
 // import { LayoutMineMemos } from './LayoutMineMemos';
-// import { LayoutMineArticles } from './MineArticles/LayoutMineArticles';
+import { LayoutArticles } from "./LayoutArticles";
 // import { LayoutMineAlbums } from './LayoutMineAlbums';
 // import { LayoutMineHomework } from './LayoutMineHomework';
 // import { LayoutMineCategories } from './LayoutMineCategories';
@@ -25,6 +25,7 @@ function LayoutMy() {
     datasidebarMy: new TreeCollection(),
     // 2
 
+    oLayoutArticles: null,
     oLayoutVditor: null,
 
     frame() {
@@ -42,7 +43,7 @@ function LayoutMy() {
         ...args,
       };
       //// 以下为引用模块初始化
-      this.oLayoutVditor = LayoutVditor();
+      this.oLayoutArticles = LayoutArticles();
       this.layoutMy_init();
       //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
       this.options.oGStack = new GStack(this, this.layoutMy.getCell("layoutContainer"));
@@ -60,11 +61,25 @@ function LayoutMy() {
 
     // 0
     layoutMy_init() {
+      const that = this;
       this.layoutMy_create();
       this.layoutMy_event();
 
       this.layoutMy.getCell("sidebarMy").attach(this.sidebarMy_init());
-      this.layoutMy.getCell("layoutContainer").attach(this.oLayoutVditor.init());
+      this.layoutMy.getCell("layoutContainer").attach(this.oLayoutArticles.init());
+
+      // this.oLayoutVditor.toolbarVditor.events.on("click", id => {
+      //   const title = "工具栏按钮点击";
+      //   switch (id) {
+      //     case "save":  // 保存，不关闭
+      //       Helpers.alertX(that.oLayoutVditor.getValue(), title);
+      //       break;
+      //     case "cancel": // 取消
+      //       break;
+      //     case "ok": // 保存并关闭
+      //       break;
+      //   }
+      // });
 
       return this.layoutMy;
     },
@@ -88,11 +103,11 @@ function LayoutMy() {
     layoutMy_reload() {
       const that = this;
       this.sidebarMy_reload();
-      this.oLayoutVditor.reload();
+      this.oLayoutArticles.reload();
     },
     layoutMy_destroy() {
       const that = this;
-      this.sidebarMy_destroy(), this.oLayoutVditor.destroy();
+      this.sidebarMy_destroy(), this.oLayoutArticles.destroy(), this.oLayoutVditor && this.oLayoutVditor.initted() ? this.oLayoutVditor.destroy() : "";
       AwaitRedrawDHX().then(() => {
         that.layoutMy && (that.layoutMy.destructor(), that.layoutMy = null);
       });
@@ -120,6 +135,9 @@ function LayoutMy() {
             that.datasidebarMy.getItem("toggle").icon = that.sidebarMy.isCollapsed()
               ? "mdi mdi-forwardburger"
               : "mdi mdi-backburger";
+            break;
+          case "articles":
+            that.options.oGStack.justload(this.oLayoutArticles);
             break;
         }
       });
