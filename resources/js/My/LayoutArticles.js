@@ -9,17 +9,18 @@ import {
   Toolbar as ToolbarDHX,
   Tree as TreeDHX,
   TreeCollection,
+  Window as WindowDHX,
 } from "dhx-suite-package";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 import { Helpers } from "../kinghelpers";
 
-import { LayoutVditor } from "../components/LayoutVditor";
 
 function LayoutArticles() {
   const o = ({
@@ -42,7 +43,8 @@ function LayoutArticles() {
     datasidebarArticle: new TreeCollection(),
 
     // a.UpsertArticle
-    oLayoutUpsertArticle: null,
+    windowUpsertArticle: null,
+    vditorUpsertArticle: null,
 
     popupArticleKeywords: null,
     layoutArticleKeywords: null,
@@ -187,7 +189,7 @@ function LayoutArticles() {
             that.tryUpsertArticle(true);
             break;
           case "modify":
-            that.tryUpsertArticle();
+            that.tryUpsertArticle(false);
             break;
           case "delete":
             if (articleids.length != 0) {
@@ -649,11 +651,14 @@ function LayoutArticles() {
     },
 
     // a. UpsertArticle
-    tryUpsertArticle(isinsert = false) {
+    tryUpsertArticle(isinsert = true) {
       const that = this;
       const title = "检测是否有权添加或修改文章";
       if (isinsert) {
-        this.oLayoutUpsertArticle_init();
+        this.windowUpsertArticle_init().show();
+        AwaitRedrawDHX().then(() => {
+          that.windowUpsertArticle_reload();
+        });
         return;
       }
 
@@ -670,11 +675,10 @@ function LayoutArticles() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.oLayoutUpsertArticle.init({
-              articleid: articleids[0],
-              
-            })
-            WindowUpsertArticle.init(that.orgid, 0, "", that).show();
+            that.windowUpsertArticle_init(articleids[0]).show();
+            AwaitRedrawDHX().then(() => {
+              that.windowUpsertArticle_reload(articleids[0]);
+            });
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -688,54 +692,200 @@ function LayoutArticles() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
-    oLayoutUpsertArticle_init() {
-      this.oLayoutUpsertArticle_create();
-      this.oLayoutUpsertArticle_event();
+    windowUpsertArticle_init(articleid = 0) {
+      this.windowUpsertArticle_create(articleid);
+      this.windowUpsertArticle_event();
 
-      return this.oLayoutUpsertArticle;
+      return this.windowUpsertArticle;
     },
-    oLayoutUpsertArticle_create() {
-      this.oLayoutUpsertArticle = LayoutVditor();
+    windowUpsertArticle_create(articleid = 0) {
+      this.windowUpsertArticle = new WindowDHX({
+        // title: "添加/修改文章",
+        modal: true,
+        closable: false,
+        header: true,
+        html: `<div id="vditorUpsertArticle"></div>`,
+        header: true,
+        footer: true,
+      });
+      this.windowUpsertArticle.header.data.add({
+        id: "articleid",
+        value: articleid,
+        hidden: true,
+      });
+      this.windowUpsertArticle.header.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.header.data.add({
+        id: "articletitle",
+        type: "input",
+        label: "文章标题：",
+        width: 800,
+      });
+      this.windowUpsertArticle.header.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        id: "save",
+        type: "button",
+        value: "仅保存",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        id: "ok",
+        type: "button",
+        value: "保存并关闭",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        id: "cancel",
+        type: "button",
+        color: "danger",
+        value: "取消并关闭",
+      });
+      this.windowUpsertArticle.footer.data.add({
+        type: "spacer",
+      });
+      this.windowUpsertArticle.setFullScreen();
+      return this.windowUpsertArticle;
     },
-    oLayoutUpsertArticle_event() { },
-    oLayoutUpsertArticle_reload() { },
-    oLayoutUpsertArticle_destroy() {
+    windowUpsertArticle_event() {
       const that = this;
+      this.windowUpsertArticle.footer.events.on("click", id => {
+        switch (id) {
+          case "save":
+            that.UpsertArticle(false);
+            break;
+          case "ok":
+            that.UpsertArticle(true);
+            break;
+          case "cancel":
+            that.windowUpsertArticle.hide();
+            that.windowUpsertArticle_destroy();
+            break;
+        }
+      });
+
+    },
+    windowUpsertArticle_reload(articleid = 0) {
+      this.vditorUpsertArticle_init();
+      this.vditorUpsertArticle_reload(articleid);
+    },
+    windowUpsertArticle_destroy() {
+      const that = this;
+      this.vditorUpsertArticle_destroy();
       AwaitRedrawDHX().then(() => {
-        that.oLayoutUpsertArticle && (that.oLayoutUpsertArticle.destructor(), that.oLayoutUpsertArticle = null);
+        that.windowUpsertArticle && (that.windowUpsertArticle.destructor(), that.windowUpsertArticle = null);
       });
     },
-    UpsertArticle() { },
-    tryModifyArticle() {
-      let that = this;
-      var articleids = that.getSelectedIds_gridArticles();
-      if (articleids.length != 1) {
-        Helpers.alertX("请选中1篇文章！");
+    vditorUpsertArticle_init() {
+      this.vditorUpsertArticle_create();
+      this.vditorUpsertArticle_event();
+
+      return this.vditorUpsertArticle;
+    },
+    vditorUpsertArticle_create() {
+      this.vditorUpsertArticle = new Vditor('vditorUpsertArticle', {
+        height: "100%",
+        mode: "sv",
+        toolbarConfig: {
+          pin: true,
+        },
+        cache: {
+          enable: false,
+        },
+      });
+      return this.vditorUpsertArticle;
+    },
+    vditorUpsertArticle_event() { },
+    vditorUpsertArticle_reload(articleid = 0) {
+      const that = this;
+      const title = "获取我可编辑的文章";
+      if (articleid == 0) {
+        Helpers.messageX("请开始编辑文章！", title);
+        this.windowUpsertArticle.header.setFocus("articletitle");
         return;
       }
-      let title = "检测是否有权修改文章";
-      AjaxDHX.get(
-        "/MineManager/MineArticles/ModifyArticle/can",
-        {
-          orgid: this.orgid,
-          articleid: articleids[0],
-        }
-      ).then(function (res) {
+      AjaxDHX.get("/my/articles/upsert/form", {
+        articleid: articleid,
+      }).then(res => {
         switch (res.type) {
-          case "error":
-            Helpers.alertX(res.msg, title);
+          case "success":
+            that.vditorUpsertArticle.setValue(res.data.article.content);
+            that.windowUpsertArticle.header.data.update("articletitle", {
+              value: res.data.article.title,
+            });
+            that.windowUpsertArticle.header.setFocus("articletitle");
+            Helpers.messageX(res.msg, title);
             break;
           case "warning":
             Helpers.messageX(res.msg, title);
             break;
-          case "success":
-            Helpers.messageX(res.msg, title);
-
-            WindowUpsertArticle.init(that.orgid, articleids[0], res.data.mediaurl, that).show();
+          case "error":
+            Helpers.alertX(res.msg, title);
             break;
         }
-      }).catch(function (err) {
-        Helpers.alertX("发生意外错误！", title);
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    vditorUpsertArticle_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.vditorUpsertArticle && (that.vditorUpsertArticle.destroy(), that.vditorUpsertArticle = null);
+      });
+    },
+    UpsertArticle(closewindow = true) {
+      const that = this;
+      const title = "添加或修改文章";
+      const articleid = this.windowUpsertArticle.header.data.getItem("articleid").value;
+      const articletitle = this.windowUpsertArticle.header.data.getItem("articletitle").value;
+      const content = this.vditorUpsertArticle.getValue();
+      if (title.length == 0) {
+        Helpers.alertX("文章标题不能空！", title);
+        return;
+      }
+      AjaxDHX.post(
+        "/my/articles/upsert/action", {
+        articleid: articleid,
+        title: articletitle,
+        content: content,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            if (articleid == 0) {
+              that.windowUpsertArticle.header.data.update("articleid", {
+                value: res.data.article.id,
+              });
+              that.datagridArticles.add(res.data.article, 0);
+              that.selectRows_gridArticles([res.data.article.id]);
+            } else {
+              that.datagridArticles.update(res.data.article.id, res.data.article);
+              that.vditorArticle_reload(res.data.article.id);
+            }
+            if (closewindow) {
+              that.windowUpsertArticle.hide();
+              that.windowUpsertArticle_destroy();
+            }
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
     // 2.x PublishArticles

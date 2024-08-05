@@ -20,14 +20,6 @@ class DatasetController extends ModuleMyController
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
-  /**
-   * “我”可能以1种角色看到我的：
-   * 1. 用户。
-   *  可以看到自己的所有文章和自己收藏的所有文章。
-   *
-   * @return Mix 结果。
-   *  200. 获取文章集合成功，且非空。
-   */
   public function action(Request $req): Response
   {
     // <200

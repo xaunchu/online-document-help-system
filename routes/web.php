@@ -73,6 +73,7 @@ use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesL
 // Articles
 use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;
 use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;
+use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;
 //// }}}} End
 use Illuminate\Http\Request;
 
@@ -98,6 +99,12 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
   Route::prefix('articles')->group(function () {
     Route::get('dataset', [MyArticlesDatasetController::class, 'action']);
     Route::get('thearticle', [MyArticlesThearticleController::class, 'action']);
+    Route::get('form', [MyArticlesThearticleController::class, 'form']);
+    Route::prefix('upsert')->group(function () {
+      Route::get('can', [MyArticlesUpsertController::class, 'can']);
+      Route::get('form', [MyArticlesUpsertController::class, 'form']);
+      Route::post('action', [MyArticlesUpsertController::class, 'action']);
+    });
   });
 });
 // 模块6：关于 Aboutus
