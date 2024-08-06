@@ -350,6 +350,7 @@ function LayoutDashboard() {
     vditorArticle_reload(articleid) {
       const that = this;
       const title = "加载文章内容";
+      this.datasidebarArticle.update("articleid", 0);
       AjaxDHX.get("/dashboard/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
@@ -377,6 +378,9 @@ function LayoutDashboard() {
                 lineNumber: true,
               }
             });
+            that.datasidebarArticle.update("articleid", {
+              value: res.data.id,
+            });
             that.datasidebarArticle.update("click", {
               count: res.data.clicks,
               icon: icon_click,
@@ -386,19 +390,16 @@ function LayoutDashboard() {
               count: res.data.favorites,
               icon: icon_favorite,
               favorited: res.data.favorited,
-              articleid: articleid,
             });
             that.datasidebarArticle.update("like", {
               count: res.data.likes,
               icon: icon_like,
               liked: res.data.liked,
-              articleid: articleid,
             });
             that.datasidebarArticle.update("comment", {
               count: res.data.comments,
               icon: icon_comment,
               commented: res.data.commented,
-              articleid: articleid,
             });
             that.sidebarArticle.paint();
             break;
@@ -433,11 +434,22 @@ function LayoutDashboard() {
               ? "mdi mdi-backburger"
               : "mdi mdi-forwardburger";
             break;
+          case "share":
+            var articleURL = window.location.origin + "/view/article/" + that.getArticleid_sidebarArticle();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(articleURL)
+                .then(function () {
+                  Helpers.messageX("分享链接已复制", "复制链接", 2000);
+                });
+            } else {
+              window.open(articleURL, '_blank');
+            }
+            break;
           case "favorite":
             alert(id);
             break;
           case "like":
-            that.tryLikeArticle(that.datasidebarArticle.getItem(id).articleid, that.datasidebarArticle.getItem(id).liked);
+            that.tryLikeArticle(that.getArticleid_sidebarArticle(), that.datasidebarArticle.getItem(id).liked);
             break;
         }
       });
@@ -445,8 +457,21 @@ function LayoutDashboard() {
     sidebarArticle_reload() {
       const data = [
         {
+          id: "articleid",
+          value: 0,
+          hidden: true,
+        },
+        {
           id: "toggle",
           icon: "mdi mdi-backburger",
+        },
+        {
+          type: "separator",
+        },
+        {
+          id: "share",
+          value: "分享",
+          icon: "mdi mdi-share-variant"
         },
         {
           type: "separator",
@@ -487,6 +512,9 @@ function LayoutDashboard() {
       AwaitRedrawDHX().then(() => {
         that.siderbarArticle && (that.siderbarArticle.destructor(), that.siderbarArticle = null);
       });
+    },
+    getArticleid_sidebarArticle() {
+      return this.datasidebarArticle.getItem("articleid").value;
     },
     // a.LikeArticle
     tryLikeArticle(articleid, liked) {
