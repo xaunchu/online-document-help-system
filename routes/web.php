@@ -19,7 +19,6 @@ use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSu
 // 3.AuditManager
 use App\Http\Controllers\AuditManager\AuditController;
 use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
-use App\Http\Controllers\AuditManager\HistoryFeedbackController;
 // 4.MineManager
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
@@ -70,6 +69,7 @@ use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesL
 // 3.Audits
 use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesDatasetController;
 use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
+use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
 
 // 5.My
 // Articles
@@ -100,6 +100,9 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
   Route::prefix('articles')->group(function () {
     Route::get('dataset', [AuditsArticlesDatasetController::class, 'action']);
     Route::get('thearticle', [AuditsArticlesThearticleController::class, 'action']);
+  });
+  Route::prefix('artaudits')->group(function () {
+    Route::get('dataset', [AuditsArtauditsDatasetController::class, 'action']);
   });
 });
 // 模块4：课程 Courses
@@ -195,10 +198,6 @@ Route::prefix('AuditManager')->group(function () {
 
   Route::prefix('ArticleFeedback')->group(function () {
     Route::post('action', [ArticleFeedBackCreateController::class, 'action']);
-  });
-
-  Route::prefix('HistoryFeedbacks')->group(function () {
-    Route::get('action', [HistoryFeedbackController::class, 'action']);
   });
 });
 // 4. 我的

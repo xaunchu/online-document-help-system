@@ -93,6 +93,7 @@ function LayoutAudits() {
 
       this.layoutAudits.getCell("toolbarArticles").attach(this.toolbarArticles_init());
       this.layoutAudits.getCell("listArticles").attach(this.listArticles_init());
+      this.layoutAudits.getCell("listArtaudits").attach(this.listArtaudits_init());
 
       return this.layoutAudits;
     },
@@ -274,6 +275,7 @@ function LayoutAudits() {
       const that = this;
       this.listArticles.events.on("afterSelect", id => {
         that.vditorArticle_reload(id);
+        that.listArtaudits_reload(id, true);
       });
     },
     listArticles_reload(sel = false) {
@@ -358,6 +360,63 @@ function LayoutAudits() {
 
     // 4.form
     // 5.list
+    listArtaudits_init() {
+      this.listArtaudits_create();
+      this.listArtaudits_event();
+
+      return this.listArtaudits;
+    },
+    listArtaudits_create() {
+      const that = this;
+      this.listArtaudits = new ListDHX(null, {
+        data: this.datalistArtaudits,
+        template: item => {
+          return item.title;
+        },
+      });
+      return this.listArtaudits;
+    },
+    listArtaudits_event() {
+      const that = this;
+      this.listArtaudits.events.on("afterSelect", id => {
+        // that.vditorArticle_reload(id);
+      });
+    },
+    listArtaudits_reload(articleid, sel = false) {
+      const that = this;
+      const title = "加载审核列表";
+      AjaxDHX.get("/audits/artaudits/dataset", {
+        // keywords: this.getKeywords_toolbarArtaudits(),
+        articleid: articleid,
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.datalistArtaudits.parse(res.data.artaudits);
+            if (sel) that.selectDefaultItems_listArtaudits();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    listArtaudits_destroy() {
+      const that = this;
+      this.datalistArtaudits.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.listArtaudits && (that.listArtaudits.destructor(), that.listArtaudits = null);
+      });
+    },
+    selectDefaultItems_listArtaudits() {
+      Helpers.selectDefaultItems_list(this.listArtaudits);
+    },
+
     // a.UpsertArtaudit
     //2.2
 
