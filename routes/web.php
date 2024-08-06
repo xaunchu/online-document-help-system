@@ -18,7 +18,6 @@ use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticl
 use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
 // 3.AuditManager
 use App\Http\Controllers\AuditManager\AuditController;
-use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
 // 4.MineManager
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
@@ -70,6 +69,7 @@ use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesL
 use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesDatasetController;
 use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
 use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
+use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsInsertController;
 
 // 5.My
 // Articles
@@ -103,6 +103,7 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
   });
   Route::prefix('artaudits')->group(function () {
     Route::get('dataset', [AuditsArtauditsDatasetController::class, 'action']);
+    Route::post('insert', [AuditsArtauditsInsertController::class, 'action']);
   });
 });
 // 模块4：课程 Courses

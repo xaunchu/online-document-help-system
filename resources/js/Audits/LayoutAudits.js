@@ -21,6 +21,7 @@ dayjs.extend(relativeTime);
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 import { Helpers } from "../kinghelpers";
+import { name } from "dayjs/locale/zh-cn";
 
 function LayoutAudits() {
   const o = ({
@@ -39,7 +40,7 @@ function LayoutAudits() {
     // 3.Col2 HtmlTheArticle
     vditorArticle: null,
     // 4.Col3Row1
-    formArticle: null,
+    formInsertArtaudit: null,
     // 5.Col3Row2
     listArtaudits: null,
     datalistArtaudits: new DataCollection(),
@@ -84,7 +85,7 @@ function LayoutAudits() {
     gridArticleFeedback: null,
     datagridArticleFeedback: new DataCollection(),
 
-    formArticleFeedback: null,
+    formInsertArtaudit: null,
 
     //0
     layoutAudits_init() {
@@ -93,6 +94,7 @@ function LayoutAudits() {
 
       this.layoutAudits.getCell("toolbarArticles").attach(this.toolbarArticles_init());
       this.layoutAudits.getCell("listArticles").attach(this.listArticles_init());
+      this.layoutAudits.getCell("formInsertArtaudit").attach(this.formInsertArtaudit_init());
       this.layoutAudits.getCell("listArtaudits").attach(this.listArtaudits_init());
 
       return this.layoutAudits;
@@ -124,12 +126,13 @@ function LayoutAudits() {
           },
           {
             id: "colArtaudits",
-            width: 512,
+            full: false,
+            width: 400,
             collapsable: true,
             rows: [
               {
-                id: "toolbarArtaudits",
-                width: "content",
+                id: "formInsertArtaudit",
+                height: "content",
               },
               {
                 id: "listArtaudits",
@@ -275,6 +278,7 @@ function LayoutAudits() {
       const that = this;
       this.listArticles.events.on("afterSelect", id => {
         that.vditorArticle_reload(id);
+        that.formInsertArtaudit_reload(id);
         that.listArtaudits_reload(id, true);
       });
     },
@@ -308,6 +312,9 @@ function LayoutAudits() {
         that.listArticles && (that.listArticles.destructor(), that.listArticles = null);
       });
     },
+    selectItem_listArticles(articleid) {
+      Helpers.selectItems_list(this.listArticles, [articleid]);
+    },
     selectDefaultItems_listArticles() {
       Helpers.selectDefaultItems_list(this.listArticles);
     },
@@ -329,6 +336,10 @@ function LayoutAudits() {
     vditorArticle_reload(articleid) {
       const that = this;
       const title = "加载文章内容";
+      this.formInsertArtaudit.setValue({
+        articleid: 0,
+        content: "",
+      });
       AjaxDHX.get("/audits/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
@@ -348,6 +359,9 @@ function LayoutAudits() {
                 lineNumber: true,
               }
             });
+            that.formInsertArtaudit.setValue({
+              articleid: articleid,
+            });
             break;
         }
       }).catch(err => {
@@ -359,6 +373,143 @@ function LayoutAudits() {
 
 
     // 4.form
+    formInsertArtaudit_init() {
+      this.formInsertArtaudit_create();
+      this.formInsertArtaudit_event();
+
+      return this.formInsertArtaudit;
+    },
+    formInsertArtaudit_create() {
+      const that = this;
+      this.formInsertArtaudit = new FormDHX(null, {
+        rows: [
+          {
+            name: "articleid",
+            type: "input",
+            value: 0,
+            hidden: true,
+          },
+          {
+            name: "title",
+            type: "text",
+            label: "标题：",
+            value: "这是标题",
+            labelPosition: "left",
+          },
+          {
+            name: "content",
+            type: "textarea",
+            placeholder: "请填写您的意见与建议......",
+            height: 75,
+          },
+          {
+            padding: 5,
+            cols: [
+              {
+                name: "previous",
+                value: "上一篇",
+                type: "button",
+                padding: 2,
+              },
+              {
+                type: "spacer",
+              },
+              {
+                name: "reject",
+                value: "退回",
+                color: "danger",
+                type: "button",
+                padding: 2,
+              },
+              {
+                name: "confirm",
+                value: "通过",
+                color: "success",
+                type: "button",
+                padding: 2,
+              },
+              {
+                type: "spacer",
+              },
+              {
+                name: "next",
+                value: "下一篇",
+                type: "button",
+                padding: 2,
+              },
+            ],
+          },
+        ]
+      });
+      return this.formInsertArtaudit;
+    },
+    formInsertArtaudit_event() {
+      const that = this;
+      this.formInsertArtaudit.events.on("click", name => {
+        const title = "审核";
+        switch (name) {
+          case "previous":
+            break;
+          case "next":
+            const currentIdx = that.datalistArticles.getIndex(that.formInsertArtaudit.getItem("articleid").getValue());
+            if (currentIdx == that.datalistArticles.getLength()) {
+              Helpers.alertX("已经到最后一条！", title);
+              break;
+            }
+            that.selectItem_listArticles(that.datalistArticles.getId(currentIdx + 1));
+            break;
+          case "confirm":
+            that.InsertArtaudit("confirmed");
+            break;
+          case "reject": // 清空
+            that.InsertArtaudit("rejected");
+            break;
+        }
+      });
+    },
+    formInsertArtaudit_reload(articleid) {
+      const that = this;
+      const title = "加载文章信息";
+
+
+    },
+    formInsertArtaudit_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.formInsertArtaudit && (that.formInsertArtaudit.destructor(), that.formInsertArtaudit = null);
+      });
+    },
+    InsertArtaudit(status) {
+      const that = this;
+      const title = "文章审核";
+      if (!this.formInsertArtaudit.validate()) {
+        Helpers.alertX("表单审核失败，请修改后重新提交！", title);
+        return;
+      }
+      AjaxDHX.post("/audits/artaudits/insert", {
+        articleid: this.formInsertArtaudit.getItem("articleid").getValue(),
+        content: this.formInsertArtaudit.getItem("content").getValue(),
+        status: status,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.datalistArtaudits.add(res.data.artaudit, 0);
+            that.selectItems_listArtaudits([res.data.artaudit.id]);
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+
     // 5.list
     listArtaudits_init() {
       this.listArtaudits_create();
@@ -371,7 +522,7 @@ function LayoutAudits() {
       this.listArtaudits = new ListDHX(null, {
         data: this.datalistArtaudits,
         template: item => {
-          return item.title;
+          return item.content;
         },
       });
       return this.listArtaudits;
@@ -391,7 +542,10 @@ function LayoutAudits() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.datalistArtaudits.parse(res.data.artaudits);
+            that.datalistArtaudits.parse(res.data.artaudits.map(artaudit => {
+              if (!artaudit.content) artaudit.content = "无";
+              return artaudit;
+            }));
             if (sel) that.selectDefaultItems_listArtaudits();
             Helpers.messageX(res.msg, title);
             break;
@@ -413,6 +567,9 @@ function LayoutAudits() {
         that.listArtaudits && (that.listArtaudits.destructor(), that.listArtaudits = null);
       });
     },
+    selectItems_listArtaudits(artauditids) {
+      Helpers.selectItems_list(this.listArtaudits, artauditids);
+    },
     selectDefaultItems_listArtaudits() {
       Helpers.selectDefaultItems_list(this.listArtaudits);
     },
@@ -420,57 +577,6 @@ function LayoutAudits() {
     // a.UpsertArtaudit
     //2.2
 
-    formArticleFeedback_create() {
-      var that = this;
-      var myform = new FormDHX(null, {
-        height: 600,
-        rows: [
-          {
-            id: "articleid",
-            type: "input",
-            value: "",
-          },
-          {
-            id: "status",
-            type: "input",
-            value: ""
-          },
-          {
-            id: "advice",
-            type: "textarea",
-            width: "100%",
-            placeholder: "请填写您的意见与建议......",
-            height: 200,
-            value: ""
-          },
-          {
-            id: "historyFeedbacks",
-            type: "container",
-            height: 300,
-          },
-          {
-            id: "submitFeedback",
-            type: "button",
-            value: "提交",
-            css: "commentsubmit_button",
-            height: "100%",
-          },
-        ]
-      });
-      myform.getItem("articleid").hide();
-      myform.getItem("status").hide();
-      return myform;
-    },
-    formArticleFeedback_event() {
-      var that = this;
-      this.formArticleFeedback.getItem("submitFeedback").events.on("click", function (events) {
-        that.feedbackSubmit();
-      });
-    },
-    formArticleFeedback_reload() {
-      var that = this;
-      this.historyFeedback();
-    },
 
     siderbarAudit_create() {
       var that = this;
@@ -508,8 +614,8 @@ function LayoutAudits() {
       var myevents = this.siderbarAudit.events;
       myevents.on("click", function (id) {
         var articleid = that.getSelectedIds(that.listArticles);
-        that.formArticleFeedback.getItem("status").setValue(id);
-        that.formArticleFeedback.getItem("articleid").setValue(articleid);
+        that.formInsertArtaudit.getItem("status").setValue(id);
+        that.formInsertArtaudit.getItem("articleid").setValue(articleid);
 
         that.layoutArticleFeedback_reload()
         that.popupArticleFeedback.show(document.querySelector("[data-dhx-id=articleFeedback]"), {
@@ -559,7 +665,7 @@ function LayoutAudits() {
         height: 600,
         rows: [
           {
-            id: "formArticleFeedback",
+            id: "formInsertArtaudit",
             height: "content",
           },
         ]
@@ -570,10 +676,10 @@ function LayoutAudits() {
 
     },
     layoutArticleFeedback_reload() {
-      this.formArticleFeedback = this.formArticleFeedback_create();
-      this.formArticleFeedback_event();
-      this.formArticleFeedback_reload();
-      this.layoutArticleFeedback.getCell('formArticleFeedback').attach(this.formArticleFeedback);
+      this.formInsertArtaudit = this.formInsertArtaudit_create();
+      this.formInsertArtaudit_event();
+      this.formInsertArtaudit_reload();
+      this.layoutArticleFeedback.getCell('formInsertArtaudit').attach(this.formInsertArtaudit);
     },
     toolbarArticleFeedback_create() {
       var mytoolbar = new ToolbarDHX(null, {
@@ -658,9 +764,9 @@ function LayoutAudits() {
     },
     feedbackSubmit() {
       var that = this;
-      var content = this.formArticleFeedback.getItem("advice").getValue();
-      // var articleid = this.formArticleFeedback.getItem("articleid").getValue();
-      // var status = this.formArticleFeedback.getItem("status").getValue();
+      var content = this.formInsertArtaudit.getItem("advice").getValue();
+      // var articleid = this.formInsertArtaudit.getItem("articleid").getValue();
+      // var status = this.formInsertArtaudit.getItem("status").getValue();
       var articleid = this.getSelectedIds(this.listArticles)[0];
       var status = "confirmed";
 
@@ -682,7 +788,7 @@ function LayoutAudits() {
     },
     historyFeedback() {
       var that = this;
-      //var articleid = this.formArticleFeedback.getItem("articleid").getValue();
+      //var articleid = this.formInsertArtaudit.getItem("articleid").getValue();
       var articleid = this.getSelectedIds(this.listArticles)[0];
       AjaxDHX.get("/AuditManager/HistoryFeedbacks/action", {
         articleid: articleid
@@ -692,7 +798,7 @@ function LayoutAudits() {
           htmlcontent += "<li>" + element.content + "      by" + element.creatorrealname + "       于" + element.createrealtime + "</li>";
         })
         htmlcontent += "</ul>";
-        that.formArticleFeedback.getItem("historyFeedbacks").attachHTML(htmlcontent);
+        that.formInsertArtaudit.getItem("historyFeedbacks").attachHTML(htmlcontent);
       });
     },
   });
