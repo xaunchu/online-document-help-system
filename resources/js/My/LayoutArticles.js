@@ -848,6 +848,9 @@ function LayoutArticles() {
           transform(html) {
             return html.replace(/\{MEDIALABEL\}/g, that.getMediaurl_windowUpsertArticle());
           },
+          hljs: {
+            lineNumber: true,
+          },
         },
         image: {
           isPreview: false,
