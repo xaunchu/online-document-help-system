@@ -17,7 +17,6 @@ use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
 use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
 // 3.AuditManager
-use App\Http\Controllers\AuditManager\GridArticlesController;
 use App\Http\Controllers\AuditManager\HtmlArticleController;
 use App\Http\Controllers\AuditManager\AuditController;
 use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
@@ -69,6 +68,8 @@ use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;        // Op101
 use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;  // Op102
 use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesLikeController;              // Op211
+// 3.Audits
+use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesDatasetController;
 // 5.My
 // Articles
 use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;
@@ -94,6 +95,11 @@ Route::prefix('dashboard')->group(function () {
 });
 // 模块2：类别 Categories
 // 模块3：审核 Audits
+Route::middleware('authcheck')->prefix('audits')->group(function () {
+  Route::prefix('articles')->group(function () {
+    Route::get('dataset', [AuditsArticlesDatasetController::class, 'action']);
+  });
+});
 // 模块4：课程 Courses
 // 模块5：我的 My
 Route::middleware('authcheck')->prefix('my')->group(function () {
@@ -183,11 +189,6 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 // 3. 审核
 Route::prefix('AuditManager')->group(function () {
   Route::post('/action', [AuditController::class, 'action'])->middleware('logincheck');
-
-  //获取所有文章列表
-  Route::prefix('GridArticles')->group(function () {
-    Route::get('action', [GridArticlesController::class, 'action']);
-  });
 
   // 文章内容
   Route::prefix('HtmlArticle')->group(function () {
