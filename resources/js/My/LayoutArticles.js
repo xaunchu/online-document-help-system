@@ -157,7 +157,7 @@ function LayoutArticles() {
     },
     layoutArticles_reload() {
       this.toolbarArticles_reload();
-      this.gridArticles_reload();
+      this.gridArticles_reload(true);
       this.sidebarArticle_reload();
     },
     layoutArticles_destroy() {
