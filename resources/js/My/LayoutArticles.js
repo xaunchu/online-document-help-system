@@ -1442,14 +1442,6 @@ function LayoutArticles() {
           that.gridArticles_reload();
         })
     },
-    getSelectedIds(object) {
-      var ids = [];
-      var cells = object.selection.getCells();
-      for (var i = 0; i < cells.length; i++) {
-        ids.push(cells[i].row.id);
-      }
-      return ids;
-    },
   });
   return o;
 }
