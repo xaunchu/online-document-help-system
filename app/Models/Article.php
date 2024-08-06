@@ -61,6 +61,9 @@ class Article extends Model
     'creatoruuid',
     'modifyuuid'
   ];
+  /**
+   * 用作文件系统物理存储
+   */
   public function mediapath()
   {
     $createtime = Carbon::createFromTimestamp($this->createtime);
@@ -76,6 +79,9 @@ class Article extends Model
     ]);
     return $media_path;
   }
+  /**
+   * 用作URL页面显示
+   */
   public function mediaurl()
   {
     $createtime = Carbon::createFromTimestamp($this->createtime);

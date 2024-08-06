@@ -65,6 +65,7 @@ class UpsertController extends ModuleMyController
 
     // >=200
     $article = Article::find($req->articleid);
+    $article->mediaurl = $article->mediaurl();
     return $this->respond_success(
       200,
       '获取文章原始信息成功！',
@@ -120,6 +121,7 @@ class UpsertController extends ModuleMyController
             'title' => $article->title,
             'content' => $article->content,
             'modifytime' => $article->modifytime,
+            'mediaurl' => $article->mediaurl(),
           ],
         ]
       )();

@@ -4,7 +4,6 @@ import {
   Sidebar as SidebarDHX,
 } from "dhx-suite-package";
 import { Helpers, GStack } from "../kinghelpers";
-import { LayoutVditor } from "../components/LayoutVditor";
 // import { TabbarMineStatistics } from './TabbarMineStatistics';
 // import { LayoutMineMemos } from './LayoutMineMemos';
 import { LayoutArticles } from "./LayoutArticles";

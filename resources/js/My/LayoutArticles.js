@@ -110,7 +110,6 @@ function LayoutArticles() {
     layoutArticles_create() {
       this.layoutArticles = new LayoutDHX(null, {
         type: "none",
-        css: "cellheight",
         cols: [
           {
             header: "文章列表",
@@ -126,7 +125,7 @@ function LayoutArticles() {
                 height: "content",
               },
               {
-                id: "gridArticles"
+                id: "gridArticles",
               },
             ]
           },
@@ -305,7 +304,7 @@ function LayoutArticles() {
         multiselection: true,
         data: this.datagridArticles,
         autoHeight: true,
-        height: "auto",
+        rowHeight: "auto",
         headerTooltip: true,
         columns: [
           {
@@ -714,6 +713,11 @@ function LayoutArticles() {
         hidden: true,
       });
       this.windowUpsertArticle.header.data.add({
+        id: "mediaurl",
+        value: "",
+        hidden: true,
+      });
+      this.windowUpsertArticle.header.data.add({
         type: "spacer",
       });
       this.windowUpsertArticle.header.data.add({
@@ -785,6 +789,12 @@ function LayoutArticles() {
         that.windowUpsertArticle && (that.windowUpsertArticle.destructor(), that.windowUpsertArticle = null);
       });
     },
+    getArticleid_windowUpsertArticle() {
+      return this.windowUpsertArticle.header.data.getItem("articleid").value;
+    },
+    getMediaurl_windowUpsertArticle() {
+      return this.windowUpsertArticle.header.data.getItem("mediaurl").value;
+    },
     vditorUpsertArticle_init() {
       this.vditorUpsertArticle_create();
       this.vditorUpsertArticle_event();
@@ -792,14 +802,70 @@ function LayoutArticles() {
       return this.vditorUpsertArticle;
     },
     vditorUpsertArticle_create() {
+      const that = this;
       this.vditorUpsertArticle = new Vditor('vditorUpsertArticle', {
         height: "100%",
         mode: "sv",
+        toolbar: [
+          "emoji",
+          "headings",
+          "bold",
+          "italic",
+          "strike",
+          "link",
+          "|",
+          "list",
+          "ordered-list",
+          "check",
+          // "outdent",
+          // "indent",
+          "|",
+          "quote",
+          "line",
+          "code",
+          "inline-code",
+          // "insert-before",
+          // "insert-after",
+          "|",
+          "upload",
+          // "record",
+          "table",
+          "|",
+          "undo",
+          "redo",
+          "|",
+          "fullscreen",
+          // "edit-mode",
+        ],
         toolbarConfig: {
           pin: true,
         },
         cache: {
           enable: false,
+        },
+        preview: {
+          actions: [],
+          transform(html) {
+            return html.replace(/\{MEDIALABEL\}/g, that.getMediaurl_windowUpsertArticle());
+          },
+        },
+        image: {
+          isPreview: false,
+        },
+        upload: {
+          accept: "image/*,.mp3, .wav, .rar, .jpeg",
+          token: Helpers.getCSRF(),
+          url: "/my/articles/uploads",
+          // linkToImgUrl: "/api/upload/fetch",
+          extraData: {
+            articleid: this.getArticleid_windowUpsertArticle(),
+            _token: Helpers.getCSRF(),
+          },
+          filename(name) {
+            return name.replace(/[^(a-zA-Z0-9\u4e00-\u9fa5\.)]/g, "")
+              .replace(/[\?\\/:|<>\*\[\]\(\)\$%\{\}@~]/g, "")
+              .replace("/\\s/g", "");
+          },
         },
       });
       return this.vditorUpsertArticle;
@@ -821,6 +887,9 @@ function LayoutArticles() {
             that.vditorUpsertArticle.setValue(res.data.article.content);
             that.windowUpsertArticle.header.data.update("articletitle", {
               value: res.data.article.title,
+            });
+            that.windowUpsertArticle.header.data.update("mediaurl", {
+              value: res.data.article.mediaurl,
             });
             that.windowUpsertArticle.header.setFocus("articletitle");
             Helpers.messageX(res.msg, title);
@@ -845,7 +914,7 @@ function LayoutArticles() {
     UpsertArticle(closewindow = true) {
       const that = this;
       const title = "添加或修改文章";
-      const articleid = this.windowUpsertArticle.header.data.getItem("articleid").value;
+      const articleid = this.getArticleid_windowUpsertArticle();
       const articletitle = this.windowUpsertArticle.header.data.getItem("articletitle").value;
       const content = this.vditorUpsertArticle.getValue();
       if (title.length == 0) {
