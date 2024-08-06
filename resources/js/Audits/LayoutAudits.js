@@ -13,12 +13,14 @@ import {
   Toolbar as ToolbarDHX,
   TreeCollection
 } from "dhx-suite-package";
-import { Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+import VditorPreview from "vditor/dist/method.min";
+import "vditor/dist/index.css";
+import { Helpers } from "../kinghelpers";
 
 function LayoutAudits() {
   const o = ({
@@ -96,13 +98,13 @@ function LayoutAudits() {
     },
     layoutAudits_create() {
       this.layoutAudits = new LayoutDHX(null, {
-        type: "none",
+        type: "line",
         cols: [
           {
+            id: "colArticles",
             width: 512,
             header: "待审核文章列表",
             full: false,
-            id: "colArticles",
             collapsable: true,
             rows: [
               {
@@ -115,14 +117,21 @@ function LayoutAudits() {
             ],
           },
           {
-            cols: [
+            id: "vditorArticle",
+            padding: 20,
+            html: `<div id="vditorArticle" style="width:100%;height:100%;"></div>`,
+          },
+          {
+            id: "colArtaudits",
+            width: 512,
+            collapsable: true,
+            rows: [
               {
-                id: "htmlArticle",
-                padding: 20,
+                id: "toolbarArtaudits",
+                width: "content",
               },
               {
-                id: "siderbarAudit",
-                width: "content",
+                id: "listArtaudits",
               },
             ],
           },
@@ -264,7 +273,7 @@ function LayoutAudits() {
     listArticles_event() {
       const that = this;
       this.listArticles.events.on("afterSelect", id => {
-        that.articlePreview(that.listArticles, id); // id为文章id
+        that.vditorArticle_reload(id);
       });
     },
     listArticles_reload(sel = false) {
@@ -307,89 +316,45 @@ function LayoutAudits() {
 
 
     // 3
-    htmlArticle_create() { },
-    htmlArticle_event() { },
-    htmlArticle_reload(articleid) {
-      var that = this;
-      that.layoutAudits.getCell("htmlArticle").attachHTML("")
-      AjaxDHX.get("/AuditManager/HtmlArticle/action", {
-        articleid: articleid
+    vditorArticle_init() {
+      this.vditorArticle_create();
+      this.vditorArticle_event();
+    },
+    vditorArticle_create() {
+      this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle"></div>`);
+    },
+    vditorArticle_event() { },
+    vditorArticle_reload(articleid) {
+      const that = this;
+      const title = "加载文章内容";
+      AjaxDHX.get("/audits/articles/thearticle", {
+        articleid: articleid,
       }).then(res => {
         switch (res.type) {
           case "success":
-            var barinfo = "<div style='padding: 0; overflow:hidden'><table style='text-align: center;'width=80%>" +
-              "<tr>" +
-              "<td><i class='mdi mdi-account'></i> " + res.data.creatorrealname + "</td>" +
-              "<td><i class='mdi mdi-clock-time-three'></i> " + dayjs.unix(res.data.createtime).fromNow() + "</td>" +
-              "<td><i class='mdi mdi-thumb-up'></i> " + res.data.likes + "</td>" +
-              "<td><i class='mdi mdi-comment-quote'></i> " + res.data.cites + "</td>" +
-              "<td><i class='mdi mdi-comment-text-multiple'></i> " + res.data.comments + "</td>" +
-              "</tr></table></div>";
-            var html = "<div class='discovery'><div class='title'>" + marked.parse(res.data.title) + "</div>" +
-              "<div class='description'>" + marked.parse(barinfo) + "</div>" +
-              "<div class='lookup'>" + marked.parse(res.data.content) + "</div></div>";
-            // 添加行号（在attachHTML前）
-            var module = document.createElement("div");
-            module.innerHTML = html;
-            var blocks = module.querySelectorAll('pre code');
-            blocks.forEach((block) => {
-              hljs.highlightElement(block);
-              block.innerHTML = block.innerHTML.trim(); // 去除末尾换行符
-              block.innerHTML = `<ol><li class="hljs-line">${block.innerHTML.replace(/\n/g, `</li><li class="hljs-line">`)}</li></ol>`;
-            });
-            that.layoutAudits.getCell("htmlArticle").attachHTML(module.innerHTML);
-            // 添加复制功能（在attachHTML后，只有在之后才能添加事件成功）
-            AwaitRedrawDHX().then(function () {
-              var module = document.getElementsByClassName("discovery")[0];
-              var blocks = module.querySelectorAll('pre code');
-              blocks.forEach((block) => {
-                let copy = document.createElement('div')
-                copy.classList.add('hljs-copy')
-                copy.innerText = '复制'
-                block.style.position = "relative";
-                block.appendChild(copy)
-                //添加点击事件
-                copy.addEventListener('click', () => {
-                  let textarea = document.createElement('textarea')
-                  document.body.appendChild(textarea);
-                  textarea.setAttribute('readonly', 'readonly')
-                  textarea.value = block.innerText.substr(0, block.innerText.length - 2);
-                  textarea.select();
-                  navigator.clipboard.writeText(textarea.value)
-                  copy.innerText = '复制成功'
-                  document.body.removeChild(textarea);
-                })
-                //鼠标移入显示复制按钮
-                block.addEventListener('mouseout', () => {
-                  copy.innerText = '复制';
-                  copy.style.display = "none";
-                })
-                block.addEventListener('mouseover', () => {
-                  copy.style.display = "block"
-                })
-              });
+            const vditorArticle = document.getElementById("vditorArticle");
+            VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.article.title}</font>\n` +
+              `<span class="mdi mdi-account gray"> ${res.data.article.adminuid}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.article.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<hr>\n` + res.data.article.content, {
+              theme: {
+                current: "light",
+              },
+              hljs: {
+                style: "github",
+                enable: true,
+                lineNumber: true,
+              }
             });
             break;
         }
-      }).catch(function (err) {
-        console.log(err);
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
+
     },
-    articlePreview(grid, id) {
-      this.htmlArticle_reload(id)
-      this.siderbarAudit_reload(id);
-      this.cancelOtherSelect(grid)
-    },
-    cancelOtherSelect(object) {
-      var objectList = [this.listArticles];
-      objectList.forEach(element => {
-        if (element != object) {
-          if (element.selection.getCell() != undefined) {
-            element.selection.removeCell()
-          }
-        }
-      });
-    },
+    vditorArticle_destroy() { },
+
 
     // 4.form
     // 5.list

@@ -17,7 +17,6 @@ use App\Http\Controllers\CategoriesManager\TreeFullCategoriesController;
 use App\Http\Controllers\CategoriesManager\GridArticlesController as CGridArticlesController;
 use App\Http\Controllers\CategoriesManager\GridSubCategoriesController as GridSubCategoriesController;
 // 3.AuditManager
-use App\Http\Controllers\AuditManager\HtmlArticleController;
 use App\Http\Controllers\AuditManager\AuditController;
 use App\Http\Controllers\AuditManager\ArticleFeedbackCreateController;
 use App\Http\Controllers\AuditManager\HistoryFeedbackController;
@@ -70,6 +69,8 @@ use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArt
 use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesLikeController;              // Op211
 // 3.Audits
 use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesDatasetController;
+use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
+
 // 5.My
 // Articles
 use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;
@@ -98,6 +99,7 @@ Route::prefix('dashboard')->group(function () {
 Route::middleware('authcheck')->prefix('audits')->group(function () {
   Route::prefix('articles')->group(function () {
     Route::get('dataset', [AuditsArticlesDatasetController::class, 'action']);
+    Route::get('thearticle', [AuditsArticlesThearticleController::class, 'action']);
   });
 });
 // 模块4：课程 Courses
@@ -190,10 +192,6 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 Route::prefix('AuditManager')->group(function () {
   Route::post('/action', [AuditController::class, 'action'])->middleware('logincheck');
 
-  // 文章内容
-  Route::prefix('HtmlArticle')->group(function () {
-    Route::get('action', [HtmlArticleController::class, 'action']);
-  });
 
   Route::prefix('ArticleFeedback')->group(function () {
     Route::post('action', [ArticleFeedBackCreateController::class, 'action']);
