@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Audits\Artaudits;
 
 use App\Http\Controllers\Audits\ModuleAuditsController;
-use App\Models\Artaudits;
+use App\Models\Artaudit;
 use GResponse;
 use Illuminate\Http\Request;
 
@@ -24,7 +24,7 @@ class DatasetController extends ModuleAuditsController
     $gres = $this->action_validate($req);
     if (!$gres->issuccess()) return $gres();
 
-    $artaudits = Artaudits::where('articleid', $req->articleid)
+    $artaudits = Artaudit::where('articleid', $req->articleid)
       ->orderByDesc("createtime")
       ->get();
 

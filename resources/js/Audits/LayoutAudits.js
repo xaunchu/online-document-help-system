@@ -189,21 +189,10 @@ function LayoutAudits() {
         switch (id) {
           case "applied":
           case "confirmed":
-          case "reedited":
+          case "reediting":
           case "rejected":
-            that.listArticles.data.filter(
-              {
-                by: "status",
-                match: id,
-                compare: function (value, match, item) {
-                  return value == id;
-                },
-              },
-              {
-                add: true,
-                smartFilter: true,
-              }
-            );
+          case "all":
+            that.listArticles_reload(id, true);
             break;
           case "refresh":
             that.toolbarArticles.setState({ keywords: "" });
@@ -218,24 +207,51 @@ function LayoutAudits() {
     toolbarArticles_reload() {
       const mydata = [
         {
-          id: "filter",
-          icon: "mdi mdi-filter-outline",
-          type: "selectButton",
-          value: "文章状态",
-          items: [
-            { value: "审核中", id: "applied" },
-            { value: "通过", id: "confirmed" },
-            { value: "不通过", id: "rejected" },
-            { value: "再编辑", id: "reedited" },
-            { value: "清空", id: "Clear" },
-          ]
+          id: "applied",
+          icon: "mdi mdi-tooltip-plus red",
+          tooltip: "待审核",
+          group: "status",
+          twoState: true,
+          active: true
+        },
+        {
+          id: "confirmed",
+          icon: "mdi mdi-tooltip-check teal",
+          tooltip: "",
+          group: "status",
+          twoState: true,
+          active: false
+        },
+        {
+          id: "rejected",
+          icon: "mdi mdi-tooltip-remove fuchsia",
+          tooltip: "被拒绝",
+          group: "status",
+          twoState: true,
+          active: false
+        },
+        {
+          id: "reediting",
+          icon: "mdi mdi-tooltip-edit navy",
+          tooltip: "再修改",
+          group: "status",
+          twoState: true,
+          active: false
+        },
+        {
+          id: "all",
+          icon: "mdi mdi-tooltip-outline black",
+          tooltip: "全部",
+          group: "status",
+          twoState: true,
+          active: false
         },
         {
           type: "spacer",
         },
         {
           id: "keywords",
-          width: 100,
+          width: 120,
           type: "input",
           icon: "dxi dxi-magnify",
           placeholder: "请输入关键字",
@@ -244,7 +260,7 @@ function LayoutAudits() {
         {
           id: "refresh",
           icon: "mdi mdi-refresh",
-          tooltip: "刷新",
+          tooltip: "清空关键字，并刷新",
         },
         {
           id: "collapse",
@@ -256,6 +272,16 @@ function LayoutAudits() {
     },
     getKeywords_toolbarArticles() {
       return Helpers.getInputValue_toolbar(this.toolbarArticles, "keywords");
+    },
+    getActiveStatus_toolbarArticles() {
+      var status;
+      this.datatoolbarArticles.forEach(elem => {
+        if (elem.group == "status" && elem.active) {
+          status = elem.id;
+          return false;
+        }
+      });
+      return status;
     },
     // 2
     listArticles_init() {
@@ -269,7 +295,22 @@ function LayoutAudits() {
       this.listArticles = new ListDHX(null, {
         data: this.datalistArticles,
         template: item => {
-          return item.title;
+          var color = "black", icon = "question";  // 其他状态
+          switch (item.status) {
+            case "applied": color = "red"; icon = "plus"; break;       // 待审核
+            case "confirmed": color = "teal"; icon = "check"; break;    // 已通过
+            case "rejected": color = "fuchsia"; icon = "remove"; break;  // 被拒绝
+            case "reediting": color = "navy"; icon = "edit"; break;    // 再修改
+          }
+          const row1 = `<div style="display:flex;justify-content: space-between;">
+                    <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
+                    <span class="mdi mdi-clock" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>
+                  </div>`;
+          const row2 = `<div style="display:flex;justify-content: space-between;">
+                    <span class="mdi mdi-book-open-outline" style="text-align:left;color:gray;">${item.tagzhname} > ${item.adminname} | ${item.adminrealname}</span>
+                    <span class="mdi mdi-tooltip-${icon} ${color}" style="text-align:right;">${item.statusname} </span>
+                  </div>`;
+          return row1 + row2;
         },
       });
       return this.listArticles;
@@ -286,6 +327,7 @@ function LayoutAudits() {
       const that = this;
       const title = "加载审核文章列表";
       AjaxDHX.get("/audits/articles/dataset", {
+        status: this.getActiveStatus_toolbarArticles(),
         keywords: this.getKeywords_toolbarArticles(),
       }).then(res => {
         switch (res.type) {

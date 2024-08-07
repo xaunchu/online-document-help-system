@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Audits\Artaudits;
 
 use App\Http\Controllers\Audits\ModuleAuditsController;
-use App\Models\Artaudits;
+use App\Models\Artaudit;
 use App\Models\Article;
 use GResponse;
 use Illuminate\Http\Request;
@@ -27,7 +27,7 @@ class InsertController extends ModuleAuditsController
     $gres = $this->action_validate($req);
     if (!$gres->issuccess()) return $gres();
 
-    $artaudit = new Artaudits();
+    $artaudit = new Artaudit();
     $artaudit->articleid = $req->articleid;
     $artaudit->status = $req->status;
     $artaudit->content = $req->content;

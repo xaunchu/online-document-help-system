@@ -6,61 +6,32 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Models\Article
- *
- * @property int $id 文章编号
- * @property string $title 文章标题
- * @property string $content 文章内容
- * @property int $filesize 文件大小（字节）
- * @property int $creatoruuid 创建者编号
- * @property \Illuminate\Support\Carbon $createtime 创建时间
- * @property int $modifieruuid 修改者编号
- * @property \Illuminate\Support\Carbon|null $modifytime 最后修改时间
- * @property-read \App\Models\User|null $admin
- * @property-read \App\Models\Category|null $category
- * @method static \Illuminate\Database\Eloquent\Builder|Article newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Article newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Article query()
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereContent($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereCreatetime($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereCreatoruuid($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereFilesize($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereModifieruuid($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereModifytime($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereTitle($value)
- * @mixin \Eloquent
- * @property string $deleted 是否已删除（软删除）
- * @property-read int|null $categories_count
- * @property-read \App\Models\User|null $creator
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereDeleted($value)
- * @property string $isdeleted
- * @method static \Illuminate\Database\Eloquent\Builder|Article whereIsdeleted($value)
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artclick[] $clicks
- * @property-read int|null $clicks_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artcomment[] $comments
- * @property-read int|null $comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Artlike[] $likes
- * @property-read int|null $likes_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Keyword[] $keywords
- * @property-read int|null $keywords_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $favorites
- * @property-read int|null $favorites_count
- */
 class Article extends Model
 {
   use HasFactory;
-  protected $dateFormat = "U";
   public $timestamps = false;
-  const CREATED_AT = 'createtime';
-  const UPDATED_AT = 'modifytime';
-  protected $fillable = [
-    'title',
-    'content',
-    'creatoruuid',
-    'modifyuuid'
+  protected $table = 'articles';
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 2,
+    tablename = '文章表';
+
+  const statuses = [
+    'editing' => '编辑中',
+    'applied' => '待审核',
+    'rejected' => '被拒绝',
+    'reediting' => '再编辑',
+    'confirmed' => '已通过',
   ];
+
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
+
   /**
    * 用作文件系统物理存储
    */
@@ -124,7 +95,7 @@ class Article extends Model
 
   public function feedback()
   {
-    return $this->hasMany('App\Models\Artaudits', 'artid', 'id');
+    return $this->hasMany('App\Models\Artaudit', 'artid', 'id');
   }
 
   public function likes()
