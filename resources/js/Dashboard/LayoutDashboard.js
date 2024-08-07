@@ -175,7 +175,7 @@ function LayoutDashboard() {
       const mydata = [
         {
           id: "latest",
-          icon: "mdi mdi-clock",
+          icon: "mdi mdi-clock-edit",
           tooltip: "最新",
           group: "sortby",
           twoState: true,
@@ -282,15 +282,15 @@ function LayoutDashboard() {
               subject = `<span class="mdi mdi-thumb-up" style="text-align:right;"> ${item.likes ?? 0}</span>`;
               break;
             default:
-              subject = `<span class="mdi mdi-clock" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>`;
+              subject = `<span class="mdi mdi-clock-edit" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>`;
           }
           var row1 = `<div style="display:flex;justify-content: space-between;">
                     <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
                     ${subject}
                   </div>`;
           var row2 = `<div style="display:flex;justify-content: space-between;">
-                    <span style="text-align:left;color: rgba(0, 0, 0, 0.5);font-size: 0.9em;text-indent: 1em;">${dayjs.unix(item.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span>
-                    <span style="text-align:right;color: rgba(0, 0, 0, 0.5);font-size: 0.9em;"><b> ${item.realname}</b></span>
+                    <span class="mdi mdi-clock-edit gray" style="text-align:left;font-size: 0.9em;">${dayjs.unix(item.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span>
+                    <span class="mdi mdi-account gray" style="text-align:right;font-size: 0.9em;"><b> ${item.realname}</b></span>
                   </div>`;
           return row1 + row2;
         },
@@ -363,7 +363,7 @@ function LayoutDashboard() {
             var icon_comment = "mdi mdi-comment " + (res.data.commented ? "green" : "gray");
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
               `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock-edit gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_click}"> ${res.data.clicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_comment}"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_favorite}"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +

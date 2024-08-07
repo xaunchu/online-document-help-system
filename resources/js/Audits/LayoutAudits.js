@@ -305,10 +305,10 @@ function LayoutAudits() {
           }
           const row1 = `<div style="display:flex;justify-content: space-between;">
                     <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
-                    <span class="mdi mdi-clock" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>
+                    <span class="mdi mdi-clock-edit" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>
                   </div>`;
           const row2 = `<div style="display:flex;justify-content: space-between;">
-                    <span class="mdi mdi-book-open-outline" style="text-align:left;color:gray;">${item.tagzhname} > ${item.adminname} | ${item.adminrealname}</span>
+                    <span class="mdi mdi-account" style="text-align:left;color:gray;">${item.tagzhname} > ${item.adminname} | ${item.adminrealname}</span>
                     <span class="mdi mdi-tooltip-${icon} ${color}" style="text-align:right;">${item.statusname} </span>
                   </div>`;
           return row1 + row2;
