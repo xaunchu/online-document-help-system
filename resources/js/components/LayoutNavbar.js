@@ -191,6 +191,14 @@ function LayoutNavbar() {
     tabbarNavs_reload() {
       const that = this;
       switch (this.options.src) {
+        case "viewarticle":
+          this.tabbarNavs.removeTab("layoutDashboard");
+          this.tabbarNavs.removeTab("layoutCategories");
+          this.tabbarNavs.removeTab("layoutAudits");
+          this.tabbarNavs.removeTab("layoutCourses");
+          this.tabbarNavs.removeTab("layoutMy");
+          this.tabbarNavs.removeTab("layoutAboutus");
+          break;
         case "welcome":
           this.tabbarNavs.removeTab("layoutCategories");
           this.tabbarNavs.removeTab("layoutAudits");

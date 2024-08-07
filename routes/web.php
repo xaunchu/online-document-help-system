@@ -131,11 +131,8 @@ Route::get('/misc', function (Request $req) {
   ]);
 });
 // 公开查看
-Route::prefix('view')->group(function () {
-  // 文章
-  Route::get('article/{id}', function ($id) {
-    return view('article', ['id' => $id]);
-  });
+Route::get('view/article/{id}', function ($id) {
+  return view('viewarticle', ['id' => $id]);
 });
 Route::prefix('Contributors')->group(function () {
   Route::get('/index/{clientsystemname}', function (Request $req, $clientsystemname) {

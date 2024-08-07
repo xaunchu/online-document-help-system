@@ -10,11 +10,10 @@ const mix = require('laravel-mix');
  | file for the application as well as bundling up all the JS files.
  |
  */
-mix.js('resources/js/article.js', 'public/js')
-  .postCss('resources/css/article.css', 'public/css', [
+mix.js('resources/js/viewarticle.js', 'public/js')
+  .postCss('resources/css/viewarticle.css', 'public/css', [
     //
-  ])
-  .vue();
+  ]).vue();
 
 mix.js('resources/js/welcome.js', 'public/js')
   .postCss('resources/css/welcome.css', 'public/css', [

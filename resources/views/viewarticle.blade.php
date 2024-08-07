@@ -5,12 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="X-CSRF-TOKEN" content="{{csrf_token()}}">
+    <link rel="stylesheet" href="{{ asset('css/viewarticle.css') }}">
     <title>在线文档帮助系统</title>
-
-    <!-- Fonts -->
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"> -->
-
-    <!-- Styles -->
     <style>
         html,
         body,
@@ -22,13 +18,13 @@
         }
     </style>
     <script>
-        var globalArticleid = "{{ $id }}";
+        var articleid = "{{ $id }}";
     </script>
 </head>
 
 <body>
-    <div id="article"></div>
-    <script src="{{ asset('js/article.js') }}"></script>
+    <div id="viewarticle"></div>
+    <script src="{{ asset('js/viewarticle.js') }}"></script>
 </body>
 
 </html>
