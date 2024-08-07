@@ -27,12 +27,29 @@ class ThearticleController extends ModuleAuditsController
 
     // >=200
     $article = Article::find($req->articleid);
-    $article->content = $article->htmlContent();
+
     return $this->respond_success(
       200,
       '获取文章信息成功！',
       [
-        'article' => $article,
+        'article' => [
+          'id' => $article->id,
+          'title' => $article->title,
+          'content' => $article->htmlContent(),
+          'status' => $article->status,
+          'statusname' => Article::statuses[$article->status],
+          'adminuid' => $article->adminuid,
+          'adminname' => $article->admin->name,
+          'adminrealname' => $article->admin->realname,
+          'tagzhname' => $article->admin->tagzhname,
+          'createtime' => $article->createtime,
+          'modifytime' => $article->modifytime,
+          'clicks' => $article->clicks->count(),
+          'comments' => $article->comments->count(),
+          'favorites' => $article->favorites->count(),
+          'likes' => $article->likes->count(),
+          'cites' => $article->categories->where('type', 'album')->count(),
+        ],
       ]
     )();
   }

@@ -77,6 +77,11 @@ class Article extends Model
   {
     return $this->hasOne('App\Models\User', 'id', 'adminuid');
   }
+  public function auditor()
+  {
+    return $this->hasOne('App\Models\User', 'id', 'auditoruid');
+  }
+
   // 包含它自己的类别及引用（cite）到它的文集
   public function categories()
   {

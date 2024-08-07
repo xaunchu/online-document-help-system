@@ -363,9 +363,41 @@ function LayoutAudits() {
     getSelectedIds_listArticles() {
       return Helpers.getSelectedIds_list(this.listArticles);
     },
+    previous_listArticles(articleid) {
+      const title = "审核上一篇文章";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.alertX("文章列表已为空！", title);
+        return;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == 0) {
+        Helpers.alertX("当前文章已经是第1篇，没有上一篇文章了！", title);
+        return;
+      }
+      that.selectItem_listArticles(that.datalistArticles.getId(currentIdx - 1));
 
-
-
+    },
+    next_listArticles(articleid) {
+      const title = "审核下一篇文章";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.alertX("文章列表已为空！", title);
+        return;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == this.datalistArticles.getLength() - 1) {
+        Helpers.alertX("当前文章已经是最后一篇，没有下一篇文章了！", title);
+        return;
+      }
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx + 1));
+    },
     // 3
     vditorArticle_init() {
       this.vditorArticle_create();
@@ -378,10 +410,7 @@ function LayoutAudits() {
     vditorArticle_reload(articleid) {
       const that = this;
       const title = "加载文章内容";
-      this.formInsertArtaudit.setValue({
-        articleid: 0,
-        content: "",
-      });
+      this.formInsertArtaudit_reload(0);
       AjaxDHX.get("/audits/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
@@ -389,8 +418,14 @@ function LayoutAudits() {
           case "success":
             const vditorArticle = document.getElementById("vditorArticle");
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.article.title}</font>\n` +
-              `<span class="mdi mdi-account gray"> ${res.data.article.adminuid}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.article.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-account gray">${res.data.article.tagzhname} > ${res.data.article.adminname}|${res.data.article.adminrealname}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock-plus gray"> ${dayjs.unix(res.data.article.createtime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock-edit gray"> ${dayjs.unix(res.data.article.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-button-pointer gray"> ${res.data.article.clicks}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-comment gray"> ${res.data.article.comments}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-heart gray"> ${res.data.article.favorites}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-thumb-up gray"> ${res.data.article.likes}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-format-quote-close gray"> ${res.data.article.cites}</span> &nbsp;&nbsp;` +
               `<hr>\n` + res.data.article.content, {
               theme: {
                 current: "light",
@@ -401,9 +436,7 @@ function LayoutAudits() {
                 lineNumber: true,
               }
             });
-            that.formInsertArtaudit.setValue({
-              articleid: articleid,
-            });
+            that.formInsertArtaudit_reload(articleid, res.data.article.status, res.data.article.statusname);
             break;
         }
       }).catch(err => {
@@ -432,11 +465,12 @@ function LayoutAudits() {
             hidden: true,
           },
           {
-            name: "title",
-            type: "text",
-            label: "标题：",
-            value: "这是标题",
+            name: "status",
+            type: "input",
+            readOnly: true,
             labelPosition: "left",
+            label: "当前状态：",
+            padding: 5,
           },
           {
             name: "content",
@@ -458,8 +492,14 @@ function LayoutAudits() {
               },
               {
                 name: "reject",
-                value: "退回",
+                value: "拒绝",
                 color: "danger",
+                type: "button",
+                padding: 2,
+              },
+              {
+                name: "reedit",
+                value: "退回",
                 type: "button",
                 padding: 2,
               },
@@ -491,29 +531,89 @@ function LayoutAudits() {
         const title = "审核";
         switch (name) {
           case "previous":
+            that.previous_listArticles(that.formInsertArtaudit.getItem("articleid").getValue());
             break;
           case "next":
-            const currentIdx = that.datalistArticles.getIndex(that.formInsertArtaudit.getItem("articleid").getValue());
-            if (currentIdx == that.datalistArticles.getLength()) {
-              Helpers.alertX("已经到最后一条！", title);
-              break;
-            }
-            that.selectItem_listArticles(that.datalistArticles.getId(currentIdx + 1));
+            that.next_listArticles(that.formInsertArtaudit.getItem("articleid").getValue());
             break;
           case "confirm":
             that.InsertArtaudit("confirmed");
             break;
-          case "reject": // 清空
+          case "reject":
             that.InsertArtaudit("rejected");
+            break;
+          case "reedit":
+            that.InsertArtaudit("reediting");
             break;
         }
       });
     },
-    formInsertArtaudit_reload(articleid) {
+    formInsertArtaudit_reload(articleid, status = "", statusname = "") {
       const that = this;
-      const title = "加载文章信息";
 
-
+      this.formInsertArtaudit.getItem("content").setValue("");
+      this.formInsertArtaudit.getItem("status").setValue("");
+      this.formInsertArtaudit.getItem("status").setProperties({ icon: "" });
+      this.formInsertArtaudit.getItem("status").setValue("");
+      if (articleid <= 0 || this.datalistArticles.getLength() == 0) {
+        this.formInsertArtaudit.disable();
+        return;
+      }
+      this.formInsertArtaudit.enable();
+      // previous
+      if (this.datalistArticles.getIndex(articleid) == 0) {
+        this.formInsertArtaudit.getItem("previous").disable();
+      } else {
+        this.formInsertArtaudit.getItem("previous").enable();
+      }
+      switch (status) {
+        case "applied":
+          this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-plus red" });
+          this.formInsertArtaudit.getItem("status").setValue(statusname);
+          this.formInsertArtaudit.getItem("reject").enable();
+          this.formInsertArtaudit.getItem("reedit").enable();
+          this.formInsertArtaudit.getItem("confirm").enable();
+          this.formInsertArtaudit.getItem("content").enable();
+          break;
+        case "confirmed":
+          this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-check teal" });
+          this.formInsertArtaudit.getItem("status").setValue(statusname);
+          this.formInsertArtaudit.getItem("reject").enable();
+          this.formInsertArtaudit.getItem("reedit").enable();
+          this.formInsertArtaudit.getItem("confirm").disable();
+          this.formInsertArtaudit.getItem("content").enable();
+          break;
+        case "rejected":
+          this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-remove fuchsia" });
+          this.formInsertArtaudit.getItem("status").setValue(statusname);
+          this.formInsertArtaudit.getItem("reject").disable();
+          this.formInsertArtaudit.getItem("reedit").enable();
+          this.formInsertArtaudit.getItem("confirm").enable();
+          this.formInsertArtaudit.getItem("content").enable();
+          break;
+        case "reediting":
+          this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-edit navy" });
+          this.formInsertArtaudit.getItem("status").setValue(statusname);
+          this.formInsertArtaudit.getItem("reject").enable();
+          this.formInsertArtaudit.getItem("reedit").disable();
+          this.formInsertArtaudit.getItem("confirm").enable();
+          this.formInsertArtaudit.getItem("content").enable();
+          break;
+        default:
+          this.formInsertArtaudit.getItem("status").setProperties({ value: "", icon: "" });
+          this.formInsertArtaudit.getItem("status").setValue("");
+          this.formInsertArtaudit.getItem("reject").disable();
+          this.formInsertArtaudit.getItem("reedit").disable();
+          this.formInsertArtaudit.getItem("confirm").disable();
+          this.formInsertArtaudit.getItem("content").disable();
+      }
+      // next
+      if (this.datalistArticles.getIndex(articleid) == this.datalistArticles.getLength() - 1) {
+        this.formInsertArtaudit.getItem("next").disable();
+      } else {
+        this.formInsertArtaudit.getItem("next").enable();
+      }
+      this.formInsertArtaudit.setFocus("content");
     },
     formInsertArtaudit_destroy() {
       const that = this;
@@ -527,6 +627,9 @@ function LayoutAudits() {
       if (!this.formInsertArtaudit.validate()) {
         Helpers.alertX("表单审核失败，请修改后重新提交！", title);
         return;
+      }
+      if (status != 'confirmed') {
+
       }
       AjaxDHX.post("/audits/artaudits/insert", {
         articleid: this.formInsertArtaudit.getItem("articleid").getValue(),
