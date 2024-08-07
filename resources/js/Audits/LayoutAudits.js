@@ -377,7 +377,7 @@ function LayoutAudits() {
         Helpers.messageX("当前文章已经是第1篇，没有上一篇文章了！", title);
         return false;
       }
-      that.selectItem_listArticles(that.datalistArticles.getId(currentIdx - 1));
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx - 1));
       return true;
     },
     next_listArticles(articleid) {
