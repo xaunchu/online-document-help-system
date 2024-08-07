@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Audits\Artaudits;
 
 use App\Http\Controllers\Audits\ModuleAuditsController;
 use App\Models\Artaudit;
+use App\Models\User;
 use GResponse;
 use Illuminate\Http\Request;
 
@@ -26,7 +27,11 @@ class DatasetController extends ModuleAuditsController
 
     $artaudits = Artaudit::where('articleid', $req->articleid)
       ->orderByDesc("createtime")
-      ->get();
+      ->get()
+      ->each(function ($artaudit) {
+        $artaudit->statusname = Artaudit::statuses[$artaudit->status];
+        $artaudit->creatorrealname = User::where('uuid', $artaudit->creatoruuid)->first()->realname;
+      });
 
     return $this->respond_success(
       200,

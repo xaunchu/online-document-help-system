@@ -11,6 +11,7 @@ import {
   Popup as PopupDHX,
   Sidebar as SidebarDHX,
   Toolbar as ToolbarDHX,
+  tooltip,
   TreeCollection
 } from "dhx-suite-package";
 import dayjs from "dayjs";
@@ -319,8 +320,6 @@ function LayoutAudits() {
       const that = this;
       this.listArticles.events.on("afterSelect", id => {
         that.vditorArticle_reload(id);
-        that.formInsertArtaudit_reload(id);
-        that.listArtaudits_reload(id, true);
       });
     },
     listArticles_reload(sel = false) {
@@ -367,36 +366,37 @@ function LayoutAudits() {
       const title = "审核上一篇文章";
       if (articleid <= 0) {
         Helpers.alertX("当前文章无效！", title);
-        return;
+        return false;
       }
       if (this.datalistArticles.getLength() == 0) {
-        Helpers.alertX("文章列表已为空！", title);
-        return;
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
       }
       const currentIdx = this.datalistArticles.getIndex(articleid);
       if (currentIdx == 0) {
-        Helpers.alertX("当前文章已经是第1篇，没有上一篇文章了！", title);
-        return;
+        Helpers.messageX("当前文章已经是第1篇，没有上一篇文章了！", title);
+        return false;
       }
       that.selectItem_listArticles(that.datalistArticles.getId(currentIdx - 1));
-
+      return true;
     },
     next_listArticles(articleid) {
       const title = "审核下一篇文章";
       if (articleid <= 0) {
         Helpers.alertX("当前文章无效！", title);
-        return;
+        return false;
       }
       if (this.datalistArticles.getLength() == 0) {
-        Helpers.alertX("文章列表已为空！", title);
-        return;
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
       }
       const currentIdx = this.datalistArticles.getIndex(articleid);
       if (currentIdx == this.datalistArticles.getLength() - 1) {
-        Helpers.alertX("当前文章已经是最后一篇，没有下一篇文章了！", title);
-        return;
+        Helpers.messageX("当前文章已经是最后一篇，没有下一篇文章了！", title);
+        return false;
       }
       this.selectItem_listArticles(this.datalistArticles.getId(currentIdx + 1));
+      return true;
     },
     // 3
     vditorArticle_init() {
@@ -437,6 +437,8 @@ function LayoutAudits() {
               }
             });
             that.formInsertArtaudit_reload(articleid, res.data.article.status, res.data.article.statusname);
+            that.listArtaudits_reload(articleid, true);
+
             break;
         }
       }).catch(err => {
@@ -475,8 +477,17 @@ function LayoutAudits() {
           {
             name: "content",
             type: "textarea",
-            placeholder: "请填写您的意见与建议......",
+            placeholder: "请填写您的意见与建议.....",
             height: 75,
+          },
+          {
+            name: "trylast",
+            padding: 5,
+            type: "checkbox",
+            helpMessage: "修改自己的最后一次审核。要求最后一次修改是本人作出的。",
+            labelPosition: "left",
+            text: "尝试修改最后审核",
+            checked: false,
           },
           {
             padding: 5,
@@ -557,8 +568,10 @@ function LayoutAudits() {
       this.formInsertArtaudit.getItem("status").setValue("");
       if (articleid <= 0 || this.datalistArticles.getLength() == 0) {
         this.formInsertArtaudit.disable();
+        this.formInsertArtaudit.getItem("articleid").setValue(0);
         return;
       }
+      this.formInsertArtaudit.getItem("articleid").setValue(articleid);
       this.formInsertArtaudit.enable();
       // previous
       if (this.datalistArticles.getIndex(articleid) == 0) {
@@ -570,42 +583,22 @@ function LayoutAudits() {
         case "applied":
           this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-plus red" });
           this.formInsertArtaudit.getItem("status").setValue(statusname);
-          this.formInsertArtaudit.getItem("reject").enable();
-          this.formInsertArtaudit.getItem("reedit").enable();
-          this.formInsertArtaudit.getItem("confirm").enable();
-          this.formInsertArtaudit.getItem("content").enable();
           break;
         case "confirmed":
           this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-check teal" });
           this.formInsertArtaudit.getItem("status").setValue(statusname);
-          this.formInsertArtaudit.getItem("reject").enable();
-          this.formInsertArtaudit.getItem("reedit").enable();
-          this.formInsertArtaudit.getItem("confirm").disable();
-          this.formInsertArtaudit.getItem("content").enable();
           break;
         case "rejected":
           this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-remove fuchsia" });
           this.formInsertArtaudit.getItem("status").setValue(statusname);
-          this.formInsertArtaudit.getItem("reject").disable();
-          this.formInsertArtaudit.getItem("reedit").enable();
-          this.formInsertArtaudit.getItem("confirm").enable();
-          this.formInsertArtaudit.getItem("content").enable();
           break;
         case "reediting":
           this.formInsertArtaudit.getItem("status").setProperties({ icon: "mdi mdi-tooltip-edit navy" });
           this.formInsertArtaudit.getItem("status").setValue(statusname);
-          this.formInsertArtaudit.getItem("reject").enable();
-          this.formInsertArtaudit.getItem("reedit").disable();
-          this.formInsertArtaudit.getItem("confirm").enable();
-          this.formInsertArtaudit.getItem("content").enable();
           break;
         default:
           this.formInsertArtaudit.getItem("status").setProperties({ value: "", icon: "" });
           this.formInsertArtaudit.getItem("status").setValue("");
-          this.formInsertArtaudit.getItem("reject").disable();
-          this.formInsertArtaudit.getItem("reedit").disable();
-          this.formInsertArtaudit.getItem("confirm").disable();
-          this.formInsertArtaudit.getItem("content").disable();
       }
       // next
       if (this.datalistArticles.getIndex(articleid) == this.datalistArticles.getLength() - 1) {
@@ -628,19 +621,22 @@ function LayoutAudits() {
         Helpers.alertX("表单审核失败，请修改后重新提交！", title);
         return;
       }
-      if (status != 'confirmed') {
 
-      }
+      const articleid = this.formInsertArtaudit.getItem("articleid").getValue();
       AjaxDHX.post("/audits/artaudits/insert", {
-        articleid: this.formInsertArtaudit.getItem("articleid").getValue(),
+        articleid: articleid,
         content: this.formInsertArtaudit.getItem("content").getValue(),
         status: status,
+        trylast: this.formInsertArtaudit.getItem("trylast").isChecked(),
         _token: Helpers.getCSRF(),
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.datalistArtaudits.add(res.data.artaudit, 0);
-            that.selectItems_listArtaudits([res.data.artaudit.id]);
+            that.datalistArticles.update(articleid, res.data.article);
+            that.listArticles.paint();
+            if (!that.next_listArticles(articleid)) {
+              that.vditorArticle_reload(articleid);
+            }
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -667,7 +663,19 @@ function LayoutAudits() {
       this.listArtaudits = new ListDHX(null, {
         data: this.datalistArtaudits,
         template: item => {
-          return item.content;
+          var color = "black", icon = "edit";  // 其他状态
+          switch (item.status) {
+            case "applied": color = "red"; icon = "plus"; break;       // 待审核
+            case "confirmed": color = "teal"; icon = "check"; break;    // 已通过
+            case "rejected": color = "fuchsia"; icon = "remove"; break;  // 被拒绝
+            case "reediting": color = "navy"; icon = "edit"; break;    // 再修改
+          }
+          const row1 = `<div style="display:flex;justify-content: space-between;">
+                    <span class="mdi mdi-tooltip-${icon} ${color}" style="text-align:left;">${item.statusname} </span>
+                    <span class="mdi mdi-account" style="text-align:right;">${item.creatorrealname}@${dayjs.unix(item.createtime).format("YYYY-MM-DD HH:mm:ss")}（${dayjs.unix(item.createtime).toNow()}）</span>
+                  </div>`;
+          const row2 = `<div"><span class="mdi mdi-note gray">${item.content}</span></div>`;
+          return row1 + row2;
         },
       });
       return this.listArtaudits;
