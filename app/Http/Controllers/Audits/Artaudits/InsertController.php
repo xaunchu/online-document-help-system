@@ -43,7 +43,7 @@ class InsertController extends ModuleAuditsController
       return $this->respond_error(104, '状态为不通过时，审核意见不能为空！');
     }
     // 105[error]与上一次审核状态相同，您必须勾选“尝试修改最后审核”！
-    if (!$req->trylast && $req->status == $lastaudit->status) {
+    if (!$req->trylast && !empty($lastaudit) && $req->status == $lastaudit->status) {
       return $this->respond_error(105, '与上一次审核状态相同，您必须勾选“尝试修改最后审核”！');
     }
     // 106[error]上一次审核并非您作出，无权修改上一次审核！
@@ -51,7 +51,7 @@ class InsertController extends ModuleAuditsController
       return $this->respond_error(106, '上一次审核并非您作出，无权修改上一次审核！');
     }
     // 107[error]尝试修改最后审核时，状态必须相同！
-    if ($req->trylast && $req->status != $lastaudit->status) {
+    if ($req->trylast && (empty($lastaudit) || $req->status != $lastaudit->status)) {
       return $this->respond_error(107, '尝试修改最后审核时，状态必须相同！');
     }
 
