@@ -400,6 +400,9 @@ function LayoutArticles() {
       this.gridArticles.events.on("AfterSelect", (row, col, e) => {
         that.vditorArticle_reload(row.id);
       });
+      this.gridArticles.events.on("cellDblClick", (row, col, e) => {
+        that.tryUpsertArticle(false);
+      });
     },
     gridArticles_reload(sel = false) {
       const that = this;
