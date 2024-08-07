@@ -47,7 +47,7 @@ class InsertController extends ModuleAuditsController
       return $this->respond_error(105, '与上一次审核状态相同，您必须勾选“尝试修改最后审核”！');
     }
     // 106[error]上一次审核并非您作出，无权修改上一次审核！
-    if (empty($lastaudit) || $lastaudit->creatoruuid != Auth::user()->uuid) {
+    if (!empty($lastaudit) && $lastaudit->creatoruuid != Auth::user()->uuid) {
       return $this->respond_error(106, '上一次审核并非您作出，无权修改上一次审核！');
     }
     // 107[error]尝试修改最后审核时，状态必须相同！
