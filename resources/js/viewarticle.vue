@@ -82,13 +82,25 @@ export default {
     layoutTop_create() {
       this.layoutTop = new LayoutDHX(this.$refs.reftop, {
         type: "none",
-        rows: [
+        align: "center",
+        cols: [
           {
-            id: "layoutNavbar",
-            height: "content",
+
           },
           {
-            id: "vditorArticle",
+            width: 1000,
+            height: "100%",
+            rows: [
+              {
+                id: "layoutNavbar",
+                height: "content",
+              },
+              {
+                id: "vditorArticle",
+              },
+            ]
+          },
+          {
           },
         ],
       });
