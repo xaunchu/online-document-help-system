@@ -105,6 +105,11 @@ function LayoutDashboard() {
             html: `<div id="vditorArticle" style="width:100%;height:100%;"></div>`,
           },
           {
+            id: "colContainer",
+            width: 300,
+            hidden: true,
+          },
+          {
             id: "sidebarArticle",
             width: "content",
           },
@@ -338,6 +343,45 @@ function LayoutDashboard() {
     selectDefaultItems_listArticles() {
       Helpers.selectDefaultItems_list(this.listArticles);
     },
+    selectItem_listArticles(articleid) {
+      Helpers.selectItems_list(this.listArticles, [articleid]);
+    },
+    previous_listArticles(articleid) {
+      const title = "上一篇";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return false;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == 0) {
+        Helpers.messageX("当前文章已经是第1篇，没有上一篇文章了！", title);
+        return false;
+      }
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx - 1));
+      return true;
+    },
+    next_listArticles(articleid) {
+      const title = "下一篇";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return false;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == this.datalistArticles.getLength() - 1) {
+        Helpers.messageX("当前文章已经是最后一篇，没有下一篇文章了！", title);
+        return false;
+      }
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx + 1));
+      return true;
+    },
     // 3
     vditorArticle_init() {
       this.vditorArticle_create();
@@ -451,6 +495,12 @@ function LayoutDashboard() {
           case "like":
             that.tryLikeArticle(that.getArticleid_sidebarArticle(), that.datasidebarArticle.getItem(id).liked);
             break;
+          case "previous":
+            that.previous_listArticles(that.getArticleid_sidebarArticle());
+            break;
+          case "next":
+            that.next_listArticles(that.getArticleid_sidebarArticle());
+            break;
         }
       });
     },
@@ -498,10 +548,27 @@ function LayoutDashboard() {
           type: "spacer"
         },
         {
+          id: "previous",
+          icon: "mdi mdi-arrow-up-bold-outline",
+        },
+        {
+          id: "next",
+          icon: "mdi mdi-arrow-down-bold-outline",
+        },
+        {
+          type: "spacer"
+        },
+        {
           id: "comment",
           value: "评论",
           tooltip: "评论",
           countColor: "primary",
+        },
+        {
+          id: "download",
+          icon: "mdi mdi-download",
+          value: "下载",
+          tooltip: "下载",
         },
       ];
       this.datasidebarArticle.parse(data);
