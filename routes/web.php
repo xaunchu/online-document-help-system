@@ -65,18 +65,23 @@ use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;        // Op101
 use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;  // Op102
 use App\Http\Controllers\Dashboard\Articles\LikeController as DashboardArticlesLikeController;              // Op211
+// 2.Categories
 // 3.Audits
 use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesDatasetController;
 use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
 use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
 use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsInsertController;
-
+// 4.Courses
 // 5.My
-// Articles
-use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;
-use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;
-use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;
-use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;
+// 51.Statistics
+// 52.Memos
+// 53.Articles
+use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;        // Op101
+use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;  // Op102
+use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;          // Op111
+use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;        // Op212
+// 54.Albums
+// 55.Categories
 //// }}}} End
 use Illuminate\Http\Request;
 
