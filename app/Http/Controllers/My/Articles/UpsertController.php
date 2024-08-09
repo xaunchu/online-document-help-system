@@ -18,13 +18,12 @@ class UpsertController extends ModuleMyController
   }
   private function common_validate(Request $req): GResponse
   {
-    // articleid:需要判断是否传入。未传入：表示添加文章；传入：表示修改，只有作者自己可以修改。
-    if (!$req->has('articleid') || $req->articleid == 0) {
+    // articleid:必须传入
+    // $gres=$this->validate_articles_id($req);
+    // if(!$gres->issuccess())return $gres;
+    if ($req->articleid == 0) {
       $article = null;
     } else {
-      // $gres=$this->validate_articles_id($req);
-      // if(!$gres->issuccess())return $gres;
-
       // $gres=$this->validate_articleById($req->articleid,collect([
       //   self::articles1_AdminuidMe_is,
       //   self::articles1_IsdeletedN_n, 
@@ -42,7 +41,6 @@ class UpsertController extends ModuleMyController
         return $this->respond_error(101, '修改的文章被锁定，当前状态不能编辑！');
       }
     }
-
     // 通过验证
     return $this
       ->respond_success(0, '通过验证！')
@@ -78,7 +76,7 @@ class UpsertController extends ModuleMyController
     if (!$gres->issuccess()) return $gres;
 
     // 102[warning]文章不存在！
-    if (!$gres->getLoad('article')) {
+    if ($req->articleid == 0) {
       return $this->respond_warning(102, '文章不存在！');
     }
 
@@ -114,10 +112,11 @@ class UpsertController extends ModuleMyController
     if (strlen(trim($req->title)) == 0) {
       return $this->respond_err(103, '标题不能空！');
     }
+
     // 通过验证
     return $this
       ->respond_success(0, '通过验证！')
-      ->setLoad('article', $gres->getLoad('article'));
+      ->setLoad('article', $req->articleid == 0 ? 0 : $gres->getLoad('article'));
   }
   public function action(Request $req): Response
   {
@@ -126,18 +125,20 @@ class UpsertController extends ModuleMyController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    $article = $gres->getLoad('article');
-    if (!$article) {
+    if ($req->articleid == 0) {
       $article = new Article();
       $article->adminuid = Auth::id();
       $article->islocked = 'n';
       $article->ispublic = 'y';
+      $article->status = 'editing';
       $article->creatoruuid = Auth::user()->uuid;
       $article->createtime = time();
+    } else {
+      $article = $gres->getLoad('article');
     }
     $article->title = $req->title;
     $article->content = $req->content;
-    if ($article->status != 'editing') {
+    if ($req->articleid > 0 && $article->status != 'editing') {
       // 当原来的状态不是“编辑中”时，在审核表中留下记录
       $article->status = 'editing';
       $artaudit = new Artaudit();
