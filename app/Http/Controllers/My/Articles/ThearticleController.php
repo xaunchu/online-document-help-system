@@ -19,6 +19,14 @@ class ThearticleController extends ModuleMyController
   private function action_validate(Request $req): GResponse
   {
     // articleid
+    // $gres=$this->validate_articles_id($req);
+    // if(!$gres->issuccess())return $gres;
+    // $gres=$this->validate_articleById($req->articleid,collect([
+    //   self::$articles11_existent,
+    //   self::$articles1_AdminuidMe_is,
+    //   self::$articles1_IsdeletedN_is,
+    // ]));
+    // if(!$gres->issuccess())return $gres;
 
     // 通过验证
     return $this->respond_success(0, '通过验证！');
@@ -31,24 +39,6 @@ class ThearticleController extends ModuleMyController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    if (Auth::check()) {
-      $artclicks = Artclick::where([
-        ['articleid', $req->articleid],
-        ['creatoruuid', Auth::user()->uuid],
-      ])->get();
-      if ($artclicks->isEmpty()) {
-        $artclick = new Artclick();
-        $artclick->articleid = $req->articleid;
-        $artclick->creatoruuid = Auth::user()->uuid;
-        $artclick->createtime = time();
-        $artclick->modifytime = time();
-        $artclick->save();
-      } else {
-        $artclick = $artclicks->first();
-        $artclick->modifytime = time();
-        $artclick->save();
-      }
-    }
     $article = Article::find($req->articleid);
     return $this->respond_success(
       200,
@@ -61,14 +51,13 @@ class ThearticleController extends ModuleMyController
         'createtime' => $article->createtime,           // 创建时间
         'modifytime' => $article->modifytime,           // 最后修改时间
         'clicks' => $article->clicks->count(),        // 点击数
-        'clicked' => Auth::check() ? $article->clicks->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否点击了
         'comments' => $article->comments->count(),    // 评论数
-        'commented' => Auth::check() ? $article->comments->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
         'favorites' => $article->favorites->count(),  // 收藏数
-        'favorited' => Auth::check() ? $article->favorites->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
         'likes' => $article->likes->count(),          // 点赞数
-        'liked' => Auth::check() ? $article->likes->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
-        'cites' => $article->categories->where('type', 'album')->count(),
+        'cites' => $article->categories->where('type', 'album')->count(), // 引用数
+        'keywords' => $article->keywords->count(), // 关键字数
+        'status' => $article->status,
+        'statusname' => Article::statuses[$article->status],
       ]
     )();
   }

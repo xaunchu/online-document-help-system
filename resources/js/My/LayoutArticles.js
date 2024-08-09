@@ -477,23 +477,28 @@ function LayoutArticles() {
       const that = this;
       const title = "加载文章内容";
       this.datasidebarArticle.update("articleid", { value: 0 });
+      this.datasidebarArticle.update("status", { value: "" });
       AjaxDHX.get("/my/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
         switch (res.type) {
           case "success":
             const vditorArticle = document.getElementById("vditorArticle");
-            var icon_click = "mdi mdi-button-pointer " + (res.data.clicked ? "green" : "gray");
-            var icon_favorite = "mdi mdi-heart " + (res.data.favorited ? "green" : "gray");
-            var icon_like = "mdi mdi-thumb-up " + (res.data.liked ? "green" : "gray");
-            var icon_comment = "mdi mdi-comment " + (res.data.commented ? "green" : "gray");
+            var icon_click = "mdi mdi-button-pointer";
+            var icon_favorite = "mdi mdi-heart";
+            var icon_like = "mdi mdi-thumb-up";
+            var icon_comment = "mdi mdi-comment";
+            var icon_cite = "mdi mdi-format-quote-close";
+            var icon_keyword = "mdi mdi-tag";
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
-              `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="mdi mdi-clock gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="${icon_click}"> ${res.data.clicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="${icon_comment}"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="${icon_favorite}"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="${icon_like}"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock-plus gray"> ${dayjs.unix(res.data.createtime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;` +
+              `<span class="mdi mdi-clock-edit gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;` +
+              `<span class="${icon_click} gray"> ${res.data.clicks}</span> &nbsp;&nbsp;` +
+              `<span class="${icon_comment} gray"> ${res.data.comments}</span> &nbsp;&nbsp;` +
+              `<span class="${icon_favorite} gray"> ${res.data.favorites}</span> &nbsp;&nbsp;` +
+              `<span class="${icon_like} gray"> ${res.data.likes}</span> &nbsp;&nbsp;` +
+              `<span class="${icon_cite} gray"> ${res.data.cites}</span> &nbsp;&nbsp;` +
               `<hr>\n` + res.data.content, {
               theme: {
                 current: "light",
@@ -505,28 +510,22 @@ function LayoutArticles() {
               }
             });
             that.datasidebarArticle.update("articleid", { value: articleid });
-            that.datasidebarArticle.update("click", {
-              count: res.data.clicks,
-              icon: icon_click,
-              clicked: res.data.clicked,
-            });
-            that.datasidebarArticle.update("favorite", {
-              count: res.data.favorites,
-              icon: icon_favorite,
-              favorited: res.data.favorited,
-              articleid: articleid,
-            });
-            that.datasidebarArticle.update("like", {
-              count: res.data.likes,
-              icon: icon_like,
-              liked: res.data.liked,
-              articleid: articleid,
-            });
-            that.datasidebarArticle.update("comment", {
+            that.datasidebarArticle.update("status", { value: res.data.status });
+            that.datasidebarArticle.update("comments", {
               count: res.data.comments,
               icon: icon_comment,
-              commented: res.data.commented,
-              articleid: articleid,
+            });
+            that.datasidebarArticle.update("keywords", {
+              count: res.data.keywords,
+              icon: icon_keyword,
+            });
+            that.datasidebarArticle.update("likes", {
+              count: res.data.likes,
+              icon: icon_like,
+            });
+            that.datasidebarArticle.update("favorites", {
+              count: res.data.favorites,
+              icon: icon_favorite,
             });
             that.sidebarArticle.paint();
             break;
@@ -633,6 +632,15 @@ function LayoutArticles() {
         {
           id: "articleid",
           value: 0,
+          hidden: true,
+        },
+        {
+          id: "status",
+          value: "",
+          hidden: true,
+        },
+        {
+          type: "spacer"
         },
         {
           id: "share",
@@ -677,7 +685,7 @@ function LayoutArticles() {
           tooltip: "列出收藏人员名单",
         },
         {
-          type: "spacer"
+          type: "separator",
         },
         {
           id: "previous",
@@ -690,7 +698,9 @@ function LayoutArticles() {
         {
           type: "spacer"
         },
-
+        {
+          type: "spacer"
+        },
       ];
       this.datasidebarArticle.parse(mydata);
     },
