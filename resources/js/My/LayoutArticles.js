@@ -4,6 +4,7 @@ import {
   DataCollection,
   Grid as GridDHX,
   Layout as LayoutDHX,
+  List as ListDHX,
   Popup as PopupDHX,
   Sidebar as SidebarDHX,
   Toolbar as ToolbarDHX,
@@ -34,8 +35,8 @@ function LayoutArticles() {
     toolbarArticles: null,
     datatoolbarArticles: new TreeCollection(),
     // 2.Col1Row2
-    gridArticles: null,
-    datagridArticles: new DataCollection(),
+    listArticles: null,
+    datalistArticles: new DataCollection(),
     // 3.Col2
     vditorArticle: null,
     // 4.Col3
@@ -102,14 +103,14 @@ function LayoutArticles() {
       this.layoutArticles_event();
 
       this.layoutArticles.getCell("toolbarArticles").attach(this.toolbarArticles_init());
-      this.layoutArticles.getCell("gridArticles").attach(this.gridArticles_init());
+      this.layoutArticles.getCell("listArticles").attach(this.listArticles_init());
       this.vditorArticle_init();
       this.layoutArticles.getCell("sidebarArticle").attach(this.sidebarArticle_init());
       return this.layoutArticles;
     },
     layoutArticles_create() {
       this.layoutArticles = new LayoutDHX(null, {
-        type: "none",
+        type: "line",
         cols: [
           {
             header: "文章列表",
@@ -125,7 +126,7 @@ function LayoutArticles() {
                 height: "content",
               },
               {
-                id: "gridArticles",
+                id: "listArticles",
               },
             ]
           },
@@ -157,12 +158,12 @@ function LayoutArticles() {
     },
     layoutArticles_reload() {
       this.toolbarArticles_reload();
-      this.gridArticles_reload(true);
+      this.listArticles_reload(true);
       this.sidebarArticle_reload();
     },
     layoutArticles_destroy() {
       const that = this;
-      this.toolbarArticles_destroy(), this.gridArticles_destroy(), this.vditorArticle_destroy(), this.sidebarArticle_destroy();
+      this.toolbarArticles_destroy(), this.listArticles_destroy(), this.vditorArticle_destroy(), this.sidebarArticle_destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutArticles && (that.layoutArticles.destructor(), that.layoutArticles = null);
       });
@@ -210,19 +211,27 @@ function LayoutArticles() {
           case "unpublish":
             that.tryUnpublishArticles();
             break;
+          case "editing":
+          case "applied":
+          case "confirmed":
+          case "reediting":
+          case "rejected":
+          case "all":
+            that.listArticles_reload(id, true);
+            break;
           case "refresh":
             that.toolbarArticles.setState({ keywords: "" });
-            that.gridArticles_reload(true);
+            that.listArticles_reload(true);
             break;
           case "collapse":
             that.layoutArticles.getCell("colArticles").toggle();
             break;
         }
       });
-      this.toolbarArticles.events.on("input", id => {
+      this.toolbarArticles.events.on("inputChange", id => {
         switch (id) {
           case "keywords":
-            that.gridArticles_reload();
+            that.listArticles_reload();
             break;
         }
       });
@@ -235,24 +244,55 @@ function LayoutArticles() {
           tooltip: "添加",
         },
         {
-          id: "modify",
-          tooltip: "修改",
-          icon: "mdi mdi-pencil",
+          type: "separator",
         },
         {
-          id: "delete",
-          icon: "mdi mdi-delete red",
-          tooltip: "删除",
+          id: "all",
+          icon: "mdi mdi-tooltip-outline black",
+          tooltip: "全部",
+          group: "status",
+          twoState: true,
+          active: true,
         },
         {
-          id: "publish",
-          tooltip: "提交审核并发布",
-          icon: "mdi mdi-publish blue"
+          id: "editing",
+          icon: "mdi mdi-tooltip-text black",
+          tooltip: "编辑中",
+          group: "status",
+          twoState: true,
+          active: false,
         },
         {
-          id: "unpublish",
-          tooltip: "撤销",
-          icon: "mdi mdi-publish-off red"
+          id: "reediting",
+          icon: "mdi mdi-tooltip-edit navy",
+          tooltip: "再修改",
+          group: "status",
+          twoState: true,
+          active: false,
+        },
+        {
+          id: "applied",
+          icon: "mdi mdi-tooltip-plus red",
+          tooltip: "待审核",
+          group: "status",
+          twoState: true,
+          active: false,
+        },
+        // {
+        //   id: "confirmed",
+        //   icon: "mdi mdi-tooltip-check teal",
+        //   tooltip: "",
+        //   group: "status",
+        //   twoState: true,
+        //   active: false,
+        // },
+        {
+          id: "rejected",
+          icon: "mdi mdi-tooltip-remove fuchsia",
+          tooltip: "被拒绝",
+          group: "status",
+          twoState: true,
+          active: false,
         },
         {
           type: "spacer",
@@ -269,7 +309,7 @@ function LayoutArticles() {
         {
           id: "refresh",
           tooltip: "刷新",
-          icon: "mdi mdi-rotate-right"
+          icon: "mdi mdi-rotate-right",
         },
         {
           id: "collapse",
@@ -289,132 +329,70 @@ function LayoutArticles() {
     getKeywords_toolbarArticles() {
       return Helpers.getInputValue_toolbar(this.toolbarArticles, "keywords");
     },
-    // 2
-    gridArticles_init() {
-      this.gridArticles_create();
-      this.gridArticles_event();
+    getActiveStatus_toolbarArticles() {
+      var status;
+      this.datatoolbarArticles.forEach(elem => {
+        if (elem.group == "status" && elem.active) {
+          status = elem.id;
+          return false;
+        }
+      });
+      return status;
+    },
 
-      return this.gridArticles;
+    // 2
+    listArticles_init() {
+      this.listArticles_create();
+      this.listArticles_event();
+
+      return this.listArticles;
     },
-    gridArticles_create() {
+    listArticles_create() {
       const that = this;
-      this.gridArticles = new GridDHX(null, {
-        selection: "row",
-        keyNavigation: true,
-        multiselection: true,
-        data: this.datagridArticles,
-        autoHeight: true,
-        rowHeight: "auto",
-        headerTooltip: true,
-        columns: [
-          {
-            id: "cntr",
-            width: 40,
-            header: [{ text: "#", align: "center" }],
-            align: "center",
-            sortable: false,
-            template: function (text, row, col) {
-              return that.datagridArticles.getIndex(row.id) + 1;
-            },
-          },
-          {
-            id: "title",
-            autoWidth: true,
-            header: [{ text: "标题", align: "left" }],
-            align: "left",
-            htmlEnable: true,
-            template: (title, row) => {
-              return (
-                row.isMine
-                  ? `<span class="mdi mdi-account blue" title="我的"></span>`
-                  : `<span class="mdi mdi-account gray"></span>`
-              ) + (
-                  row.isAlbum
-                    ? `<span class="mdi mdi-book-multiple blue" title="我的"></span>`
-                    : `<span class="mdi mdi-book gray"></span>`)
-                + title
-            },
-          },
-          {
-            id: "status",
-            width: 40,
-            header: [{
-              text: "<span class='mdi mdi-list-status'></span>",
-              tooltip: true,
-              tooltipTemplate: () => {
-                return "状态";
-              },
-              align: "center"
-            }],
-            align: "left",
-            htmlEnable: true,
-            template: function (text, row, col) {
-              switch (row.status) {
-                case 'confirmed':
-                  return '<span class="mdi mdi-check"></span>';
-                case 'applied':
-                  return '<span class="mdi mdi-shield-search"></span>';
-                case 'rejected':
-                  return '<span class="mdi mdi-close"></span>';
-                case 'reedited':
-                  return '<span class="mdi mdi-eye-refresh"></span>';
-              }
-            },
-            tooltipTemplate: function (value, row, col) {
-              switch (row.status) {
-                case "confirmed":
-                  return "通过";
-                case "applied":
-                  return "正在审核";
-                case "rejected":
-                  return "不通过";
-                case "reedited":
-                  return "再编辑";
-              }
-            }
-          },
-          {
-            width: 80,
-            id: "modifytime",
-            sortable: false,
-            htmlEnable: true,
-            header: [{
-              text: `<span class="mdi mdi-calendar-clock"></span>`,
-              align: "center",
-              tooltip: true,
-              tooltipTemplate: () => {
-                return "最后修改时间";
-              },
-            }],
-            align: "center",
-            template: function (text, row, col) {
-              return dayjs.unix(text).fromNow();
-            },
-          },
-        ],
-      });
-      return this.gridArticles;
+      this.listArticles = new ListDHX(null, {
+        data: this.datalistArticles,
+        template: item => {
+          var color = "black", icon = "question";  // 其他状态
+          switch (item.status) {
+            case "editing": color = "black"; icon = "text"; break;      // 编辑中
+            case "applied": color = "red"; icon = "plus"; break;        // 待审核
+            case "confirmed": color = "teal"; icon = "check"; break;    // 已通过
+            case "rejected": color = "fuchsia"; icon = "remove"; break; // 被拒绝
+            case "reediting": color = "navy"; icon = "edit"; break;     // 再修改
+          }
+          const row1 = `<div style="display:flex;justify-content: space-between;">
+                    <span class="mdi mdi-book-open-outline" style="text-align:left;color:blue;"><b> ${item.title}</b></span>
+                    <span class="mdi mdi-clock-edit" style="text-align:right;width:100px;"> ${dayjs.unix(item.modifytime).toNow()}</span>
+                  </div>`;
+          const row2 = `<div style="display:flex;justify-content: space-between;">
+                    <span class="mdi mdi-clock-plus" style="text-align:left;color:gray;">${dayjs.unix(item.createtime).format("YYYY-MM-DD HH:mm:ss")} </span>
+                    <span class="mdi mdi-tooltip-${icon} ${color}" style="text-align:right;">${item.statusname} </span>
+                  </div>`;
+          return row1 + row2;
+        },
+      }); return this.listArticles;
     },
-    gridArticles_event() {
+    listArticles_event() {
       const that = this;
-      this.gridArticles.events.on("AfterSelect", (row, col, e) => {
-        that.vditorArticle_reload(row.id);
+      this.listArticles.events.on("AfterSelect", articleid => {
+        that.vditorArticle_reload(articleid);
       });
-      this.gridArticles.events.on("cellDblClick", (row, col, e) => {
+      this.listArticles.events.on("cellDblClick", (row, col, e) => {
         that.tryUpsertArticle(false);
       });
     },
-    gridArticles_reload(sel = false) {
+    listArticles_reload(sel = false) {
       const that = this;
       const title = "获取我的文章列表";
       AjaxDHX.get("/my/articles/dataset", {
+        status: this.getActiveStatus_toolbarArticles(),
         keywords: this.getKeywords_toolbarArticles(),
       }).then(res => {
-        that.datagridArticles.removeAll();
+        that.datalistArticles.removeAll();
         switch (res.type) {
           case "success":
-            that.datagridArticles.parse(res.data.articles);
-            if (sel) that.selectDefaultRows_gridArticles();
+            that.datalistArticles.parse(res.data.articles);
+            if (sel) that.selectDefaultItems_listArticles();
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -428,21 +406,21 @@ function LayoutArticles() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
-    gridArticles_destroy() {
+    listArticles_destroy() {
       const that = this;
-      this.datagridArticles.removeAll();
+      this.datalistArticles.removeAll();
       AwaitRedrawDHX().then(() => {
-        that.gridArticles && (that.gridArticles.destructor(), that.gridArticles = null);
+        that.listArticles && (that.listArticles.destructor(), that.listArticles = null);
       });
     },
-    getSelectedIds_gridArticles() {
-      return Helpers.getSelectedIds_grid(this.gridArticles);
+    getSelectedIds_listArticles() {
+      return Helpers.getSelectedIds_list(this.listArticles);
     },
-    selectDefaultRows_gridArticles() {
-      Helpers.selectDefaultRows_grid(this.gridArticles, this.datagridArticles);
+    selectDefaultItems_listArticles() {
+      Helpers.selectDefaultItems_list(this.listArticles);
     },
-    selectRows_gridArticles(articleids) {
-      Helpers.selectRows_grid(this.gridArticles, articleids);
+    selectItem_listArticles(articleid) {
+      Helpers.selectItems_list(this.listArticles, [articleid]);
     },
     // 3.vditorArticle
     vditorArticle_init() {
@@ -542,7 +520,7 @@ function LayoutArticles() {
               (that.sidebarArticle.data.getItem(id).value == "点赞") ?
                 "取消点赞" : "点赞"
             that.sidebarArticle.paint();
-            AjaxDHX.post("/articleLike", { articleid: that.gridArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
+            AjaxDHX.post("/articleLike", { articleid: that.listArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
               .then(function (res) {
                 if (res.data == 1) {
                   that.sidebarArticle.data.getItem(id).icon = "mdi mdi-thumb-up1"
@@ -562,16 +540,16 @@ function LayoutArticles() {
               (that.sidebarArticle.data.getItem(id).value == "收藏") ?
                 "取消收藏" : "收藏"
             that.sidebarArticle.paint();
-            AjaxDHX.post("/articleFavorite", { articleid: that.gridArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
+            AjaxDHX.post("/articleFavorite", { articleid: that.listArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
               .then(function (res) {
                 if (res.data == 1) {
                   that.sidebarArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
                   that.sidebarArticle.paint();
-                  that.gridArticles_reload();
+                  that.listArticles_reload();
                 } else {
                   that.sidebarArticle.data.getItem(id).icon = "iconfont icon-shoucang"
                   that.sidebarArticle.paint();
-                  that.gridArticles_reload();
+                  that.listArticles_reload();
                 }
               })
             break;
@@ -664,7 +642,7 @@ function LayoutArticles() {
         return;
       }
 
-      const articleids = this.getSelectedIds_gridArticles();
+      const articleids = this.getSelectedIds_listArticles();
       if (articleids.length == 0) {
         Helpers.alertX("请选中要修改的文章！", title);
         return;
@@ -940,10 +918,10 @@ function LayoutArticles() {
               that.windowUpsertArticle.header.data.update("articleid", {
                 value: res.data.article.id,
               });
-              that.datagridArticles.add(res.data.article, 0);
-              that.selectRows_gridArticles([res.data.article.id]);
+              that.datalistArticles.add(res.data.article, 0);
+              that.selectItem_listArticles(res.data.article.id);
             } else {
-              that.datagridArticles.update(res.data.article.id, res.data.article);
+              that.datalistArticles.update(res.data.article.id, res.data.article);
               that.vditorArticle_reload(res.data.article.id);
             }
             if (closewindow) {
@@ -967,7 +945,7 @@ function LayoutArticles() {
     tryPublishArticles() {
       let that = this;
       let title = "尝试提交文章";
-      let articleids = this.getSelectedIds_gridArticles();
+      let articleids = this.getSelectedIds_listArticles();
       if (articleids.length == 0) {
         Helpers.alertX("请选中要提交的文章！", title);
         return;
@@ -984,7 +962,7 @@ function LayoutArticles() {
         switch (res.type) {
           case "success":
             articleids.forEach(articleid => {
-              that.datagridArticles.update(articleid, {
+              that.datalistArticles.update(articleid, {
                 status: "applied",
               });
             });
@@ -1005,7 +983,7 @@ function LayoutArticles() {
     tryUnpublishArticles() {
       let that = this;
       let title = "尝试撤销文章";
-      let articleids = this.getSelectedIds_gridArticles();
+      let articleids = this.getSelectedIds_listArticles();
       if (articleids.length == 0) {
         Helpers.alertX("请选中要撤销的文章！", title);
         return;
@@ -1022,7 +1000,7 @@ function LayoutArticles() {
         switch (res.type) {
           case "success":
             articleids.forEach(articleid => {
-              that.datagridArticles.update(articleid, {
+              that.datalistArticles.update(articleid, {
                 status: "reediting",
               });
             });
@@ -1204,7 +1182,7 @@ function LayoutArticles() {
       myevents.on("click", function (id) {
         switch (id) {
           case 'yes':
-            var articleids = that.getSelectedIds(that.gridArticles);
+            var articleids = that.getSelectedIds(that.listArticles);
             var publicCategoryies = that.treeMyCategories.selection.getId();
             var myCategories = that.treePublicCategories.selection.getId();
 
@@ -1423,7 +1401,7 @@ function LayoutArticles() {
         articleids: articleids,
         _token: Helpers.getCSRF(),
       }).then(function (res) {
-        that.datagridArticles.remove(articleids)
+        that.datalistArticles.remove(articleids)
         MessageDHX({
           text: res.msg,
           expire: 1000
@@ -1442,7 +1420,7 @@ function LayoutArticles() {
             text: res.msg,
             expire: 1000
           })
-          that.gridArticles_reload();
+          that.listArticles_reload();
         })
     },
   });

@@ -22,7 +22,6 @@ dayjs.extend(relativeTime);
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 import { Helpers } from "../kinghelpers";
-import { name } from "dayjs/locale/zh-cn";
 
 function LayoutAudits() {
   const o = ({
@@ -329,6 +328,7 @@ function LayoutAudits() {
         status: this.getActiveStatus_toolbarArticles(),
         keywords: this.getKeywords_toolbarArticles(),
       }).then(res => {
+        that.datalistArticles.removeAll();
         switch (res.type) {
           case "success":
             that.listArticles.data.parse(res.data.articles);
