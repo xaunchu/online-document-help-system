@@ -556,6 +556,9 @@ function LayoutArticles() {
       const that = this;
       this.sidebarArticle.events.on("click", id => {
         switch (id) {
+          case "modify":
+            that.tryUpsertArticle(false);
+            break;
           case "articleLike":
             that.sidebarArticle.data.getItem(id).icon =
               (that.sidebarArticle.data.getItem(id).icon == "mdi mdi-thumb-up") ?
