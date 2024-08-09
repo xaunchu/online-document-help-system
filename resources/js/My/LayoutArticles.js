@@ -11,6 +11,7 @@ import {
   Tree as TreeDHX,
   TreeCollection,
   Window as WindowDHX,
+  tooltip,
 } from "dhx-suite-package";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -132,8 +133,12 @@ function LayoutArticles() {
           },
           {
             id: "vditorArticle",
-            resizable: true,
+            resizable: false,
             padding: 10,
+          },
+          {
+            id: "container",
+            hidden: true,
           },
           {
             id: "sidebarArticle",
@@ -377,7 +382,7 @@ function LayoutArticles() {
       this.listArticles.events.on("AfterSelect", articleid => {
         that.vditorArticle_reload(articleid);
       });
-      this.listArticles.events.on("cellDblClick", (row, col, e) => {
+      this.listArticles.events.on("doubleClick", id => {
         that.tryUpsertArticle(false);
       });
     },
@@ -422,6 +427,43 @@ function LayoutArticles() {
     selectItem_listArticles(articleid) {
       Helpers.selectItems_list(this.listArticles, [articleid]);
     },
+    previous_listArticles(articleid) {
+      const title = "上一篇";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return false;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == 0) {
+        Helpers.messageX("当前文章已经是第1篇，没有上一篇文章了！", title);
+        return false;
+      }
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx - 1));
+      return true;
+    },
+    next_listArticles(articleid) {
+      const title = "下一篇";
+      if (articleid <= 0) {
+        Helpers.alertX("当前文章无效！", title);
+        return false;
+      }
+      if (this.datalistArticles.getLength() == 0) {
+        Helpers.messageX("文章列表已为空！", title);
+        return false;
+      }
+      const currentIdx = this.datalistArticles.getIndex(articleid);
+      if (currentIdx == this.datalistArticles.getLength() - 1) {
+        Helpers.messageX("当前文章已经是最后一篇，没有下一篇文章了！", title);
+        return false;
+      }
+      this.selectItem_listArticles(this.datalistArticles.getId(currentIdx + 1));
+      return true;
+    },
+
     // 3.vditorArticle
     vditorArticle_init() {
       this.vditorArticle_create();
@@ -572,6 +614,12 @@ function LayoutArticles() {
             break;
           case "articleDownload":
             break;
+          case "previous":
+            that.previous_listArticles(that.getArticleid_sidebarArticle());
+            break;
+          case "next":
+            that.next_listArticles(that.getArticleid_sidebarArticle());
+
         }
       });
     },
@@ -579,46 +627,65 @@ function LayoutArticles() {
       const mydata = [
         {
           id: "articleid",
-          value: "",
+          value: 0,
         },
         {
-          id: "articleLike",
-          value: "点赞",
-          icon: "mdi mdi-thumb-up",
-        },
-        {
-          id: "articleFavorite",
-          value: "收藏",
-          icon: "mdi mdi-heart",
-        },
-        {
-          id: "articleShare",
+          id: "share",
           value: "分享",
           icon: "mdi mdi-share-variant",
+          tooltip: "复制分享链接，判断是否已经发布",
         },
         {
-          id: "articleComment",
-          value: "评论",
-          icon: "mdi mdi-comment-text-multiple",
-        },
-        {
-          id: "articleKeywords",
-          value: "关键字",
-          icon: "dxi dxi-link-variant",
-        },
-        {
-          id: "articleModify",
+          id: "modify",
           value: "修改",
           icon: "mdi mdi-pencil",
+          tooltip: "修改文章，状态将改为“编辑中”",
+        },
+        {
+          type: "separator",
+        },
+        {
+          id: "comments",
+          value: "评论",
+          icon: "mdi mdi-comment-text-multiple",
+          tooltip: "查看评论列表",
+        },
+        {
+          id: "keywords",
+          value: "关键字",
+          icon: "dxi dxi-link-variant",
+          tooltip: "查看和设置关键字列表",
+        },
+        {
+          type: "separator",
+        },
+        {
+          id: "likes",
+          value: "点赞",
+          icon: "mdi mdi-thumb-up",
+          tooltip: "列出点赞人员名单",
+        },
+        {
+          id: "favorites",
+          value: "收藏",
+          icon: "mdi mdi-heart",
+          tooltip: "列出收藏人员名单",
         },
         {
           type: "spacer"
         },
         {
-          id: "articleDownload",
-          value: "下载",
-          icon: "mdi mdi-download",
+          id: "previous",
+          icon: "mdi mdi-arrow-up-bold-outline",
         },
+        {
+          id: "next",
+          icon: "mdi mdi-arrow-down-bold-outline",
+        },
+        {
+          type: "spacer"
+        },
+
       ];
       this.datasidebarArticle.parse(mydata);
     },
@@ -628,6 +695,9 @@ function LayoutArticles() {
       AwaitRedrawDHX().then(() => {
         that.sidebarArticle && (that.sidebarArticle.destructor(), that.sidebarArticle = null);
       });
+    },
+    getArticleid_sidebarArticle() {
+      return this.datasidebarArticle.getItem("articleid").value;
     },
 
     // a. UpsertArticle
@@ -868,12 +938,12 @@ function LayoutArticles() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.vditorUpsertArticle.setValue(res.data.article.content);
+            that.vditorUpsertArticle.setValue(res.data.content);
             that.windowUpsertArticle.header.data.update("articletitle", {
-              value: res.data.article.title,
+              value: res.data.title,
             });
             that.windowUpsertArticle.header.data.update("mediaurl", {
-              value: res.data.article.mediaurl,
+              value: res.data.mediaurl,
             });
             that.windowUpsertArticle.header.setFocus("articletitle");
             Helpers.messageX(res.msg, title);

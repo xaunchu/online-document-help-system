@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\My\Articles;
 
 use App\Http\Controllers\My\ModuleMyController;
+use App\Models\Artaudit;
 use Illuminate\Http\Request;
 use App\Models\Article;
 use GResponse;
@@ -18,11 +19,34 @@ class UpsertController extends ModuleMyController
   private function common_validate(Request $req): GResponse
   {
     // articleid:需要判断是否传入。未传入：表示添加文章；传入：表示修改，只有作者自己可以修改。
-    // validate_articles_id 
-    // validate_articleById
+    if (!$req->has('articleid') || $req->articleid == 0) {
+      $article = null;
+    } else {
+      // $gres=$this->validate_articles_id($req);
+      // if(!$gres->issuccess())return $gres;
+
+      // $gres=$this->validate_articleById($req->articleid,collect([
+      //   self::articles1_AdminuidMe_is,
+      //   self::articles1_IsdeletedN_n, 
+      //   self::articles1_StatusRejected_isnt,
+      // ]));
+      // if(!$gres->issuccess())return $gres;
+
+      // ...
+      $article = Article::find($req->articleid);
+      if (empty($article) || $article->adminuid != Auth::id()) {
+        return $this->respond_error(999, '文章不存在或都您不是文章作者！');
+      }
+      // 101[error]修改的文章被锁定，当前状态不能编辑！
+      if ($article->islocked == 'y' && !in_array($article->status, ['editing', 'reediting'])) {
+        return $this->respond_error(101, '修改的文章被锁定，当前状态不能编辑！');
+      }
+    }
 
     // 通过验证
-    return $this->respond_success(0, '通过验证！');
+    return $this
+      ->respond_success(0, '通过验证！')
+      ->setLoad('article', $article);
   }
   private function can_validate(Request $req): GResponse
   {
@@ -44,7 +68,6 @@ class UpsertController extends ModuleMyController
       '检测是否有权修改文章成功！',
       [
         'can' => true,
-        'mediaurl' => Article::find($req->articleid)->mediaurl(),
       ]
     )();
   }
@@ -54,8 +77,15 @@ class UpsertController extends ModuleMyController
     $gres = $this->common_validate($req);
     if (!$gres->issuccess()) return $gres;
 
+    // 102[warning]文章不存在！
+    if (!$gres->getLoad('article')) {
+      return $this->respond_warning(102, '文章不存在！');
+    }
+
     // 通过验证
-    return $this->respond_success(0, '通过验证！');
+    return $this
+      ->respond_success(0, '通过验证！')
+      ->setLoad('article', $gres->getLoad('article'));
   }
   public function form(Request $req): Response
   {
@@ -64,13 +94,13 @@ class UpsertController extends ModuleMyController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    $article = Article::find($req->articleid);
-    $article->mediaurl = $article->mediaurl();
     return $this->respond_success(
       200,
       '获取文章原始信息成功！',
       [
-        'article' => $article,
+        'title' => $gres->getLoad('article')->title,
+        'content' => $gres->getLoad('article')->htmlContent(),
+        'mediaurl' => $gres->getLoad('article')->mediaurl(),
       ]
     )();
   }
@@ -80,12 +110,14 @@ class UpsertController extends ModuleMyController
     $gres = $this->common_validate($req);
     if (!$gres->issuccess()) return $gres;
 
-    // articleid
-    // title
-    // content
-
+    // 103[error]   
+    if (strlen(trim($req->title)) == 0) {
+      return $this->respond_err(103, '标题不能空！');
+    }
     // 通过验证
-    return $this->respond_success(0, '通过验证！');
+    return $this
+      ->respond_success(0, '通过验证！')
+      ->setLoad('article', $gres->getLoad('article'));
   }
   public function action(Request $req): Response
   {
@@ -94,9 +126,8 @@ class UpsertController extends ModuleMyController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    if ($req->articleid) {
-      $article = Article::find($req->articleid);
-    } else {
+    $article = $gres->getLoad('article');
+    if (!$article) {
       $article = new Article();
       $article->adminuid = Auth::id();
       $article->islocked = 'n';
@@ -106,7 +137,16 @@ class UpsertController extends ModuleMyController
     }
     $article->title = $req->title;
     $article->content = $req->content;
-    $article->status = 'editing';
+    if ($article->status != 'editing') {
+      // 当原来的状态不是“编辑中”时，在审核表中留下记录
+      $article->status = 'editing';
+      $artaudit = new Artaudit();
+      $artaudit->articleid = $article->id;
+      $artaudit->status = 'editing';
+      $artaudit->creatoruuid = Auth::user()->uuid;
+      $artaudit->createtime = time();
+      $artaudit->save();
+    }
     $article->modifieruuid = Auth::user()->uuid;
     $article->modifytime = time();
     $success = $article->save();
@@ -114,19 +154,21 @@ class UpsertController extends ModuleMyController
     if ($success) {
       return $this->respond_success(
         200,
-        '文章保存成功',
+        '添加或修改我的文章成功！',
         [
           'article' => [
             'id' => $article->id,
             'title' => $article->title,
-            'content' => $article->content,
+            'status' => $article->status,
+            'statusname' => Article::statuses[$article->status],
+            'createtime' => $article->createtime,
             'modifytime' => $article->modifytime,
             'mediaurl' => $article->mediaurl(),
           ],
         ]
       )();
     } else {
-      return $this->respond_error(201, '文章保存失败')();
+      return $this->respond_error(201, '添加或修改我的文章失败！')();
     }
   }
 }
