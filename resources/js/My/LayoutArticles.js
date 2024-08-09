@@ -476,6 +476,7 @@ function LayoutArticles() {
     vditorArticle_reload(articleid) {
       const that = this;
       const title = "加载文章内容";
+      this.datasidebarArticle.update("articleid", { value: 0 });
       AjaxDHX.get("/my/articles/thearticle", {
         articleid: articleid,
       }).then(res => {
@@ -503,6 +504,7 @@ function LayoutArticles() {
                 lineNumber: true,
               }
             });
+            that.datasidebarArticle.update("articleid", { value: articleid });
             that.datasidebarArticle.update("click", {
               count: res.data.clicks,
               icon: icon_click,
