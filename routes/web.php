@@ -76,10 +76,16 @@ use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsIns
 // 51.Statistics
 // 52.Memos
 // 53.Articles
+//  Op1:Article
 use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetController;        // Op101
 use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;  // Op102
 use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;          // Op111
+//  Op2:Attachment
 use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;        // Op212
+//  Op6:Like
+use App\Http\Controllers\My\Articles\Likes\DatasetController as MyArticlesLikesDatasetController; // Op601
+//  Op7:Favorite
+use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFavoritesDatasetController; // Op701
 // 54.Albums
 // 55.Categories
 //// }}}} End
@@ -114,6 +120,7 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
 // 模块4：课程 Courses
 // 模块5：我的 My
 Route::middleware('authcheck')->prefix('my')->group(function () {
+  // 1.Article
   Route::prefix('articles')->group(function () {
     Route::get('dataset', [MyArticlesDatasetController::class, 'action']);
     Route::get('thearticle', [MyArticlesThearticleController::class, 'action']);
@@ -124,6 +131,14 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::post('action', [MyArticlesUpsertController::class, 'action']);
     });
     Route::post('uploads', [MyArticlesUploadsController::class, 'action']);
+    // 5.Like
+    Route::prefix('likes')->group(function () {
+      Route::get('dataset', [MyArticlesLikesDatasetController::class, 'action']);
+    });
+    // 6.Favorite
+    Route::prefix('favorites')->group(function () {
+      Route::get('dataset', [MyArticlesFavoritesDatasetController::class, 'action']);
+    });
   });
 });
 // 模块6：关于 Aboutus

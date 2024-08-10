@@ -21,8 +21,9 @@ dayjs.extend(relativeTime);
 import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
-import { Helpers } from "../kinghelpers";
-
+import { Helpers, GStack } from "../kinghelpers";
+import { LayoutLikes } from "./Articles/LayoutLikes";
+import { LayoutFavorites } from "./Articles/LayoutFavorites";
 
 function LayoutArticles() {
   const o = ({
@@ -41,6 +42,9 @@ function LayoutArticles() {
     // 3.Col2
     vditorArticle: null,
     // 4.Col3
+    oLayoutLikes: null,
+    oLayoutFavorites: null,
+    // 5.Col4
     sidebarArticle: null,
     datasidebarArticle: new TreeCollection(),
 
@@ -82,10 +86,11 @@ function LayoutArticles() {
         ...args,
       };
       //// 以下为引用模块初始化
-      // this.oLayoutNavbar = LayoutNavbar();
+      this.oLayoutLikes = new LayoutLikes();
+      this.oLayoutFavorites = new LayoutFavorites();
       this.layoutArticles_init();
       //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
-      // this.options.oGStack = new GStack(this, this.layoutTop.getCell("layoutMain"));
+      this.options.oGStack = new GStack(this, this.layoutArticles.getCell("container"));
       this.options._initted = true;
 
       return this.frame();
@@ -138,6 +143,7 @@ function LayoutArticles() {
           },
           {
             id: "container",
+            width: 400,
             hidden: true,
           },
           {
@@ -528,6 +534,7 @@ function LayoutArticles() {
               icon: icon_favorite,
             });
             that.sidebarArticle.paint();
+            that.reloadModule();
             break;
         }
       }).catch(err => {
@@ -558,46 +565,10 @@ function LayoutArticles() {
           case "modify":
             that.tryUpsertArticle(false);
             break;
-          case "articleLike":
-            that.sidebarArticle.data.getItem(id).icon =
-              (that.sidebarArticle.data.getItem(id).icon == "mdi mdi-thumb-up") ?
-                "mdi mdi-thumb-up1" : "mdi mdi-thumb-up"
-            that.sidebarArticle.data.getItem(id).value =
-              (that.sidebarArticle.data.getItem(id).value == "点赞") ?
-                "取消点赞" : "点赞"
-            that.sidebarArticle.paint();
-            AjaxDHX.post("/articleLike", { articleid: that.listArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
-              .then(function (res) {
-                if (res.data == 1) {
-                  that.sidebarArticle.data.getItem(id).icon = "mdi mdi-thumb-up1"
-                  that.sidebarArticle.paint();
-                } else {
-                  that.sidebarArticle.data.getItem(id).icon = "mdi mdi-thumb-up"
-                  that.sidebarArticle.paint();
-                }
-              })
-            break;
-          case "articleFavorite":
-            that.sidebarArticle.data.getItem(id).icon =
-              (that.sidebarArticle.data.getItem(id).icon == "mdi mdi-heart")
-                ? "mdi mdi-heart"
-                : "mdi mdi-heart-outline";
-            that.sidebarArticle.data.getItem(id).value =
-              (that.sidebarArticle.data.getItem(id).value == "收藏") ?
-                "取消收藏" : "收藏"
-            that.sidebarArticle.paint();
-            AjaxDHX.post("/articleFavorite", { articleid: that.listArticles.selection.getCell().row.id, _token: Helpers.getCSRF() })
-              .then(function (res) {
-                if (res.data == 1) {
-                  that.sidebarArticle.data.getItem(id).icon = "iconfont icon-shoucang1"
-                  that.sidebarArticle.paint();
-                  that.listArticles_reload();
-                } else {
-                  that.sidebarArticle.data.getItem(id).icon = "iconfont icon-shoucang"
-                  that.sidebarArticle.paint();
-                  that.listArticles_reload();
-                }
-              })
+          case "likes":
+          case "favorites":
+            that.ActivateModule(id);
+            that.reloadModule();
             break;
           case "articleShare":
             break;
@@ -637,6 +608,11 @@ function LayoutArticles() {
         {
           id: "status",
           value: "",
+          hidden: true,
+        },
+        {
+          id: "activeModule",
+          value: false,
           hidden: true,
         },
         {
@@ -719,6 +695,60 @@ function LayoutArticles() {
     },
     getArticleid_sidebarArticle() {
       return this.datasidebarArticle.getItem("articleid").value;
+    },
+    getActiveModule_siebarArticle() {
+      return this.datasidebarArticle.getItem("activeModule").value;
+    },
+    ActivateModule(module) {
+      if (!["likes", "favorites", "comments", "audits"].includes(module)) {
+        Helpers.alertX("访问了不存在的模块！");
+        return;
+      }
+      this.datasidebarArticle.update("activeModule", { value: module });
+      if (!this.layoutArticles.getCell("container").isVisible()) {
+        this.layoutArticles.getCell("container").show();
+      }
+    },
+    DeactivateModule() {
+      this.layoutArticles.getCell("container").hide();
+      this.datasidebarArticle.update("activeModule", { value: false });
+    },
+    reloadModule() {
+      const activeModule = this.getActiveModule_siebarArticle();
+      if (!activeModule) return;
+      const articleid = this.getArticleid_sidebarArticle();
+      switch (activeModule) {
+        case "likes":
+          this.reloadLayoutLikes(articleid);
+          break;
+        case "favorites":
+          this.reloadLayoutFavorites(articleid);
+          break;
+      }
+    },
+    reloadLayoutLikes(articleid) {
+      const that = this;
+      this.options.oGStack.justload(this.oLayoutLikes);
+      this.oLayoutLikes.updateArticleid(articleid);
+      this.oLayoutLikes.toolbarLikes.events.on("click", id => {
+        switch (id) {
+          case "close":
+            that.DeactivateModule();
+            break;
+        }
+      });
+    },
+    reloadLayoutFavorites(articleid) {
+      const that = this;
+      this.options.oGStack.justload(this.oLayoutFavorites);
+      this.oLayoutFavorites.updateArticleid(articleid);
+      this.oLayoutFavorites.toolbarFavorites.events.on("click", id => {
+        switch (id) {
+          case "close":
+            that.DeactivateModule();
+            break;
+        }
+      });
     },
 
     // a. UpsertArticle
