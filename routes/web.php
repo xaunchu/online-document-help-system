@@ -82,6 +82,9 @@ use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticl
 use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;          // Op111
 //  Op2:Attachment
 use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;        // Op212
+//  Op3:Artaudit
+use App\Http\Controllers\My\Articles\Artaudits\DatasetController as MyArticlesArtauditsDatasetController; //Op301
+use App\Http\Controllers\My\Articles\Artaudits\InsertController as MyArticlesArtauditsInsertController; // Op311
 //  Op6:Like
 use App\Http\Controllers\My\Articles\Likes\DatasetController as MyArticlesLikesDatasetController; // Op601
 //  Op7:Favorite
@@ -130,7 +133,18 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('form', [MyArticlesUpsertController::class, 'form']);
       Route::post('action', [MyArticlesUpsertController::class, 'action']);
     });
+    // 2.Attachment
     Route::post('uploads', [MyArticlesUploadsController::class, 'action']);
+    // 3.Artaudit
+    Route::prefix('artaudits')->group(function () {
+      // Op301
+      Route::get('dataset', [MyArticlesArtauditsDatasetController::class, 'action']);
+      // Op311
+      Route::prefix('insert')->group(function () {
+        Route::get('form', [MyArticlesArtauditsInsertController::class, 'form']);
+        Route::post('action', [MyArticlesArtauditsInsertController::class, 'action']);
+      });
+    });
     // 5.Like
     Route::prefix('likes')->group(function () {
       Route::get('dataset', [MyArticlesLikesDatasetController::class, 'action']);

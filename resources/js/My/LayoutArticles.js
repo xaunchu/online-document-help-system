@@ -22,8 +22,10 @@ import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 import { Helpers, GStack } from "../kinghelpers";
+import { LayoutAudits } from "./Articles/LayoutAudits";
 import { LayoutLikes } from "./Articles/LayoutLikes";
 import { LayoutFavorites } from "./Articles/LayoutFavorites";
+
 
 function LayoutArticles() {
   const o = ({
@@ -42,6 +44,7 @@ function LayoutArticles() {
     // 3.Col2
     vditorArticle: null,
     // 4.Col3
+    oLayoutAudits: null,
     oLayoutLikes: null,
     oLayoutFavorites: null,
     // 5.Col4
@@ -86,6 +89,7 @@ function LayoutArticles() {
         ...args,
       };
       //// 以下为引用模块初始化
+      this.oLayoutAudits = new LayoutAudits();
       this.oLayoutLikes = new LayoutLikes();
       this.oLayoutFavorites = new LayoutFavorites();
       this.layoutArticles_init();
@@ -565,6 +569,7 @@ function LayoutArticles() {
           case "modify":
             that.tryUpsertArticle(false);
             break;
+          case "audits":
           case "likes":
           case "favorites":
             that.ActivateModule(id);
@@ -634,7 +639,7 @@ function LayoutArticles() {
           type: "separator",
         },
         {
-          id: "audit",
+          id: "audits",
           value: "状态",
           icon: "mdi mdi-send",
           tooltip: "提交、撤回等",
@@ -718,6 +723,9 @@ function LayoutArticles() {
       if (!activeModule) return;
       const articleid = this.getArticleid_sidebarArticle();
       switch (activeModule) {
+        case "audits":
+          this.reloadLayoutAudits(articleid);
+          break;
         case "likes":
           this.reloadLayoutLikes(articleid);
           break;
@@ -725,6 +733,18 @@ function LayoutArticles() {
           this.reloadLayoutFavorites(articleid);
           break;
       }
+    },
+    reloadLayoutAudits(articleid) {
+      const that = this;
+      this.options.oGStack.justload(this.oLayoutAudits);
+      this.oLayoutAudits.updateArticleid(articleid);
+      this.oLayoutAudits.toolbarArtaudits.events.on("click", id => {
+        switch (id) {
+          case "close":
+            that.DeactivateModule();
+            break;
+        }
+      });
     },
     reloadLayoutLikes(articleid) {
       const that = this;

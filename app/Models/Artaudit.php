@@ -31,7 +31,7 @@ class Artaudit extends Model
     return sprintf('%02d%02d', self::appid, self::tableid);
   }
 
-  public function creator()
+  public function creators()
   {
     return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
   }
