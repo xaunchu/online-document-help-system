@@ -480,7 +480,7 @@ function LayoutArticles() {
       this.vditorArticle_event();
     },
     vditorArticle_create() {
-      this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle"></div>`);
+      this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle" style="width:100%;height:100%;"></div>`);
     },
     vditorArticle_event() { },
     vditorArticle_reload(articleid) {
