@@ -658,6 +658,12 @@ function LayoutArticles() {
           type: "separator",
         },
         {
+          id: "audit",
+          value: "状态",
+          icon: "mdi mdi-send",
+          tooltip: "提交、撤回等",
+        },
+        {
           id: "comments",
           value: "评论",
           icon: "mdi mdi-comment-text-multiple",
