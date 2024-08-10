@@ -143,10 +143,14 @@ function LayoutFavorites() {
     toolbarFavorites_reload() {
       const mydata = [
         {
+          type: "text",
+          value: "收藏人员：",
+        },
+        {
           id: "keywords",
           type: "input",
           placeholder: "请输入关键字",
-          width: 120,
+          width: 160,
           tooltip:
             "可输入文集标题的部分关键字，可同时包含多个关键字，以空格分隔。",
           icon: "mdi mdi-magnify",
