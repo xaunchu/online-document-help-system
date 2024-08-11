@@ -67,7 +67,8 @@ class UploadsController extends ModuleMyController
     }
     $x = collect();
     $attachments->map(function ($attachment, $idx) use (&$x) {
-      $x->put($attachment['name'] . $idx . '.' . $attachment['ext'], '{MEDIALABEL}' . $attachment['filename']);
+      // 此处 'file'字符串只能使用word，设置成中文后出错
+      $x->put('file' . $idx . '.' . $attachment['ext'], '{MEDIALABEL}' . $attachment['filename']);
     });
     return [
       "msg" => "",
