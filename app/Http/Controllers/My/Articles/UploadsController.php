@@ -67,7 +67,7 @@ class UploadsController extends ModuleMyController
     }
     $x = collect();
     $attachments->map(function ($attachment, $idx) use (&$x) {
-      $x->put('abc' . $idx . '.' . $attachment['ext'], '{MEDIALABEL}' . $attachment['filename']);
+      $x->put($attachment['name'] . $idx . '.' . $attachment['ext'], '{MEDIALABEL}' . $attachment['filename']);
     });
     return [
       "msg" => "",
