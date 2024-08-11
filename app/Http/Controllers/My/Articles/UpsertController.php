@@ -97,7 +97,7 @@ class UpsertController extends ModuleMyController
       '获取文章原始信息成功！',
       [
         'title' => $gres->getLoad('article')->title,
-        'content' => $gres->getLoad('article')->htmlContent(),
+        'content' => $gres->getLoad('article')->content,
         'mediaurl' => $gres->getLoad('article')->mediaurl(),
       ]
     )();
