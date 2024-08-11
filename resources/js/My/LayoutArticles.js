@@ -566,6 +566,16 @@ function LayoutArticles() {
       const that = this;
       this.sidebarArticle.events.on("click", id => {
         switch (id) {
+          case "share":
+            var articleURL = window.location.origin + "/view/article/" + that.getArticleid_sidebarArticle();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(articleURL).then(function () {
+                Helpers.messageX("分享链接已复制", "复制链接", 2000);
+              });
+            } else {
+              window.open(articleURL, '_blank');
+            }
+            break;
           case "modify":
             that.tryUpsertArticle(false);
             break;
