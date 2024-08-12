@@ -420,7 +420,8 @@ function LayoutDashboard() {
                 style: "github",
                 enable: true,
                 lineNumber: true,
-              }
+              },
+              cdn: "/vditor",
             });
             that.datasidebarArticle.update("articleid", {
               value: res.data.id,

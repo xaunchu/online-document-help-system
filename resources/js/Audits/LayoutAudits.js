@@ -434,7 +434,8 @@ function LayoutAudits() {
                 style: "github",
                 enable: true,
                 lineNumber: true,
-              }
+              },
+              cdn: "/vditor",
             });
             that.formInsertArtaudit_reload(articleid, res.data.article.status, res.data.article.statusname);
             that.listArtaudits_reload(articleid, true);

@@ -156,7 +156,8 @@ export default {
                 style: "github",
                 enable: true,
                 lineNumber: true,
-              }
+              },
+              cdn: "/vditor",
             });
             break;
         }

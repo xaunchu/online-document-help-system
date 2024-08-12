@@ -517,7 +517,8 @@ function LayoutArticles() {
                 style: "github",
                 enable: true,
                 lineNumber: true,
-              }
+              },
+              cdn: "/vditor",
             });
             that.datasidebarArticle.update("articleid", { value: articleid });
             that.datasidebarArticle.update("status", { value: res.data.status });
