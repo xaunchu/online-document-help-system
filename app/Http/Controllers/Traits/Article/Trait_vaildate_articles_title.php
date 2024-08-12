@@ -25,15 +25,15 @@ trait Trait_validate_articles_title
         // 2
         'required',
         // 3
-        'alpha',
+        'string',
         // 4
-        'between:3,16',
+        'between:1,255',
       ],
     ];
     $messages = [
       $paraname . '.required' => (new Msg(2, $vid, Article::fulltableid(), '参数（:attribute）必须非空！'))->getFailmsg(),
-      $paraname . '.alpha' => (new Msg(3, $vid, Article::fulltableid(), '参数（:attribute）必须是字母！'))->getFailmsg(),
-      $paraname . '.between' => (new Msg(4, $vid, Article::fulltableid(), '参数（:attribute）长度必须是4-16！'))->getFailmsg(),
+      $paraname . '.string' => (new Msg(3, $vid, Article::fulltableid(), '参数（:attribute）必须是字符串！'))->getFailmsg(),
+      $paraname . '.between' => (new Msg(4, $vid, Article::fulltableid(), '参数（:attribute）长度必须是1-255！'))->getFailmsg(),
     ];
     $attributes = [
       $paraname => $paralabel,
