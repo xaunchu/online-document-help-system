@@ -32,7 +32,7 @@ class DatasetController extends ModuleDashboardController
       $sortby = $req->sortby;
     }
 
-    // keywords 
+    // keywords
     $gres = $this->validate_misc_keywords($req);
     if (!$gres->issuccess()) return $gres;
 
@@ -102,7 +102,7 @@ class DatasetController extends ModuleDashboardController
       });
     }
     $articles = querykeywords($articles, ['a.title', 'a.content', 'u.realname'], $req->keywords)
-      ->limit(100)
+      // ->limit(100)
       ->get();
     return $this->respond_success(
       200,
