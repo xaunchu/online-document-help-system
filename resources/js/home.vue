@@ -91,19 +91,32 @@ export default {
       this.oLayoutNavbar.tabbarNavs.events.on("change", (id, prev) => {
         switch (id) {
           case "layoutDashboard":
-            that.options.oGStack.justload(this.oLayoutDashboard);
+            that.options.oGStack.justload(that.oLayoutDashboard);
+            if (that.oLayoutDashboard.vditorArticle == null) {
+              that.oLayoutDashboard.vditorArticle_reload();
+            }
             break;
           case "layoutCategories":
-            // that.options.oGStack.justload(this.oLayoutCategories);
+            // that.options.oGStack.justload(that.oLayoutCategories);
             break;
           case "layoutAudits":
-            that.options.oGStack.justload(this.oLayoutAudits);
+            that.options.oGStack.justload(that.oLayoutAudits);
+            AwaitRedrawDHX().then(() => {
+              if (that.oLayoutAudits.vditorArticle == null) {
+                that.oLayoutAudits.vditorArticle_reload();
+              }
+            });
+
             break;
           case "layoutMy":
-            that.options.oGStack.justload(this.oLayoutMy);
+            that.options.oGStack.justload(that.oLayoutMy);
+            if (that.oLayoutMy.oLayoutArticles.vditorArticle == null) {
+              that.oLayoutMy.oLayoutArticles.vditorArticle_reload();
+            }
+
             break;
           case "layoutAboutus":
-            that.options.oGStack.justload(this.oLayoutAboutus);
+            that.options.oGStack.justload(that.oLayoutAboutus);
             break;
         }
       });

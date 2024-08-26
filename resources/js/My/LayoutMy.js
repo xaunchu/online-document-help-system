@@ -25,7 +25,6 @@ function LayoutMy() {
     // 2
 
     oLayoutArticles: null,
-    oLayoutVditor: null,
 
     frame() {
       return this.layoutMy;
@@ -67,19 +66,6 @@ function LayoutMy() {
       this.layoutMy.getCell("sidebarMy").attach(this.sidebarMy_init());
       this.layoutMy.getCell("layoutContainer").attach(this.oLayoutArticles.init());
 
-      // this.oLayoutVditor.toolbarVditor.events.on("click", id => {
-      //   const title = "工具栏按钮点击";
-      //   switch (id) {
-      //     case "save":  // 保存，不关闭
-      //       Helpers.alertX(that.oLayoutVditor.getValue(), title);
-      //       break;
-      //     case "cancel": // 取消
-      //       break;
-      //     case "ok": // 保存并关闭
-      //       break;
-      //   }
-      // });
-
       return this.layoutMy;
     },
     layoutMy_create() {
@@ -106,7 +92,7 @@ function LayoutMy() {
     },
     layoutMy_destroy() {
       const that = this;
-      this.sidebarMy_destroy(), this.oLayoutArticles.destroy(), this.oLayoutVditor && this.oLayoutVditor.initted() ? this.oLayoutVditor.destroy() : "";
+      this.sidebarMy_destroy(), this.oLayoutArticles.destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutMy && (that.layoutMy.destructor(), that.layoutMy = null);
       });

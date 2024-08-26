@@ -483,9 +483,16 @@ function LayoutArticles() {
       this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle" style="width:100%;height:100%;"></div>`);
     },
     vditorArticle_event() { },
-    vditorArticle_reload(articleid) {
+    vditorArticle_reload(articleid = 0) {
       const that = this;
       const title = "加载文章内容";
+      if (articleid == 0) {
+        var articleids = this.getSelectedIds_listArticles();
+        if (articleids.length == 0) {
+          return;
+        }
+        articleid = articleids[0];
+      }
       this.datasidebarArticle.update("articleid", { value: 0 });
       this.datasidebarArticle.update("status", { value: "" });
       AjaxDHX.get("/my/articles/thearticle", {

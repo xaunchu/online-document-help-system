@@ -346,6 +346,9 @@ function LayoutDashboard() {
     selectItem_listArticles(articleid) {
       Helpers.selectItems_list(this.listArticles, [articleid]);
     },
+    getSelectedIds_listArticles() {
+      return Helpers.getSelectedIds_list(this.listArticles);
+    },
     previous_listArticles(articleid) {
       const title = "上一篇";
       if (articleid <= 0) {
@@ -391,9 +394,16 @@ function LayoutDashboard() {
       this.layoutArticles.getCell("vditorArticle").attachHTML(`<div id="vditorArticle"></div>`);
     },
     vditorArticle_event() { },
-    vditorArticle_reload(articleid) {
+    vditorArticle_reload(articleid = 0) {
       const that = this;
       const title = "加载文章内容";
+      if (articleid == 0) {
+        var articleids = this.getSelectedIds_listArticles();
+        if (articleids.length == 0) {
+          return;
+        }
+        articleid = articleids[0];
+      }
       this.datasidebarArticle.update("articleid", 0);
       AjaxDHX.get("/dashboard/articles/thearticle", {
         articleid: articleid,
