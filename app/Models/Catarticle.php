@@ -7,16 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Catarticle extends Model
 {
-    use HasFactory;
-
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    const CREATED_AT = 'createtime';
-    protected $fillable = [
-        'categoryid',
-        'articleid',
-        'rank'
-    ];
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = 'articles';
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 5,
+    tablename = '文章类别表';
+  protected $fillable = [
+    'categoryid',
+    'articleid',
+    'rank'
+  ];
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
 }
-
-
