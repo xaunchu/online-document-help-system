@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * App\Models\Category
  *
@@ -55,61 +56,80 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Category extends Model
 {
-    use HasFactory;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = 'modifytime';
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    protected $guarded = ['id'];
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = 'categories';
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 1,
+    tablename = '类别表';
 
-    public function htmlContent()
-    {
-        $createtime = Carbon::createFromTimestamp($this->createtime);
-        $media_path = implode(DIRECTORY_SEPARATOR, [
-            'storage',
-            'media',
-            $createtime->year,
-            $createtime->month,
-            $this->id,
-            '',
-        ]);
-        $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
-        return $content;
-    }
+  const type = [
+    'official' => '官方',
+    'category' => '类别',
+    'album' => '相册',
+    'guided' => '指引',
+  ];
 
-    public function articles(){
-        return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
-    }
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
+  public function htmlContent()
+  {
+    $createtime = Carbon::createFromTimestamp($this->createtime);
+    $media_path = implode(DIRECTORY_SEPARATOR, [
+      'storage',
+      'media',
+      $createtime->year,
+      $createtime->month,
+      $this->id,
+      '',
+    ]);
+    $content = str_replace('{MEDIALABEL}', $media_path, $this->content);
+    return $content;
+  }
 
-    public function admin(){
-        return $this->hasOne('App\Models\User','uuid','adminuid');
-    }
+  public function articles()
+  {
+    return  $this->belongsToMany('App\Models\Article', 'catarticles', 'categoryid', 'articleid', 'id');
+  }
 
-    public function creators(){
-        return $this->hasOne('App\Models\User','uuid','creatoruuid');
-    }
+  public function admin()
+  {
+    return $this->hasOne('App\Models\User', 'uuid', 'adminuid');
+  }
 
-    public function favorites(){
-        return  $this->belongsToMany('App\Models\User', 'catfavorites', 'categoryid', 'creatoruuid', 'id', 'uuid');
-    }
+  public function creators()
+  {
+    return $this->hasOne('App\Models\User', 'uuid', 'creatoruuid');
+  }
 
-    public function clicks()
-    {
-        return $this->hasMany('App\Models\Catclick', 'categoryid', 'id');
-    }
+  public function favorites()
+  {
+    return  $this->belongsToMany('App\Models\User', 'catfavorites', 'categoryid', 'creatoruuid', 'id', 'uuid');
+  }
 
-    public function likes()
-    {
-        return $this->hasMany('App\Models\Catlike', 'categoryid', 'id');
-    }
+  public function clicks()
+  {
+    return $this->hasMany('App\Models\Catclick', 'categoryid', 'id');
+  }
 
-    public function comments()
-    {
-        return $this->hasMany('App\Models\Catcomment', 'categoryid', 'id');
-    }
+  public function likes()
+  {
+    return $this->hasMany('App\Models\Catlike', 'categoryid', 'id');
+  }
 
-    public function keywords()
-    {
-        return $this->belongsToMany('App\Models\Keyword', 'catkws', 'categoryid', 'keywordid', 'id');
-    }
+  public function comments()
+  {
+    return $this->hasMany('App\Models\Catcomment', 'categoryid', 'id');
+  }
+
+  public function keywords()
+  {
+    return $this->belongsToMany('App\Models\Keyword', 'catkws', 'categoryid', 'keywordid', 'id');
+  }
 }
