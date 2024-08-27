@@ -30,14 +30,24 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Memo extends Model
 {
-    use HasFactory;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = 'modifytime';
-    protected $dateFormat = "U";
-    public $timestamps = false;
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = 'articles';
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 4,
+    tablename = '便签表';
 
-    public function creators()
-    {
-        return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
-    }
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
+
+  public function creators()
+  {
+    return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
+  }
 }
