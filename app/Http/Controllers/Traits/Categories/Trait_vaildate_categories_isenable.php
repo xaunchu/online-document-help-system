@@ -25,7 +25,7 @@ trait Trait_validate_categories_isenable
         // 2
         'required',
         // 3
-        'integer',
+        'string',
         // 4
         'size:1',
         // 5
@@ -35,7 +35,7 @@ trait Trait_validate_categories_isenable
 
     $messages = [
       $paraname . '.required' => (new Msg(2, $vid, Category::fulltableid(), '参数（:attribute）必须非空！'))->getFailmsg(),
-      $paraname . '.integer' => (new Msg(3, $vid, Category::fulltableid(), '参数（:attribute）必须是整数！'))->getFailmsg(),
+      $paraname . '.string' => (new Msg(3, $vid, Category::fulltableid(), '参数（:attribute）必须是字符串！'))->getFailmsg(),
       $paraname . '.size' => (new Msg(4, $vid, Category::fulltableid(), '参数（:attribute）长度必须是1！'))->getFailmsg(),
       $paraname . '.in' => (new Msg(5, $vid, Category::fulltableid(), '参数（:attribute）取值不合法！'))->getFailmsg(),
     ];
