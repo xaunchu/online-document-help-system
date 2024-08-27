@@ -42,6 +42,10 @@ class Keyword extends Model
     tableid = 3,
     tablename = '密码表';
 
+  public function articles()
+  {
+    return  $this->belongsToMany('App\Models\Article', 'artkws', 'keywordid', 'articleid', 'id');
+  }
   static function fulltableid(): string
   {
     return sprintf('%02d%02d', self::appid, self::tableid);
