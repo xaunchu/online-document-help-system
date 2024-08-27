@@ -31,8 +31,8 @@ trait Trait_validate_categories_remark
     ];
 
     $messages = [
-      $paraname . '.string' => (new Msg(2, $vid, Category::fulltableid(), '参数（:attribute）必须是字符串！'))->getFailmsg(),
-      $paraname . '.between' => (new Msg(3, $vid, Category::fulltableid(), '参数（:attribute）长度不合法！'))->getFailmsg(),
+      $paraname . '.string' => (new Msg(2, $vid, 0, '参数（:attribute）必须是字符串！'))->getFailmsg(),
+      $paraname . '.between' => (new Msg(3, $vid, 0, '参数（:attribute）长度不合法！'))->getFailmsg(),
     ];
     $attributes = [
       $paraname => $paralabel,
