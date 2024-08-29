@@ -348,6 +348,7 @@ function LayoutAudits() {
                 that.formInsertArtaudit.getItem("ok").setProperties({ text: "提交" });
                 break;
             }
+            that.formInsertArtaudit.getItem("content").setValue("");
             that.formInsertArtaudit.setFocus("content");
             Helpers.messageX(res.msg, title);
             break;
