@@ -29,6 +29,7 @@ class DatasetController extends ModuleMyArticlesController
       ->orderBy("createtime")
       ->get()
       ->each(function ($artaudit) {
+        $artaudit->content = nl2br($artaudit->content);
         $artaudit->statusname = Artaudit::statuses[$artaudit->status];
         $artaudit->creatorrealname = User::where('uuid', $artaudit->creatoruuid)->first()->realname;
       });
