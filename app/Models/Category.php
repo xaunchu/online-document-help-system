@@ -67,7 +67,6 @@ class Category extends Model
     table = 'categories',
     tableid = 1,
     tablename = '类别表';
-
   const types = [
     'official' => '官方',
     'category' => '类别',

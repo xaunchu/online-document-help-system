@@ -29,7 +29,7 @@ trait Trait_validate_categories_type
         // 4
         'between:5,8',
         // 5
-        'in:' . collect(Category::type)->keys()->implode(','),
+        'in:' . collect(Category::types)->keys()->implode(','),
       ],
     ];
 
