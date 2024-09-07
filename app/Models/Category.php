@@ -68,7 +68,7 @@ class Category extends Model
     tableid = 1,
     tablename = '类别表';
 
-  const type = [
+  const types = [
     'official' => '官方',
     'category' => '类别',
     'album' => '相册',
