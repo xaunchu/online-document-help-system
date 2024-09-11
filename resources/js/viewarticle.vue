@@ -88,7 +88,8 @@ export default {
 
           },
           {
-            width: 1000,
+            width: "100%",
+            maxWidth: 1000,
             height: "100%",
             rows: [
               {
