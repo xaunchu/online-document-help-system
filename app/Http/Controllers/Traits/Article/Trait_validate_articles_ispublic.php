@@ -12,7 +12,7 @@ use Msg;
 trait Trait_validate_articles_ispublic
 {
   use Trait_common;
-  private function validate_articles_ispublic(Request $req, string $paraname = 'ispublic', string $paralabel = '文章是否公开', $vid = 0): GResponse
+  private function validate_articles_ispublic(Request $req, string $paraname = 'ispublic', string $paralabel = '文章是否公开'): GResponse
   {
     $vid = 56;
     // 1

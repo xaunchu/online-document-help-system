@@ -12,7 +12,7 @@ use Msg;
 trait Trait_validate_articles_content
 {
   use Trait_common;
-  protected function validate_articles_content(Request $req, string $paraname = 'content', string $paralabel = '文章内容', $vid = 0): GResponse
+  protected function validate_articles_content(Request $req, string $paraname = 'content', string $paralabel = '文章内容'): GResponse
   {
     $vid = 53;
     // 1

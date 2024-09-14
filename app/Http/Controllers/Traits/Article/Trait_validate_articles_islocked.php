@@ -12,7 +12,7 @@ use Msg;
 trait Trait_validate_articles_islocked
 {
   use Trait_common;
-  private function validate_articles_islocked(Request $req, string $paraname = 'islocked', string $paralabel = '文章是否上锁', $vid = 0): GResponse
+  private function validate_articles_islocked(Request $req, string $paraname = 'islocked', string $paralabel = '文章是否上锁'): GResponse
   {
     $vid = 55;
     // 1

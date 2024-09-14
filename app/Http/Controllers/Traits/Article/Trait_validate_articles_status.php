@@ -12,7 +12,7 @@ use Msg;
 trait Trait_validate_articles_status
 {
   use Trait_common;
-  private function validate_articles_status(Request $req, string $paraname = 'status', string $paralabel = '文章状态', $vid = 0): GResponse
+  private function validate_articles_status(Request $req, string $paraname = 'status', string $paralabel = '文章状态'): GResponse
   {
     $vid = 54;
     // 1
