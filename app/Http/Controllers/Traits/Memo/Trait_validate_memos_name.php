@@ -27,14 +27,14 @@ trait Trait_validate_memos_name
         // 3
         'string',
         // 4
-        'between:1,255',
+        'max:255',
       ],
     ];
 
     $messages = [
       $paraname . '.required' => (new Msg(2, $vid, Memo::fulltableid(), '参数（:attribute）必须非空！'))->getFailmsg(),
       $paraname . '.string' => (new Msg(3, $vid, Memo::fulltableid(), '参数（:attribute）必须是整数！'))->getFailmsg(),
-      $paraname . '.between' => (new Msg(4, $vid, Memo::fulltableid(), '参数（:attribute）长度必须是1-255！'))->getFailmsg(),
+      $paraname . '.max' => (new Msg(4, $vid, Memo::fulltableid(), '参数（:attribute）长度最大为255！'))->getFailmsg(),
     ];
     $attributes = [
       $paraname => $paralabel,
