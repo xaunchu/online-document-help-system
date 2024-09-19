@@ -5,28 +5,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Models\Catlike
- *
- * @property int $id
- * @property int $categoryid
- * @property int $creatoruuid
- * @property int $createtime
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike query()
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike whereCategoryid($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike whereCreatetime($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike whereCreatoruuid($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Catlike whereId($value)
- * @mixin \Eloquent
- */
 class Catlike extends Model
 {
-    use HasFactory;
-    protected $guarded = ['id'];
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = null;
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = self::table;
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 10,
+    table = 'catlikes',
+    tablename = '分类点赞表';
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
 }
