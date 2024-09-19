@@ -27,9 +27,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Catcomment extends Model
 {
-    use HasFactory;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = null;
-    protected $dateFormat = "U";
-    public $timestamps = false;
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = self::table;
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 8,
+    table = 'catcomments',
+    tablename = '类别评论表';
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
 }
