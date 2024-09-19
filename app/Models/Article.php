@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Hamcrest\SelfDescribing;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,13 +11,14 @@ class Article extends Model
 {
   use HasFactory;
   public $timestamps = false;
-  protected $table = 'articles';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     appid = APPID_DOCS,
     tableid = 2,
+    table = 'articles',
     tablename = '文章表';
 
   const statuses = [
