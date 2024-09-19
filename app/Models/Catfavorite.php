@@ -23,10 +23,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Catfavorite extends Model
 {
-    use HasFactory;
-    protected $guarded = ['id'];
-    protected $dateFormat = "U";
-    public $timestamps = false;
-    const CREATED_AT = 'createtime';
-    const UPDATED_AT = null;
+  use HasFactory;
+  public $timestamps = false;
+  protected $table = self::table;
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 9,
+    table = 'catfavorites',
+    tablename = '类别收藏表';
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
 }
