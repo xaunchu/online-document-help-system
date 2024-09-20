@@ -58,16 +58,16 @@ class Category extends Model
 {
   use HasFactory;
   public $timestamps = false;
-  protected $table = 'categories';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     appid = APPID_DOCS,
+    table = 'categories',
     tableid = 1,
     tablename = '类别表';
-
-  const type = [
+  const types = [
     'official' => '官方',
     'category' => '类别',
     'album' => '相册',

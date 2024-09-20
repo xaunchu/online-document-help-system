@@ -12,7 +12,7 @@ use Msg;
 trait Trait_validate_articles_isdeleted
 {
   use Trait_common;
-  private function validate_articles_isdeleted(Request $req, string $paraname = 'isdeleted', string $paralabel = '文章是否删除', $vid = 0): GResponse
+  private function validate_articles_isdeleted(Request $req, string $paraname = 'isdeleted', string $paralabel = '文章是否删除'): GResponse
   {
     $vid = 57;
     // 1

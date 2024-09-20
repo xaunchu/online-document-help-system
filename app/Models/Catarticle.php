@@ -9,12 +9,13 @@ class Catarticle extends Model
 {
   use HasFactory;
   public $timestamps = false;
-  protected $table = 'articles';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     appid = APPID_DOCS,
+    table = 'catarticles',
     tableid = 5,
     tablename = '文章类别表';
   protected $fillable = [
