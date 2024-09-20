@@ -17,7 +17,7 @@ trait Trait_validate_categoriesByGroupid
     $categories24_no     = 'categories24_no',     // #010
     $categories24_single = 'categories24_single', // #011
     $categories24_any    = 'categories24_any';    // #012
-  protected function validate_categoriesByIds(array $groupid, Collection $keys): ?Response
+  protected function validate_categoriesByGroupid(int $groupid, Collection $keys): ?Response
   {
     // 1
     $vid = 24;
@@ -27,7 +27,7 @@ trait Trait_validate_categoriesByGroupid
     }
 
     // 2
-    $categories = Category::find($groupid);
+    $categories = Category::where('groupid', $groupid)->get();
     // 10:no
     $gres = valid_key(10, self::$categories24_no, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->isEmpty();

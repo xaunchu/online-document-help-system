@@ -17,7 +17,7 @@ trait Trait_validate_categoriesByFid
     $categories22_no     = 'categories22_no',     // #010
     $categories22_single = 'categories22_single', // #011
     $categories22_any    = 'categories22_any';    // #012
-  protected function validate_categoriesByIds(array $fid, Collection $keys): ?Response
+  protected function validate_categoriesByFid(int $fid, Collection $keys): ?Response
   {
     // 1
     $vid = 22;
@@ -27,7 +27,7 @@ trait Trait_validate_categoriesByFid
     }
 
     // 2
-    $categories = Category::find($fid);
+    $categories = Category::where('fid', $fid)->get();
     // 10:no
     $gres = valid_key(10, self::$categories22_no, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->isEmpty();

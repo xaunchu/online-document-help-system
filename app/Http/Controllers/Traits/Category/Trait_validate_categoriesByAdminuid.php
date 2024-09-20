@@ -17,7 +17,7 @@ trait Trait_validate_categoriesByAdminuid
     $categories23_no     = 'categories23_no',     // #010
     $categories23_single = 'categories23_single', // #011
     $categories23_any    = 'categories23_any';    // #012
-  protected function validate_categoriesByIds(array $adminuid, Collection $keys): ?Response
+  protected function validate_categoriesByAdminuid(int $adminuid, Collection $keys): ?Response
   {
     // 1
     $vid = 23;
@@ -27,7 +27,7 @@ trait Trait_validate_categoriesByAdminuid
     }
 
     // 2
-    $categories = Category::find($adminuid);
+    $categories = Category::where('adminuid', $adminuid)->get();
     // 10:no
     $gres = valid_key(10, self::$categories23_no, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->isEmpty();
