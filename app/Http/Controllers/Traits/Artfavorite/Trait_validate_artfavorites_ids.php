@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Traits\Artfavorites;
+namespace App\Http\Controllers\Traits\Artfavorite;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
