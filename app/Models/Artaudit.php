@@ -7,17 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Artaudit extends Model
 {
+
   use HasFactory;
   public $timestamps = false;
-  protected $table = 'artaudits';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     appid = APPID_DOCS,
-    tableid = 16,
-    tablename = '审核表';
+    tableid = 16, 
+    table = 'artaudits', 
+    tablename = '文章审核表'; 
 
+  static function fulltableid(): string
+  {
+  return sprintf('%02d%02d', self::appid, self::tableid);
+  }
   const statuses = [
     'editing' => '编辑中',
     'applied' => '待审核',
@@ -25,12 +31,6 @@ class Artaudit extends Model
     'reediting' => '再编辑',
     'confirmed' => '已通过',
   ];
-
-  static function fulltableid(): string
-  {
-    return sprintf('%02d%02d', self::appid, self::tableid);
-  }
-
   public function creators()
   {
     return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
