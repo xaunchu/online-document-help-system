@@ -13,14 +13,14 @@ trait Trait_validate_artfavoritesByArticleid
   use Trait_common;
   abstract protected function validate_artfavorites(Collection $artfavorites, Collection $keys): ?GResponse;
   static
-    $artfavorites23_default = 'artfavorites23_default',
-    $artfavorites23_no     = 'artfavorites23_no',     // #010
-    $artfavorites23_single = 'artfavorites23_single', // #011
-    $artfavorites23_any    = 'artfavorites23_any';    // #012
+    $artfavorites22_default = 'artfavorites22_default',
+    $artfavorites22_no     = 'artfavorites22_no',     // #010
+    $artfavorites22_single = 'artfavorites22_single', // #011
+    $artfavorites22_any    = 'artfavorites22_any';    // #012
   protected function validate_artfavoritesByArticleid(int $articleid, Collection $keys): ?Response
   {
     // 1
-    $vid = 23;
+    $vid = 22;
     $taggedtable = 'artfavorites' . $vid;
     if (!validtable($keys, $taggedtable)) {
       return null;
@@ -29,17 +29,17 @@ trait Trait_validate_artfavoritesByArticleid
     // 2
     $artfavorites = Artfavorite::where('articleid', $articleid)->get();
     // 10:no
-    $gres = valid_key(10, self::$artfavorites23_no, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
+    $gres = valid_key(10, self::$artfavorites22_no, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
       return $artfavorites->isEmpty();
     }, '文章收藏不存在！', '文章收藏并非不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 11:single
-    $gres = valid_key(11, self::$artfavorites23_single, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
+    $gres = valid_key(11, self::$artfavorites22_single, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
       return $artfavorites->count() == 1;
     }, '文章收藏存在1个！', '文章收藏并非存在1个！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 12:any
-    $gres = valid_key(12, self::$artfavorites23_any, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
+    $gres = valid_key(12, self::$artfavorites22_any, Artfavorite::fulltableid(), $artfavorites, $keys, $vid, function (Collection $artfavorites) {
       return $artfavorites->isNotEmpty();
     }, '文章收藏存在！', '文章收藏并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
