@@ -20,7 +20,7 @@ import {
 
 import { LayoutNavbar } from "./components/LayoutNavbar";
 import { LayoutDashboard } from "./Dashboard/LayoutDashboard";
-// import { LayoutCategories } from "./Categories/LayoutCategories";
+import { LayoutCategories } from "./Categories/LayoutCategories";
 import { LayoutAudits } from "./Audits/LayoutAudits";
 import { LayoutMy } from "./My/LayoutMy";
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";
@@ -62,7 +62,7 @@ export default {
       };
       this.oLayoutNavbar = LayoutNavbar();
       this.oLayoutDashboard = LayoutDashboard();
-      // this.oLayoutCategories = LayoutCategories();
+      this.oLayoutCategories = LayoutCategories();
       this.oLayoutAudits = LayoutAudits();
       this.oLayoutMy = LayoutMy();
       this.oLayoutAboutus = LayoutAboutus();
@@ -97,7 +97,7 @@ export default {
             }
             break;
           case "layoutCategories":
-            // that.options.oGStack.justload(that.oLayoutCategories);
+             that.options.oGStack.justload(that.oLayoutCategories);
             break;
           case "layoutAudits":
             that.options.oGStack.justload(that.oLayoutAudits);
@@ -146,7 +146,7 @@ export default {
     layoutTop_destroy() {
       const that = this;
       this.oLayoutNavbar.destroy(), this.oLayoutDashboard.destroy()
-        // , this.oLayoutCategories.destroy()
+        , this.oLayoutCategories.destroy()
         , this.oLayoutAudits.destroy()
         , this.oLayoutMy.destroy()
         ;
