@@ -16,7 +16,7 @@ import { LayoutDiscoveryManager } from "./DiscoveryManager/LayoutDiscoveryManage
 import { LayoutCategoriesManager } from "./CategoriesManager/LayoutCategoriesManager";
 import { LayoutAuditManager } from "./AuditManager/LayoutAuditManager";
 import { TabbarMineManager } from "./MineManager/TabbarMineManager";
-import { LayoutAboutUs } from "./AboutUs/LayoutAboutUs";
+import { LayoutAboutus } from "./Aboutus/LayoutAboutus";
 
 export default {
   name: "layoutTopcontainer",
@@ -246,7 +246,7 @@ export default {
           { id: "layoutCategoriesManager", tab: "类别" },
           { id: "layoutAuditManager", tab: "审核" },
           { id: "tabbarMineManager", tab: "我的" },
-          { id: "layoutAboutUs", tab: "关于我们" },
+          { id: "layoutAboutus", tab: "关于我们" },
         ],
       });
       return mytabbar;
@@ -257,7 +257,7 @@ export default {
       this.tabbarContainer.getCell("layoutCategoriesManager").attach(LayoutCategoriesManager.init());
       this.tabbarContainer.getCell("layoutAuditManager").attach(LayoutAuditManager.init());
       this.tabbarContainer.getCell("tabbarMineManager").attach(TabbarMineManager.init(orgid));
-      this.tabbarContainer.getCell("layoutAboutUs").attach(LayoutAboutUs.init());
+      this.tabbarContainer.getCell("layoutAboutus").attach(LayoutAboutus.init());
 
       this.tabbarContainer.setActive("layoutDiscoveryManager");
     },
