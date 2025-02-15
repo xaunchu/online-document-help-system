@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20240204
  * 管理员字段adminuuid改为adminuid
  * @version 20231219
@@ -32,6 +33,7 @@ trait Trait_validate_tagclientsystems
   protected function validate_tagclientsystems(Collection $tagclientsystems, Collection $keys): ?GResponse
   {
     $vid = 2;
+    $taggedtable = Tagclientsystem::table . $vid;
     // 1
     if (!validtable($keys, 'tagclientsystems2')) {
       return null;
@@ -44,51 +46,51 @@ trait Trait_validate_tagclientsystems
       return $tagclientsystems->every(function (Tagclientsystem $tagclientsystem) {
         return $tagclientsystem->adminuid != Auth::id();
       });
-    }, '单位子系统管理员都不是您！', '单位子系统管理员并非都不是您！');
+    }, '单位应用系统管理员都不是您！', '单位应用系统管理员并非都不是您！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 11:single
     $gres = valid_key(11, self::$tagclientsystems2_AdminuidMe_single, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->sum(function (Tagclientsystem $tagclientsystem) {
         return $tagclientsystem->adminuid == Auth::id() ? 1 : 0;
       }) == 1;
-    }, '单位子系统管理员有1个是您！', '单位子系统管理员并非有1个是您！');
+    }, '单位应用系统管理员有1个是您！', '单位应用系统管理员并非有1个是您！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 12:any
     $gres = valid_key(12, self::$tagclientsystems2_AdminuidMe_any, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->contains(function (Tagclientsystem $tagclientsystem) {
         return $tagclientsystem->adminuid == Auth::id();
       });
-    }, '单位子系统管理员中有您！', '单位子系统管理员中并没有您！');
+    }, '单位应用系统管理员中有您！', '单位应用系统管理员中并没有您！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 14:all
     $gres = valid_key(14, self::$tagclientsystems2_AdminuidMe_all, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->every(function (Tagclientsystem $tagclientsystem) {
         return $tagclientsystem->adminuid == Auth::id();
       });
-    }, '单位子系统管理员全是您！', '单位子系统管理员并非全是您！');
+    }, '单位应用系统管理员全是您！', '单位应用系统管理员并非全是您！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.2 Tagid 31-34
     // 31:single
     $gres = valid_key(31, self::$tagclientsystems2_Tagid_single, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->pluck('tagid')->unique()->count() == 1;
-    }, '所有单位子系统隶属于同一单位！', '所有单位子系统并非隶属于同一单位！');
+    }, '所有单位应用系统隶属于同一单位！', '所有单位应用系统并非隶属于同一单位！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 34:all
     $gres = valid_key(34, self::$tagclientsystems2_Tagid_all, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->pluck('tagid')->unique()->count() == $tagclientsystems->count();
-    }, '所有单位子系统隶属于不同单位！', '所有单位子系统并非隶属于不同单位！');
+    }, '所有单位应用系统隶属于不同单位！', '所有单位应用系统并非隶属于不同单位！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
-    if (validtable($keys, 'tagclientsystems' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
     // 4
 
     // 5
-    return $this->respond_success(0, '多个单位子系统验证成功！');
+    return $this->respond_success(0, '多个单位应用系统验证成功！');
   }
 }

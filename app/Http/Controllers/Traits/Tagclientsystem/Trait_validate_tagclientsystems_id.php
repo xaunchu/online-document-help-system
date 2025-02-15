@@ -2,7 +2,7 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
  * @version 20231212
  */
 
@@ -18,12 +18,12 @@ use Msg;
 trait Trait_validate_tagclientsystems_id
 {
   use Trait_common;
-  protected function validate_tagclientsystems_id(Request $req, string $paraname = 'tagclientsystemid', string $paralabel = '单位子系统编号'): GResponse
+  protected function validate_tagclientsystems_id(Request $req, string $paraname = 'tagclientsystemid', string $paralabel = '单位应用系统编号'): GResponse
   {
     $vid = 51;
     // 1
     if (!$req->has($paraname)) {
-      return $this->respond_arghas((new Msg(1, $vid, Tagclientsystem::fulltableid(), ''))->getMsgid(), $paralabel);
+      return $this->respond_arghas((new Msg(1, $vid, Tagclientsystem::fulltableid()))->getMsgid(), $paralabel);
     }
     $rules = [
       $paraname => [

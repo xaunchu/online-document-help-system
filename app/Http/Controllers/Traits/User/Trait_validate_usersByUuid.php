@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231213
  */
@@ -27,8 +28,9 @@ trait Trait_validate_usersByUuid
   protected function validate_usersByUuid(int $uuid, Collection $keys): GResponse
   {
     $vid = 23;
+    $taggedtable = User::table . $vid;
     // 1
-    if (!validtable($keys, 'users' . $vid)) {
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -51,8 +53,8 @@ trait Trait_validate_usersByUuid
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
-    if (validtable($keys, 'tagclientsystems' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
@@ -66,6 +68,6 @@ trait Trait_validate_usersByUuid
     }
 
     // 5
-    return $this->respond_success(0, '根据单位编号获取多个单位子系统验证成功');
+    return $this->respond_success(0, '根据单位编号获取多个单位应用系统验证成功');
   }
 }

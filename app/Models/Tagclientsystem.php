@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240826
  * @version 20240205
  */
 
@@ -15,14 +16,15 @@ class Tagclientsystem extends Model
 {
   use HasFactory;
   public $timestamps = false;
-  protected $table = 'tagclientsystems';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     appid = APPID_XAUTH,
     tableid = 5,
-    tablename = '单位子系统表';
+    table = 'tagclientsystems',
+    tablename = '单位应用系统表';
   static function fulltableid(): string
   {
     return sprintf('%02d%02d', self::appid, self::tableid);

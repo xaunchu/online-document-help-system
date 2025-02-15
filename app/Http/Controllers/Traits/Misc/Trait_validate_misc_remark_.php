@@ -2,7 +2,9 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
+ * 将between规则改为max
  * @version 20231212
  * 增加了函数参数$vid
  * @version 20230712
@@ -32,12 +34,12 @@ trait Trait_validate_misc_remark_
         // 2
         'string',
         // 3
-        'between:0,65535',
+        'max:65535',
       ],
     ];
     $messages = [
       $paraname . '.string' => (new Msg(2, $vid, 0, '参数（:attribute）必须是字符串！'))->getFailmsg(),
-      $paraname . '.between' => (new Msg(3, $vid, 0, '参数（:attribute）长度不合法！'))->getFailmsg(),
+      $paraname . '.max' => (new Msg(3, $vid, 0, '参数（:attribute）超过最大长度！'))->getFailmsg(),
     ];
     $attributes = [
       $paraname => $paralabel,

@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231212
  */
@@ -24,9 +25,10 @@ trait Trait_validate_tagclientsystemById
     $tagclientsystems11_existent    = 'tagclientsystems11_existent';    // #011
   protected function validate_tagclientsystemById(int $tagclientsystemid, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 11;
-    if (!validtable($keys, 'tagclientsystems' . $vid)) {
+    $taggedtable = Tagclientsystem::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -35,17 +37,17 @@ trait Trait_validate_tagclientsystemById
     // 10:nonexistent
     $gres = valid_key(10, self::$tagclientsystems11_nonexistent, Tagclientsystem::fulltableid(), $tagclientsystem, $keys, $vid, function (Tagclientsystem $tagclientsystem) {
       return empty($tagclientsystem);
-    }, '单位子系统不存在！', '单位子系统并非不存在！');
+    }, '单位应用系统不存在！', '单位应用系统并非不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 11:existent
     $gres = valid_key(11, self::$tagclientsystems11_existent, Tagclientsystem::fulltableid(), $tagclientsystem, $keys, $vid, function (Tagclientsystem $tagclientsystem) {
       return !empty($tagclientsystem);
-    }, '单位子系统存在！', '单位子系统并不存在！');
+    }, '单位应用系统存在！', '单位应用系统并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
-    if (validtable($keys, 'tagclientsystems' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
@@ -58,6 +60,6 @@ trait Trait_validate_tagclientsystemById
     }
 
     // 5
-    return $this->respond_success(0, '根据单位子系统编号获取单个单位子系统验证成功');
+    return $this->respond_success(0, '根据单位应用系统编号获取单个单位应用系统验证成功');
   }
 }

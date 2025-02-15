@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20240205
  * 修改部分函数中限制类型Tag改为Collection
  * @version 20240204
@@ -41,9 +42,10 @@ trait Trait_validate_tags
 
   protected function validate_tags(Collection $tags, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 2;
-    if (!validtable($keys, 'tags' . $vid)) {
+    $taggedtable = Tag::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -154,8 +156,8 @@ trait Trait_validate_tags
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tags' . $vid . '_default'});
-    if (validtable($keys, 'tags' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 

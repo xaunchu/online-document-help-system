@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231213
  */
@@ -24,9 +25,10 @@ trait Trait_validate_userById
     $users11_existent    = 'users11_existent';    // #011
   protected function validate_userById(int $userid, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 11;
-    if (!validtable($keys, 'users' . $vid)) {
+    $taggedtable = User::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -44,8 +46,8 @@ trait Trait_validate_userById
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'users' . $vid . '_default'});
-    if (validtable($keys, 'users' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 

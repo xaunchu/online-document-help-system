@@ -2,7 +2,7 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
  * @version 20231212
  */
 
@@ -18,12 +18,12 @@ use Msg;
 trait Trait_validate_tagclientsystems_ids
 {
   use Trait_common;
-  protected function validate_tagclientsystems_ids(Request $req, string $paraname = 'tagclientsystemids', string $paralabel = '单位子系统编号'): GResponse
+  protected function validate_tagclientsystems_ids(Request $req, string $paraname = 'tagclientsystemids', string $paralabel = '单位应用系统编号'): GResponse
   {
     $vid = 71;
     // 1
     if (!$req->has($paraname)) {
-      return $this->respond_arghas((new Msg(1, $vid, Tagclientsystem::fulltableid(), ''))->getMsgid(), $paralabel);
+      return $this->respond_arghas((new Msg(1, $vid, Tagclientsystem::fulltableid()))->getMsgid(), $paralabel);
     }
     $rules = [
       $paraname => [
@@ -38,7 +38,7 @@ trait Trait_validate_tagclientsystems_ids
           if (!$tagclientsystemids->every(function ($tagclientsystemid) {
             return is_int($tagclientsystemid);
           })) {
-            $fail((new Msg(4, $vid, Tagclientsystem::fulltableid(), '所有单位子系统编号都必须是整数！'))->getFailmsg());
+            $fail((new Msg(4, $vid, Tagclientsystem::fulltableid(), '所有单位应用系统编号都必须是整数！'))->getFailmsg());
             return;
           }
         }

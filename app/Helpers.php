@@ -2,12 +2,16 @@
 
 /**
  * 该文件由Xauth系统维护
- * 
+ *
  * 生效步骤：
  * 1. 在composer.json中，在"autoload/files"中添加本项目："app/Helpers.php"
- * 2. 在当前项目命令行下执行: composer dumpautoload 
- * 
- * @version @0240605
+ * 2. 在当前项目命令行下执行: composer dumpautoload
+ *
+ * @version @20240827
+ * 1.取消了validtable()的deprecated属性
+ * 2.删除了废弃的validstr()函数
+ * 3.删除了废弃的validlogdd_prerequisite()和validlogdd()函数
+ * @version @20240605
  * getDevice()函数获取的pc值改为desktop
  * @version 20240220
  * 更新的各APPID，并补充了编号为19-23的各APPID。
@@ -16,7 +20,7 @@
  * 2.确定废除validlogdd()函数
  * @version 20231212
  * 1.新增了valid_keys()函数
- * 为了让数据表对应的验证器仅在数据表所在项目中撰写，并在其他子项目中通用，该函数用于对验证器中的验证参数有选择地检测和运行。 
+ * 为了让数据表对应的验证器仅在数据表所在项目中撰写，并在其他子项目中通用，该函数用于对验证器中的验证参数有选择地检测和运行。
  * 2.新增了valid_key()函数
  * 用于验证某个验证参数
  * @version 20231209
@@ -30,15 +34,15 @@
  * @version 20230711
  * 1.新增了GResponse类
  * 2.删除ValidatesLoads类
- * @version 20230710 
+ * @version 20230710
  * 1.新增了从集合根据其值删除元素的函数 rmcolval()
- * 
+ *
  * @version 20230709
  * 1.更正了Response类，由`Illuminate\Support\Facades\Response`改为`Illuminate\Http\Response`
 
  * @version 20230622
  * 1.更新validtable，使用支持defxx_tablename_xx和tablename_xx两种形式。
- * 2.增加了各个子系统的APPID常数定义。
+ * 2.增加了各个应用系统的APPID常数定义。
  * @version 20230617x
  * 1.将msgid()和failmsg()函数捆绑进Msg类
  * @version 20230617
@@ -53,31 +57,26 @@
  * 用于记录系统级日志，并停止执行PHP代码，供开发人员调试。
  * 2.增加了validlogdd_prerequisite($filename,$lineno,$error_level=E_USER_ERROR)
  * 用于记录执行过程中缺少先决条件时的日志，并停止执行PHP代码。
- * 
+ *
  * @version 20220828
  * 1.增加了dayofweek_zh(int $dayofweek) 根据数字的星期，返回中文。例如，0=>日，1=>一
- * 
- * @version 20220822 
+ *
+ * @version 20220822
  * 设置了基础函数。
- * 
+ *
  * 函数列表：
- * 1.flat2tree(Collection $flat, $fid = null, string $childrenname = 'items') 
+ * 1.flat2tree(Collection $flat, $fid = null, string $childrenname = 'items')
  *   将平面记录转换成dhxtree的嵌套结构。
- * 2.querykeywords($where, array $fields, ?string $keywords) 
+ * 2.querykeywords($where, array $fields, ?string $keywords)
  *   构造关键字对不同字段的检索条件语句。
- * 3.dayofweek_zh(int $dayofweek) 
+ * 3.dayofweek_zh(int $dayofweek)
  *   根据数字的星期，返回中文。例如，0=>日，1=>一
- * 4.validstr($tableid, $msgid, $str) 
- *   返回验证错误信息。（准备废除）
- * 5.validtable($keys, $tablename) 
+ * 4.validtable($keys, $tablename)
  *   检查是否包含相应数据表名相关的验证条件。
- * 6.validlogdd($filename,$lineno,$msg,$error_level=E_USER_ERROR)
- *   用于记录系统级日志，并停止执行PHP代码，供开发人员调试。
- * 7.validlogdd_prerequisite($filename,$lineno,$error_level=E_USER_ERROR)
- *   用于记录执行过程中缺少先决条件时的日志，并停止执行PHP代码。
- * 8.appid(?string $appname=null):int
+ * 5.appid(?string $appname=null):int
  *   根据app名获得appid。
- * 9.rmcolval(Collection &$collection, int|float|string $val)?Collection
+ * 6.rmcolval(Collection &$collection, int|float|string $val)?Collection
+ *   Remove Collection Value
  * 类列表：
  * 1.Msg
  * 2.GResponse
@@ -92,7 +91,7 @@ use Jenssegers\Agent\Agent;
 if (!function_exists("flat2tree")) {
   /**
    * 将线性集合转成树状集合
-   * 
+   *
    * @param Collection $flag 线性集合。有几个条件：
    *  1. 元素必须是对象，必须包含的字段有id、fid；
    *      注：对象可通过带索引数组创建：json_decode(json_encode($array));
@@ -131,14 +130,14 @@ if (!function_exists("flat2tree")) {
 if (!function_exists('querykeywords')) {
   /**
    * 根据关键字构建查询语句
-   * 
+   *
    * @param Query $where 传入的查询对象。
    * @param Array $fields 要比较的字段。例如：['field','tbl.field1']
    * @param String $keywords 关键字。取值长度为0-32，超出部门将被截断。
    *  关键字可提供多个，以空格区分；
    *  同一个关键字在所有字段中至少出现一次，因此，关键字间是“与”的关系，字段间是“或”的关系。
    * @return Query
-   *  
+   *
    */
   function querykeywords($where, array $fields, ?string $keywords)
   {
@@ -204,33 +203,20 @@ if (!function_exists('dayofweek_zh')) {
     return $weekday;
   }
 }
-if (!function_exists('validstr')) {
-  /**
-   * 构造Laravel中的验证器$fail()处理的文本，即："$tableid$msgid|msg"的形式
-   * 
-   * @param Integer $tableid 数据表编号，以便定位发生的数据表。
-   * @param Integer $msgid 日志码编号。
-   * @param String $str 日志文本。
-   * @return String 返回构造后的文本。
-   */
-  function validstr($tableid, $msgid, $str)
-  {
-    return sprintf('%d%03d|%s', $tableid, $msgid, $str);
-  }
-}
 if (!function_exists('validtable')) {
   /**
    * 检查集合中是否包含给定数据表名
-   * 
+   *
    * 集合元素是定义的验证条件，主要包含2或3部分，形如：tablename###_XXXXX 或 XXXXX_tablename###_XXXXX
    * 其中，
    *      ### 表示日志编号
    *      tablename 是数据表名。每个验证条件都包含了其所在的数据表名，也即这里要检测的表名
    *      XXXX 是具体的日志信息
-   * @param Collection $keys 
+   * @param Collection $keys
    * @param String $tablename
    * @return Boolean 是否包含表名。true｜false
-   * @deprecated 键值形式请使用 tablename###_XXXXXX 的形式，例如：tags1_AdminuuidMe_is
+   *
+   * 键值形式请使用 tablename###_XXXXXX 的形式，例如：tags1_AdminuuidMe_is
    */
   function validtable(Collection $keys, String $tablename)
   {
@@ -241,31 +227,10 @@ if (!function_exists('validtable')) {
     }));
   }
 }
-if (!function_exists('validlogdd')) {
-  /**
-   * @deprecated 即将废除
-   */
-  function validlogdd(String $file, int $line, String $msg, $error_level = E_USER_ERROR)
-  {
-    $str = sprintf("文件(%s)第%d行：%s \n", $file, $line, $msg);
-    trigger_error($str, $error_level);
-    die();
-  }
-}
-if (!function_exists('validlogdd_prerequisite')) {
-  /**
-   * @deprecated 即将废除
-   */
-  function validlogdd_prerequisite(String $file, int $line, $error_level = E_USER_ERROR)
-  {
-    $str = '缺少先决执行条件！';
-    validlogdd($file, $line, $str, $error_level);
-  }
-}
 if (!function_exists('klog')) {
   /**
    * 记录日志，并指出信息所在文件和行号，可控制日志错误级别及是否停机
-   * 
+   *
    * @param string $file 信息所在文件
    * @param int $line 信息所在行号
    * @param string $msg 信息内容
@@ -298,14 +263,15 @@ if (!function_exists('klog')) {
 if (!function_exists('valid_keys')) {
   /**
    * 判断给出的验证参数在当前项目中是否可用
-   * 
+   *
    * 如果不可用，则程序将中止。
-   * 
+   *
    * @param array $appnames 项目名数组，如 ['Xauth','Org']。表示要验证的参数只在该项目中有效。
+   * @param Collection $keys 完整的要候选验证清单。
    * @param array $keys_invalid 要验证的参数，这些参数只在上述指定项目中有效，在其他项目中无效。
    * @param String 出错的文件名
    * @param int 出错的代码行
-   * 
+   *
    * @return 无
    */
   function valid_keys(array $appnames, Collection $keys, array $keys_invalid = [], String $pathfile = '', int $line = 0)
@@ -329,17 +295,17 @@ if (!function_exists('valid_keys')) {
 if (!function_exists('valid_key')) {
   /**
    * 验证某个参数
-   * 
+   *
    * @param int $errno 验证错误编号
-   * @param string $key 当前验证的参数名 
+   * @param string $key 当前验证的参数名
    * @param string $fulltableid 验证错误所处的完整数据表编号
-   * @param Mix $paras 用作闭包函数 callback的参数 
+   * @param Mix $paras 用作闭包函数 callback的参数
    * @param Collection &$keys 待验证的参数集合
    * @param int $vid 验证器局部编号
    * @param Callback $callback 检测函数，验证正确返回true，否则返回false
-   * @param string $msg_positive 正面错误信息 
+   * @param string $msg_positive 正面错误信息
    * @param string $msg_negative 反面错误信息，默认null
-   * @return GResponse 若通过，则方法 issuccess()为true；否则为false，并返回 Msg $msg 
+   * @return GResponse 若通过，则方法 issuccess()为true；否则为false，并返回 Msg $msg
    */
   function valid_key(int $errno, string $key, string $fulltableid, $paras, Collection &$keys, int $vid, $callback, $msg_positive, $msg_negative = null): GResponse
   {
@@ -421,20 +387,20 @@ if (!function_exists('appid')) {
         return APPID_ROLLCALL;
       case 'KPIMGR': // 17
         return APPID_KPIMGR;
-      case 'MARKING': // 18 
+      case 'MARKING': // 18
         return APPID_MARKING;
       case 'INSPEC': // 19
         return APPID_INSPEC;
-      case 'MAP': // 20 
+      case 'MAP': // 20
         return APPID_MAP;
       case 'ALGODEMO': // 21
         return APPID_ALGODEMO;
-      case 'AUTOMEET': // 22 
+      case 'AUTOMEET': // 22
         return APPID_AUTOMEET;
-      case 'VOLUNTEER': // 23 
+      case 'VOLUNTEER': // 23
         return APPID_VOLUNTEER;
       default:
-        validlogdd(__FILE__, __LINE__, '不存在的应用程序编号！');
+        klog(__FILE__, __LINE__, '不存在的应用程序编号！');
     }
   }
 }

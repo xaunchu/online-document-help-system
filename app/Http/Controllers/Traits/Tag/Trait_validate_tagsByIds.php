@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231212
  */
@@ -26,9 +27,10 @@ trait Trait_validate_tagsByIds
     $tags21_all    = 'tags21_all';    // #014
   protected function validate_tagsByIds(array $tagids, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 21;
-    if (!validtable($keys, 'tags' . $vid)) {
+    $taggedtable = Tag::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -56,8 +58,8 @@ trait Trait_validate_tagsByIds
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tags' . $vid . '_default'});
-    if (validtable($keys, 'tags' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 

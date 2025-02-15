@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231212
  */
@@ -26,8 +27,9 @@ trait Trait_validate_tagclientsystemsByTagid
   protected function validate_tagclientsystemsByTagid(int $tagid, Collection $keys): ?GResponse
   {
     $vid = 22;
+    $taggedtable = Tagclientsystem::table . $vid;
     // 1
-    if (!validtable($keys, 'tagclientsystems' . $vid)) {
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -36,22 +38,22 @@ trait Trait_validate_tagclientsystemsByTagid
     // 10:no
     $gres = valid_key(10, self::$tagclientsystems22_no, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->isEmpty();
-    }, '单位子系统不存在！', '单位子系统并非不存在！');
+    }, '单位应用系统不存在！', '单位应用系统并非不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 11:single
     $gres = valid_key(11, self::$tagclientsystems22_single, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->count() == 1;
-    }, '单位子系统存在1个！', '单位子系统并非存在1个！');
+    }, '单位应用系统存在1个！', '单位应用系统并非存在1个！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 12:any
     $gres = valid_key(12, self::$tagclientsystems22_any, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->isNotEmpty();
-    }, '单位子系统存在！', '单位子系统并不存在！');
+    }, '单位应用系统存在！', '单位应用系统并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
-    if (validtable($keys, 'tagclientsystems' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
@@ -65,6 +67,6 @@ trait Trait_validate_tagclientsystemsByTagid
     }
 
     // 5
-    return $this->respond_success(0, '根据单位编号获取多个单位子系统验证成功');
+    return $this->respond_success(0, '根据单位编号获取多个单位应用系统验证成功');
   }
 }

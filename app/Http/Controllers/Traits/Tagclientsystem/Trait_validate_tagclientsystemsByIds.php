@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20231219
  * @version 20231212
  */
@@ -26,9 +27,10 @@ trait Trait_validate_tagclientsystemsByIds
     $tagclientsystems21_all    = 'tagclientsystems21_all';    // #014
   protected function validate_tagclientsystemsByIds(array $tagclientsystemids, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 21;
-    if (!validtable($keys, 'tagclientsystems' . $vid)) {
+    $taggedtable = Tagclientsystem::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -37,27 +39,27 @@ trait Trait_validate_tagclientsystemsByIds
     // 10:no
     $gres = valid_key(10, self::$tagclientsystems21_no, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->isEmpty();
-    }, '单位子系统不存在！', '单位子系统并非不存在！');
+    }, '单位应用系统不存在！', '单位应用系统并非不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 11:single
     $gres = valid_key(11, self::$tagclientsystems21_single, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->count() == 1;
-    }, '单位子系统存在1个！', '单位子系统并非存在1个！');
+    }, '单位应用系统存在1个！', '单位应用系统并非存在1个！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 12:any
     $gres = valid_key(12, self::$tagclientsystems21_any, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) {
       return $tagclientsystems->isNotEmpty();
-    }, '单位子系统存在！', '单位子系统并不存在！');
+    }, '单位应用系统存在！', '单位应用系统并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 13:all
     $gres = valid_key(13, self::$tagclientsystems21_all, Tagclientsystem::fulltableid(), $tagclientsystems, $keys, $vid, function (Collection $tagclientsystems) use ($tagclientsystemids) {
       return $tagclientsystems->count() == count($tagclientsystemids);
-    }, '单位子系统都存在！', '单位子系统并非都存在！');
+    }, '单位应用系统都存在！', '单位应用系统并非都存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tagclientsystems' . $vid . '_default'});
-    if (validtable($keys, 'tagclientsystems' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
@@ -70,6 +72,6 @@ trait Trait_validate_tagclientsystemsByIds
     }
 
     // 5
-    return $this->respond_success(0, '根据多个单位子系统编号验证多个单位子系统成功！');
+    return $this->respond_success(0, '根据多个单位应用系统编号验证多个单位应用系统成功！');
   }
 }

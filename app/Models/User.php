@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240826
  * @version 20231213
  */
 
@@ -37,12 +38,13 @@ class User extends Authenticatable
    */
   protected $casts = [];
   public $timestamps = false;
-  protected $table = 'users';
+  protected $table = self::table;
   protected $dateFormat = 'U';
   const
     CREATED_AT = 'createtime',
     UPDATED_AT = 'modifytime',
     tableid = 51,
+    table = 'users',
     tablename = '用户表';
   static function fulltableid(): string
   {

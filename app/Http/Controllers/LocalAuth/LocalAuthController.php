@@ -2,7 +2,9 @@
 
 /**
  * 本文件由 Xauth项目维护
- * 
+ *
+ * @version 20241204
+ * 变更了认证页面网址名URL_XAUTH
  * @version 20240620
  * 初始化
  */
@@ -22,7 +24,7 @@ class LocalAuthController extends ModuleLocalAuthController
   }
   private function direct2getrefresh($backurl)
   {
-    $url = env('MIX_SERVER_URL');
+    $url = env('URL_XAUTH');
     $params = [
       'appid' => appid(),
       'backurl' => $backurl,
@@ -33,7 +35,7 @@ class LocalAuthController extends ModuleLocalAuthController
     return redirect()->away($fullUrl);
   }
   /**
-   * 
+   *
    */
   public function lauth(Request $req)
   {
@@ -53,10 +55,10 @@ class LocalAuthController extends ModuleLocalAuthController
   }
   /**
    * 判断给出的认证令牌中的内容是否有效
-   * 
+   *
    * 无效的标准有：
    * 1.认证令牌无法解析，即$payload==null
-   * 
+   *
    * @param Object|null $payload 认证令牌的解析载荷。当无法解析时，取值为null。
    * 正常解析时，包含的属性有：
    *   1.uid

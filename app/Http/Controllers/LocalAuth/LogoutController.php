@@ -2,7 +2,9 @@
 
 /**
  * 本文件由 Xauth项目维护
- * 
+ *
+ * @version 20241204
+ * 变更了认证页面网址名URL_XAUTH
  * @version 20240620
  * 初始化
  */
@@ -21,7 +23,7 @@ class LogoutController extends ModuleLocalAuthController
   public function front(Request $req)
   {
     Auth::logout();
-    $slogouturl = env('MIX_SERVER_URL') . 'slogout';
+    $slogouturl = env('URL_XAUTH') . 'slogout';
     $homeurl = route('check');
     return view('LocalAuth.logout')
       ->with('slogouturl', $slogouturl)

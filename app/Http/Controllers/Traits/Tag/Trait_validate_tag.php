@@ -2,7 +2,8 @@
 
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20240827
  * @version 20240204
  * 管理员字段adminuuid改为adminuid
  * @version 20231219
@@ -40,9 +41,10 @@ trait Trait_validate_tag
     $tags1_ConfirmmodeSms_is      = 'tags1_ConfirmmodeSms_is';      // 116  **
   protected function validate_tag(Tag $tag, Collection $keys): ?GResponse
   {
-    // 1
     $vid = 1;
-    if (!validtable($keys, 'tags' . $vid)) {
+    $taggedtable = Tag::table . $vid;
+    // 1
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
     valid_keys(['Xauth'], $keys, [
@@ -148,8 +150,8 @@ trait Trait_validate_tag
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'tags' . $vid . '_default'});
-    if (validtable($keys, 'tags' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 

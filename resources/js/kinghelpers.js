@@ -1,6 +1,11 @@
 /**
  * 该文件由Xauth项目维护
- * 
+ *
+ * @version 20241111
+ * 更新了getSelectedIds_list()函数，新版dhx(>8.3.10)使list.selection.getId()恒返回数组。
+ * @version 20240922
+ * 针对GStack.justload()函数，不再区分加载的模块是否初始化。
+ * 因为初始化与否的工作，改由在模块中自动完成，并保证加载时模块已被初始化。
  * @version 20240616
  * 针对GStack类，变更了参数名，增加了justload()函数，首次加载时自动刷新内容；
  * 加载新模块时，简化了参数设置。但有前提，即：
@@ -23,7 +28,7 @@
  * 1.增加了getSelectedIds_treegrid()
  * 2.增加了selectRows_treegrid()
  * 3.增加了selectDefaultRows_treegrid()
- * 
+ *
  * 1.selectDefaultRows_grid(mygrid,datagrid)变更为selectDefaultRows_grid(mygrid,datagrid=null)
  *   今后废弃第2个参数。
  * @version 20231111
@@ -140,11 +145,14 @@ var Helpers = ({
   },
   // list
   getSelectedIds_list(mylist) {
-    if (mylist.multiselection) {
-      return mylist.selection.getId();
-    } else {
-      return mylist.selection.getId() == undefined ? [] : [mylist.selection.getId()];
+    var ids = mylist.selection.getId();
+    if (Array.isArray(ids)) {
+      return ids;
     }
+    if (ids == undefined) {
+      return [];
+    }
+    return [ids];
   },
   selectItems_list(mylist, ids) {
     mylist.selection.remove();
@@ -294,18 +302,14 @@ class GStack {
   }
   justload(submodule, args = {}) {
     this.container.detach();
-    if (submodule.initted()) {
-      this.container.attach(submodule.frame());
-    } else {
-      this.container.attach(submodule.init(args));
-      AwaitRedrawDHX().then(() => {
-        submodule.reload();
-      });
-    }
+    this.container.attach(submodule.init(args));
+    AwaitRedrawDHX().then(() => {
+      submodule.reload();
+    });
   }
   /**
    * 挂载并压栈控件
-   * 
+   *
    * @param Module submodule 要加载的控件所在模块
    * @param json args 传入模块的参数
    */
