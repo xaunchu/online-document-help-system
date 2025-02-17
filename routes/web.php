@@ -21,7 +21,7 @@ use App\Http\Controllers\AuditManager\AuditController;
 // 4.MineManager
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
-// 
+//
 use App\Http\Controllers\MineManager\MineArticles\InsertArticleController;
 use App\Http\Controllers\MineManager\MineArticles\ModifyArticleController;
 
@@ -81,6 +81,7 @@ use App\Http\Controllers\My\Articles\DatasetController as MyArticlesDatasetContr
 use App\Http\Controllers\My\Articles\ThearticleController as MyArticlesThearticleController;  // Op102
 use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertController;          // Op111
 //  Op2:Attachment
+use App\Http\Controllers\My\Articles\Attachments\DatasetController as MyArticlesAttachmentsDatasetController; // Op201
 use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;        // Op212
 //  Op3:Artaudit
 use App\Http\Controllers\My\Articles\Artaudits\DatasetController as MyArticlesArtauditsDatasetController; //Op301
@@ -104,7 +105,7 @@ Route::prefix('dashboard')->group(function () {
     Route::get('dataset', [DashboardArticlesDatasetController::class, 'action']);
     // Op102
     Route::get('thearticle', [DashboardArticlesThearticleController::class, 'action']);
-    // Op211 
+    // Op211
     Route::post('like', [DashboardArticlesLikeController::class, 'action']);
   });
 });
@@ -123,15 +124,23 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
 // 模块4：课程 Courses
 // 模块5：我的 My
 Route::middleware('authcheck')->prefix('my')->group(function () {
-  // 1.Article
+  // 5.1 Statistics 统计
+  // 5.2 Memo 速记
+  // 5.3 Articles 文章
   Route::prefix('articles')->group(function () {
+    // Op101
     Route::get('dataset', [MyArticlesDatasetController::class, 'action']);
+    // Op102
     Route::get('thearticle', [MyArticlesThearticleController::class, 'action']);
-    Route::get('form', [MyArticlesThearticleController::class, 'form']);
+    // Op111
     Route::prefix('upsert')->group(function () {
       Route::get('can', [MyArticlesUpsertController::class, 'can']);
       Route::get('form', [MyArticlesUpsertController::class, 'form']);
       Route::post('action', [MyArticlesUpsertController::class, 'action']);
+    });
+    Route::prefix('attachments')->group(function () {
+      // Op201
+      Route::get('dataset', [MyArticlesAttachmentsDatasetController::class, 'action']);
     });
     // 2.Attachment
     Route::post('uploads', [MyArticlesUploadsController::class, 'action']);
@@ -154,6 +163,8 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('dataset', [MyArticlesFavoritesDatasetController::class, 'action']);
     });
   });
+  // 5.4 Albums 文集
+  // 5.5 Categories 类别
 });
 // 模块6：关于 Aboutus
 ///// }}}} End
@@ -175,7 +186,7 @@ Route::prefix('Contributors')->group(function () {
       'device' => getDevice($req),
     ]);
   });
-  // 标题列表 
+  // 标题列表
   Route::get('list', [ListContributorsController::class, 'action']);
   // 文章内容
   Route::get('article', [ContributorsHtmlTheArticleController::class, 'action']);

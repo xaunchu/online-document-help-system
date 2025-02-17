@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\My\Articles\Attachments;
 
 use App\Http\Controllers\My\Articles\ModuleMyArticlesController;
+use App\Models\Attachment;
 use Illuminate\Http\Request;
 use GResponse;
 use Illuminate\Http\Response;
@@ -15,14 +16,14 @@ class DatasetController extends ModuleMyArticlesController
   }
   private function action_validate(Request $req): GResponse
   {
-
+    // articleid
+    //  $gres=$this->validate_($req);
     // keywords
     $gres = $this->validate_misc_keywords($req);
     if (!$gres->issuccess()) return $gres;
 
     // 通过验证
-    return $this
-      ->respond_success(0, '通过验证！');
+    return $this->respond_success(0, '通过验证！');
   }
   public function action(Request $req): Response
   {
@@ -31,13 +32,18 @@ class DatasetController extends ModuleMyArticlesController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    $attachments = collect();
+    $attachments = Attachment::where('articleid', $req->articleid)
+      ->orderBy('name')
+      ->get([
+        'id',
+        'name',
+      ]);
     if ($attachments->isNotEmpty()) {
       return $this->respond_success(
         200,
         '获取文章附件列表成功，且非空！',
         [
-          "attach$attachments" => $attachments,
+          "attachments" => $attachments,
         ]
       )();
     } else {

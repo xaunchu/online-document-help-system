@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\My\Articles;
 
 use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\Traits\Article\Trait_validate_articles_id;
 use App\Http\Controllers\Traits\Misc\Trait_validate_misc_boolVar;
 use App\Http\Controllers\Traits\Misc\Trait_validate_misc_existNonEmptyRows;
 use App\Http\Controllers\Traits\Misc\Trait_validate_misc_keywords;
@@ -22,4 +23,9 @@ class ModuleMyArticlesController extends ModuleController
   use Trait_validate_misc_keywords;           // 52
   use Trait_validate_misc_existNonEmptyRows;  // 53
   use Trait_validate_misc_url;                // 54
+
+  // 901.categories
+  use Trait_validate_articles_id;
+  // 902.articles
+
 }

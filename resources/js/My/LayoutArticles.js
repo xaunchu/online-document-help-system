@@ -12,6 +12,7 @@ import {
   Tree as TreeDHX,
   TreeCollection,
   Window as WindowDHX,
+  tooltip,
 } from "dhx-suite-package";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -58,7 +59,7 @@ function LayoutArticles() {
     // 6.2 Col2Row1:
     toolbarAttachments: null,
     // 6.3
-    dataviewAttachments: null,
+    listAttachments: null,
     // 6.A UploadAttachments
 
     // 6.b ModifyAttachment
@@ -1004,32 +1005,31 @@ function LayoutArticles() {
       this.layoutUpsertArticle_create();
       this.layoutUpsertArticle_event();
 
-      this.vditorUpsertarticle_init(articleid);
       this.layoutUpsertArticle.getCell("toolbarAttachments").attach(this.toolbarAttachments_init());
-      this.layoutUpsertArticle.getCell("dataviewAttachments").attach(this.dataviewAttachments_init(articleid));
+      this.layoutUpsertArticle.getCell("listAttachments").attach(this.listAttachments_init(articleid));
       return this.layoutUpsertArticle;
     },
     layoutUpsertArticle_create() {
       this.layoutUpsertArticle = new LayoutDHX(null, {
-        type: "line",
+        type: "wide",
         cols: [
           {
             id: "colVditorUpsertarticle",
+            html: `<div id="vditorUpsertarticle"></div>`,
           },
           {
             id: "colAttachments",
-            resizable: true,
-            collapsable: true,
-            width: 512,
+            header: "附件",
             full: false,
-            type: "none",
+            collapsable: true,
+            width: 300,
             rows: [
               {
                 id: "toolbarAttachments",
                 height: "content",
               },
               {
-                id: "dataviewAttachments",
+                id: "listAttachments",
               },
             ]
           },
@@ -1037,18 +1037,27 @@ function LayoutArticles() {
       });
       return this.layoutUpsertArticle;
     },
-    layoutUpsertArticle_event() { },
+    layoutUpsertArticle_event() {
+      const that = this;
+      this.layoutUpsertArticle.getCell("colAttachments").events.on("afterCollapse", e => {
+        that.layoutUpsertArticle.getCell("colAttachments").config.full = true;
+      });
+      this.layoutUpsertArticle.getCell("colAttachments").events.on("afterExpand", e => {
+        that.layoutUpsertArticle.getCell("colAttachments").config.full = false;
+      });
+    },
     layoutUpsertArticle_reload(articleid = 0) {
       const that = this;
+      this.vditorUpsertarticle_init(articleid);
       this.vditorUpsertarticle_reload(articleid);
       this.toolbarAttachments_reload();
-      this.dataviewAttachments_reload(articleid, true);
+      this.listAttachments_reload(articleid, true);
     },
     layoutUpsertArticle_destroy() {
       const that = this;
       this.vditorUpsertarticle_destroy(),
         this.toolbarAttachments_destroy(),
-        this.dataviewAttachments_destroy();
+        this.listAttachments_destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutUpsertArticle && (that.layoutUpsertArticle.destructor(), that.layoutUpsertArticle = null);
       });
@@ -1174,17 +1183,50 @@ function LayoutArticles() {
       });
     },
     // 6.2 toolbarAttachments
-    toolbarAttachments_init() { },
+    toolbarAttachments_init() {
+      this.toolbarAttachments_create();
+      this.toolbarAttachments_event();
+      return this.toolbarAttachments;
+    },
     toolbarAttachments_create() {
       this.toolbarAttachments = new ToolbarDHX(null);
       return this.toolbarAttachments;
     },
-    toolbarAttachments_event() { },
+    toolbarAttachments_event() {
+      const that = this;
+      this.toolbarAttachments.events.on("click", id => {
+        switch (id) {
+          case "collapse":
+            that.layoutUpsertArticle.getCell("colAttachments").toggle();
+            break;
+        }
+      });
+    },
     toolbarAttachments_reload() {
       const mydata = [
         {
           id: "upload",
+          icon: "mdi mdi-upload",
           value: "上传",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "keywords",
+          type: "input",
+          placeholder: "检索关键字",
+          width: 80,
+        },
+        {
+          id: "refresh",
+          icon: "mdi mdi-refresh",
+          tooltip: "刷新",
+        },
+        {
+          id: "collapse",
+          icon: "mdi mdi-chevron-right",
+          tooltip: "折叠",
         },
       ];
       this.toolbarAttachments.data.parse(mydata);
@@ -1196,34 +1238,38 @@ function LayoutArticles() {
         that.toolbarAttachments && (that.toolbarAttachments.destructor(), that.toolbarAttachments = null);
       });
     },
-    // 6.3 dataviewAttachments
-    dataviewAttachments_init(articleid) {
-      this.dataviewAttachments_create();
-      this.dataviewAttachments_event();
+    getKeywords_toolbarAttachments() {
+      return Helpers.getInputValue_toolbar(this.toolbarAttachments, "keywords");
+    },
+    // 6.3 listAttachments
+    listAttachments_init(articleid) {
+      this.listAttachments_create();
+      this.listAttachments_event();
 
-      return this.dataviewAttachments;
+      return this.listAttachments;
     },
-    dataviewAttachments_create() {
-      this.dataviewAttachments = new DataViewDHX(null, {
-        itemsInRow: 3,
-        gap: 10,
-        template: ({ name, manager }) => `name - manager`,
+    listAttachments_create() {
+      this.listAttachments = new ListDHX(null, {
+        template: attachment => `${attachment.id} -${attachment.name}`,
       });
-      return this.dataviewAttachments;
+      return this.listAttachments;
     },
-    dataviewAttachments_event() { },
-    dataviewAttachments_reload(articleid = 0, sel = false) {
+    listAttachments_event() { },
+    listAttachments_reload(articleid = 0, sel = false) {
       const that = this;
+      const title = "获取文章附件";
       if (!articleid && !this.getArticleid_windowUpsertArticle()) {
         Helpers.alertX("文章编号无效，请检查是否保存成功！", title);
         return;
       }
       AjaxDHX.get("/my/articles/attachments/dataset", {
         articleid: articleid == 0 ? this.getArticleid_windowUpsertArticle() : articleid,
+        keywords: this.getKeywords_toolbarAttachments(),
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.dataviewAttachments.data.parse(res.data.attachments);
+            that.listAttachments.data.parse(res.data.attachments);
+            if (sel) that.selectDefaultItems_listAttachments();
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -1237,12 +1283,15 @@ function LayoutArticles() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
-    dataviewAttachments_destroy() {
+    listAttachments_destroy() {
       const that = this;
-      this.dataviewAttachments.data.removeAll();
+      this.listAttachments.data.removeAll();
       AwaitRedrawDHX().then(() => {
-        that.dataviewAttachments && (that.dataviewAttachments.destructor(), that.dataviewAttachments = null);
+        that.listAttachments && (that.listAttachments.destructor(), that.listAttachments = null);
       });
+    },
+    selectDefaultItems_listAttachments() {
+      Helpers.selectDefaultItems_list(this.listAttachments);
     },
     // 6.A UploadAttachments
     // 6.b ModifyAttachment
