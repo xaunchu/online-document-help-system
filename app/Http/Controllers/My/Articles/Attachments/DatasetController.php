@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\My\Articles\Attachments;
+
+use App\Http\Controllers\My\Articles\ModuleMyArticlesController;
+use Illuminate\Http\Request;
+use GResponse;
+use Illuminate\Http\Response;
+
+class DatasetController extends ModuleMyArticlesController
+{
+  public function __construct()
+  {
+    parent::__construct(201, '文章附件');
+  }
+  private function action_validate(Request $req): GResponse
+  {
+
+    // keywords
+    $gres = $this->validate_misc_keywords($req);
+    if (!$gres->issuccess()) return $gres;
+
+    // 通过验证
+    return $this
+      ->respond_success(0, '通过验证！');
+  }
+  public function action(Request $req): Response
+  {
+    // <200
+    $gres = $this->action_validate($req);
+    if (!$gres->issuccess()) return $gres();
+
+    // >=200
+    $attachments = collect();
+    if ($attachments->isNotEmpty()) {
+      return $this->respond_success(
+        200,
+        '获取文章附件列表成功，且非空！',
+        [
+          "attach$attachments" => $attachments,
+        ]
+      )();
+    } else {
+      return $this->respond_warning(201, '获取文章附件列表成功，但为空！')();
+    }
+  }
+}

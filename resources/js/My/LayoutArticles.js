@@ -2,6 +2,7 @@ import {
   ajax as AjaxDHX,
   awaitRedraw as AwaitRedrawDHX,
   DataCollection,
+  DataView as DataViewDHX,
   Grid as GridDHX,
   Layout as LayoutDHX,
   List as ListDHX,
@@ -24,7 +25,6 @@ import { Helpers, GStack } from "../kinghelpers";
 import { LayoutAudits } from "./Articles/LayoutAudits";
 import { LayoutLikes } from "./Articles/LayoutLikes";
 import { LayoutFavorites } from "./Articles/LayoutFavorites";
-
 
 function LayoutArticles() {
   const o = ({
@@ -54,7 +54,7 @@ function LayoutArticles() {
     // 6.
     layoutUpsertArticle: null,
     // 6.1
-    vditorUpsertArticle: null,
+    vditorUpsertarticle: null,
     // 6.2 Col2Row1:
     toolbarAttachments: null,
     // 6.3
@@ -609,8 +609,10 @@ function LayoutArticles() {
       });
     },
     windowUpsertArticle_init(articleid = 0) {
-      this.windowUpsertArticle_create(articleid);
-      this.windowUpsertArticle_event();
+      this.windowUpsertArticle_create();
+      this.windowUpsertArticle_event(articleid);
+
+      this.windowUpsertArticle.attach(this.layoutUpsertArticle_init(articleid));
 
       return this.windowUpsertArticle;
     },
@@ -620,7 +622,7 @@ function LayoutArticles() {
         modal: true,
         closable: false,
         header: true,
-        html: `<div id="vditorUpsertArticle"></div>`,
+        // html: `<div id="vditorUpsertarticle"></div>`,
         header: true,
         footer: true,
       });
@@ -646,34 +648,37 @@ function LayoutArticles() {
       this.windowUpsertArticle.header.data.add({
         type: "spacer",
       });
-      this.windowUpsertArticle.footer.data.add({
-        type: "spacer",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        id: "save",
-        type: "button",
-        value: "仅保存",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        type: "spacer",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        id: "ok",
-        type: "button",
-        value: "保存并关闭",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        type: "spacer",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        id: "cancel",
-        type: "button",
-        color: "danger",
-        value: "取消并关闭",
-      });
-      this.windowUpsertArticle.footer.data.add({
-        type: "spacer",
-      });
+      const footerdata = [
+        {
+          type: "spacer",
+        },
+        {
+          id: "save",
+          type: "button",
+          value: "仅保存",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "ok",
+          type: "button",
+          value: "保存并关闭",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          type: "button",
+          color: "danger",
+          value: "取消并关闭",
+        },
+        {
+          type: "spacer",
+        },
+      ];
+      this.windowUpsertArticle.footer.data.parse(footerdata);
       this.windowUpsertArticle.setFullScreen();
       return this.windowUpsertArticle;
     },
@@ -696,18 +701,20 @@ function LayoutArticles() {
 
     },
     windowUpsertArticle_reload(articleid = 0) {
-      this.vditorUpsertArticle_init();
-      this.vditorUpsertArticle_reload(articleid);
+      this.layoutUpsertArticle_reload(articleid);
     },
     windowUpsertArticle_destroy() {
       const that = this;
-      this.vditorUpsertArticle_destroy();
+      this.layoutUpsertArticle_destroy();
       AwaitRedrawDHX().then(() => {
         that.windowUpsertArticle && (that.windowUpsertArticle.destructor(), that.windowUpsertArticle = null);
       });
     },
     getArticleid_windowUpsertArticle() {
       return this.windowUpsertArticle.header.data.getItem("articleid").value;
+    },
+    setArticleid_windowUpsertArticle(articleid) {
+      this.windowUpsertArticle.header.data.getItem("articletitle").value = articleid;
     },
     getMediaurl_windowUpsertArticle() {
       return this.windowUpsertArticle.header.data.getItem("mediaurl").value;
@@ -717,13 +724,12 @@ function LayoutArticles() {
       const title = "添加或修改文章";
       const articleid = this.getArticleid_windowUpsertArticle();
       const articletitle = this.windowUpsertArticle.header.data.getItem("articletitle").value;
-      const content = this.vditorUpsertArticle.getValue();
+      const content = this.vditorUpsertarticle.getValue();
       if (title.length == 0) {
         Helpers.alertX("文章标题不能空！", title);
         return;
       }
-      AjaxDHX.post(
-        "/my/articles/upsert/action", {
+      AjaxDHX.post("/my/articles/upsert/action", {
         articleid: articleid,
         title: articletitle,
         content: content,
@@ -994,17 +1000,69 @@ function LayoutArticles() {
       });
     },
     // 6.layoutUpsertArticle
+    layoutUpsertArticle_init(articleid = 0) {
+      this.layoutUpsertArticle_create();
+      this.layoutUpsertArticle_event();
 
-    // 6.1 vditorUpsertArticle
-    vditorUpsertArticle_init() {
-      this.vditorUpsertArticle_create();
-      this.vditorUpsertArticle_event();
-
-      return this.vditorUpsertArticle;
+      this.vditorUpsertarticle_init(articleid);
+      this.layoutUpsertArticle.getCell("toolbarAttachments").attach(this.toolbarAttachments_init());
+      this.layoutUpsertArticle.getCell("dataviewAttachments").attach(this.dataviewAttachments_init(articleid));
+      return this.layoutUpsertArticle;
     },
-    vditorUpsertArticle_create() {
+    layoutUpsertArticle_create() {
+      this.layoutUpsertArticle = new LayoutDHX(null, {
+        type: "line",
+        cols: [
+          {
+            id: "colVditorUpsertarticle",
+          },
+          {
+            id: "colAttachments",
+            resizable: true,
+            collapsable: true,
+            width: 512,
+            full: false,
+            type: "none",
+            rows: [
+              {
+                id: "toolbarAttachments",
+                height: "content",
+              },
+              {
+                id: "dataviewAttachments",
+              },
+            ]
+          },
+        ]
+      });
+      return this.layoutUpsertArticle;
+    },
+    layoutUpsertArticle_event() { },
+    layoutUpsertArticle_reload(articleid = 0) {
       const that = this;
-      this.vditorUpsertArticle = new Vditor('vditorUpsertArticle', {
+      this.vditorUpsertarticle_reload(articleid);
+      this.toolbarAttachments_reload();
+      this.dataviewAttachments_reload(articleid, true);
+    },
+    layoutUpsertArticle_destroy() {
+      const that = this;
+      this.vditorUpsertarticle_destroy(),
+        this.toolbarAttachments_destroy(),
+        this.dataviewAttachments_destroy();
+      AwaitRedrawDHX().then(() => {
+        that.layoutUpsertArticle && (that.layoutUpsertArticle.destructor(), that.layoutUpsertArticle = null);
+      });
+    },
+    // 6.1 vditorUpsertarticle
+    vditorUpsertarticle_init(articleid = 0) {
+      this.vditorUpsertarticle_create();
+      this.vditorUpsertarticle_event();
+
+      return this.vditorUpsertarticle;
+    },
+    vditorUpsertarticle_create() {
+      const that = this;
+      this.vditorUpsertarticle = new Vditor('vditorUpsertarticle', {
         height: "100%",
         mode: "sv",
         toolbar: [
@@ -1072,10 +1130,10 @@ function LayoutArticles() {
           },
         },
       });
-      return this.vditorUpsertArticle;
+      return this.vditorUpsertarticle;
     },
-    vditorUpsertArticle_event() { },
-    vditorUpsertArticle_reload(articleid = 0) {
+    vditorUpsertarticle_event() { },
+    vditorUpsertarticle_reload(articleid = 0) {
       const that = this;
       const title = "获取我可编辑的文章";
       if (articleid == 0) {
@@ -1088,7 +1146,7 @@ function LayoutArticles() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.vditorUpsertArticle.setValue(res.data.content);
+            that.vditorUpsertarticle.setValue(res.data.content);
             that.windowUpsertArticle.header.data.update("articletitle", {
               value: res.data.title,
             });
@@ -1109,15 +1167,83 @@ function LayoutArticles() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
-    vditorUpsertArticle_destroy() {
+    vditorUpsertarticle_destroy() {
       const that = this;
       AwaitRedrawDHX().then(() => {
-        that.vditorUpsertArticle && (that.vditorUpsertArticle.destroy(), that.vditorUpsertArticle = null);
+        that.vditorUpsertarticle && (that.vditorUpsertarticle.destroy(), that.vditorUpsertarticle = null);
       });
     },
     // 6.2 toolbarAttachments
+    toolbarAttachments_init() { },
+    toolbarAttachments_create() {
+      this.toolbarAttachments = new ToolbarDHX(null);
+      return this.toolbarAttachments;
+    },
+    toolbarAttachments_event() { },
+    toolbarAttachments_reload() {
+      const mydata = [
+        {
+          id: "upload",
+          value: "上传",
+        },
+      ];
+      this.toolbarAttachments.data.parse(mydata);
+    },
+    toolbarAttachments_destroy() {
+      const that = this;
+      this.toolbarAttachments.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.toolbarAttachments && (that.toolbarAttachments.destructor(), that.toolbarAttachments = null);
+      });
+    },
     // 6.3 dataviewAttachments
+    dataviewAttachments_init(articleid) {
+      this.dataviewAttachments_create();
+      this.dataviewAttachments_event();
 
+      return this.dataviewAttachments;
+    },
+    dataviewAttachments_create() {
+      this.dataviewAttachments = new DataViewDHX(null, {
+        itemsInRow: 3,
+        gap: 10,
+        template: ({ name, manager }) => `name - manager`,
+      });
+      return this.dataviewAttachments;
+    },
+    dataviewAttachments_event() { },
+    dataviewAttachments_reload(articleid = 0, sel = false) {
+      const that = this;
+      if (!articleid && !this.getArticleid_windowUpsertArticle()) {
+        Helpers.alertX("文章编号无效，请检查是否保存成功！", title);
+        return;
+      }
+      AjaxDHX.get("/my/articles/attachments/dataset", {
+        articleid: articleid == 0 ? this.getArticleid_windowUpsertArticle() : articleid,
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.dataviewAttachments.data.parse(res.data.attachments);
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    dataviewAttachments_destroy() {
+      const that = this;
+      this.dataviewAttachments.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.dataviewAttachments && (that.dataviewAttachments.destructor(), that.dataviewAttachments = null);
+      });
+    },
     // 6.A UploadAttachments
     // 6.b ModifyAttachment
     // 6.B ModifyAttachments
