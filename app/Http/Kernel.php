@@ -64,5 +64,6 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'authcheck' => \App\Http\Middleware\AuthCheck::class,  // 此行为新添加
+        'signed' => \App\Http\Middleware\VerifySignature::class,
     ];
 }
