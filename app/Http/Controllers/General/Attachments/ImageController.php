@@ -45,9 +45,8 @@ class ImageController extends Controller
           $img = $img->scale(1000, 1000)->toPng()->save($pathfile);
           break;
       }
-    } else {
-      $img = $imgMgr->read($pathfile)->toPng();
     }
+    $img = $imgMgr->read($pathfile)->toPng();
     return $img;
   }
   public function icon(int $attachmentid): void
