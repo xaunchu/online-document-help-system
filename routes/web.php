@@ -97,7 +97,6 @@ use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFa
 use Illuminate\Http\Request;
 
 Route::middleware('signed')->prefix('images')->group(function () {
-  // $signedUrl =
   Route::get('icon/{attachmentid}', [ImageController::class, 'icon'])->name('images.icon');
   Route::get('thumbnail/{attachmentid}', [ImageController::class, 'thumbnail'])->name('images.thumbnail');
   Route::get('small/{attachmentid}', [ImageController::class, 'small'])->name('images.small');

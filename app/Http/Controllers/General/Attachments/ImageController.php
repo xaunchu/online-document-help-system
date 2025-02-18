@@ -50,14 +50,14 @@ class ImageController extends Controller
     }
     return $img;
   }
-  public function icon($attachmentid): void
+  public function icon(int $attachmentid): void
   {
     $img = $this->read($attachmentid, 'icon');
     ob_clean();
     header('Content-Type: ' . $img->mediaType());
     echo $img->toString();
   }
-  public function thumbnail($attachmentid): void
+  public function thumbnail(int $attachmentid): void
   {
     $img = $this->read($attachmentid, 'thumbnail');
     ob_clean();
