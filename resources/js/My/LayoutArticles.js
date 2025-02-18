@@ -1250,7 +1250,7 @@ function LayoutArticles() {
     },
     listAttachments_create() {
       this.listAttachments = new ListDHX(null, {
-        template: attachment => `${attachment.id} -${attachment.name}`,
+        template: attachment => `<img src="${attachment.url}" title="${attachment.name}" /><br/>${attachment.name}`,
       });
       return this.listAttachments;
     },

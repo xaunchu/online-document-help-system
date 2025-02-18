@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Hamcrest\SelfDescribing;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -42,6 +41,8 @@ class Article extends Model
     $createtime = Carbon::createFromTimestamp($this->createtime);
     // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
     $media_path = '/' . implode('/', [
+      'storage',
+      'app',
       'public',
       'media',
       $createtime->year,

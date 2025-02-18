@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use Illuminate\Http\Request;
 use GResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
 
 class DatasetController extends ModuleMyArticlesController
 {
@@ -43,7 +44,13 @@ class DatasetController extends ModuleMyArticlesController
         200,
         '获取文章附件列表成功，且非空！',
         [
-          "attachments" => $attachments,
+          "attachments" => $attachments->map(function ($attachment) {
+            return [
+              'id' => $attachment->id,
+              'name' => $attachment->name,
+              'url' => URL::temporarySignedRoute('images.small', now()->addMinutes(1), ['attachmentid' => $attachment->id]),
+            ];
+          }),
         ]
       )();
     } else {

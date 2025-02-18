@@ -71,6 +71,7 @@ use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesData
 use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
 use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
 use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsInsertController;
+use App\Http\Controllers\General\Attachments\ImageController;
 // 4.Courses
 // 5.My
 // 51.Statistics
@@ -95,6 +96,15 @@ use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFa
 //// }}}} End
 use Illuminate\Http\Request;
 
+Route::middleware('signed')->prefix('images')->group(function () {
+  // $signedUrl =
+  Route::get('icon/{attachmentid}', [ImageController::class, 'icon'])->name('images.icon');
+  Route::get('thumbnail/{attachmentid}', [ImageController::class, 'thumbnail'])->name('images.thumbnail');
+  Route::get('small/{attachmentid}', [ImageController::class, 'small'])->name('images.small');
+  Route::get('medium/{attachmentid}', [ImageController::class, 'medium'])->name('images.medium');
+  Route::get('large/{attachmentid}', [ImageController::class, 'large'])->name('images.large');
+  Route::get('original/{attachmentid}', [ImageController::class, 'original'])->name('images.original');
+});
 
 ///// {{{{ Start
 // 模块1：主页Dashboard
