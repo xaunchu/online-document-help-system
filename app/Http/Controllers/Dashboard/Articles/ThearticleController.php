@@ -68,7 +68,7 @@ class ThearticleController extends ModuleDashboardController
     $needs = collect($req->needs)->map(function ($need) {
       $n = new stdClass();
       $n->id = $need['id'];
-      $n->size = $need['size'] ?? 'medium';
+      $n->size = $need['size'] ?? 'large';
       $n->str = $need['str'];
       return $n;
     });
