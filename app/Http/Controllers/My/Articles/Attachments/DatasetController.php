@@ -44,11 +44,11 @@ class DatasetController extends ModuleMyArticlesController
         200,
         '获取文章附件列表成功，且非空！',
         [
-          "attachments" => $attachments->map(function ($attachment) {
+          "attachments" => $attachments->map(function (Attachment $attachment) {
             return [
               'id' => $attachment->id,
               'name' => $attachment->name,
-              'url' => URL::temporarySignedRoute('images.small', now()->addMinutes(1), ['attachmentid' => $attachment->id]),
+              'url' => $attachment->renewImage5minute('tiny'),
             ];
           }),
         ]

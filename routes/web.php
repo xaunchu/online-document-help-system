@@ -99,6 +99,7 @@ use Illuminate\Http\Request;
 Route::middleware('signed')->prefix('images')->group(function () {
   Route::get('icon/{attachmentid}', [ImageController::class, 'icon'])->name('images.icon');
   Route::get('thumbnail/{attachmentid}', [ImageController::class, 'thumbnail'])->name('images.thumbnail');
+  Route::get('tiny/{attachmentid}', [ImageController::class, 'tiny'])->name('images.tiny');
   Route::get('small/{attachmentid}', [ImageController::class, 'small'])->name('images.small');
   Route::get('medium/{attachmentid}', [ImageController::class, 'medium'])->name('images.medium');
   Route::get('large/{attachmentid}', [ImageController::class, 'large'])->name('images.large');
@@ -140,11 +141,15 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
     // Op101
     Route::get('dataset', [MyArticlesDatasetController::class, 'action']);
     // Op102
-    Route::get('thearticle', [MyArticlesThearticleController::class, 'action']);
+    Route::prefix('thearticle')->group(function () {
+      Route::post('images', [MyArticlesThearticleController::class, 'images']);
+      Route::get('action', [MyArticlesThearticleController::class, 'action']);
+    });
     // Op111
     Route::prefix('upsert')->group(function () {
       Route::get('can', [MyArticlesUpsertController::class, 'can']);
       Route::get('form', [MyArticlesUpsertController::class, 'form']);
+      Route::post('images', [MyArticlesUpsertController::class, 'images']);
       Route::post('action', [MyArticlesUpsertController::class, 'action']);
     });
     Route::prefix('attachments')->group(function () {

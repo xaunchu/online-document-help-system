@@ -22,6 +22,7 @@ dayjs.extend(relativeTime);
 import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
+import $ from "jquery";
 import { Helpers, GStack } from "../kinghelpers";
 import { LayoutAudits } from "./Articles/LayoutAudits";
 import { LayoutLikes } from "./Articles/LayoutLikes";
@@ -507,7 +508,7 @@ function LayoutArticles() {
       }
       this.datasidebarArticle.update("articleid", { value: 0 });
       this.datasidebarArticle.update("status", { value: "" });
-      AjaxDHX.get("/my/articles/thearticle", {
+      AjaxDHX.get("/my/articles/thearticle/action", {
         articleid: articleid,
       }).then(res => {
         switch (res.type) {
@@ -619,36 +620,62 @@ function LayoutArticles() {
     },
     windowUpsertArticle_create(articleid = 0) {
       this.windowUpsertArticle = new WindowDHX({
-        // title: "添加/修改文章",
+        title: "添加/修改文章",
         modal: true,
         closable: false,
         header: true,
-        // html: `<div id="vditorUpsertarticle"></div>`,
-        header: true,
         footer: true,
       });
-      this.windowUpsertArticle.header.data.add({
-        id: "articleid",
-        value: articleid,
-        hidden: true,
+      this.windowUpsertArticle.setFullScreen();
+      return this.windowUpsertArticle;
+    },
+    windowUpsertArticle_event() {
+      const that = this;
+      this.windowUpsertArticle.header.events.on("click", id => {
+        switch (id) {
+          case "cancel":
+            that.windowUpsertArticle.hide();
+            that.windowUpsertArticle_destroy();
+            break;
+        }
       });
-      this.windowUpsertArticle.header.data.add({
-        id: "mediaurl",
-        value: "",
-        hidden: true,
+      this.windowUpsertArticle.footer.events.on("click", id => {
+        switch (id) {
+          case "save":
+            that.UpsertArticle(false);
+            break;
+          case "ok":
+            that.UpsertArticle(true);
+            break;
+        }
       });
-      this.windowUpsertArticle.header.data.add({
-        type: "spacer",
-      });
-      this.windowUpsertArticle.header.data.add({
-        id: "articletitle",
-        type: "input",
-        label: "文章标题：",
-        width: 800,
-      });
-      this.windowUpsertArticle.header.data.add({
-        type: "spacer",
-      });
+
+    },
+    windowUpsertArticle_reload(articleid = 0) {
+      const that = this;
+      const headerdata = [
+        {
+          id: "articleid",
+          value: articleid,
+          hidden: true,
+        },
+        {
+          id: "articletitle",
+          type: "input",
+          label: "文章标题：",
+          width: 500,
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          type: "button",
+          color: "danger",
+          value: "取消并关闭",
+        },
+      ];
+      this.windowUpsertArticle.header.data.parse(headerdata);
       const footerdata = [
         {
           type: "spacer",
@@ -669,39 +696,8 @@ function LayoutArticles() {
         {
           type: "spacer",
         },
-        {
-          id: "cancel",
-          type: "button",
-          color: "danger",
-          value: "取消并关闭",
-        },
-        {
-          type: "spacer",
-        },
       ];
       this.windowUpsertArticle.footer.data.parse(footerdata);
-      this.windowUpsertArticle.setFullScreen();
-      return this.windowUpsertArticle;
-    },
-    windowUpsertArticle_event() {
-      const that = this;
-      this.windowUpsertArticle.footer.events.on("click", id => {
-        switch (id) {
-          case "save":
-            that.UpsertArticle(false);
-            break;
-          case "ok":
-            that.UpsertArticle(true);
-            break;
-          case "cancel":
-            that.windowUpsertArticle.hide();
-            that.windowUpsertArticle_destroy();
-            break;
-        }
-      });
-
-    },
-    windowUpsertArticle_reload(articleid = 0) {
       this.layoutUpsertArticle_reload(articleid);
     },
     windowUpsertArticle_destroy() {
@@ -717,15 +713,24 @@ function LayoutArticles() {
     setArticleid_windowUpsertArticle(articleid) {
       this.windowUpsertArticle.header.data.getItem("articletitle").value = articleid;
     },
-    getMediaurl_windowUpsertArticle() {
-      return this.windowUpsertArticle.header.data.getItem("mediaurl").value;
+    getArticletitle_windowUpsertArticle() {
+      return this.windowUpsertArticle.header.data.getItem("articletitle").value;
+    },
+    setArticletitle_windowUpsertArticle(title) {
+      this.windowUpsertArticle.header.data.getItem("articletitle").value = title;
+    },
+    getArticlecontent_windowUpsertArticle() {
+      return this.vditorUpsertarticle.getValue();
+    },
+    setArticlecontent_windowUpsertArticle(content) {
+      this.vditorUpsertarticle.setValue(content);
     },
     UpsertArticle(closewindow = true) {
       const that = this;
       const title = "添加或修改文章";
       const articleid = this.getArticleid_windowUpsertArticle();
-      const articletitle = this.windowUpsertArticle.header.data.getItem("articletitle").value;
-      const content = this.vditorUpsertarticle.getValue();
+      const articletitle = this.getArticletitle_windowUpsertArticle();
+      const articlecontent = this.getArticlecontent_windowUpsertArticle();
       if (title.length == 0) {
         Helpers.alertX("文章标题不能空！", title);
         return;
@@ -733,15 +738,13 @@ function LayoutArticles() {
       AjaxDHX.post("/my/articles/upsert/action", {
         articleid: articleid,
         title: articletitle,
-        content: content,
+        content: articlecontent,
         _token: Helpers.getCSRF(),
       }).then(res => {
         switch (res.type) {
           case "success":
             if (articleid == 0) {
-              that.windowUpsertArticle.header.data.update("articleid", {
-                value: res.data.article.id,
-              });
+              that.setArticleid_windowUpsertArticle(res.data.article.id);
               that.datalistArticles.add(res.data.article, 0);
               that.selectItem_listArticles(res.data.article.id);
             } else {
@@ -1114,7 +1117,55 @@ function LayoutArticles() {
         preview: {
           actions: [],
           transform(html) {
-            return html.replace(/\{MEDIALABEL\}/g, that.getMediaurl_windowUpsertArticle());
+            const title = "加载修改文章预览";
+            const pattern0 = /\{\{IMAGE#(\d+)\}\}/gi;
+            var needs = [];
+            for (const match0 of html.matchAll(pattern0)) {
+              needs.push({
+                id: match0[1],
+                str: match0[0],
+              });
+            }
+            const pattern1 = /{{IMAGE#(\d+)#([a-z]+)}}/gi;
+            for (const match1 of html.matchAll(pattern1)) {
+              needs.push({
+                id: match1[1],
+                size: match1[2],
+                str: match1[0],
+              });
+            }
+            if (needs.length == 0) return html;
+            $.ajax({
+              url: "/my/articles/upsert/images",
+              type: "POST",
+              async: false,
+              data: {
+                articleid: that.getArticleid_windowUpsertArticle(),
+                needs: needs,
+                _token: Helpers.getCSRF(),
+              },
+              success: res => {
+                switch (res.type) {
+                  case "success":
+                    res.data.images.forEach(image => {
+                      html = html.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
+                    });
+                    Helpers.messageX(res.msg, title);
+                    break;
+                  case "warning":
+                    Helpers.messageX(res.msg, title);
+                    break;
+                  case "error":
+                    Helpers.alertX(res.msg, title);
+                    break;
+                }
+              },
+              error: err => {
+                Helpers.alertX("发生意外错误！(" + err + ")", title);
+              },
+            });
+            // 输出:
+            return html;
           },
           hljs: {
             lineNumber: true,
@@ -1155,13 +1206,8 @@ function LayoutArticles() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            that.vditorUpsertarticle.setValue(res.data.content);
-            that.windowUpsertArticle.header.data.update("articletitle", {
-              value: res.data.title,
-            });
-            that.windowUpsertArticle.header.data.update("mediaurl", {
-              value: res.data.mediaurl,
-            });
+            that.setArticlecontent_windowUpsertArticle(res.data.content);
+            that.setArticletitle_windowUpsertArticle(res.data.title);
             that.windowUpsertArticle.header.setFocus("articletitle");
             Helpers.messageX(res.msg, title);
             break;

@@ -10,12 +10,13 @@ use Intervention\Image\ImageManager;
 
 class ImageController extends Controller
 {
-  static $sizes = ['icon', 'thumbnail', 'small', 'medium', 'large', 'original'];
-  // icon: 32x32                     使用cover
-  // thumbnail: 100x100              使用cover
-  // small： 面积62.5k(250x250) ->    使用scale
-  // medium  面积250k(500x500)        使用scale
-  // large   面积1000k(1000x1000)     使用scale
+  static $sizes = ['icon', 'thumbnail', 'tiny', 'small', 'medium', 'large', 'original'];
+  // icon: 32x32                     使用cover，正方形
+  // thumbnail: 100x100              使用cover，正方形
+  // tiny:  面积10k(100x100)          使用scale，原始比例
+  // small： 面积62.5k(250x250) ->    使用scale，原始比例
+  // medium  面积250k(500x500)        使用scale，原始比例
+  // large   面积1000k(1000x1000)     使用scale，原始比例
   // original
   private function read($attachmentid, $size)
   {
@@ -34,6 +35,9 @@ class ImageController extends Controller
           break;
         case 'thumbnail':
           $img = $img->cover(100, 100)->toPng()->save($pathfile);
+          break;
+        case 'tiny':
+          $img = $img->scale(100, 100)->toPng()->save($pathfile);
           break;
         case 'small':
           $img = $img->scale(250, 250)->toPng()->save($pathfile);
@@ -64,6 +68,13 @@ class ImageController extends Controller
     echo $img->toString();
   }
 
+  public function tiny(int $attachmentid): void
+  {
+    $img = $this->read($attachmentid, 'tiny');
+    ob_clean();
+    header('Content-Type: ' . $img->mediaType());
+    echo $img->toString();
+  }
   public function small(int $attachmentid): void
   {
     $img = $this->read($attachmentid, 'small');

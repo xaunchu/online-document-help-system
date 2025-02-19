@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\General\Attachments\ImageController;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -71,9 +72,56 @@ class Article extends Model
     ]);
     return $media_path;
   }
-  public function htmlContent()
+  public function renewImages(string $size)
   {
-    return str_replace('{MEDIALABEL}', $this->mediaurl(), $this->content);
+    return $this->attachments->map(function (Attachment $attachment) use ($size) {
+      return collect([
+        'id' => $attachment->id,
+        'nmae' => $attachment->name,
+        'url' => $attachment->renewImage5minute($size),
+      ]);
+    });
+  }
+  /**
+   * 获得文章内容
+   *
+   * 文章中替换的内容：
+   * 1. attachments，形式：{{IMAGE#size#attachmentid}}
+   */
+  public function htmlContent(string $size = 'medium')
+  {
+    return $this->content;
+    $content = $this->content;
+    // 1.IMAGE
+    // 1.1 不带size
+    {
+      $pattern = '/{{IMAGE#(\d+)}}/';
+      preg_match_all($pattern, $content, $matches_IMAGE1);
+      for ($i = 0; $i < count($matches_IMAGE1[0]); $i++) {
+        $attachmentid = $matches_IMAGE1[1][$i];
+        $attachment = Attachment::find($attachmentid);
+        if ($attachment) {
+          $image = $attachment->renewImage5minute($size);
+          $content = preg_replace($pattern, sprintf('[%s](%s)', $image->name, $image->url), $content);
+        }
+      }
+    }
+    // 1.2 带size
+    {
+      $pattern = '/{{IMAGE#(\d+)#([a-z]+)}}/';
+      preg_match_all($pattern, $content, $matches_IMAGE2);
+      for ($i = 0; $i < count($matches_IMAGE2[0]); $i++) {
+        if (in_array($matches_IMAGE2[2][$i], ImageController::$sizes)) {
+          $attachmentid = $matches_IMAGE2[1][$i];
+          $attachment = Attachment::find($attachmentid);
+          if ($attachment) {
+            $image = $attachment->renewImage5minute($matches_IMAGE2[2][$i]);
+            $content = preg_replace($pattern, sprintf('[%s](%s)', $image->name, $image->url), $content);
+          }
+        }
+      }
+    }
+    return $content;
   }
 
   public function admin()
@@ -119,5 +167,9 @@ class Article extends Model
   public function keywords()
   {
     return $this->belongsToMany('App\Models\Keyword', 'artkws', 'articleid', 'keywordid', 'id');
+  }
+  public function attachments()
+  {
+    return $this->hasMany('App\Models\Attachment', 'articleid', 'id');
   }
 }
