@@ -9,6 +9,7 @@ use App\Models\Attachment;
 use GResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use stdClass;
 
 class ThearticleController extends ModuleMyController
 {
@@ -30,6 +31,74 @@ class ThearticleController extends ModuleMyController
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
+  private function images_validate(Request $req): GResponse
+  {
+    $gres = $this->common_validate($req);
+    if (!$gres->issuccess()) return $gres;
+
+    // needs
+    // 101[error]图片需求信息不能空！（传入参数，且非空）
+    if (!$req->has('needs') || empty($req->needs)) {
+      return $this->respond_warning(101, '图片需求信息不能空！');
+    }
+    // 102[error]图片需求信息必须是数组！
+    if (!is_array($req->needs)) {
+      return $this->respond_error(102, '图片需求信息必须是数组！');
+    }
+    // 103[error]所有图片需求都必须包含图片编号！
+    if (collect($req->needs)->contains(function ($need) {
+      return !isset($need['id']);
+    })) {
+      return $this->respond_error(103, '所有图片需求都必须包含图片编号！');
+    }
+    // 104[error]所有图片需求都必须包含原始字符串！
+    if (collect($req->needs)->contains(function ($need) {
+      return !isset($need['str']);
+    })) {
+      return $this->respond_error(104, '所有图片需求都必须包含原始字符串！');
+    }
+    // 105[error]部分图片需求的规格不合法！
+    if (collect($req->needs)->contains(function ($need) {
+      return isset($need['size']) && !in_array($need['size'], ImageController::$sizes);
+    })) {
+      return $this->respond_error(105, '部分图片需求的规格不合法！');
+    }
+    $needs = collect($req->needs)->map(function ($need) {
+      $n = new stdClass();
+      $n->id = $need['id'];
+      $n->size = $need['size'] ?? 'medium';
+      $n->str = $need['str'];
+      return $n;
+    });
+    // *** 构造图片编号数组验证
+
+    // 106[error]所有图片必须是当前文章中的！
+
+    // 通过验证
+    return $this->respond_success(0, '通过验证！')
+      ->setLoad('needs', $needs);
+  }
+  public function images(Request $req): Response
+  {
+    // <200
+    $gres = $this->images_validate($req);
+    if (!$gres->issuccess()) return $gres();
+
+    // >=200
+    $attachments = Attachment::find($gres->getLoad('needs')->pluck('id'));
+    $attachments = $attachments->pluck('id')->combine($attachments);
+    $images = $gres->getLoad('needs')->each(function ($need) use ($attachments) {
+      $need->name = $attachments->get($need->id)->name;
+      $need->url = $attachments->get($need->id)->renewImage5minute($need->size);
+    })->values();
+    return $this->respond_success(
+      200,
+      '获取文章图片成功！',
+      [
+        "images" => $images,
+      ]
+    )();
+  }
   private function action_validate(Request $req): GResponse
   {
     $gres = $this->common_validate($req);
@@ -38,7 +107,6 @@ class ThearticleController extends ModuleMyController
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
-
   public function action(Request $req): Response
   {
     // <200
@@ -65,70 +133,6 @@ class ThearticleController extends ModuleMyController
         'keywords' => $article->keywords->count(), // 关键字数
         'status' => $article->status,
         'statusname' => Article::statuses[$article->status],
-      ]
-    )();
-  }
-  private function images_validate(Request $req): GResponse
-  {
-    $gres = $this->common_validate($req);
-    if (!$gres->issuccess()) return $gres;
-
-    // needs
-    // 101[error]图片需求信息不能空！（传入参数，且非空）
-    if (!$req->has('needs') || empty($req->needs)) {
-      return $this->respond_error(101, '图片需求信息不能空！');
-    }
-    // 102[error]图片需求信息必须是数组！
-    if (!is_array($req->needs)) {
-      return $this->respond_error(102, '图片需求信息必须是数组！');
-    }
-    // 103[error]所有图片需求都必须包含图片编号！
-    if (collect($req->needs)->contains(function ($need) {
-      return !isset($need['id']);
-    })) {
-      return $this->respond_error(103, '所有图片需求都必须包含图片编号！');
-    }
-    // 104[error]部分图片需求的规格不合法！
-    if (collect($req->needs)->contains(function ($need) {
-      return isset($need['size']) && !in_array($need['size'], ImageController::$sizes);
-    })) {
-      return $this->respond_error(104, '部分图片需求的规格不合法！');
-    }
-    $needs = collect($req->needs)->map(function ($need) {
-      return collect([
-        'id' => $need['id'],
-        'size' => $need['size'] ?? 'medium',
-      ]);
-    });
-    $needs = $needs->pluck('id')->combine($needs);
-    // *** 构造图片编号数组验证
-
-    // 105[error]所有图片必须是当前文章中的！
-
-    // 通过验证
-    return $this->respond_success(0, '通过验证！')
-      ->setLoad('needs', $needs);
-  }
-  public function images(Request $req): Response
-  {
-    // <200
-    $gres = $this->images_validate($req);
-    if (!$gres->issuccess()) return $gres();
-
-    // >=200
-    $needs = $gres->getLoad('needs');
-    $attachments = Attachment::find($gres->getLoad('needs')->pluck('id'))->map(function (Attachment $attachment) use ($needs) {
-      return [
-        'id' => $attachment->id,
-        'name' => $attachment->name,
-        'url' => $attachment->renewImage5minute($needs->get($attachment->id)->get('size')),
-      ];
-    });
-    return $this->respond_success(
-      200,
-      '获取文章图片成功！',
-      [
-        "attachments" => $attachments,
       ]
     )();
   }

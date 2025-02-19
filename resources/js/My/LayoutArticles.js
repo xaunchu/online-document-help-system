@@ -520,6 +520,57 @@ function LayoutArticles() {
             var icon_comment = "mdi mdi-comment";
             var icon_cite = "mdi mdi-format-quote-close";
             var icon_keyword = "mdi mdi-tag";
+            {
+              var content = res.data.content;
+              const pattern0 = /\{\{IMAGE#(\d+)\}\}/gi;
+              var needs = [];
+              for (const match0 of content.matchAll(pattern0)) {
+                needs.push({
+                  id: match0[1],
+                  str: match0[0],
+                });
+              }
+              const pattern1 = /{{IMAGE#(\d+)#([a-z]+)}}/gi;
+              for (const match1 of content.matchAll(pattern1)) {
+                needs.push({
+                  id: match1[1],
+                  size: match1[2],
+                  str: match1[0],
+                });
+              }
+              if (needs.length > 0) {
+                var title = "加载文章图片";
+                $.ajax({
+                  url: "/my/articles/thearticle/images",
+                  type: "POST",
+                  async: false,
+                  data: {
+                    articleid: articleid,
+                    needs: needs,
+                    _token: Helpers.getCSRF(),
+                  },
+                  success: res => {
+                    switch (res.type) {
+                      case "success":
+                        res.data.images.forEach(image => {
+                          content = content.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
+                        });
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "warning":
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "error":
+                        Helpers.alertX(res.msg, title);
+                        break;
+                    }
+                  },
+                  error: err => {
+                    Helpers.alertX("发生意外错误！(" + err + ")", title);
+                  },
+                });
+              }
+            }
             VditorPreview.preview(vditorViewarticle, `# <font color=blue>${res.data.title}</font>\n` +
               `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;` +
               `<span class="mdi mdi-clock-plus gray"> ${dayjs.unix(res.data.createtime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;` +
@@ -529,7 +580,7 @@ function LayoutArticles() {
               `<span class="${icon_favorite} gray"> ${res.data.favorites}</span> &nbsp;&nbsp;` +
               `<span class="${icon_like} gray"> ${res.data.likes}</span> &nbsp;&nbsp;` +
               `<span class="${icon_cite} gray"> ${res.data.cites}</span> &nbsp;&nbsp;` +
-              `<hr>\n` + res.data.content, {
+              `<hr>\n` + content, {
               theme: {
                 current: "light",
               },

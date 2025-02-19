@@ -114,7 +114,10 @@ Route::prefix('dashboard')->group(function () {
     // Op101
     Route::get('dataset', [DashboardArticlesDatasetController::class, 'action']);
     // Op102
-    Route::get('thearticle', [DashboardArticlesThearticleController::class, 'action']);
+    Route::prefix('thearticle')->group(function () {
+      Route::post('images', [DashboardArticlesThearticleController::class, 'images']);
+      Route::get('action', [DashboardArticlesThearticleController::class, 'action']);
+    });
     // Op211
     Route::post('like', [DashboardArticlesLikeController::class, 'action']);
   });
