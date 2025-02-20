@@ -1880,6 +1880,4 @@ function LayoutArticles() {
   return o;
 }
 
-export {
-  LayoutArticles
-}
+export { LayoutArticles }

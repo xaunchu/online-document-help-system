@@ -36,14 +36,16 @@ class Article extends Model
 
   /**
    * 用作文件系统物理存储
+   * 相对于 storage_path('app')的路径。
+   * 对于需要使用绝对路径的应用，其完整路径应该是 storage_path('app').'/mypath'，
+   * 而对于某些相对路径而言，则使用使用本目录，例如 UploadFile的实例 $file->storeAs('mypath')，它使用相对路径，是相对于storage_path('app')的
+   *
    */
   public function mediapath()
   {
     $createtime = Carbon::createFromTimestamp($this->createtime);
     // 这里是 / 而不是 DIRECTORY_SEPARATOR 或 \ ，否则在前端marked.parse()中会出错
     $media_path = '/' . implode('/', [
-      'storage',
-      'app',
       'public',
       'media',
       $createtime->year,

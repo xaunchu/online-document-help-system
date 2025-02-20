@@ -25,7 +25,7 @@ class ImageController extends Controller
     $mediapath = $attachment->article->mediapath();
     $filename = $attachment->filename();
     $imgMgr = new ImageManager(new Driver());
-    $pathfile_orig = base_path() . $mediapath .  $filename;
+    $pathfile_orig = storage_path('app') . $mediapath .  $filename;
     $pathfile = $size == 'original' ? $pathfile_orig : $pathfile_orig . '.' . $size;
     if ($size != 'original' && !file_exists($pathfile)) {
       $img = $imgMgr->read($pathfile_orig);

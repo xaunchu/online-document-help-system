@@ -51,6 +51,7 @@ class UploadsController extends ModuleMyController
         $attachment->modifieruuid = Auth::user()->uuid;
         $attachment->modifytime = time();
         $attachment->save();
+        // 注意，storeAs中的路径，是相对于storage_path('app')的
         $file->storeAs($article->mediapath(), $attachment->filename());
         return [
           'id' => $attachment->id,
@@ -68,7 +69,7 @@ class UploadsController extends ModuleMyController
     $x = collect();
     $attachments->map(function ($attachment, $idx) use (&$x) {
       // 此处 'file'字符串只能使用word，设置成中文后出错
-      $x->put('file' . $idx . '.' . $attachment['ext'], '{MEDIALABEL}' . $attachment['filename']);
+      $x->put(sprintf('file%d.%s', $idx, $attachment['ext']), sprintf('{{IMAGE#%d}}', $attachment['id']));
     });
     return [
       "msg" => "",
