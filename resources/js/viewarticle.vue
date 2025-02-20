@@ -24,6 +24,7 @@ dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
+import $ from "jquery";
 
 import { GStack, Helpers } from "./kinghelpers";
 import { LayoutNavbar } from "./components/LayoutNavbar";
