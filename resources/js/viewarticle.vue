@@ -133,7 +133,7 @@ export default {
     vditorArticle_reload(articleid) {
       const that = this;
       const title = "加载文章内容";
-      AjaxDHX.get("/dashboard/articles/thearticle", {
+      AjaxDHX.get("/dashboard/articles/thearticle/action", {
         articleid: articleid,
       }).then(res => {
         switch (res.type) {
