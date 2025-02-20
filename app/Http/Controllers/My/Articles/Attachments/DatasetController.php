@@ -33,7 +33,8 @@ class DatasetController extends ModuleMyArticlesController
     if (!$gres->issuccess()) return $gres();
 
     // >=200
-    $attachments = Attachment::where('articleid', $req->articleid)
+    $attachments = Attachment::where('articleid', $req->articleid);
+    $attachments = querykeywords($attachments, ['name'], $req->keywords)
       ->orderBy('name')
       ->get([
         'id',

@@ -1293,11 +1293,23 @@ function LayoutArticles() {
       const that = this;
       this.toolbarAttachments.events.on("click", id => {
         switch (id) {
+          case "refresh":
+            that.toolbarAttachments.setState({ keywords: "" });
+            that.listAttachments_reload(0, true);
+            break;
           case "collapse":
             that.layoutUpsertArticle.getCell("colAttachments").toggle();
             break;
         }
       });
+      this.toolbarAttachments.events.on("inputChange", id => {
+        switch (id) {
+          case "keywords":
+            that.listAttachments_reload(0);
+            break;
+        }
+      });
+
     },
     toolbarAttachments_reload() {
       const mydata = [
