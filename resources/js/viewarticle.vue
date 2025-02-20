@@ -142,6 +142,58 @@ export default {
             var icon_favorite = "mdi mdi-heart " + (res.data.favorited ? "green" : "gray");
             var icon_like = "mdi mdi-thumb-up " + (res.data.liked ? "green" : "gray");
             var icon_comment = "mdi mdi-comment " + (res.data.commented ? "green" : "gray");
+            {
+              var content = res.data.content;
+              const pattern0 = /\{\{IMAGE#(\d+)\}\}/gi;
+              var needs = [];
+              for (const match0 of content.matchAll(pattern0)) {
+                needs.push({
+                  id: match0[1],
+                  str: match0[0],
+                });
+              }
+              const pattern1 = /{{IMAGE#(\d+)#([a-z]+)}}/gi;
+              for (const match1 of content.matchAll(pattern1)) {
+                needs.push({
+                  id: match1[1],
+                  size: match1[2],
+                  str: match1[0],
+                });
+              }
+              if (needs.length > 0) {
+                var title = "加载文章图片";
+                $.ajax({
+                  url: "/dashboard/articles/thearticle/images",
+                  type: "POST",
+                  async: false,
+                  data: {
+                    articleid: articleid,
+                    needs: needs,
+                    _token: Helpers.getCSRF(),
+                  },
+                  success: res => {
+                    switch (res.type) {
+                      case "success":
+                        res.data.images.forEach(image => {
+                          content = content.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
+                        });
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "warning":
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "error":
+                        Helpers.alertX(res.msg, title);
+                        break;
+                    }
+                  },
+                  error: err => {
+                    Helpers.alertX("发生意外错误！(" + err + ")", title);
+                  },
+                });
+              }
+            }
+
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
               `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="mdi mdi-clock-edit gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
@@ -149,7 +201,7 @@ export default {
               `<span class="${icon_comment}"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_favorite}"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_like}"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<hr>\n` + res.data.content, {
+              `<hr>\n` + content, {
               theme: {
                 current: "light",
               },
