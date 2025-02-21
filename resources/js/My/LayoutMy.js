@@ -7,7 +7,7 @@ import { Helpers, GStack } from "../kinghelpers";
 // import { TabbarMineStatistics } from './TabbarMineStatistics';
 // import { LayoutMineMemos } from './LayoutMineMemos';
 import { LayoutArticles } from "./LayoutArticles";
-// import { LayoutMineAlbums } from './LayoutMineAlbums';
+import { LayoutAlbums } from './LayoutAlbums';
 // import { LayoutMineHomework } from './LayoutMineHomework';
 // import { LayoutMineCategories } from './LayoutMineCategories';
 
@@ -42,6 +42,7 @@ function LayoutMy() {
       };
       //// 以下为引用模块初始化
       this.oLayoutArticles = LayoutArticles();
+      this.oLayoutAlbums=LayoutAlbums();
       this.layoutMy_init();
       //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
       this.options.oGStack = new GStack(this, this.layoutMy.getCell("layoutContainer"));
@@ -89,6 +90,7 @@ function LayoutMy() {
       const that = this;
       this.sidebarMy_reload();
       this.oLayoutArticles.reload();
+      this.oLayoutAlbums.reload(); 
     },
     layoutMy_destroy() {
       const that = this;
@@ -114,6 +116,7 @@ function LayoutMy() {
     sidebarMy_event() {
       const that = this;
       this.sidebarMy.events.on("click", id => {
+        console.log(`Sidebar item clicked: ${id}`);  // 调试输出
         switch (id) {
           case "toggle":
             that.sidebarMy.toggle();
@@ -123,6 +126,9 @@ function LayoutMy() {
             break;
           case "articles":
             that.options.oGStack.justload(this.oLayoutArticles);
+            break;
+          case "albums":
+            that.options.oGStack.justload(this.oLayoutAlbums);
             break;
         }
       });
