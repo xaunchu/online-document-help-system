@@ -6,6 +6,13 @@
     overflow: auto;
 }
 
+.dhx_toolbar .dhx_navbar {
+    width: 100%;
+    height: 70px;
+    overflow-x: auto;
+    overflow-y: hidden
+}
+
 .cellheight {
     min-height: 100vh;
     box-sizing: border-box;
