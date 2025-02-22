@@ -3,6 +3,7 @@ import {
   awaitRedraw as AwaitRedrawDHX,
   DataCollection,
   DataView as DataViewDHX,
+  Form as FormDHX,
   Grid as GridDHX,
   Layout as LayoutDHX,
   List as ListDHX,
@@ -1294,6 +1295,8 @@ function LayoutArticles() {
       const that = this;
       this.toolbarAttachments.events.on("click", id => {
         switch (id) {
+          case "upload":
+            break;
           case "icon":
           case "thumbnail":
           case "tiny":
@@ -1317,7 +1320,11 @@ function LayoutArticles() {
             } else {
               Helpers.messageX("浏览器不支持复制到剪贴板，请手动复制", title, 2000);
             }
-
+            break;
+          case "modify":
+            that.tryModifyAttachment();
+            break;
+          case "delete":
             break;
           case "refresh":
             that.toolbarAttachments.setState({ keywords: "" });
@@ -1402,6 +1409,11 @@ function LayoutArticles() {
           ],
         },
         {
+          id: "modify",
+          icon: "mdi mdi-pencil",
+          tooltip: "编辑",
+        },
+        {
           id: "delete",
           icon: "mdi mdi-delete red",
           tooltip: "删除",
@@ -1466,6 +1478,9 @@ function LayoutArticles() {
           Helpers.messageX("浏览器不支持复制到剪贴板，请手动复制", title, 2000);
         }
       });
+      this.listAttachments.events.on("afterEditEnd", (value, id) => {
+        that.ModifyAttachment(id, value);
+      });
     },
     listAttachments_reload(articleid = 0, sel = false) {
       const that = this;
@@ -1510,6 +1525,206 @@ function LayoutArticles() {
     },
     // 6.A UploadAttachments
     // 6.b ModifyAttachment
+    tryModifyAttachment() {
+      const that = this;
+      const title = "检查是否有权修改附件名称";
+      const attachmentids = this.getSelectedIds_listAttachments();
+      if (attachmentids.length == 0) {
+        Helpers.alertX("请先选择需要修改的附件！", title);
+        return;
+      } else if (attachmentids.length > 1) {
+        Helpers.alertX("批量修改功能正在开发中……", title);
+        return;
+      }
+      AjaxDHX.get("/my/articles/attachments/modify/can", {
+        attachmentid: attachmentids[0],
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.windowModifyAttachment_init(attachmentids[0]).show();
+            AwaitRedrawDHX().then(() => {
+              that.windowModifyAttachment_reload(attachmentids[0]);
+            });
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    windowModifyAttachment_init(attachmentid) {
+      const that = this;
+      this.windowModifyAttachment_create();
+      this.windowModifyAttachment_event(attachmentid);
+      this.windowModifyAttachment.attach(this.formModifyAttachment_init(attachmentid));
+      return this.windowModifyAttachment;
+    },
+    windowModifyAttachment_create() {
+      this.windowModifyAttachment = new WindowDHX({
+        title: "修改附件名称",
+        modal: true,
+        closable: true,
+        movable: true,
+        width: 500,
+        height: 250,
+        header: true,
+        footer: true,
+      });
+      return this.windowModifyAttachment;
+    },
+    windowModifyAttachment_event(attachmentid) {
+      const that = this;
+      this.windowModifyAttachment.header.events.on("click", id => {
+        switch (id) {
+          case "fullscreen":
+            if (that.windowModifyAttachment.isFullScreen()) {
+              that.windowModifyAttachment.unsetFullScreen();
+              that.windowModifyAttachment.header.data.update("fullscreen",
+                {
+                  icon: "mdi mdi-fullscreen",
+                });
+            } else {
+              that.windowModifyAttachment.setFullScreen();
+              that.windowModifyAttachment.header.data.update("fullscreen",
+                {
+                  icon: "mdi mdi-fullscreen-exit",
+                });
+            }
+            break;
+        }
+      });
+      this.windowModifyAttachment.footer.events.on("click", id => {
+        switch (id) {
+          case "ok":
+            that.ModifyAttachment(attachmentid);
+            break;
+          case "cancel":
+            that.windowModifyAttachment.hide();
+            that.windowModifyAttachment_destroy();
+            break;
+        }
+      });
+    },
+    windowModifyAttachment_reload(attachmentid) {
+      const that = this;
+      this.windowModifyAttachment.header.data.add({
+        id: "fullscreen",
+        icon: "mdi mdi-fullscreen",
+      }, 2);
+      const dataFooter = [
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          icon: "mdi mdi-close",
+          value: "取消",
+        },
+        {
+          id: "ok",
+          type: "button",
+          icon: "mdi mdi-check",
+          value: "好",
+          color: "primary",
+        },
+      ];
+      this.windowModifyAttachment.footer.data.parse(dataFooter);
+      this.formModifyAttachment_reload(attachmentid);
+    },
+    windowModifyAttachment_destroy() {
+      const that = this;
+      this.formModifyAttachment_destroy();
+      AwaitRedrawDHX().then(() => {
+        that.windowModifyAttachment && (that.windowModifyAttachment.destructor(), that.windowModifyAttachment = null);
+      });
+    },
+    formModifyAttachment_init(attachmentid) {
+      this.formModifyAttachment_create();
+      this.formModifyAttachment_event(attachmentid);
+      return this.formModifyAttachment;
+    },
+    formModifyAttachment_create() {
+      this.formModifyAttachment = new FormDHX(null, {
+        css: "dhx_widget--bordered",
+        rows: [
+          {
+            type: "input",
+            name: "name",
+            label: "附件名称：",
+            labelPosition: "left",
+          },
+        ],
+      });
+      return this.formModifyAttachment;
+    },
+    formModifyAttachment_event(attachmentid) { },
+    formModifyAttachment_reload(attachmentid) {
+      const that = this;
+      const title = "获取修改附件名称表单";
+      AjaxDHX.get("/my/articles/attachments/modify/form", {
+        attachmentid: attachmentid,
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.formModifyAttachment.getItem("name").setValue(res.data.name);
+            that.formModifyAttachment.getItem("name").focus();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    formModifyAttachment_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.formModifyAttachment && (that.formModifyAttachment.destructor(), that.formModifyAttachment = null);
+      });
+    },
+    ModifyAttachment(attachmentid, name = null) {
+      const that = this;
+      const title = "修改附件名称";
+      if (name == null && !this.formModifyAttachment.validate()) {
+        Helpers.alertX("表单验证失败，请修改后重试！", title);
+        return;
+      }
+      AjaxDHX.put("/my/articles/attachments/modify/action", {
+        attachmentid: attachmentid,
+        name: name ?? this.formModifyAttachment.getItem("name").getValue(),
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.listAttachments.data.update(res.data.attachment.id, res.data.attachment);
+            if (name == null) {
+              that.windowModifyAttachment.hide();
+              that.windowModifyAttachment_destroy();
+            }
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
     // 6.B ModifyAttachments
     // 6.C DeleteAttachments
     // 2.x PublishArticles

@@ -81,6 +81,7 @@ use App\Http\Controllers\My\Articles\UpsertController as MyArticlesUpsertControl
 //  Op2:Attachment
 use App\Http\Controllers\My\Articles\Attachments\DatasetController as MyArticlesAttachmentsDatasetController; // Op201
 use App\Http\Controllers\My\Articles\UploadsController as MyArticlesUploadsController;        // Op212
+use App\Http\Controllers\My\Articles\Attachments\ModifyController as MyArticlesAttachmentsModifyController; // Op221
 //  Op3:Artaudit
 use App\Http\Controllers\My\Articles\Artaudits\DatasetController as MyArticlesArtauditsDatasetController; //Op301
 use App\Http\Controllers\My\Articles\Artaudits\InsertController as MyArticlesArtauditsInsertController; // Op311
@@ -162,6 +163,13 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
     Route::prefix('attachments')->group(function () {
       // Op201
       Route::get('dataset', [MyArticlesAttachmentsDatasetController::class, 'action']);
+      // Op221
+      Route::prefix('modify')->group(function () {
+        Route::get('can', [MyArticlesAttachmentsModifyController::class, 'can']);
+        Route::get('form', [MyArticlesAttachmentsModifyController::class, 'form']);
+        Route::put('action', [MyArticlesAttachmentsModifyController::class, 'action']);
+      });
+      // Op222
     });
     // 2.Attachment
     Route::post('uploads', [MyArticlesUploadsController::class, 'action']);
