@@ -109,38 +109,13 @@ export default {
       this.layoutTop.getCell("layoutNavbar").attach(this.oLayoutNavbar.init({ src: "home" }));
 
       this.oLayoutNavbar.tabbarNavs.events.on("change", (id, prev) => {
-        switch (id) {
-          case "layoutDashboard":
-            that.options.oGStack.justload(that.oLayoutDashboard);
-            if (that.oLayoutDashboard.vditorArticle == null) {
-              that.oLayoutDashboard.vditorArticle_reload();
-            }
-            break;
-          case "layoutCategories":
-            that.options.oGStack.justload(that.oLayoutCategories);
-            break;
-          case "layoutAudits":
-            that.options.oGStack.justload(that.oLayoutAudits);
-            AwaitRedrawDHX().then(() => {
-              if (that.oLayoutAudits.vditorArticle == null) {
-                that.oLayoutAudits.vditorArticle_reload();
-              }
-            });
-
-            break;
-          case "layoutMy":
-            that.options.oGStack.justload(that.oLayoutMy);
-            if (that.oLayoutMy.oLayoutArticles.vditorArticle == null) {
-              that.oLayoutMy.oLayoutArticles.vditorArticle_reload();
-            }
-
-            break;
-          case "layoutAboutus":
-            that.options.oGStack.justload(that.oLayoutAboutus);
-            break;
-        }
+        that.setOption("activetab", that.oLayoutNavbar.getOption("activetab"));
+        that.cellContainer_reload();
       });
-
+      this.oLayoutNavbar.comboboxOrganizations.events.on("change", id => {
+        that.setOption("orgid", that.oLayoutNavbar.getOption("orgid"));
+        that.cellContainer_reload(true);
+      });
       return this.layoutTop;
     },
     layoutTop_create() {
@@ -161,7 +136,6 @@ export default {
     layoutTop_event() { },
     layoutTop_reload() {
       this.oLayoutNavbar.reload();
-      this.cellContainer_reload(true);
     },
     layoutTop_destroy() {
       const that = this;
@@ -190,31 +164,31 @@ export default {
         }
 
         if (this.oLayoutCategories.initted()) {
-          this.oLayoutCategories.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutCategories.setOption("orgid", this.getOption("orgid"));
           this.oLayoutCategories.reload();
         } else if (this.getOption("activetab") == "LayoutCategories") {
-          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: this.getOption("orgid") });
         }
 
         if (this.oLayoutAudits.initted()) {
-          this.oLayoutAudits.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutAudits.setOption("orgid", this.getOption("orgid"));
           this.oLayoutAudits.reload();
         } else if (this.getOption("activetab") == "LayoutAudits") {
-          this.getOption("oGStack").justload(this.oLayoutAudits, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutAudits, { orgid: this.getOption("orgid") });
         }
 
         if (this.oLayoutCourses.initted()) {
-          this.oLayoutCourses.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutCourses.setOption("orgid", this.getOption("orgid"));
           this.oLayoutCourses.reload();
         } else if (this.getOption("activetab") == "LayoutCourses") {
-          this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: this.getOption("orgid") });
         }
 
         if (this.oLayoutMy.initted()) {
-          this.oLayoutMy.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutMy.setOption("orgid", this.getOption("orgid"));
           this.oLayoutMy.reload();
         } else if (this.getOption("activetab") == "LayoutMy") {
-          this.getOption("oGStack").justload(this.oLayoutMy, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutMy, { orgid: this.getOption("orgid") });
         }
 
         if (this.oLayoutAboutus.initted()) {
@@ -231,16 +205,16 @@ export default {
           this.getOption("oGStack").justload(this.oLayoutDashboard);
           break;
         case "LayoutCategories":
-          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: this.getOption("orgid") });
           break;
         case "LayoutAudits":
-          this.getOption("oGStack").justload(this.oLayoutAudits, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutAudits, { orgid: this.getOption("orgid") });
           break;
         case "LayoutCourses":
-          this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: this.getOption("orgid") });
           break;
         case "LayoutMy":
-          this.getOption("oGStack").justload(this.oLayoutMy, { orgid: that.getOption("orgid") });
+          this.getOption("oGStack").justload(this.oLayoutMy, { orgid: this.getOption("orgid") });
           break;
         case "LayoutAboutus":
           this.getOption("oGStack").justload(this.oLayoutAboutus);

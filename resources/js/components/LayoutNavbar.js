@@ -19,7 +19,7 @@ function LayoutNavbar() {
       src: "welcome",
       activetab: "dashboard",
       tabids: [],
-      orgid: 0,
+      orgid: localStorage.getItem("orgid") ?? 0,
     },
     // 0
     layoutNavbar: null,
@@ -245,13 +245,19 @@ function LayoutNavbar() {
       AjaxDHX.get("/general/organizations/dataset").then(res => {
         switch (res.type) {
           case "success":
-            that.comboboxOrganizations.data.parse(res.data.organizations.map(organization => {
+            var organizations = res.data.organizations.map(organization => {
               return {
                 id: organization.id,
                 value: `${organization.orgname}<${organization.tagname}`,
               };
-            }));
+            });
+            organizations.unshift({
+              id: 0,
+              value: "无部门",
+            });
+            that.comboboxOrganizations.data.parse(organizations);
             that.comboboxOrganizations.paint();
+            that.comboboxOrganizations.setValue(that.getOption("orgid"));
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
