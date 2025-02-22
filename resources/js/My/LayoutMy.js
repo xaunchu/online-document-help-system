@@ -12,7 +12,10 @@ function LayoutMy() {
   const o = ({
     options: {
       _initted: false,
+      oGStack: null,
+      articleid: null,
       orgid: null,
+      activetab: localStorage.getItem("activetab_My") ?? "LayoutArticles",
     },
     // 0
     layoutMy: null,
@@ -21,7 +24,18 @@ function LayoutMy() {
     // 2
 
     oLayoutArticles: null,
-
+    setOption(key, val) {
+      this.options[key] = val;
+    },
+    setOptions(args = {}) {
+      for (let key in args) {
+        this.setOption(key, args[key]);
+      }
+    },
+    getOption(key) {
+      if (key in this.options) return this.options[key];
+      return null;
+    },
     frame() {
       return this.layoutMy;
     },
@@ -29,20 +43,18 @@ function LayoutMy() {
       return "layoutMy";
     },
     initted() {
-      return this.options._initted;
+      return this.getOption("_initted");
     },
     init(args = {}) {
-      this.options = {
-        ...this.options,
-        ...args,
-      };
-      //// 以下为引用模块初始化
-      this.oLayoutArticles = LayoutArticles();
-      this.oLayoutAlbums = LayoutAlbums();
-      this.layoutMy_init();
-      //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
-      this.options.oGStack = new GStack(this, this.layoutMy.getCell("layoutContainer"));
-      this.options._initted = true;
+      this.setOptions(args);
+
+      if (!this.initted()) {
+        this.oLayoutArticles = LayoutArticles();
+        this.oLayoutAlbums = LayoutAlbums();
+        this.layoutMy_init();
+        this.setOption("oGStack", new GStack(this, this.layoutMy.getCell("layoutContainer")));
+        this.setOption("_initted", true);
+      }
 
       return this.frame();
     },
@@ -51,7 +63,7 @@ function LayoutMy() {
     },
     destroy() {
       this.layoutMy_destroy();
-      this.options._initted = false;
+      this.setOption("_initted", false);
     },
 
     // 0
@@ -139,34 +151,49 @@ function LayoutMy() {
           type: "separator",
         },
         {
-          id: "statistics",
+          id: "LayoutStatistics",
           value: "统计",
           tooltip: "统计",
           icon: "mdi mdi-chart-bar",
+          twoState: true,
+          group: "activetab",
+          active: this.getOption("activetab") == "LayoutStatistics",
         },
         {
-          id: "memos",
+          id: "LayoutMemos",
           value: "速记",
           tooltip: "速记",
           icon: "mdi mdi-sticker",
+          twoState: true,
+          group: "activetab",
+          active: this.getOption("activetab") == "LayoutMemos",
         },
         {
-          id: "articles",
+          id: "LayoutArticles",
           value: "文章",
           tooltip: "文章",
           icon: "mdi mdi-book-open-outline",
+          twoState: true,
+          group: "activetab",
+          active: this.getOption("activetab") == "LayoutArticles",
         },
         {
-          id: "albums",
+          id: "LayoutAlbums",
           value: "文集",
           tooltip: "文集",
           icon: "mdi mdi-album",
+          twoState: true,
+          group: "activetab",
+          active: this.getOption("activetab") == "LayoutAlbums",
         },
         {
-          id: "categories",
+          id: "LayoutCategories",
           value: "类别",
           tooltip: "类别",
           icon: "mdi mdi-grid",
+          twoState: true,
+          group: "activetab",
+          active: this.getOption("activetab") == "LayoutCategories",
         },
       ];
       this.sidebarMy.data.parse(mydata);
