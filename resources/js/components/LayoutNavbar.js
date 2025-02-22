@@ -1,58 +1,48 @@
 import {
   ajax as AjaxDHX,
   awaitRedraw as AwaitRedrawDHX,
+  Combobox as ComboboxDHX,
   // DataCollection,
+  Layout as LayoutDHX,
+  // List as ListDHX,
+  Tabbar as TabbarDHX,
   Toolbar as ToolbarDHX,
   TreeCollection,
-  // List as ListDHX,
   // Window as WindowDHX,
-  Layout as LayoutDHX,
-  Tabbar as TabbarDHX,
 } from "dhx-suite-package";
 import { GStack, Helpers } from "../kinghelpers";
 
-/**
- * 导航栏
- * 
- * 导航栏由3部分组成，分别是Logo区域、导航区域、个人信息区域。
- * Logo区域：显示项目Logo信息
- * 导航区域显示导航Tabbar标签，有：
- *    * 主页(dashboard)
- *    * 自然人(rawusers)
- *    * 管理(admin)
- *    * 我的(my)
- *    * 关于(aboutus)
- *  这些标签不一定全部显示。
- * 个人信息区域：显示登录状态，以及个人信息。
- * 
- * 接受的参数有：
- * {
- *  src:welcome|home,
- *  // welcome：表示当前用户尚未登录，Tab bar标签只显示“主页”和“关于”。
- *  // home:表示当前用户已登录。Tabbar除了显示“主页”和“关于”外，其他标签根据用户的权限来显示。
- * 
- *  activetab:取值为Tabbar标签的id，默认为“dashboard”
- * }
- * @returns 
- */
 function LayoutNavbar() {
-  const o = ({
+  const o = {
     options: {
       _initted: false,
       src: "welcome",
       activetab: "dashboard",
+      tabids: [],
+      orgid: 0,
     },
     // 0
     layoutNavbar: null,
     // 1
     toolbarLogo: null,
-    datatoolbarLogo: new TreeCollection(),
     // 2
     tabbarNavs: null,
     // 3
+    comboboxOrganizations: null,
+    // 4
     toolbarProfiles: null,
-    datatoolbarProfiles: new TreeCollection(),
-
+    setOption(key, val) {
+      this.options[key] = val;
+    },
+    setOptions(args = {}) {
+      for (let key in args) {
+        this.setOption(key, args[key]);
+      }
+    },
+    getOption(key) {
+      if (key in this.options) return this.options[key];
+      return null;
+    },
     frame() {
       return this.layoutNavbar;
     },
@@ -60,16 +50,16 @@ function LayoutNavbar() {
       return "layoutNavbar";
     },
     initted() {
-      return this.options._initted;
+      return this.getOption("_initted");
     },
 
     init(args = {}) {
-      this.options = {
-        ...this.options,
-        ...args,
-      };
-      this.layoutNavbar_init();
-      this.options._initted = true;
+      this.setOptions(args);
+
+      if (!this.initted()) {
+        this.layoutNavbar_init();
+        this.setOption("_initted", true);
+      }
       return this.frame();
     },
     reload() {
@@ -77,12 +67,17 @@ function LayoutNavbar() {
     },
     destroy() {
       this.layoutNavbar_destroy();
-      this.options._initted = false;
+      this.setOption("_initted", false);
     },
     //
     layoutNavbar_init() {
       this.layoutNavbar_create();
       this.layoutNavbar_event();
+
+      this.layoutNavbar.getCell("toolbarLogo").attach(this.toolbarLogo_init());
+      this.layoutNavbar.getCell("tabbarNavs").attach(this.tabbarNavs_init());
+      this.layoutNavbar.getCell("comboboxOrganizations").attach(this.comboboxOrganizations_init());
+      this.layoutNavbar.getCell("toolbarProfiles").attach(this.toolbarProfiles_init());
 
       return this.layoutNavbar;
     },
@@ -97,25 +92,28 @@ function LayoutNavbar() {
             id: "tabbarNavs",
           },
           {
+            id: "comboboxOrganizations",
+            width: 300,
+            padding: 12,
+          },
+          {
             id: "toolbarProfiles",
             width: "content",
           },
-        ]
+        ],
       });
-      this.layoutNavbar.getCell("toolbarLogo").attach(this.toolbarLogo_init());
-      this.layoutNavbar.getCell("tabbarNavs").attach(this.tabbarNavs_init());
-      this.layoutNavbar.getCell("toolbarProfiles").attach(this.toolbarProfiles_init());
       return this.layoutNavbar;
     },
     layoutNavbar_event() { },
     layoutNavbar_reload() {
       this.toolbarLogo_reload();
       this.tabbarNavs_reload();
+      this.comboboxOrganizations_reload();
       this.toolbarProfiles_reload();
     },
     layoutNavbar_destroy() {
       const that = this;
-      this.toolbarLogo_destroy();
+      this.toolbarLogo_destroy(), this.tabbarNavs_destroy(), this.toolbarProfiles_destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutNavbar && (that.layoutNavbar.destructor(), that.layoutNavbar = null);
       });
@@ -127,9 +125,7 @@ function LayoutNavbar() {
       return this.toolbarLogo;
     },
     toolbarLogo_create() {
-      this.toolbarLogo = new ToolbarDHX(null, {
-        data: this.datatoolbarLogo,
-      });
+      this.toolbarLogo = new ToolbarDHX(null);
       return this.toolbarLogo;
     },
     toolbarLogo_event() {
@@ -140,7 +136,7 @@ function LayoutNavbar() {
             window.location = "/check";
             break;
         }
-      })
+      });
     },
     toolbarLogo_reload() {
       const that = this;
@@ -159,11 +155,14 @@ function LayoutNavbar() {
           type: "spacer",
         },
       ];
-      this.datatoolbarLogo.parse(mydata);
+      this.toolbarLogo.data.parse(mydata);
     },
     toolbarLogo_destroy() {
-      this.datatoolbarLogo.removeAll();
-      this.toolbarLogo && (this.toolbarLogo.destructor(), this.toolbarLogo = null);
+      const that = this;
+      this.toolbarLogo.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.toolbarLogo && (that.toolbarLogo.destructor(), that.toolbarLogo = null);
+      });
     },
     // 2
     tabbarNavs_init() {
@@ -175,53 +174,113 @@ function LayoutNavbar() {
       this.tabbarNavs = new TabbarDHX(null, {
         noContent: true,
         tabAlign: "center",
-        activeTab: "layoutDashboard",
-        views: [
-          { id: "layoutDashboard", tab: "主页" },
-          { id: "layoutCategories", tab: "类别" },
-          { id: "layoutAudits", tab: "审核" },
-          { id: "layoutCourses", tab: "课程" },
-          { id: "layoutMy", tab: "我的" },
-          { id: "layoutAboutus", tab: "关于" },
-        ],
+        activeTab: this.getOption("activetab"),
       });
       return this.tabbarNavs;
     },
-    tabbarNavs_event() { },
+    tabbarNavs_event() {
+      const that = this;
+      this.tabbarNavs.events.on("change", activetab => {
+        that.setOption("activetab", activetab);
+      });
+    },
     tabbarNavs_reload() {
       const that = this;
-      switch (this.options.src) {
-        case "viewarticle":
-          this.tabbarNavs.removeTab("layoutDashboard");
-          this.tabbarNavs.removeTab("layoutCategories");
-          this.tabbarNavs.removeTab("layoutAudits");
-          this.tabbarNavs.removeTab("layoutCourses");
-          this.tabbarNavs.removeTab("layoutMy");
-          this.tabbarNavs.removeTab("layoutAboutus");
-          break;
-        case "welcome":
-          this.tabbarNavs.removeTab("layoutCategories");
-          this.tabbarNavs.removeTab("layoutAudits");
-          this.tabbarNavs.removeTab("layoutCourses");
-          this.tabbarNavs.removeTab("layoutMy");
-          break;
-        case "home":
-          break;
+      var tabids_absent, tabids;
+      const views = [
+        { id: "LayoutDashboard", tab: "主页" },
+        { id: "LayoutCategories", tab: "类别" },
+        { id: "LayoutAudits", tab: "审核" },
+        { id: "LayoutCourses", tab: "课程" },
+        { id: "LayoutMy", tab: "我的" },
+        { id: "LayoutAboutus", tab: "关于" },
+      ];
+      if (this.getOption("src") == "home") {
+        tabids_absent = [];
+      } else {
+        tabids_absent = [
+          "LayoutCategories",
+          "LayoutAudits",
+          "LayoutCourses",
+          "LayoutMy",
+        ];
+      }
+      tabids = [];
+      views.forEach(tab => {
+        if (tabids_absent.includes(tab.id)) return;
+        that.tabbarNavs.addTab(tab);
+        tabids.push(tab.id);
+      });
+      this.setOption("tabids", tabids);
+      if (!this.getOption("tabids").includes(this.getOption("activetab"))) {
+        this.setOption("activetab", "LayoutDashboard");
       }
     },
-    tabbarNavs_destroy() { },
+    tabbarNavs_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.tabbarNavs && (that.tabbarNavs.destructor(), that.tabbarNavs = null);
+      });
+    },
     // 3
+    comboboxOrganizations_init() {
+      this.comboboxOrganizations_create();
+      this.comboboxOrganizations_event();
+      return this.comboboxOrganizations;
+    },
+    comboboxOrganizations_create() {
+      this.comboboxOrganizations = new ComboboxDHX(null);
+      return this.comboboxOrganizations;
+    },
+    comboboxOrganizations_event() {
+      const that = this;
+      this.comboboxOrganizations.events.on("change", orgid => {
+        that.setOption("orgid", orgid);
+        localStorage.setItem("orgid", orgid);
+      });
+    },
+    comboboxOrganizations_reload() {
+      const that = this;
+      const title = "加载部门列表";
+      AjaxDHX.get("/general/organizations/dataset").then(res => {
+        switch (res.type) {
+          case "success":
+            that.comboboxOrganizations.data.parse(res.data.organizations.map(organization => {
+              return {
+                id: organization.id,
+                value: `${organization.orgname}<${organization.tagname}`,
+              };
+            }));
+            that.comboboxOrganizations.paint();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    comboboxOrganizations_destroy() {
+      const that = this;
+      this.comboboxOrganizations.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.comboboxOrganizations && (that.comboboxOrganizations.destructor(), that.comboboxOrganizations = null);
+      });
+    },
+    // 4
     toolbarProfiles_init() {
       this.toolbarProfiles_create();
       this.toolbarProfiles_event();
       return this.toolbarProfiles;
     },
     toolbarProfiles_create() {
-      this.toolbarProfiles = new ToolbarDHX(null, {
-        data: this.datatoolbarProfiles,
-      });
+      this.toolbarProfiles = new ToolbarDHX(null);
       return this.toolbarProfiles;
-
     },
     toolbarProfiles_event() {
       const that = this;
@@ -233,6 +292,9 @@ function LayoutNavbar() {
           case "logout":
             window.location = "/logout";
             break;
+          case "hao":
+            window.location = "/hao";
+            break;
         }
       });
     },
@@ -240,14 +302,6 @@ function LayoutNavbar() {
       const that = this;
       const title = "加载个人信息工具栏";
       const mydata = [
-        {
-          type: "spacer",
-        },
-        {
-          id: "orgid",
-          value: "",
-          tooltip: "所在单位",
-        },
         {
           id: "login",
           value: "登录",
@@ -260,14 +314,29 @@ function LayoutNavbar() {
             { value: "设置" },
             { value: "切换身份" },
             { value: "注销", id: "logout" },
+            { value: "应用系统导航", id: "hao" },
           ],
+          hidden: this.getOption("src") == "welcome",
         },
       ];
-      this.datatoolbarProfiles.parse(mydata);
+      this.toolbarProfiles.data.parse(mydata);
+      if (this.getOption("src") == "welcome") return;
+      this.toolbarProfilesUserinfo_reload();
+    },
+    toolbarProfiles_destroy() {
+      const that = this;
+      this.toolbarProfiles.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.toolbarProfiles && (that.toolbarProfiles.destructor(), that.toolbarProfiles = null);
+      });
+    },
+    toolbarProfilesUserinfo_reload() {
+      const that = this;
+      const title = "加载用户信息";
       AjaxDHX.get("/profile/action").then(res => {
         switch (res.type) {
           case "success":
-            that.datatoolbarProfiles.update('realname', {
+            that.toolbarProfiles.data.update("realname", {
               value: res.data.realname,
             });
             that.toolbarProfiles.hide("login");
@@ -286,13 +355,14 @@ function LayoutNavbar() {
       });
     },
     toolbarProfiles_destroy() {
-
+      const that = this;
+      this.toolbarProfiles.data.removeAll();
+      AwaitRedrawDHX().then(() => {
+        that.toolbarProfiles && (that.toolbarProfiles.destructor(), that.toolbarProfiles = null);
+      });
     },
-  });
+  };
   return o;
 }
 
-
-export {
-  LayoutNavbar
-}
+export { LayoutNavbar };

@@ -4,9 +4,11 @@ import {
   Sidebar as SidebarDHX,
 } from "dhx-suite-package";
 import { Helpers, GStack } from "../kinghelpers";
-import { LayoutArticles } from "./Articles/LayoutArticles";
-import { LayoutAlbums } from './Albums/LayoutAlbums';
-// import { LayoutMineCategories } from './LayoutMineCategories';
+import { LayoutStatistics } from "./Statistics/LayoutStatistics"; // 1
+import { LayoutMemos } from "./Memos/LayoutMemos"; // 2
+import { LayoutArticles } from "./Articles/LayoutArticles"; // 3
+import { LayoutAlbums } from "./Albums/LayoutAlbums";       // 4
+import { LayoutCategories } from "./Categories/LayoutCategories"; // 5
 
 function LayoutMy() {
   const o = ({
@@ -14,7 +16,7 @@ function LayoutMy() {
       _initted: false,
       oGStack: null,
       articleid: null,
-      orgid: null,
+      orgid: 0,
       activetab: localStorage.getItem("activetab_My") ?? "LayoutArticles",
     },
     // 0
@@ -22,8 +24,11 @@ function LayoutMy() {
     // 1
     sidebarMy: null,
     // 2
-
-    oLayoutArticles: null,
+    oLayoutStatistics: null,  // 1
+    oLayoutMemos: null,       // 2
+    oLayoutArticles: null,    // 3
+    oLayoutAlbums: null,      // 4
+    oLayoutCategories: null,  // 5
     setOption(key, val) {
       this.options[key] = val;
     },
@@ -49,10 +54,13 @@ function LayoutMy() {
       this.setOptions(args);
 
       if (!this.initted()) {
-        this.oLayoutArticles = LayoutArticles();
-        this.oLayoutAlbums = LayoutAlbums();
+        this.oLayoutStatistics = LayoutStatistics(); // 1
+        this.oLayoutMemos = LayoutMemos();          // 2
+        this.oLayoutArticles = LayoutArticles();    // 3
+        this.oLayoutAlbums = LayoutAlbums();        // 4
+        this.oLayoutCategories = LayoutCategories();// 5
         this.layoutMy_init();
-        this.setOption("oGStack", new GStack(this, this.layoutMy.getCell("layoutContainer")));
+        this.setOption("oGStack", new GStack(this, this.layoutMy.getCell("cellContainer")));
         this.setOption("_initted", true);
       }
 
@@ -73,7 +81,7 @@ function LayoutMy() {
       this.layoutMy_event();
 
       this.layoutMy.getCell("sidebarMy").attach(this.sidebarMy_init());
-      this.layoutMy.getCell("layoutContainer").attach(this.oLayoutArticles.init());
+      // this.layoutMy.getCell("layoutContainer").attach(this.oLayoutArticles.init());
 
       return this.layoutMy;
     },
@@ -85,7 +93,7 @@ function LayoutMy() {
             width: "content",
           },
           {
-            id: "layoutContainer",
+            id: "cellContainer",
           },
         ],
       });
@@ -97,12 +105,15 @@ function LayoutMy() {
     layoutMy_reload() {
       const that = this;
       this.sidebarMy_reload();
-      this.oLayoutArticles.reload();
-      this.oLayoutAlbums.reload();
     },
     layoutMy_destroy() {
       const that = this;
-      this.sidebarMy_destroy(), this.oLayoutArticles.destroy();
+      this.sidebarMy_destroy(),
+        this.oLayoutStatistics.destroy(),
+        this.oLayoutMemos.destroy(),
+        this.oLayoutArticles.destroy(),
+        this.oLayoutAlbums.destroy(),
+        this.oLayoutCategories.destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutMy && (that.layoutMy.destructor(), that.layoutMy = null);
       });
@@ -123,7 +134,6 @@ function LayoutMy() {
     sidebarMy_event() {
       const that = this;
       this.sidebarMy.events.on("click", id => {
-        console.log(`Sidebar item clicked: ${id}`);  // 调试输出
         switch (id) {
           case "toggle":
             that.sidebarMy.toggle();
@@ -131,11 +141,14 @@ function LayoutMy() {
               ? "mdi mdi-forwardburger"
               : "mdi mdi-backburger";
             break;
-          case "articles":
-            that.options.oGStack.justload(this.oLayoutArticles);
-            break;
-          case "albums":
-            that.options.oGStack.justload(this.oLayoutAlbums);
+          case "LayoutStatistics":
+          case "LayoutMemos":
+          case "LayoutArticles":
+          case "LayoutAlbums":
+          case "LayoutCategories":
+            that.setOption("activetab", id);
+            localStorage.setItem("activetab_My", id);
+            that.cellContainer_reload();
             break;
         }
       });
@@ -197,6 +210,7 @@ function LayoutMy() {
         },
       ];
       this.sidebarMy.data.parse(mydata);
+      this.cellContainer_reload(true);
     },
     sidebarMy_destroy() {
       const that = this;
@@ -206,9 +220,72 @@ function LayoutMy() {
       });
     },
     // 2
+    cellContainer_reload(refreshall = false) {
+      if (this.getOption("orgid") === null || this.getOption("activetab") == null) {
+        // 部门列表 和 tabbar数据准备有先后，只有当两者均准备好才进行数据刷新
+        return;
+      }
+      const that = this;
+      if (refreshall) {
+        // 对所有initted()的模块进行刷新
+        if (this.oLayoutStatistics.initted()) {
+          this.oLayoutStatistics.setOption("orgid", this.getOption("orgid"));
+          this.oLayoutStatistics.reload();
+        } else if (this.getOption("activetab") == "LayoutStatistics") {
+          this.getOption("oGStack").justload(this.oLayoutStatistics, { orgid: that.getOption("orgid") });
+        }
+
+        if (this.oLayoutMemos.initted()) {
+          this.oLayoutMemos.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutMemos.reload();
+        } else if (this.getOption("activetab") == "LayoutMemos") {
+          this.getOption("oGStack").justload(this.oLayoutMemos, { orgid: that.getOption("orgid") });
+        }
+
+        if (this.oLayoutArticles.initted()) {
+          this.oLayoutArticles.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutArticles.reload();
+        } else if (this.getOption("activetab") == "LayoutArticles") {
+          this.getOption("oGStack").justload(this.oLayoutArticles, { orgid: that.getOption("orgid") });
+        }
+
+        if (this.oLayoutAlbums.initted()) {
+          this.oLayoutAlbums.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutAlbums.reload();
+        } else if (this.getOption("activetab") == "LayoutAlbums") {
+          this.getOption("oGStack").justload(this.oLayoutAlbums, { orgid: that.getOption("orgid") });
+        }
+
+        if (this.oLayoutCategories.initted()) {
+          this.oLayoutCategories.setOption("orgid", that.getOption("orgid"));
+          this.oLayoutCategories.reload();
+        } else if (this.getOption("activetab") == "LayoutCategories") {
+          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: that.getOption("orgid") });
+        }
+
+        return;
+      }
+      // refreshall=false，只需加载用户选择的tab即可
+      switch (this.getOption("activetab")) {
+        case "LayoutStatistics":
+          this.getOption("oGStack").justload(this.oLayoutStatistics, { orgid: that.getOption("orgid") });
+          break;
+        case "LayoutMemos":
+          this.getOption("oGStack").justload(this.oLayoutMemos, { orgid: that.getOption("orgid") });
+          break;
+        case "LayoutArticles":
+          this.getOption("oGStack").justload(this.oLayoutArticles, { orgid: that.getOption("orgid") });
+          break;
+        case "LayoutAlbums":
+          this.getOption("oGStack").justload(this.oLayoutAlbums, { orgid: that.getOption("orgid") });
+          break;
+        case "LayoutCategories":
+          this.getOption("oGStack").justload(this.oLayoutCategories, { orgid: that.getOption("orgid") });
+          break;
+      }
+      return;
+    },
   });
   return o;
 }
-export {
-  LayoutMy
-}
+export { LayoutMy }

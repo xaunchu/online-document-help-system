@@ -2,9 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-// 0.General
-use App\Http\Controllers\General\MenuItemOrganizationsController;
-
 use App\Http\Controllers\CommonManager\DataviewArticleCommentController;
 use App\Http\Controllers\CommonManager\GridArticleKeywords;
 
@@ -22,8 +19,6 @@ use App\Http\Controllers\AuditManager\AuditController;
 use App\Http\Controllers\MineManager\MinePersonal\MemoController as MMemoController;
 use App\Http\Controllers\MineManager\MinePersonal\ThumbController;
 //
-use App\Http\Controllers\MineManager\MineArticles\InsertArticleController;
-use App\Http\Controllers\MineManager\MineArticles\ModifyArticleController;
 
 use App\Http\Controllers\MineManager\MineArticles\ArticlesDeleteController;
 
@@ -61,6 +56,9 @@ use App\Http\Controllers\MineManager\MineArticles\ModifyAttachmentNameController
 use App\Http\Controllers\MineManager\MineArticles\PublishArticlesController;
 use App\Http\Controllers\MineManager\MineArticles\UnpublishArticlesController;
 //// {{{{ Start
+// 0.General
+use App\Http\Controllers\General\Organizations\DatasetController as GeneralOrganizationsDatasetController; // Op101
+use App\Http\Controllers\General\Attachments\ImageController;
 // 1.Dashboard
 use App\Http\Controllers\Dashboard\Articles\DatasetController as DashboardArticlesDatasetController;        // Op101
 use App\Http\Controllers\Dashboard\Articles\ThearticleController as DashboardArticlesThearticleController;  // Op102
@@ -71,7 +69,6 @@ use App\Http\Controllers\Audits\Articles\DatasetController as AuditsArticlesData
 use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesThearticleController;
 use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
 use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsInsertController;
-use App\Http\Controllers\General\Attachments\ImageController;
 // 4.Courses
 // 5.My
 // 51.Statistics
@@ -107,7 +104,14 @@ Route::middleware('signed')->prefix('images')->group(function () {
 });
 
 ///// {{{{ Start
-// 模块1：主页Dashboard
+// 0.General
+Route::middleware('authcheck')->prefix('general')->group(function () {
+  Route::prefix('organizations')->group(function () {
+    // Op101
+    Route::get('dataset', [GeneralOrganizationsDatasetController::class, 'action']);
+  });
+});
+// 1.Dashboard
 Route::prefix('dashboard')->group(function () {
   // Articles
   Route::prefix('articles')->group(function () {
@@ -122,8 +126,8 @@ Route::prefix('dashboard')->group(function () {
     Route::post('like', [DashboardArticlesLikeController::class, 'action']);
   });
 });
-// 模块2：类别 Categories
-// 模块3：审核 Audits
+// 2.Categories
+// 3.Audits
 Route::middleware('authcheck')->prefix('audits')->group(function () {
   Route::prefix('articles')->group(function () {
     Route::get('dataset', [AuditsArticlesDatasetController::class, 'action']);
@@ -134,8 +138,8 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
     Route::post('insert', [AuditsArtauditsInsertController::class, 'action']);
   });
 });
-// 模块4：课程 Courses
-// 模块5：我的 My
+// 4.Courses
+// 5.My
 Route::middleware('authcheck')->prefix('my')->group(function () {
   // 5.1 Statistics 统计
   // 5.2 Memo 速记
@@ -183,7 +187,7 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
   // 5.4 Albums 文集
   // 5.5 Categories 类别
 });
-// 模块6：关于 Aboutus
+// 6.Aboutus
 ///// }}}} End
 
 Route::get('/misc', function (Request $req) {
