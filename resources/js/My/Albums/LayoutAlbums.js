@@ -21,7 +21,7 @@ dayjs.extend(relativeTime);
 import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
-import { Helpers, GStack } from "../kinghelpers";
+import { Helpers, GStack } from "../../kinghelpers";
 
 // 定义文集界面的 Layout
 function LayoutAlbums() {
@@ -260,34 +260,34 @@ function LayoutAlbums() {
       this.datatreeAlbums.parse(dataset);
     },
 
-    // 3 
-    vditorAlbums_init(){
+    // 3
+    vditorAlbums_init() {
       this.vditorAlbums_create();
       this.vditorAlbums_event();
     },
-    vditorAlbums_create(){
+    vditorAlbums_create() {
       this.layoutAlbums.getCell("vditorAlbums").attachHTML(`<div id = "vditorAlbums"></div>`);
     },
-    vditorAlbums_event(){
+    vditorAlbums_event() {
 
     },
-    vditorAlbums_reload(id){
+    vditorAlbums_reload(id) {
       const that = this;
       const title = "加载文集内容";
       const res = that.datatreeAlbums.getItem(id);
       console.log(res);
-      VditorPreview.preview(this.vditorAlbums,`# <font color=blue>${res.value}</font>\n`+
+      VditorPreview.preview(this.vditorAlbums, `# <font color=blue>${res.value}</font>\n` +
         res.content, {
-          theme: {
-            current: "light",
-          },
-          hljs: {
-            style: "github",
-            enable: true,
-            lineNumber: true,
-          },
-          cdn: "/vditor",
-        }
+        theme: {
+          current: "light",
+        },
+        hljs: {
+          style: "github",
+          enable: true,
+          lineNumber: true,
+        },
+        cdn: "/vditor",
+      }
       );
     },
 

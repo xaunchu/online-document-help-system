@@ -18,28 +18,28 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-import { Helpers } from "../../kinghelpers";
+import { Helpers } from "../../../kinghelpers";
 
-function LayoutLikes() {
+function LayoutFavorites() {
   const o = ({
     options: {
       _initted: false,
       articleid: null,
     },
     // 0
-    layoutLikes: null,
+    layoutFavorites: null,
     // 1.Row1
-    toolbarLikes: null,
-    datatoolbarLikes: new TreeCollection(),
+    toolbarFavorites: null,
+    datatoolbarFavorites: new TreeCollection(),
     // 2.Row2
-    gridLikes: null,
-    datagridLikes: new DataCollection(),
+    gridFavorites: null,
+    datagridFavorites: new DataCollection(),
 
     frame() {
-      return this.layoutLikes;
+      return this.layoutFavorites;
     },
     framename() {
-      return "layoutLikes";
+      return "layoutFavorites";
     },
     initted() {
       return this.options._initted;
@@ -51,7 +51,7 @@ function LayoutLikes() {
       };
       //// 以下为引用模块初始化
       // this.oLayoutNavbar = LayoutNavbar();
-      this.layoutLikes_init();
+      this.layoutFavorites_init();
       //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
       // this.options.oGStack = new GStack(this, this.layoutTop.getCell("layoutMain"));
       this.options._initted = true;
@@ -59,92 +59,92 @@ function LayoutLikes() {
       return this.frame();
     },
     reload() {
-      this.layoutLikes_reload();
+      this.layoutFavorites_reload();
     },
     destroy() {
-      this.layoutLikes_destroy();
+      this.layoutFavorites_destroy();
       this.options._initted = false;
     },
 
     updateArticleid(articleid) {
       this.options.articleid = articleid;
-      this.gridLikes_reload(true);
+      this.gridFavorites_reload(true);
     },
     // 0
-    layoutLikes_init() {
-      this.layoutLikes_create();
-      this.layoutLikes_event();
+    layoutFavorites_init() {
+      this.layoutFavorites_create();
+      this.layoutFavorites_event();
 
-      this.layoutLikes.getCell("toolbarLikes").attach(this.toolbarLikes_init());
-      this.layoutLikes.getCell("gridLikes").attach(this.gridLikes_init());
+      this.layoutFavorites.getCell("toolbarFavorites").attach(this.toolbarFavorites_init());
+      this.layoutFavorites.getCell("gridFavorites").attach(this.gridFavorites_init());
 
-      return this.layoutLikes;
+      return this.layoutFavorites;
     },
-    layoutLikes_create() {
-      this.layoutLikes = new LayoutDHX(null, {
+    layoutFavorites_create() {
+      this.layoutFavorites = new LayoutDHX(null, {
         type: "line",
         rows: [
           {
-            id: "toolbarLikes",
+            id: "toolbarFavorites",
             height: "content",
           },
           {
-            id: "gridLikes",
+            id: "gridFavorites",
           },
         ],
       });
-      return this.layoutLikes;
+      return this.layoutFavorites;
     },
-    layoutLikes_event() {
+    layoutFavorites_event() {
       const that = this;
     },
-    layoutLikes_reload() {
-      this.toolbarLikes_reload();
-      this.gridLikes_reload(true);
+    layoutFavorites_reload() {
+      this.toolbarFavorites_reload();
+      this.gridFavorites_reload(true);
     },
-    layoutLikes_destroy() {
+    layoutFavorites_destroy() {
       const that = this;
-      this.toolbarLikes_destroy(), this.gridLikes_destroy();
+      this.toolbarFavorites_destroy(), this.gridFavorites_destroy();
       AwaitRedrawDHX().then(() => {
-        that.layoutLikes && (that.layoutLikes.destructor(), that.layoutLikes = null);
+        that.layoutFavorites && (that.layoutFavorites.destructor(), that.layoutFavorites = null);
       });
     },
     // 1
-    toolbarLikes_init() {
-      this.toolbarLikes_create();
-      this.toolbarLikes_event();
+    toolbarFavorites_init() {
+      this.toolbarFavorites_create();
+      this.toolbarFavorites_event();
 
-      return this.toolbarLikes;
+      return this.toolbarFavorites;
     },
-    toolbarLikes_create() {
-      this.toolbarLikes = new ToolbarDHX(null, {
-        data: this.datatoolbarLikes,
+    toolbarFavorites_create() {
+      this.toolbarFavorites = new ToolbarDHX(null, {
+        data: this.datatoolbarFavorites,
       });
-      return this.toolbarLikes;
+      return this.toolbarFavorites;
     },
-    toolbarLikes_event() {
+    toolbarFavorites_event() {
       const that = this;
-      this.toolbarLikes.events.on("click", id => {
+      this.toolbarFavorites.events.on("click", id => {
         switch (id) {
           case "refresh":
-            that.toolbarLikes.setState({ keywords: "" });
-            that.gridLikes_reload(true);
+            that.toolbarFavorites.setState({ keywords: "" });
+            that.gridFavorites_reload(true);
             break;
         }
       });
-      this.toolbarLikes.events.on("inputChange", id => {
+      this.toolbarFavorites.events.on("inputChange", id => {
         switch (id) {
           case "keywords":
-            that.gridLikes_reload();
+            that.gridFavorites_reload();
             break;
         }
       });
     },
-    toolbarLikes_reload() {
+    toolbarFavorites_reload() {
       const mydata = [
         {
           type: "text",
-          value: "点赞人员：",
+          value: "收藏人员：",
         },
         {
           id: "keywords",
@@ -169,30 +169,30 @@ function LayoutLikes() {
           icon: "mdi mdi-close",
         }
       ];
-      this.datatoolbarLikes.parse(mydata);
+      this.datatoolbarFavorites.parse(mydata);
     },
-    toolbarLikes_destroy() {
+    toolbarFavorites_destroy() {
       const that = this;
-      this.datatoolbarLikes.removeAll();
+      this.datatoolbarFavorites.removeAll();
       AwaitRedrawDHX().then(() => {
-        that.toolbarLikes && (that.toolbarLikes.destructor(), that.toolbarLikes = null);
+        that.toolbarFavorites && (that.toolbarFavorites.destructor(), that.toolbarFavorites = null);
       });
     },
-    getKeywords_toolbarLikes() {
-      return Helpers.getInputValue_toolbar(this.toolbarLikes, "keywords");
+    getKeywords_toolbarFavorites() {
+      return Helpers.getInputValue_toolbar(this.toolbarFavorites, "keywords");
     },
 
     // 2
-    gridLikes_init() {
-      this.gridLikes_create();
-      this.gridLikes_event();
+    gridFavorites_init() {
+      this.gridFavorites_create();
+      this.gridFavorites_event();
 
-      return this.gridLikes;
+      return this.gridFavorites;
     },
-    gridLikes_create() {
+    gridFavorites_create() {
       const that = this;
-      this.gridLikes = new GridDHX(null, {
-        data: this.datagridLikes,
+      this.gridFavorites = new GridDHX(null, {
+        data: this.datagridFavorites,
         selection: "row",
         keyNavigation: true,
         multiselection: true,
@@ -204,7 +204,7 @@ function LayoutLikes() {
             sortable: false,
             width: 80,
             template: (x, row) => {
-              return that.datagridLikes.getLength() - that.datagridLikes.getIndex(row.id);
+              return that.datagridFavorites.getLength() - that.datagridFavorites.getIndex(row.id);
             },
           },
           {
@@ -228,23 +228,23 @@ function LayoutLikes() {
           },
         ],
       });
-      return this.gridLikes;
+      return this.gridFavorites;
     },
-    gridLikes_event() {
+    gridFavorites_event() {
       const that = this;
     },
-    gridLikes_reload(sel = false) {
+    gridFavorites_reload(sel = false) {
       const that = this;
-      const title = "获取我的文章的点赞列表";
-      AjaxDHX.get("/my/articles/likes/dataset", {
+      const title = "获取我的文章的收藏列表";
+      AjaxDHX.get("/my/articles/favorites/dataset", {
         articleid: this.options.articleid,
-        keywords: this.getKeywords_toolbarLikes(),
+        keywords: this.getKeywords_toolbarFavorites(),
       }).then(res => {
-        that.datagridLikes.removeAll();
+        that.datagridFavorites.removeAll();
         switch (res.type) {
           case "success":
-            that.datagridLikes.parse(res.data.likes);
-            if (sel) that.selectDefaultRows_gridLikes();
+            that.datagridFavorites.parse(res.data.favorites);
+            if (sel) that.selectDefaultRows_gridFavorites();
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -258,20 +258,20 @@ function LayoutLikes() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
-    gridLikes_destroy() {
+    gridFavorites_destroy() {
       const that = this;
-      this.datagridLikes.removeAll();
+      this.datagridFavorites.removeAll();
       AwaitRedrawDHX().then(() => {
-        that.gridLikes && (that.gridLikes.destructor(), that.gridLikes = null);
+        that.gridFavorites && (that.gridFavorites.destructor(), that.gridFavorites = null);
       });
     },
-    selectDefaultRows_gridLikes() {
-      Helpers.selectDefaultRows_grid(this.gridLikes);
+    selectDefaultRows_gridFavorites() {
+      Helpers.selectDefaultRows_grid(this.gridFavorites);
     },
   });
   return o;
 }
 
 export {
-  LayoutLikes
+  LayoutFavorites
 }

@@ -4,11 +4,8 @@ import {
   Sidebar as SidebarDHX,
 } from "dhx-suite-package";
 import { Helpers, GStack } from "../kinghelpers";
-// import { TabbarMineStatistics } from './TabbarMineStatistics';
-// import { LayoutMineMemos } from './LayoutMineMemos';
-import { LayoutArticles } from "./LayoutArticles";
-import { LayoutAlbums } from './LayoutAlbums';
-// import { LayoutMineHomework } from './LayoutMineHomework';
+import { LayoutArticles } from "./Articles/LayoutArticles";
+import { LayoutAlbums } from './Albums/LayoutAlbums';
 // import { LayoutMineCategories } from './LayoutMineCategories';
 
 function LayoutMy() {
@@ -21,7 +18,6 @@ function LayoutMy() {
     layoutMy: null,
     // 1
     sidebarMy: null,
-    datasidebarMy: new TreeCollection(),
     // 2
 
     oLayoutArticles: null,
@@ -42,7 +38,7 @@ function LayoutMy() {
       };
       //// 以下为引用模块初始化
       this.oLayoutArticles = LayoutArticles();
-      this.oLayoutAlbums=LayoutAlbums();
+      this.oLayoutAlbums = LayoutAlbums();
       this.layoutMy_init();
       //// 以下为容器堆栈初始化，如果当前模块有容器的话启用
       this.options.oGStack = new GStack(this, this.layoutMy.getCell("layoutContainer"));
@@ -90,7 +86,7 @@ function LayoutMy() {
       const that = this;
       this.sidebarMy_reload();
       this.oLayoutArticles.reload();
-      this.oLayoutAlbums.reload(); 
+      this.oLayoutAlbums.reload();
     },
     layoutMy_destroy() {
       const that = this;
@@ -109,7 +105,6 @@ function LayoutMy() {
     sidebarMy_create() {
       this.sidebarMy = new SidebarDHX(null, {
         collapsed: true,
-        data: this.datasidebarMy,
       });
       return this.sidebarMy;
     },
@@ -120,7 +115,7 @@ function LayoutMy() {
         switch (id) {
           case "toggle":
             that.sidebarMy.toggle();
-            that.datasidebarMy.getItem("toggle").icon = that.sidebarMy.isCollapsed()
+            that.sidebarMy.data.getItem("toggle").icon = that.sidebarMy.isCollapsed()
               ? "mdi mdi-forwardburger"
               : "mdi mdi-backburger";
             break;
@@ -174,11 +169,11 @@ function LayoutMy() {
           icon: "mdi mdi-grid",
         },
       ];
-      this.datasidebarMy.parse(mydata);
+      this.sidebarMy.data.parse(mydata);
     },
     sidebarMy_destroy() {
       const that = this;
-      this.datasidebarMy.removeAll();
+      this.sidebarMy.data.removeAll();
       AwaitRedrawDHX().then(() => {
         that.sidebarMy && (that.sidebarMy.destructor(), that.sidebarMy = null);
       });

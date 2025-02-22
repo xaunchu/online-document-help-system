@@ -23,10 +23,10 @@ import Vditor from 'vditor';
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
 import $ from "jquery";
-import { Helpers, GStack } from "../kinghelpers";
-import { LayoutAudits } from "./Articles/LayoutAudits";
-import { LayoutLikes } from "./Articles/LayoutLikes";
-import { LayoutFavorites } from "./Articles/LayoutFavorites";
+import { Helpers, GStack } from "../../kinghelpers";
+import { LayoutAudits } from "./Audits/LayoutAudits";
+import { LayoutLikes } from "./Likes/LayoutLikes";
+import { LayoutFavorites } from "./Favorites/LayoutFavorites";
 
 function LayoutArticles() {
   const o = ({
