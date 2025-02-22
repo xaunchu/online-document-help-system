@@ -48,7 +48,7 @@ class DatasetController extends ModuleMyArticlesController
           "attachments" => $attachments->map(function (Attachment $attachment) {
             return [
               'id' => $attachment->id,
-              'name' => $attachment->name,
+              'value' => $attachment->name,
               'url' => $attachment->renewImage5minute('small'),
             ];
           }),

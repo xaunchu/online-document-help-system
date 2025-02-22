@@ -1076,7 +1076,7 @@ function LayoutArticles() {
             header: "附件",
             full: false,
             collapsable: true,
-            width: 300,
+            width: 350,
             rows: [
               {
                 id: "toolbarAttachments",
@@ -1342,12 +1342,12 @@ function LayoutArticles() {
         {
           id: "upload",
           icon: "mdi mdi-upload",
-          value: "上传",
+          tooltip: "上传",
         },
         {
           id: "image",
           icon: "mdi mdi-content-copy",
-          value: "复制",
+          tooltip: "复制",
           items: [
             {
               id: "icon",
@@ -1402,6 +1402,11 @@ function LayoutArticles() {
           ],
         },
         {
+          id: "delete",
+          icon: "mdi mdi-delete red",
+          tooltip: "删除",
+        },
+        {
           type: "spacer",
         },
         {
@@ -1443,7 +1448,8 @@ function LayoutArticles() {
     listAttachments_create() {
       this.listAttachments = new ListDHX(null, {
         multiselection: "ctrlClick",
-        template: attachment => `<img src="${attachment.url}" title="${attachment.name}" /><br/>${attachment.name}`,
+        editable: true,
+        template: attachment => `<div align="center"><img src="${attachment.url}" title="${attachment.value}" /><br/> #${attachment.id} ${attachment.value}</div>`,
       });
       return this.listAttachments;
     },
