@@ -49,7 +49,7 @@ class DatasetController extends ModuleMyArticlesController
             return [
               'id' => $attachment->id,
               'name' => $attachment->name,
-              'url' => $attachment->renewImage5minute('tiny'),
+              'url' => $attachment->renewImage5minute('small'),
             ];
           }),
         ]

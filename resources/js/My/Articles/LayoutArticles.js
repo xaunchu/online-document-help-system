@@ -1106,6 +1106,7 @@ function LayoutArticles() {
       this.vditorUpsertarticle_reload(articleid);
       this.toolbarAttachments_reload();
       this.listAttachments_reload(articleid, true);
+      this.layoutUpsertArticle.getCell("colAttachments").collapse();
     },
     layoutUpsertArticle_destroy() {
       const that = this;
@@ -1293,6 +1294,31 @@ function LayoutArticles() {
       const that = this;
       this.toolbarAttachments.events.on("click", id => {
         switch (id) {
+          case "icon":
+          case "thumbnail":
+          case "tiny":
+          case "small":
+          case "medium":
+          case "large":
+          case "original":
+            var title = "复制图片";
+            var attachmentids = that.getSelectedIds_listAttachments();
+            if (attachmentids.length == 0) {
+              Helpers.alertX("请选中要复制的图片！", title);
+              return;
+            }
+            var imgstr = attachmentids.map(attachmentid => {
+              return `{{IMAGE#${attachmentid}#${id}}}`;
+            }).join(" ");
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(imgstr).then(() => {
+                Helpers.messageX("选中图片已复制", title, 2000);
+              });
+            } else {
+              Helpers.messageX("浏览器不支持复制到剪贴板，请手动复制", title, 2000);
+            }
+
+            break;
           case "refresh":
             that.toolbarAttachments.setState({ keywords: "" });
             that.listAttachments_reload(0, true);
@@ -1317,6 +1343,63 @@ function LayoutArticles() {
           id: "upload",
           icon: "mdi mdi-upload",
           value: "上传",
+        },
+        {
+          id: "image",
+          icon: "mdi mdi-content-copy",
+          value: "复制",
+          items: [
+            {
+              id: "icon",
+              icon: "mdi mdi-image",
+              value: "图标(正方形32x32)",
+            },
+            {
+              id: "thumbnail",
+              icon: "mdi mdi-image",
+              value: "缩略图(正方形100x100)",
+            },
+            {
+              type: "separator",
+            },
+            {
+              id: "tiny",
+              icon: "mdi mdi-image",
+              value: "微型图(原始比例<100x100)",
+            },
+            {
+              id: "small",
+              icon: "mdi mdi-image",
+              value: "小型图(原始比例<250x250)",
+            },
+            {
+              id: "medium",
+              icon: "mdi mdi-image",
+              value: "中型图(原始比例<500x500)",
+            },
+            {
+              id: "large",
+              icon: "mdi mdi-image",
+              value: "大型图(原始比例<1000x1000)",
+            },
+            {
+              type: "separator",
+            },
+            {
+              id: "original",
+              icon: "mdi mdi-image",
+              value: "原图",
+            },
+
+            // icon: 32x32                     使用cover，正方形
+            // thumbnail: 100x100              使用cover，正方形
+            // tiny:  面积10k(100x100)          使用scale，原始比例
+            // small： 面积62.5k(250x250) ->    使用scale，原始比例
+            // medium  面积250k(500x500)        使用scale，原始比例
+            // large   面积1000k(1000x1000)     使用scale，原始比例
+            // original
+
+          ],
         },
         {
           type: "spacer",
@@ -1359,11 +1442,25 @@ function LayoutArticles() {
     },
     listAttachments_create() {
       this.listAttachments = new ListDHX(null, {
+        multiselection: "ctrlClick",
         template: attachment => `<img src="${attachment.url}" title="${attachment.name}" /><br/>${attachment.name}`,
       });
       return this.listAttachments;
     },
-    listAttachments_event() { },
+    listAttachments_event() {
+      const that = this;
+      this.listAttachments.events.on("click", id => {
+        const title = "复制图片";
+        var imgstr = `{{IMAGE#${id}}}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(imgstr).then(() => {
+            Helpers.messageX("常规尺寸图片已复制", title, 2000);
+          });
+        } else {
+          Helpers.messageX("浏览器不支持复制到剪贴板，请手动复制", title, 2000);
+        }
+      });
+    },
     listAttachments_reload(articleid = 0, sel = false) {
       const that = this;
       const title = "获取文章附件";
@@ -1401,6 +1498,9 @@ function LayoutArticles() {
     },
     selectDefaultItems_listAttachments() {
       Helpers.selectDefaultItems_list(this.listAttachments);
+    },
+    getSelectedIds_listAttachments() {
+      return Helpers.getSelectedIds_list(this.listAttachments);
     },
     // 6.A UploadAttachments
     // 6.b ModifyAttachment
