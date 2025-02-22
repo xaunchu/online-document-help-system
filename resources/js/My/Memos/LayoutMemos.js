@@ -19,7 +19,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-import { Helpers } from "../../../kinghelpers";
+import { Helpers } from "../../kinghelpers";
 
 function LayoutMemos() {
   const o = ({
@@ -54,7 +54,6 @@ function LayoutMemos() {
       this.setOptions(args);
       if (!this.initted()) {
         this.layoutMemos_init();
-        this.setOption("oGStack", new GStack(this, this.layoutTop.getCell("cellContainer")));
         this.setOption("_initted", true);
       }
 
@@ -73,7 +72,7 @@ function LayoutMemos() {
       this.layoutMemos_create();
       this.layoutMemos_event();
 
-      this.layoutMemos.getCell("toolbarXXX").attach(this.toolbarXXX_init());
+      // this.layoutMemos.getCell("toolbarXXX").attach(this.toolbarXXX_init());
 
       return this.layoutMemos;
     },
@@ -83,6 +82,7 @@ function LayoutMemos() {
         rows: [
           {
             id: "toolbarXXX",
+            header: "速记",
             height: "content",
           },
           {

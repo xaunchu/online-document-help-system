@@ -19,7 +19,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
-import { Helpers } from "../../../kinghelpers";
+import { Helpers } from "../../kinghelpers";
 
 function LayoutStatistics() {
   const o = ({
@@ -54,7 +54,6 @@ function LayoutStatistics() {
       this.setOptions(args);
       if (!this.initted()) {
         this.layoutStatistics_init();
-        this.setOption("oGStack", new GStack(this, this.layoutTop.getCell("cellContainer")));
         this.setOption("_initted", true);
       }
 
@@ -73,7 +72,7 @@ function LayoutStatistics() {
       this.layoutStatistics_create();
       this.layoutStatistics_event();
 
-      this.layoutStatistics.getCell("toolbarXXX").attach(this.toolbarXXX_init());
+      // this.layoutStatistics.getCell("toolbarXXX").attach(this.toolbarXXX_init());
 
       return this.layoutStatistics;
     },
@@ -82,6 +81,7 @@ function LayoutStatistics() {
         type: "line",
         rows: [
           {
+            header: "统计",
             id: "toolbarXXX",
             height: "content",
           },
