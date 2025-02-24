@@ -220,7 +220,7 @@ Route::prefix('Contributors')->group(function () {
   // 文章内容
   Route::prefix('article')->group(function () {
     Route::get('action', [ContributorsHtmlTheArticleController::class, 'action']);
-    Route::get('images', [ContributorsHtmlTheArticleController::class, 'images']);
+    Route::post('images', [ContributorsHtmlTheArticleController::class, 'images']);
   });
 });
 Route::prefix('DataviewArticleComment')->group(function () {
