@@ -140,10 +140,10 @@ export default {
 		<div class="dhx_list_template_a">
             <div class="dhx_list_template_a__avatar-elem">
                 <div class="dhx_list_template_a__avatar" style="background-image: url(${avatar})"></div>
-            </div>            
+            </div>
             <div class="dhx_list_template_a__container-wrapper">
-                <div class="dhx_list_template_a__body">                    
-                    <span class="dhx_list_template_a__title">${title}</span>  【${year}】                    
+                <div class="dhx_list_template_a__body">
+                    <span class="dhx_list_template_a__title">${title}</span>  【${year}】
                     <div class="dhx_list_template_a__description">${subtitle}</div>
                 </div>
             </div>
@@ -268,13 +268,65 @@ export default {
     },
     vditorContributor_event() { },
     vditorContributor_reload(articleid) {
-      AjaxDHX.get("/Contributors/article", {
+      AjaxDHX.get("/Contributors/article/action", {
         articleid: articleid,
       }).then(function (res) {
         switch (res.type) {
           case "success":
             const vditorContributor = document.getElementById("vditorContributor");
-            VditorPreview.preview(vditorContributor, res.data.content, {
+            {
+              var content = res.data.content;
+              const pattern0 = /\{\{IMAGE#(\d+)\}\}/gi;
+              var needs = [];
+              for (const match0 of content.matchAll(pattern0)) {
+                needs.push({
+                  id: match0[1],
+                  str: match0[0],
+                });
+              }
+              const pattern1 = /{{IMAGE#(\d+)#([a-z]+)}}/gi;
+              for (const match1 of content.matchAll(pattern1)) {
+                needs.push({
+                  id: match1[1],
+                  size: match1[2],
+                  str: match1[0],
+                });
+              }
+              if (needs.length > 0) {
+                var title = "加载文章图片";
+                $.ajax({
+                  url: "/Contributors/article/images",
+                  type: "POST",
+                  async: false,
+                  data: {
+                    articleid: articleid,
+                    needs: needs,
+                    _token: Helpers.getCSRF(),
+                  },
+                  success: res => {
+                    switch (res.type) {
+                      case "success":
+                        res.data.images.forEach(image => {
+                          content = content.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
+                        });
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "warning":
+                        Helpers.messageX(res.msg, title);
+                        break;
+                      case "error":
+                        Helpers.alertX(res.msg, title);
+                        break;
+                    }
+                  },
+                  error: err => {
+                    Helpers.alertX("发生意外错误！(" + err + ")", title);
+                  },
+                });
+              }
+            }
+
+            VditorPreview.preview(vditorContributor, content, {
               theme: {
                 current: "light",
               },

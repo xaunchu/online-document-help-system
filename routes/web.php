@@ -218,7 +218,10 @@ Route::prefix('Contributors')->group(function () {
   // 标题列表
   Route::get('list', [ListContributorsController::class, 'action']);
   // 文章内容
-  Route::get('article', [ContributorsHtmlTheArticleController::class, 'action']);
+  Route::prefix('article')->group(function () {
+    Route::get('action', [ContributorsHtmlTheArticleController::class, 'action']);
+    Route::get('images', [ContributorsHtmlTheArticleController::class, 'images']);
+  });
 });
 Route::prefix('DataviewArticleComment')->group(function () {
   Route::get('action', [DataviewArticleCommentController::class, 'action']);
