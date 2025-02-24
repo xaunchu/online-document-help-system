@@ -16,6 +16,20 @@ class HtmlTheArticleController extends ModuleContributorsController
   {
     parent::__construct(109, '文章内容');
   }
+  private function common_validate(Request $req)
+  {
+    // articleid
+    // $gres=$this->validate_articles_id($req);
+    // if(!$gres->issuccess())return $gres;
+    // $gres=$this->validate_articleById($req->articleid,collect([
+    //   self::$articles11_existent,
+    //   self::$articles1_AdminuidMe_is,
+    //   self::$articles1_IsdeletedN_is,
+    // ]));
+    // if(!$gres->issuccess())return $gres;
+    // 通过验证
+    return $this->respond_success(0, '通过验证！');
+  }
   private function images_validate(Request $req): GResponse
   {
     $gres = $this->common_validate($req);
