@@ -76,7 +76,7 @@ function LayoutNavbar() {
 
       this.layoutNavbar.getCell("toolbarLogo").attach(this.toolbarLogo_init());
       this.layoutNavbar.getCell("tabbarNavs").attach(this.tabbarNavs_init());
-      this.layoutNavbar.getCell("comboboxOrganizations").attach(this.comboboxOrganizations_init());
+      this.getOption("src") == "welcome" || this.layoutNavbar.getCell("comboboxOrganizations").attach(this.comboboxOrganizations_init());
       this.layoutNavbar.getCell("toolbarProfiles").attach(this.toolbarProfiles_init());
 
       return this.layoutNavbar;
@@ -108,7 +108,7 @@ function LayoutNavbar() {
     layoutNavbar_reload() {
       this.toolbarLogo_reload();
       this.tabbarNavs_reload();
-      this.comboboxOrganizations_reload();
+      this.getOption("src") == "welcome" || this.comboboxOrganizations_reload();
       this.toolbarProfiles_reload();
     },
     layoutNavbar_destroy() {
