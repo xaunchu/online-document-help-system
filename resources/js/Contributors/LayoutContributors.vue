@@ -22,12 +22,13 @@ import {
 } from "dhx-suite-package";
 import VditorPreview from "vditor/dist/method.min";
 import "vditor/dist/index.css";
-import { GStack, Helpers } from "../kinghelpers";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 dayjs.extend(relativeTime);
+import $ from "jquery";
+import { GStack, Helpers } from "../kinghelpers";
 
 export default {
   name: "layoutContributors",
