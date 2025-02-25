@@ -120,28 +120,28 @@ trait Trait_validate_categories
     // 20:no
     $gres = valid_key(20, self::$categories2_IsenableY_no, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
-        return $category->isfinal != 'y';
+        return $category->isenable != 'y';
       });
     }, '所有文章都不是已启用！', '并非所有文章都不是已启用！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 21:single
     $gres = valid_key(21, self::$categories2_IsenableY_single, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->sum(function (Category $category) {
-        return $category->isfinal == 'y' ? 1 : 0;
+        return $category->isenable == 'y' ? 1 : 0;
       }) == 1;
     }, '有1个已启用的文章！', '并非有1个已启用的文章！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 22:any
     $gres = valid_key(22, self::$categories2_IsenableY_any, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->contains(function (Category $category) {
-        return $category->isfinal == 'y';
+        return $category->isenable == 'y';
       });
     }, '存在已启用的文章！', '已启用的文章并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 24:all
     $gres = valid_key(24, self::$categories2_IsenableY_all, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
-        return $category->isfinal == 'y';
+        return $category->isenable == 'y';
       });
     }, '所有文章都已启用！', '并非所有文章都已启用！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
@@ -150,28 +150,28 @@ trait Trait_validate_categories
     // 25:no
     $gres = valid_key(25, self::$categories2_IsenableN_no, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
-        return $category->isfinal != 'n';
+        return $category->isenable != 'n';
       });
     }, '所有文章都不是未启用！', '并非所有文章都不是未启用！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 26:single
     $gres = valid_key(26, self::$categories2_IsenableN_single, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->sum(function (Category $category) {
-        return $category->isfinal == 'n' ? 1 : 0;
+        return $category->isenable == 'n' ? 1 : 0;
       }) == 1;
     }, '有1个未启用的文章！', '并非有1个未启用的文章！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 27:any
     $gres = valid_key(27, self::$categories2_IsenableN_any, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->contains(function (Category $category) {
-        return $category->isfinal == 'n';
+        return $category->isenable == 'n';
       });
     }, '存在未启用的文章！', '未启用的文章并不存在！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 29:all
     $gres = valid_key(29, self::$categories2_IsenableN_all, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
-        return $category->isfinal == 'n';
+        return $category->isenable == 'n';
       });
     }, '所有文章都未启用！', '并非所有文章都未启用！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
@@ -332,28 +332,28 @@ trait Trait_validate_categories
       return $categories->every(function (Category $category) {
         return $category->category != 'album';
       });
-    }, '所有类别都不是相册！', '并非所有类别都不是相册！');
+    }, '所有类别都不是文集！', '并非所有类别都不是文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 111:single
     $gres = valid_key(111, self::$categories2_TypeAlbum_single, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->sum(function (Category $category) {
         return $category->category == 'album' ? 1 : 0;
       }) == 1;
-    }, '类别有1个是相册！', '并非类别有1个是相册！');
+    }, '类别有1个是文集！', '并非类别有1个是文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 112:any
     $gres = valid_key(112, self::$categories2_TypeAlbum_any, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->contains(function (Category $category) {
         return $category->category == 'album';
       });
-    }, '类别中有相册！', '类别中并非有相册！');
+    }, '类别中有文集！', '类别中并非有文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 114:all
     $gres = valid_key(114, self::$categories2_TypeAlbum_all, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
         return $category->category == 'album';
       });
-    }, '所有类别都是相册！', '并非所有类别都是相册！');
+    }, '所有类别都是文集！', '并非所有类别都是文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.12.4 TypeGuided 115-119
@@ -362,28 +362,28 @@ trait Trait_validate_categories
       return $categories->every(function (Category $category) {
         return $category->category != 'guided';
       });
-    }, '所有类别都不是指引！', '并非所有类别都不是指引！');
+    }, '所有类别都不是约稿！', '并非所有类别都不是约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 116:single
     $gres = valid_key(116, self::$categories2_TypeGuided_single, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->sum(function (Category $category) {
         return $category->category == 'guided' ? 1 : 0;
       }) == 1;
-    }, '类别有1个是指引！', '并非类别有1个是指引！');
+    }, '类别有1个是约稿！', '并非类别有1个是约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 117:any
     $gres = valid_key(117, self::$categories2_TypeGuided_any, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->contains(function (Category $category) {
         return $category->category == 'guided';
       });
-    }, '类别中有指引！', '类别中并非有指引！');
+    }, '类别中有约稿！', '类别中并非有约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 119:all
     $gres = valid_key(119, self::$categories2_TypeGuided_all, Category::fulltableid(), $categories, $keys, $vid, function (Collection $categories) {
       return $categories->every(function (Category $category) {
         return $category->category == 'guided';
       });
-    }, '所有类别都是指引！', '并非所有类别都是指引！');
+    }, '所有类别都是约稿！', '并非所有类别都是约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
