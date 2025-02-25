@@ -17,7 +17,7 @@ trait Trait_validate_articlesByAuditorid
     $articles23_no     = 'articles23_no',     // #010
     $articles23_single = 'articles23_single', // #011
     $articles23_any    = 'articles23_any';    // #012
-  protected function validate_articlesByAuditorid(int $auditorid, Collection $keys): ?Response
+  protected function validate_articlesByAuditorid(int $auditoruid, Collection $keys): ?Response
   {
     // 1
     $vid = 23;
@@ -27,7 +27,7 @@ trait Trait_validate_articlesByAuditorid
     }
 
     // 2
-    $articles = Article::where('auditorid', $auditorid)->get();
+    $articles = Article::where('auditoruid', $auditoruid)->get();
     // 10:no
     $gres = valid_key(10, self::$articles23_no, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->isEmpty();

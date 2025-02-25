@@ -85,13 +85,13 @@ trait Trait_validate_category
     // 2.3 FidNull 30-31
     // 30:isnt
     $gres = valid_key(30, self::$categories1_FidNull_isnt, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->lastgroupid != null;
+      return $category->fid != null;
     }, '父类别不为空！', '父类别并非不为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     $FidNull_isnt = $keys->contains(self::$categories1_FidNull_isnt) && $gres->issuccess();
     // 31:is
     $gres = valid_key(31, self::$categories1_FidNull_is, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->lastgroupid == null;
+      return $category->fid == null;
     }, '父类别为空！', '父类别并非为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
@@ -137,24 +137,24 @@ trait Trait_validate_category
     // 110:isnt
     $gres = valid_key(110, self::$categories1_TypeAlbum_isnt, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
       return $category->category != 'album';
-    }, '类别不是相册！', '类别并非不是相册！');
+    }, '类别不是文集！', '类别并非不是文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 111:is
     $gres = valid_key(111, self::$categories1_TypeAlbum_is, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
       return $category->category == 'album';
-    }, '类别是相册！', '类别并非相册！');
+    }, '类别是文集！', '类别并非文集！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.5.4 TypeGuided 115-116
     // 115:isnt
     $gres = valid_key(115, self::$categories1_TypeGuided_isnt, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
       return $category->category != 'guided';
-    }, '类别不是指引！', '类别并非不是指引！');
+    }, '类别不是约稿！', '类别并非不是约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 116:is
     $gres = valid_key(116, self::$categories1_TypeGuided_is, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
       return $category->category == 'guided';
-    }, '类别是指引！', '类别并非指引！');
+    }, '类别是约稿！', '类别并非约稿！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
