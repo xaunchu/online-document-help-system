@@ -16,6 +16,7 @@ class Catkw extends Model
     UPDATED_AT = 'modifytime',
     appid = APPID_DOCS,
     tableid = 6,
+    table = 'catkws',
     tablename = '类别关键字表';
 
   static function fulltableid(): string

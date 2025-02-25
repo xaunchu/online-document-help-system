@@ -8,7 +8,7 @@ use GResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
-trait Trait_validate_ByCategoryid
+trait Trait_validate_catclicksByCategoryid
 {
   use Trait_common;
   abstract protected function validate_catclicks(Collection $catclicks, Collection $keys): ?GResponse;
