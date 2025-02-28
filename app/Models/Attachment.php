@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Http\Controllers\General\Attachments\ImageController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
@@ -10,10 +9,21 @@ use Illuminate\Support\Facades\URL;
 class Attachment extends Model
 {
   use HasFactory;
-  protected $dateFormat = "U";
   public $timestamps = false;
-  const CREATED_AT = 'createtime';
-  const UPDATED_AT = 'modifytime';
+  protected $table = self::table;
+  protected $dateFormat = 'U';
+  const
+    CREATED_AT = 'createtime',
+    UPDATED_AT = 'modifytime',
+    appid = APPID_DOCS,
+    tableid = 17,
+    table = 'attachments',
+    tablename = '附件表';
+  static function fulltableid(): string
+  {
+    return sprintf('%02d%02d', self::appid, self::tableid);
+  }
+
   public function filename()
   {
     return sprintf(
