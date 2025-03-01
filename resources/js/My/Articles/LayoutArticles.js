@@ -1,6 +1,8 @@
 import {
   ajax as AjaxDHX,
   awaitRedraw as AwaitRedrawDHX,
+  confirm as ConfirmDHX,
+  tooltip,
   DataCollection,
   DataView as DataViewDHX,
   Form as FormDHX,
@@ -13,7 +15,6 @@ import {
   Tree as TreeDHX,
   TreeCollection,
   Window as WindowDHX,
-  tooltip,
 } from "dhx-suite-package";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -68,6 +69,7 @@ function LayoutArticles() {
     windowModifyAttachment: null,
     formModifyAttachment: null,
     // 6.B ModifyAttachments
+    // 6.D DeleteAttachments
 
     popupArticleKeywords: null,
     layoutArticleKeywords: null,
@@ -1325,6 +1327,7 @@ function LayoutArticles() {
             that.tryModifyAttachment();
             break;
           case "delete":
+            that.tryDeleteAttachments();
             break;
           case "refresh":
             that.toolbarAttachments.setState({ keywords: "" });
@@ -1726,7 +1729,50 @@ function LayoutArticles() {
       });
     },
     // 6.B ModifyAttachments
-    // 6.C DeleteAttachments
+    // 6.D DeleteAttachments
+    tryDeleteAttachments() {
+      const that = this;
+      const title = "检测是否有权批量删除附件";
+      const attachmentids = this.getSelectedIds_listAttachments();
+      if (attachmentids.length == 0) {
+        Helpers.alertX("请选中要删除的附件！", title);
+        return;
+      }
+      ConfirmDHX({
+        header: title,
+        text: "确认要删除所选附件吗？无法撤销！",
+        buttons: ["取消", "确定"],
+      }).then(function (confirmed) {
+        if (confirmed) {
+          that.DeleteAttachments(attachmentids);
+        }
+      });
+    },
+    DeleteAttachments(attachmentids) {
+      const that = this;
+      const title = "删除所选附件";
+      AjaxDHX.delete("/my/articles/attachments/deletes", {
+        attachmentids: attachmentids,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            that.listAttachments.data.remove(attachmentids);
+            that.selectDefaultItems_listAttachments();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+
+    },
     // 2.x PublishArticles
     tryPublishArticles() {
       let that = this;
