@@ -556,6 +556,7 @@ function LayoutArticles() {
                     switch (res.type) {
                       case "success":
                         res.data.images.forEach(image => {
+                          if (!image.url || !image.url) return;
                           content = content.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
                         });
                         Helpers.messageX(res.msg, title);
@@ -1203,7 +1204,9 @@ function LayoutArticles() {
                 switch (res.type) {
                   case "success":
                     res.data.images.forEach(image => {
+                      if (!image.url || !image.name) return;
                       html = html.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
+
                     });
                     Helpers.messageX(res.msg, title);
                     break;

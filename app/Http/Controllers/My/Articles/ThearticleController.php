@@ -88,8 +88,10 @@ class ThearticleController extends ModuleMyController
     $attachments = Attachment::find($gres->getLoad('needs')->pluck('id'));
     $attachments = $attachments->pluck('id')->combine($attachments);
     $images = $gres->getLoad('needs')->each(function ($need) use ($attachments) {
-      $need->name = $attachments->get($need->id)->name;
-      $need->url = $attachments->get($need->id)->renewImage5minute($need->size);
+      $attachment = $attachments->get($need->id);
+      if (!$attachment) return;
+      $need->name = $attachment->name;
+      $need->url = $attachment->renewImage5minute($need->size);
     })->values();
     return $this->respond_success(
       200,

@@ -448,6 +448,7 @@ function LayoutDashboard() {
                     switch (res.type) {
                       case "success":
                         res.data.images.forEach(image => {
+                          if (!image.url || !image.name) return;
                           content = content.replace(image.str, `<img src="${image.url}" alt="${image.name}" title="${image.name}" />`);
                         });
                         Helpers.messageX(res.msg, title);
