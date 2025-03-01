@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Traits\Article;
 use App\Http\Controllers\Traits\Trait_common;
 use App\Models\Article;
 use GResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 trait Trait_validate_articlesByIds
@@ -18,7 +17,7 @@ trait Trait_validate_articlesByIds
     $articles21_single = 'articles21_single', // #011
     $articles21_any    = 'articles21_any',    // #012
     $articles21_all    = 'articles21_all';    // #014
-  protected function validate_articlesByIds(array $articleids, Collection $keys): ?Response
+  protected function validate_articlesByIds(array $articleids, Collection $keys): ?GResponse
   {
     // 1
     $vid = 21;

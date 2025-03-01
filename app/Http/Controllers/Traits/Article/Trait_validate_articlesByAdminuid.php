@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Traits\Article;
 use App\Http\Controllers\Traits\Trait_common;
 use App\Models\Article;
 use GResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 trait Trait_validate_articlesByAdminuid
@@ -17,7 +16,7 @@ trait Trait_validate_articlesByAdminuid
     $articles22_no     = 'articles22_no',     // #010
     $articles22_single = 'articles22_single', // #011
     $articles22_any    = 'articles22_any';    // #012
-  protected function validate_articlesByAdminuid(int $adminuid, Collection $keys): ?Response
+  protected function validate_articlesByAdminuid(int $adminuid, Collection $keys): ?GResponse
   {
     // 1
     $vid = 22;
@@ -59,6 +58,6 @@ trait Trait_validate_articlesByAdminuid
     }
 
     // 5
-    return $this->respond_success(0, '根据父文章编号验证多个文章成功！');
+    return $this->respond_success(0, '根据作者编号验证多个文章成功！');
   }
 }

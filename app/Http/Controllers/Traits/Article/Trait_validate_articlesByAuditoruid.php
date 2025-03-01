@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Traits\Article;
 use App\Http\Controllers\Traits\Trait_common;
 use App\Models\Article;
 use GResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 trait Trait_validate_articlesByAuditorid
@@ -17,7 +16,7 @@ trait Trait_validate_articlesByAuditorid
     $articles23_no     = 'articles23_no',     // #010
     $articles23_single = 'articles23_single', // #011
     $articles23_any    = 'articles23_any';    // #012
-  protected function validate_articlesByAuditorid(int $auditoruid, Collection $keys): ?Response
+  protected function validate_articlesByAuditorid(int $auditoruid, Collection $keys): ?GResponse
   {
     // 1
     $vid = 23;
@@ -59,6 +58,6 @@ trait Trait_validate_articlesByAuditorid
     }
 
     // 5
-    return $this->respond_success(0, '根据父文章编号验证多个文章成功！');
+    return $this->respond_success(0, '根据审核员编号验证多个文章成功！');
   }
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Traits\Article;
 use App\Http\Controllers\Traits\Trait_common;
 use App\Models\Article;
 use GResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 trait Trait_validate_articleById
@@ -16,7 +15,7 @@ trait Trait_validate_articleById
     $articles11_default = 'articles11_default',
     $articles11_nonexistent = 'articles11_nonexistent', // #010
     $articles11_existent    = 'articles11_existent';    // #011
-  protected function validate_articleById(int $articleid, Collection $keys): ?Response
+  protected function validate_articleById(int $articleid, Collection $keys): ?GResponse
   {
     $vid = 11;
     $taggedtable = Article::table . $vid;

@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Auth;
 trait Trait_validate_article
 {
   use Trait_common;
-  //外部引用，注意修改传入的变量名称                      ↓↓↓↓↓
-  abstract protected function validate_userById_(int $auditorid, Collection $keys): ?GResponse;
-  abstract protected function validate_userById(int $adminuid, Collection $keys): ?GResponse;
+  abstract protected function validate_userById(int $uid, Collection $keys): ?GResponse;
   static
     //根据记录验证器的编号设置
     $articles1_default = 'articles1_default',
@@ -49,7 +47,8 @@ trait Trait_validate_article
   {
     // 1
     $vid = 1;
-    if (!validtable($keys, 'articles' . $vid)) {
+    $taggedtable = Article::table . $vid;
+    if (!validtable($keys, $taggedtable)) {
       return null;
     }
 
@@ -80,11 +79,12 @@ trait Trait_validate_article
 
     // 2.3 AuditoruidNull 45-46
     // 45:isnt
+    $present_AuditoruidNull_isnt = $keys->contains(self::$articles1_AuditoruidNull_isnt);
     $gres = valid_key(45, self::$articles1_AuditoruidNull_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
       return $article->auditoruid != null;
     }, '文章审核人不为空！', '文章审核人并非不为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $AuditoruidNull_isnt = $keys->contains(self::$articles1_AuditoruidNull_isnt) && $gres->issuccess();
+    $AuditoruidNull_isnt = $present_AuditoruidNull_isnt && $gres->issuccess();
     // 46:is
     $gres = valid_key(46, self::$articles1_AuditoruidNull_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
       return $article->auditoruid == null;
@@ -228,22 +228,23 @@ trait Trait_validate_article
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 3
-    rmcolval($keys, self::${'articles' . $vid . '_default'});
-    if (validtable($keys, 'articles' . $vid)) {
+    rmcolval($keys, self::${$taggedtable . '_default'});
+    if (validtable($keys, $taggedtable)) {
       klog(__FILE__, __LINE__, '存在未完成的验证！');
     }
 
     // 4
-
-    // 101.11.userById
-    $gres_userByAdminuid = $this->validate_userById($article->adminuid, $keys);
-    if ($gres_userByAdminuid && !$gres_userByAdminuid->issuccess()) {
-      return $gres_userByAdminuid;
+    // 101.11.adminById
+    $gres_adminById = $this->validate_userById($article->adminuid, $keys);
+    if ($gres_adminById && !$gres_adminById->issuccess()) {
+      return $gres_adminById;
     }
-    // 101.11.userById
-    $gres_userByAuditoruid = $this->validate_userById_($article->auditorid, $keys);
-    if ($gres_userByAuditoruid && !$gres_userByAuditoruid->issuccess()) {
-      return $gres_userByAuditoruid;
+    // 101.11.auditorById
+    if ($AuditoruidNull_isnt) {
+      $gres_auditorById = $this->validate_userById($article->auditorid, $keys);
+      if ($gres_auditorById && !$gres_auditorById->issuccess()) {
+        return $gres_auditorById;
+      }
     }
 
     // 5

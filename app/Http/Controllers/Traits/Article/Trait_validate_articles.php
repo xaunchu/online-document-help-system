@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Auth;
 trait Trait_validate_articles
 {
   use Trait_common;
-  //外部引用，注意修改传入的变量名称                      ↓↓↓↓↓
-  abstract protected function validate_userById_(int $auditorid, Collection $keys): ?GResponse;
-  abstract protected function validate_userById(int $adminuid, Collection $keys): ?GResponse;
+  abstract protected function validate_userById(int $uid, Collection $keys): ?GResponse;
   static
     $articles2_default = 'articles2_default',
     $articles2_AdminuidMe_no      = 'articles2_AdminuidMe_no',          // #10
@@ -122,11 +120,12 @@ trait Trait_validate_articles
 
     // 2.2 Adminuid 16-19
     // 16:single
+    $present_Adminuid_single = $keys->contains(self::$articles2_Adminuid_single);
     $gres = valid_key(16, self::$articles2_Adminuid_single, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->pluck('adminuid')->unique()->count() == 1;
     }, '所有文章管理员都是同一个！', '所有文章管理员并非都是同一个！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $AdminuidSingle = $keys->contains(self::$articles2_Adminuid_single) && $gres->issuccess();
+    $Adminuid_single = $present_Adminuid_single && $gres->issuccess();
     // 19:all
     $gres = valid_key(19, self::$articles2_Adminuid_all, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->pluck('adminuid')->unique()->count() == $articles->count();
@@ -166,13 +165,14 @@ trait Trait_validate_articles
 
     // 2.4 AuditoruidNull 45-49
     // 45:no
+    $present_AuditoruidNull_no = $keys->contains(self::$articles2_AuditoruidNull_no);
     $gres = valid_key(45, self::$articles2_AuditoruidNull_no, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->every(function (Article $article) {
         return $article->auditoruid != null;
       });
     }, '文章审核人都非空！', '文章审核人并非都非空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $AuditoruidNull_no = $keys->contains(self::$articles2_AuditoruidNull_no) && $gres->issuccess();
+    $AuditoruidNull_no =  $present_AuditoruidNull_no && $gres->issuccess();
     // 46:single
     $gres = valid_key(46, self::$articles2_AuditoruidNull_single, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->sum(function (Article $article) {
@@ -197,11 +197,12 @@ trait Trait_validate_articles
 
     // 2.5 Auditoruid 51-54
     // 51:single
+    $present_Auditoruid_single = $keys->contains(self::$articles2_Auditoruid_single);
     $gres = valid_key(51, self::$articles2_Auditoruid_single, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->pluck('auditoruid')->unique()->count() == 1;
     }, '所有文章审核人都是同一个！', '所有文章审核人并非都是同一个！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $AuditoruidSingle = $keys->contains(self::$articles2_Auditoruid_single) && $gres->issuccess();
+    $Auditoruid_single = $present_Auditoruid_single && $gres->issuccess();
     // 54:all
     $gres = valid_key(54, self::$articles2_Auditoruid_all, Article::fulltableid(), $articles, $keys, $vid, function (Collection $articles) {
       return $articles->pluck('auditoruid')->unique()->count() == $articles->count();
@@ -553,7 +554,7 @@ trait Trait_validate_articles
 
     // 4
     // 101.11.userById
-    if ($AdminuidSingle) {
+    if ($Adminuid_single) {
       $gres_userByAdminuid = $this->validate_userById($articles->first()->adminuid, $keys);
       if ($gres_userByAdminuid && !$gres_userByAdminuid->issuccess()) {
         return $gres_userByAdminuid;
@@ -561,14 +562,12 @@ trait Trait_validate_articles
     }
 
     // 101.11.userById_
-    if ($AuditoruidSingle && $AuditoruidNull_no) {
+    if ($Auditoruid_single && $AuditoruidNull_no) {
       $gres_userByAuditoruid = $this->validate_userById($articles->first()->adminuid, $keys);
       if ($gres_userByAuditoruid && !$gres_userByAuditoruid->issuccess()) {
         return $gres_userByAuditoruid;
       }
     }
-
-
 
     // 5
     return $this->respond_success(0, '多个文章验证成功！');
