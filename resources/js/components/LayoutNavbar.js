@@ -229,7 +229,9 @@ function LayoutNavbar() {
       return this.comboboxOrganizations;
     },
     comboboxOrganizations_create() {
-      this.comboboxOrganizations = new ComboboxDHX(null);
+      this.comboboxOrganizations = new ComboboxDHX(null, {
+        readOnly: true,
+      });
       return this.comboboxOrganizations;
     },
     comboboxOrganizations_event() {
