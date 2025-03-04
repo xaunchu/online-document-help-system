@@ -18,10 +18,10 @@ trait Trait_validate_catkw
   static
     //根据记录验证器的编号设置
     $catkws1_default = 'catkws1_default',
-    $categories1_CategoryidNull_isnt  = 'categories1_CategoryidNull_isnt',   // 40
-    $categories1_CategoryidNull_is    = 'categories1_CategoryidNull_is',     // 41
-    $keywords1_KeywordidNull_isnt    = 'keywords1_KeywordidNull_isnt',        //50
-    $keywords1_KeywordidNull_is    = 'keywords1_KeywordidNull_is';            //51
+    $catkws1_CategoryidNull_isnt  = 'catkws1_CategoryidNull_isnt',   // 40
+    $catkws1_CategoryidNull_is    = 'catkws1_CategoryidNull_is',     // 41
+    $catkws1_KeywordidNull_isnt    = 'catkws1_KeywordidNull_isnt',        //50
+    $catkws1_KeywordidNull_is    = 'catkws1_KeywordidNull_is';            //51
 
   protected function validate_catkw(Catkw $catkw, Collection $keys): ?GResponse
   {
@@ -33,27 +33,27 @@ trait Trait_validate_catkw
 
     // 2.1 CategoryidNull 40-41
     // 40:isnt
-    $gres = valid_key(40, self::$categories1_CategoryidNull_isnt, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->categoryid != null;
+    $gres = valid_key(40, self::$catkws1_CategoryidNull_isnt, Catkw::fulltableid(), $catkw, $keys, $vid, function (Catkw $catkw) {
+      return $catkw->categoryid != null;
     }, '类别不为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $CategoryidNull_isnt = $keys->contains(self::$categories1_CategoryidNull_isnt) && $gres->issuccess();
+    $CategoryidNull_isnt = $keys->contains(self::$catkws1_CategoryidNull_isnt) && $gres->issuccess();
     // 41:is
-    $gres = valid_key(41, self::$categories1_CategoryidNull_is, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->categoryid == null;
+    $gres = valid_key(41, self::$catkws1_CategoryidNull_is, Catkw::fulltableid(), $catkw, $keys, $vid, function (Catkw $catkw) {
+      return $catkw->categoryid == null;
     }, '类别为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.2 KeywordidNull 50-51
     // 50:isnt
-    $gres = valid_key(40, self::$keywords1_KeywordidNull_isnt, Keyword::fulltableid(), $category, $keys, $vid, function (Keyword $category) {
-      return $keyword->keywordid != null;
+    $gres = valid_key(40, self::$catkws1_KeywordidNull_isnt, Catkw::fulltableid(), $catkw, $keys, $vid, function (Catkw $catkw) {
+      return $catkw->keywordid != null;
     }, '关键字不为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $KeywordidNull_isnt = $keys->contains(self::$keywords1_KeywordidNull_isnt) && $gres->issuccess();
+    $KeywordidNull_isnt = $keys->contains(self::$catkws1_KeywordidNull_isnt) && $gres->issuccess();
     // 51:is
-    $gres = valid_key(41, self::$keywords1_KeywordidNull_is, Keyword::fulltableid(), $keyword, $keys, $vid, function (Keyword $keyword) {
-      return $keyword->keywordid == null;
+    $gres = valid_key(41, self::$catkws1_KeywordidNull_is, Catkw::fulltableid(), $catkw, $keys, $vid, function (Catkw $catkw) {
+      return $catkw->keywordid == null;
     }, '关键字为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 

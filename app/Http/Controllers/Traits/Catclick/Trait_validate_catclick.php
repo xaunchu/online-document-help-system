@@ -16,8 +16,8 @@ trait Trait_validate_catclick
   static
     //根据记录验证器的编号设置
     $catclicks1_default = 'catclicks1_default',
-    $categories1_CategoryidNull_isnt  = 'categories1_CategoryidNull_isnt',   // 40
-    $categories1_CategoryidNull_is    = 'categories1_CategoryidNull_is';    // 41
+    $catclicks1_CategoryidNull_isnt  = 'catclicks1_CategoryidNull_isnt',   // 40
+    $catclicks1_CategoryidNull_is    = 'catclicks1_CategoryidNull_is';    // 41
 
   protected function validate_catclick(Catclick $catclick, Collection $keys): ?GResponse
   {
@@ -29,14 +29,14 @@ trait Trait_validate_catclick
 
     // 2 CategoryidNull 40-41
     // 40:isnt
-    $gres = valid_key(40, self::$categories1_CategoryidNull_isnt, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->categoryid != null;
+    $gres = valid_key(40, self::$catclicks1_CategoryidNull_isnt, Catclick::fulltableid(), $catclick, $keys, $vid, function (Catclick $catclick) {
+      return $catclick->categoryid != null;
     }, '类别不为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
-    $CategoryidNull_isnt = $keys->contains(self::$categories1_CategoryidNull_isnt) && $gres->issuccess();
+    $CategoryidNull_isnt = $keys->contains(self::$catclicks1_CategoryidNull_isnt) && $gres->issuccess();
     // 41:is
-    $gres = valid_key(41, self::$categories1_CategoryidNull_is, Category::fulltableid(), $category, $keys, $vid, function (Category $category) {
-      return $category->categoryid == null;
+    $gres = valid_key(41, self::$catclicks1_CategoryidNull_is, Catclick::fulltableid(), $catclick, $keys, $vid, function (Catclick $catclick) {
+      return $catclick->categoryid == null;
     }, '类别为空！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
