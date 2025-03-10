@@ -31,11 +31,14 @@ function LayoutAlbums() {
       orgid: null,
     },
     layoutAlbums: null,
+    // 1
+    popupCategories: null,
+
 
     // 1 add new album
     toolbarAlbums: null,
     datatoolbarAlbums: new TreeCollection(),
-    // 2 albums list
+    // 2 albums tree
     treeAlbums: null,
     datatreeAlbums: new TreeCollection(),
     // 3 view
@@ -86,36 +89,45 @@ function LayoutAlbums() {
     layoutAlbums_create() {
       this.layoutAlbums = new LayoutDHX(null, {
         type: "line",
-        cols: [
+        rows: [
           {
-            // colAlbums:左边栏，包含添加文集的按钮和文集的列表
-            id: "colAlbums",
-            header: "文集列表",
-            width: 500,
-            full: false,
-            resizable: true,
-            collapsable: true,
-            rows: [
-              {
-                id: "toolbarAlbums",
-                height: "content",
-              },
-              {
-                id: "treeAlbums",
-                width: "100%",
-              },
-            ],
+            id: "popupcategories",
+            html: "文集",
+            height: "content",
           },
           {
-            id: "vditorAlbums",
-            height: "100%",
-            padding: 10,
-            css: "dhx_layout_cell_vditorArticle", //问题1：文集和文章的展示
-            html: `<div id="vditorAlbums" style="width:100%;height:100%;"></div>`,
-          },
-          {
-            id: "sidebarAlbums",
-            width: "content",
+            cols: [
+              {
+                // colAlbums:左边栏，包含添加文集的按钮和文集的列表
+                id: "colAlbums",
+                header: "文集列表",
+                width: 500,
+                full: false,
+                resizable: true,
+                collapsable: true,
+                rows: [
+                  {
+                    id: "toolbarAlbums",
+                    height: "content",
+                  },
+                  {
+                    id: "treeAlbums",
+                    width: "100%",
+                  },
+                ],
+              },
+              {
+                id: "vditorAlbums",
+                height: "100%",
+                padding: 10,
+                css: "dhx_layout_cell_vditorArticle", //问题1：文集和文章的展示
+                html: `<div id="vditorAlbums" style="width:100%;height:100%;"></div>`,
+              },
+              {
+                id: "sidebarAlbums",
+                width: "content",
+              },
+            ]
           },
         ],
       });
@@ -132,6 +144,7 @@ function LayoutAlbums() {
       });
     },
     layoutAlbums_reload() {
+      this.popupCategories_event();
       this.toolbarAlbums_reload();
       this.treeAlbums_reload();
       this.sidebarAlbums_reload();
@@ -141,6 +154,20 @@ function LayoutAlbums() {
       AwaitRedrawDHX().then(() => {
         that.layoutAlbums && (this.layoutAlbums.destructor(), (that.layoutAlbums = null));
       });
+    },
+    // popup
+    popupCategories_init() {
+      this.popupCategories_create();
+      this.popupCategories_event();
+      return this.popupCategories;
+    },
+
+    // 创建 popup 并获取分类数据
+    popupCategories_create() {
+      //this.popupCategories = new 
+    },
+    popupCategories_event() {
+
     },
 
     // 1
@@ -181,6 +208,10 @@ function LayoutAlbums() {
           type: "spacer",
         },
         {
+          id: "refresh",
+          icon: "mdi mdi-refresh",
+        },
+        {
           id: "collapse",
           icon: "mdi mdi-chevron-left",
         },
@@ -202,16 +233,11 @@ function LayoutAlbums() {
       return this.treeAlbums;
     },
     treeAlbums_create() {
-      this.treeAlbums = new TreeDHX("treeAlbums", {
-        open: true,
-        itemHeight: 40,
-        checkbox: false,
-        dragMode: "both",
-        editable: true,
-        keyNavigation: true,
+      const that = this;
+      this.treeAlbums = new TreeDHX(null, {
         data: this.datatreeAlbums,
       });
-      console.log(this.datatreeAlbums);
+      return this.treeAlbums;
     },
     treeAlbums_event() {
       const that = this;
@@ -220,44 +246,28 @@ function LayoutAlbums() {
         that.vditorAlbums_reload(id);
       });
     },
-    treeAlbums_reload() {
+    treeAlbums_reload(sel = false) {
       const that = this;
       const title = "获取文集列表";
-      const dataset = [
-        {
-          value: "技术文集",
-          id: "tech",
-          items: [
-            {
-              value: "前端开发",
-              id: "frontend",
-              items: [
-                {
-                  value: "Vue指南",
-                  id: "vue",
-                  content: "## Vue核心特性\n- 响应式系统\n- 组件化开发\n- 单文件组件"
-                },
-                {
-                  value: "React教程",
-                  id: "react",
-                  content: "## React核心概念\n- JSX语法\n- 虚拟DOM\n- Hooks系统"
-                }
-              ]
-            },
-            {
-              value: "后端开发",
-              id: "backend",
-              content: "## 服务端技术\n- Node.js\n- Java\n- Python"
-            }
-          ]
-        },
-        {
-          value: "个人笔记",
-          id: "notes",
-          content: "# 我的学习日记\n\n2023-01-01 今天学习了DHX Suite的基本使用"
+      AjaxDHX.get("/my/albums/categories/dataset").then(res => {
+        switch (res.type) {
+          case "success":
+            that.datatreeAlbums.parse(res.data.categories);
+            if (sel) that.selectDefaultItems_treeAlbums();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
         }
-      ];
-      this.datatreeAlbums.parse(dataset);
+        console.log(this.datatreeAlbums);
+      })
+    },
+    selectDefaultItems_treeAlbums() {
+      Helpers.selectDefaultNode_tree(this.treeAlbums);
     },
 
     // 3

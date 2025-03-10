@@ -91,6 +91,7 @@ use App\Http\Controllers\My\Articles\Likes\DatasetController as MyArticlesLikesD
 //  Op7:Favorite
 use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFavoritesDatasetController; // Op701
 // 54.Albums
+use App\Http\Controllers\My\Albums\Categories\DatasetController as MyAlbumsCategoriesDatasetController; //Op101
 // 55.Categories
 //// }}}} End
 use Illuminate\Http\Request;
@@ -194,7 +195,13 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('dataset', [MyArticlesFavoritesDatasetController::class, 'action']);
     });
   });
-  // 5.4 Albums 文集
+  // 5.4 Albums 文集\
+  Route::prefix('albums')->group(function () {
+    Route::prefix('categories')->group(function () {
+      // Op101
+      Route::get('dataset', [MyAlbumsCategoriesDatasetController::class, 'action']);
+    });
+  });
   // 5.5 Categories 类别
 });
 // 6.Aboutus
