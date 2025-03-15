@@ -92,6 +92,9 @@ use App\Http\Controllers\My\Articles\Likes\DatasetController as MyArticlesLikesD
 use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFavoritesDatasetController; // Op701
 // 54.Albums
 use App\Http\Controllers\My\Albums\Categories\DatasetController as MyAlbumsCategoriesDatasetController; //Op101
+use App\Http\Controllers\My\Albums\Catalbums\DatasetController as MyAlbumsCatalbumsDatasetController; //Op102
+use App\Http\Controllers\My\Albums\UpsertController as MyAlbumsUpsertController; //Op113
+
 // 55.Categories
 //// }}}} End
 use Illuminate\Http\Request;
@@ -195,11 +198,20 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('dataset', [MyArticlesFavoritesDatasetController::class, 'action']);
     });
   });
-  // 5.4 Albums 文集\
+  // 5.4 Albums 文集
   Route::prefix('albums')->group(function () {
     Route::prefix('categories')->group(function () {
       // Op101
       Route::get('dataset', [MyAlbumsCategoriesDatasetController::class, 'action']);
+    });
+    Route::prefix('catalbums')->group(function () {
+      // Op102
+      Route::get('dataset', [MyAlbumsCatalbumsDatasetController::class, 'action']);
+    });
+    // Op102
+    Route::prefix('upsert')->group(function () {
+      Route::post('images', [MyAlbumsUpsertController::class, 'images']);
+      Route::get('action', [MyAlbumsUpsertController::class, 'action']);
     });
   });
   // 5.5 Categories 类别

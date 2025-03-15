@@ -47,7 +47,6 @@ function LayoutAlbums() {
     treeAlbums: null,
     datatreeAlbums: new TreeCollection(),
     // 3 view 
-    vditorAlbums: null,
     // 4 
     sidebarAlbums: null,
     datasidebarAlbums: new TreeCollection(),
@@ -110,8 +109,8 @@ function LayoutAlbums() {
                 // colAlbums:左边栏，包含添加文集的按钮和文集的列表 
                 id: "colAlbums",
                 header: "文集列表",
-                width: 500,
                 full: false,
+                height: "100%",
                 resizable: true,
                 collapsable: true,
                 rows: [
@@ -124,14 +123,6 @@ function LayoutAlbums() {
                     width: "100%",
                   },
                 ],
-              },
-              {
-                id: "vditorAlbums",
-                height: "100%",
-                padding: 10,
-                resizable: true,
-                css: "dhx_layout_cell_vditorArticle", //问题1：文集和文章的展示 
-                html: `<div id="vditorAlbums" style="width:100%;height:100%;"></div>`,
               },
               {
                 id: "favourite",
@@ -348,21 +339,39 @@ function LayoutAlbums() {
     treeAlbums_init() {
       this.treeAlbums_create();
       this.treeAlbums_event();
+
       return this.treeAlbums;
     },
     treeAlbums_create() {
       const that = this;
-      this.treeAlbums = new TreeDHX(null, {
-        data: this.datatreeAlbums,
-        itemHeight: 70,
+      this.treeAlbums = new GridDHX(null, {
+        selection: "row",
+        type: "tree",
+        dragMode: "target",
+        columns: [
+          {
+            id: "value",
+            header: [{ text: "文集标题" }],
+            gravity: 1.5
+          },
+          {
+            id: "type",
+            type: "string",
+            header: [{ text: "Type" }]
+          },
+        ],
+        autoWidth: true,
+        dragItem: "both",
+        collapsed: false,
       });
+
       return this.treeAlbums;
     },
+
     treeAlbums_event() {
       const that = this;
       this.treeAlbums.events.on("afterSelect", id => {
         console.log(id);
-        that.vditorAlbums_reload(id);
       });
     },
     treeAlbums_reload(sel = false) {
@@ -372,11 +381,12 @@ function LayoutAlbums() {
       if (sel) {
         params.selected_id = sel;
       }
-      AjaxDHX.get("/my/albums/categories/dataset", params).then(res => {
+      this.treeAlbums.data.removeAll();
+      AjaxDHX.get("/my/albums/catalbums/dataset", params).then(res => {
         switch (res.type) {
           case "success":
-            that.datatreeAlbums.parse(res.data.categories);
-            if (sel) that.selectDefaultItems_treeAlbums();
+            that.treeAlbums.data.parse(res.data.categories);
+            if (sel) this.selectDefaultItems_treegridAlbums();
             Helpers.messageX(res.msg, title);
             break;
           case "warning":
@@ -386,42 +396,13 @@ function LayoutAlbums() {
             Helpers.alertX(res.msg, title);
             break;
         }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
 
-    selectDefaultItems_treeAlbums() {
-      Helpers.selectDefaultNode_tree(this.treeAlbums);
-    },
-
-    // 3 
-    vditorAlbums_init() {
-      this.vditorAlbums_create();
-      this.vditorAlbums_event();
-    },
-    vditorAlbums_create() {
-
-    },
-    vditorAlbums_event() {
-
-    },
-    vditorAlbums_reload(id) {
-      const that = this;
-      const title = "加载文集内容";
-      const res = that.datatreeAlbums.getItem(id);
-      console.log(res);
-      VditorPreview.preview(this.vditorAlbums, `# <font color=blue>${res.value}</font>\n` +
-        res.content, {
-        theme: {
-          current: "light",
-        },
-        hljs: {
-          style: "github",
-          enable: true,
-          lineNumber: true,
-        },
-        cdn: "/vditor",
-      }
-      );
+    selectDefaultItems_treegridAlbums() {
+      Helpers.selectDefaultRows_grid(this.treeAlbums);
     },
 
     // 4 
