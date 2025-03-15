@@ -49,7 +49,7 @@ class DatasetController extends ModuleMyAlbumsController
     $addCategoryFlat = function ($category) use (&$addCategoryFlat, &$flatItems, $userAlbums, $categoriesById) {
       $catItem = new stdClass();
       $catItem->id = 'cat_' . $category->id;
-      $catItem->type = 'category';
+      $catItem->type = 'album';
       $catItem->value = $category->name;
       $catItem->myalbums = in_array($category->id, $userAlbums) ? 1 : 0;
       // 如果存在上级分类，则设置 parent，否则为 null（顶级分类）
@@ -81,7 +81,6 @@ class DatasetController extends ModuleMyAlbumsController
       }
     }
 
-    // 如果请求中传入了 selected_id，则过滤出该节点所在父结点下的所有数据
     if ($req->has('selected_id')) {
       $selectedId = $req->input('selected_id');
       $selectedItem = null;
@@ -93,8 +92,16 @@ class DatasetController extends ModuleMyAlbumsController
         }
       }
       if ($selectedItem) {
-        // 如果该节点有父结点，则以父结点作为树的根，否则以自身为根
-        $rootId = isset($selectedItem->parent) && !empty($selectedItem->parent) ? $selectedItem->parent : $selectedId;
+        // 构建一个以 id 为 key 的映射
+        $flatItemsById = [];
+        foreach ($flatItems as $item) {
+          $flatItemsById[$item->id] = $item;
+        }
+        // 从当前节点开始向上查找，直到没有父节点为止
+        $rootId = $selectedId;
+        while (isset($flatItemsById[$rootId]) && !empty($flatItemsById[$rootId]->parent)) {
+          $rootId = $flatItemsById[$rootId]->parent;
+        }
 
         // 构造 parent => 子项 的映射
         $childrenMap = [];
@@ -123,6 +130,7 @@ class DatasetController extends ModuleMyAlbumsController
         $flatItems = array_values($flatItems);
       }
     }
+
 
     // 对数据进行处理：如果是根节点，则不返回 parent 字段
     foreach ($flatItems as $item) {

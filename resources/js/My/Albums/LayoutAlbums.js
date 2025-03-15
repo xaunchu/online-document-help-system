@@ -4,6 +4,7 @@ import {
   DataCollection,
   Grid as GridDHX,
   Layout as LayoutDHX,
+  Form as FormDHX,
   List as ListDHX,
   Popup as PopupDHX,
   Sidebar as SidebarDHX,
@@ -54,7 +55,19 @@ function LayoutAlbums() {
     favouriteArticles: null,
     datafavouriteArticles: new DataCollection(),
 
-    windowUpsertAlbum: null,
+    windowInsertAlbum: null,
+    setOption(key, val) {
+      this.options[key] = val;
+    },
+    setOptions(args = {}) {
+      for (let key in args) {
+        this.setOption(key, args[key]);
+      }
+    },
+    getOption(key) {
+      if (key in this.options) return this.options[key];
+      return null;
+    },
 
     frame() {
       return this.layoutAlbums;
@@ -283,21 +296,34 @@ function LayoutAlbums() {
     toolbarAlbums_init() {
       this.toolbarAlbums_create();
       this.toolbarAlbums_event();
-
       return this.toolbarAlbums;
     },
+
     toolbarAlbums_create() {
       this.toolbarAlbums = new ToolbarDHX(null, {
         data: this.datatoolbarAlbums,
       });
       return this.toolbarAlbums;
     },
+
     toolbarAlbums_event() {
       const that = this;
       this.toolbarAlbums.events.on("click", (id) => {
         switch (id) {
+          case "insert0":
+            that.tryUpsertAlbum(true); // 添加根文集
+            break;
           case "insert":
-            that.tryUpsertAlbum(true);
+            that.tryUpsertAlbum(); // 添加子文集
+            break;
+          case "refresh":
+            that.setOption("categoryid", null);
+            that.treeAlbums_reload(false);
+            that.popupCategories_reload();
+            const routeElem = document.querySelector('[data-dhx-id="route"]');
+            if (routeElem) {
+              routeElem.textContent = "";
+            }
             break;
           case "collapse":
             that.layoutAlbums.getCell("colAlbums").toggle();
@@ -305,12 +331,20 @@ function LayoutAlbums() {
         }
       });
     },
+
+
     toolbarAlbums_reload() {
       const mydata = [
         {
+          id: "insert0",
+          icon: "mdi mdi-folder-plus",
+          tooltip: "添加根文集",
+
+        },
+        {
           id: "insert",
           icon: "mdi mdi-plus",
-          tooltip: "添加",
+          tooltip: "添加子文集",
           value: "add Album",
         },
         {
@@ -372,6 +406,7 @@ function LayoutAlbums() {
       const that = this;
       this.treeAlbums.events.on("afterSelect", id => {
         console.log(id);
+        this.options.categoryid = id;
       });
     },
     treeAlbums_reload(sel = false) {
@@ -517,27 +552,267 @@ function LayoutAlbums() {
     getSelectedIds_favouriteArticles() {
       return Helpers.getSelectedIds_list(this.favouriteArticles);
     },
+    getSelectedIds_treealbumsItems() {
+      return Helpers.getSelectedIds_grid(this.treeAlbums);
+    },
+    selectRows_treeAlbums(rowids) {
+      Helpers.selectRows_grid(this.treeAlbums, rowids);
+    },
 
     // 6 
-    tryUpsertAlbum(isAdd = false) {
+    tryUpsertAlbum(istop = false) {
       const that = this;
-      if (!isAdd) return;
-      that.upsertAlbumModal();
-    },
-    upsertAlbumModal() {
-      if (this.windowUpsertAlbum) return;
+      const title = "检测是否有权添加文集";
+      let categoryid;
 
-      this.windowUpsertAlbum = new WindowDHX({
-        height: 180,
-        width: 500,
-        header: "添加文集",
+      if (istop) {
+        // 添加根文集时，不依赖选中项，传入 0 表示根级
+        categoryid = 0;
+      }
+      else {
+        // 添加子文集时，从选中的目标中获取ID
+        const selectedItem = this.getOption("categoryid");
+        if (!selectedItem) {
+          Helpers.alertX("未选中目标文集！", title);
+          return;
+        }
+        if (selectedItem.type === "article") {
+          // 文章格式：例如 { id: 'art_44_23', ... , parent: 'cat_23', ... }
+          // 取 parent 字段，并转换为数字： 'cat_23' → 23
+          categoryid = parseInt(String(selectedItem.parent).replace("cat_", ""), 10);
+        } else if (selectedItem.type === "album") {
+          // 文集格式：例如 { id: 'cat_23', ... }
+          // 直接使用 id 字段进行转换
+          categoryid = parseInt(String(selectedItem.id).replace("cat_", ""), 10);
+        } else {
+          Helpers.alertX("未知的目标类型！", title);
+          return;
+        }
+        console.log("原始 id:", selectedItem.id, "转换后 categoryid:", categoryid);
+      }
+      // 调用后端验证接口，仅传入一个参数 categoryid
+      AjaxDHX.get("/my/albums/insert/can", { categoryid: categoryid })
+        .then(res => {
+          switch (res.type) {
+            case "success":
+              that.windowInsertAlbum_init(categoryid, istop).show();
+              AwaitRedrawDHX().then(() => {
+                that.windowInsertAlbum_reload(categoryid, istop);
+              });
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              Helpers.alertX(res.msg, title);
+              break;
+          }
+        })
+        .catch(err => {
+          Helpers.alertX("发生意外错误！(" + err + ")", title);
+        });
+    },
+
+    windowInsertAlbum_init(categoryid) {
+      this.windowInsertAlbum_create();
+      this.windowInsertAlbum_event(categoryid);
+      this.windowInsertAlbum.attach(this.formInsertAlbum_init(categoryid));
+      return this.windowInsertAlbum;
+    },
+
+    windowInsertAlbum_create() {
+      this.windowInsertAlbum = new WindowDHX({
+        title: "添加文集",
         modal: true,
-        position: "center",
+        closable: true,
+        movable: true,
+        width: 500,
+        height: 550,
+        header: true,
+        footer: true,
+      });
+      return this.windowInsertAlbum;
+    },
+    windowInsertAlbum_event(categoryid) {
+      const that = this;
+      this.windowInsertAlbum.header.events.on("click", id => {
+        switch (id) {
+          case "fullscreen":
+            if (that.windowInsertAlbum.isFullScreen()) {
+              that.windowInsertAlbum.unsetFullScreen();
+              that.windowInsertAlbum.header.data.update("fullscreen", {
+                icon: "mdi mdi-fullscreen",
+              });
+            } else {
+              that.windowInsertAlbum.setFullScreen();
+              that.windowInsertAlbum.header.data.update("fullscreen", {
+                icon: "mdi mdi-fullscreen-exit",
+              });
+            }
+            break;
+        }
+      });
+      this.windowInsertAlbum.footer.events.on("click", id => {
+        switch (id) {
+          case "ok":
+            that.InsertAlbum(categoryid);
+            break;
+          case "cancel":
+            that.windowInsertAlbum.hide();
+            that.windowInsertAlbum_destroy();
+            break;
+        }
       });
 
-      this.windowUpsertAlbum.attachHTML(`<div>添加文集内容</div>`);
-      this.windowUpsertAlbum.show();
     },
+    windowInsertAlbum_reload(categoryid) {
+      this.windowInsertAlbum.header.data.add({
+        id: "fullscreen",
+        icon: "mdi mdi-fullscreen",
+      }, 2);
+      const footerdata = [
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          icon: "mdi mdi-close",
+          value: "取消",
+        },
+        {
+          id: "ok",
+          type: "button",
+          icon: "mdi mdi-check",
+          value: "确认",
+          color: "primary",
+        },
+      ];
+      this.windowInsertAlbum.footer.data.parse(footerdata);
+      this.formInsertAlbum_reload(categoryid);
+    },
+    windowInsertAlbum_destroy() {
+      const that = this;
+      this.formInsertAlbum_destroy();
+      AwaitRedrawDHX().then(() => {
+        that.windowInsertAlbum && (that.windowInsertAlbum.destructor(), that.windowInsertAlbum = null);
+      });
+    },
+    formInsertAlbum_init(categoryid) {
+      this.formInsertAlbum_create();
+      this.formInsertAlbum_event(categoryid);
+
+      return this.formInsertAlbum;
+    },
+    formInsertAlbum_create() {
+      this.formInsertAlbum = new FormDHX(null, {
+        css: "dhx_widget--bordered",
+        rows: [
+          {
+            type: "text",
+            name: "categoryname",
+            label: "父文集：",
+            labelPosition: "left",
+          },
+          {
+            type: "input",
+            id: "name",
+            label: "文集名称：",
+            icon: "dxi-magnify",
+            placeholder: "请输入文集名称",
+            required: true,
+            errorMessage: "此项必填！",
+            labelPosition: "left",
+          },
+          {
+            type: "input",
+            name: "remark",
+            labelPosition: "left",
+            label: "备注",
+          },
+        ],
+      });
+      return this.formInsertAlbum;
+    },
+    formInsertAlbum_event(categoryid) {
+      const that = this;
+      this.formInsertAlbum.events.on("keydown", ev => {
+        switch (ev.key) {
+          case "Enter":
+            that.formInsertAlbum.blur();
+            AwaitRedrawDHX().then(() => {
+              that.InsertAlbum(categoryid);
+            });
+            break;
+        }
+      });
+    },
+    formInsertAlbum_reload(categoryid) {
+      const that = this;
+      const title = "加载添加文集表单";
+      AjaxDHX.get("/my/albums/insert/form", { categoryid: categoryid })
+        .then(res => {
+          switch (res.type) {
+            case "success":
+              that.formInsertAlbum.getItem("categoryname").setValue(res.data.name);
+              that.formInsertAlbum.getItem("name").focus();
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              Helpers.alertX(res.msg);
+              break;
+          }
+        })
+        .catch(err => {
+          Helpers.alertX("发生意外错误！(" + err + ")", title);
+        });
+    },
+    formInsertAlbum_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.formInsertAlbum && (that.formInsertAlbum.destructor(), that.formInsertAlbum = null);
+      });
+    },
+    InsertAlbum(categoryid) {
+      const that = this;
+      const title = "添加文集操作";
+      AjaxDHX.post("/my/albums/insert/action", {
+        categoryid: categoryid,
+        name: this.formInsertAlbum.getItem("name").getValue(),
+        remark: this.formInsertAlbum.getItem("remark").getValue(),
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            // 自动刷新 treeAlbums：如果添加子文集，保持父节点不变；如果添加根文集，则刷新整个树
+            let selParam = false;
+            if (categoryid !== 0) {
+              // 转换为字符串格式，与树中数据一致
+              selParam = "cat_" + categoryid;
+            }
+            that.treeAlbums_reload(selParam);
+            that.selectRows_treeAlbums([res.data.category.id]);
+            that.windowInsertAlbum.hide();
+            that.windowInsertAlbum_destroy();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+
+
+
   });
 
   return o;

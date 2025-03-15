@@ -93,7 +93,7 @@ use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFa
 // 54.Albums
 use App\Http\Controllers\My\Albums\Categories\DatasetController as MyAlbumsCategoriesDatasetController; //Op101
 use App\Http\Controllers\My\Albums\Catalbums\DatasetController as MyAlbumsCatalbumsDatasetController; //Op102
-use App\Http\Controllers\My\Albums\UpsertController as MyAlbumsUpsertController; //Op113
+use App\Http\Controllers\My\Albums\InsertController as MyAlbumsInsertController; //Op113
 
 // 55.Categories
 //// }}}} End
@@ -209,9 +209,10 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('dataset', [MyAlbumsCatalbumsDatasetController::class, 'action']);
     });
     // Op102
-    Route::prefix('upsert')->group(function () {
-      Route::post('images', [MyAlbumsUpsertController::class, 'images']);
-      Route::get('action', [MyAlbumsUpsertController::class, 'action']);
+    Route::prefix('insert')->group(function () {
+      Route::get('can', [MyAlbumsInsertController::class, 'can']);
+      Route::get('form', [MyAlbumsInsertController::class, 'form']);
+      Route::post('action', [MyAlbumsInsertController::class, 'action']);
     });
   });
   // 5.5 Categories 类别
