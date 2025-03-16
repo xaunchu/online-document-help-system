@@ -94,6 +94,9 @@ use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFa
 use App\Http\Controllers\My\Albums\Categories\DatasetController as MyAlbumsCategoriesDatasetController; //Op101
 use App\Http\Controllers\My\Albums\Catalbums\DatasetController as MyAlbumsCatalbumsDatasetController; //Op102
 use App\Http\Controllers\My\Albums\InsertController as MyAlbumsInsertController; //Op113
+use App\Http\Controllers\My\Albums\ModifyController as MyAlbumsModifyController; //Op131
+use App\Http\Controllers\My\Albums\DeleteController as MyAlbumsDeleteController; //Op132
+
 
 // 55.Categories
 //// }}}} End
@@ -213,6 +216,14 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
       Route::get('can', [MyAlbumsInsertController::class, 'can']);
       Route::get('form', [MyAlbumsInsertController::class, 'form']);
       Route::post('action', [MyAlbumsInsertController::class, 'action']);
+    });
+    Route::prefix('modify')->group(function () {
+      Route::get('can', [MyAlbumsModifyController::class, 'can']);
+      Route::get('form', [MyAlbumsModifyController::class, 'form']);
+      Route::post('action', [MyAlbumsModifyController::class, 'action']);
+    });
+    Route::prefix('delete')->group(function () {
+      Route::delete('action', [MyAlbumsDeleteController::class, 'action']);
     });
   });
   // 5.5 Categories 类别

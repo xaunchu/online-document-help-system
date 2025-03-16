@@ -142,6 +142,8 @@ function LayoutAlbums() {
                 header: "收藏文章列表",
                 height: "100%",
                 collapsable: true,
+                width: 400,
+
                 cols: [
                   {
                     id: "favouriteArticles",
@@ -342,20 +344,27 @@ function LayoutAlbums() {
           id: "insert0",
           icon: "mdi mdi-folder-plus",
           tooltip: "添加根文集",
-
+          value: "添加根文集",
+          twoState: true,
+          active: true,
+        },
+        {
+          "type": "separator"
         },
         {
           id: "insert",
           icon: "mdi mdi-plus",
           tooltip: "添加子文集",
-          value: "add Album",
+          value: "添加子文集",
+        },
+        {
+          "type": "separator"
         },
         {
           id: "edit",
-          value: "edit",
+          value: "编辑文集",
           icon: "dxi dxi-pencil",
           twoState: true,
-          active: true,
         },
         {
           type: "spacer",
@@ -396,21 +405,59 @@ function LayoutAlbums() {
           {
             id: "value",
             header: [{ text: "文集标题" }],
-            gravity: 1.5
+            gravity: 2.5,
           },
           {
             id: "type",
-            type: "string",
-            header: [{ text: "Type" }]
+            header: [{ text: "类型" }],
+          },
+          {
+            id: "modifytime",
+            header: [{ text: "修改时间" }],
+            template: item => {
+              // 如果是文章且存在 modifytime，再格式化，否则返回空字符串
+              if (item) {
+                return dayjs.unix(item).format("YYYY-MM-DD HH:mm:ss");
+                console.log(dayjs.unix(item).format("YYYY-MM-DD HH:mm:ss"));
+              }
+              else {
+                return "";
+                console.log("no");
+              }
+            }
+          },
+
+          {
+            id: "realname",
+            header: [{ text: "作者" }],
+            icon: "dxi dxi-pencil",
+          },
+          {
+            id: "likes",
+            header: [{ text: "点赞量" }],
+            // template: item => item.id ?? 0,
+          },
+          {
+            id: "favorites",
+            header: [{ text: "收藏量" }],
+            // template: item => item.favorites ?? 0,
           },
         ],
         autoWidth: true,
         dragItem: "both",
         collapsed: false,
       });
-
+      setTimeout(() => {
+        const container = that.treeAlbums.getContainer();
+        if (container) {
+          container.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
+          container.style.borderRadius = "4px";
+          container.style.padding = "15px";
+        }
+      }, 0);
       return this.treeAlbums;
     },
+
 
     treeAlbums_event() {
       const that = this;

@@ -132,4 +132,8 @@ class Article extends Model
   {
     return $this->hasMany('App\Models\Attachment', 'articleid', 'id');
   }
+  public function creator()
+  {
+    return $this->belongsTo('App\Models\User', 'creatoruuid', 'uuid');
+  }
 }

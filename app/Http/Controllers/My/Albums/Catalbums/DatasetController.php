@@ -5,9 +5,17 @@ namespace App\Http\Controllers\My\Albums\Catalbums;
 use App\Http\Controllers\My\Albums\ModuleMyAlbumsController;
 use Illuminate\Http\Request;
 use App\Models\Category;
+use App\Models\Artclick;
+use App\Models\Artcomment;
+use App\Models\Artfavorite;
+use App\Models\Article;
+use App\Models\Artlike;
 use stdClass;
 use GResponse;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+
 
 class DatasetController extends ModuleMyAlbumsController
 {
@@ -19,10 +27,19 @@ class DatasetController extends ModuleMyAlbumsController
   public function action(Request $req): Response
   {
     // 获取所有可用的 album 类型分类
-    $categories = Category::where('isenable', 'y')
+    // 在获取分类时，预加载 articles 和 articles.creator
+    $categories = Category::with([
+      'articles.creator',
+      'articles' => function ($query) {
+        $query->withCount(['likes', 'favorites']);
+      }
+    ])
+      ->where('isenable', 'y')
       ->where('type', 'album')
       ->orderBy('rank')
       ->get();
+
+
 
     // 获取当前用户对应的文集列表（由用户创建的文集）
     $userId = auth()->id();
@@ -56,15 +73,19 @@ class DatasetController extends ModuleMyAlbumsController
       $catItem->parent = $category->fid ? 'cat_' . $category->fid : null;
       $flatItems[] = $catItem;
 
-      // 将当前分类下的文章也添加到集合中
       foreach ($category->articles as $article) {
-        $articleItem = new stdClass();
+        $articleItem = new \stdClass();
         $articleItem->id = 'art_' . $article->id . '_' . $category->id;
         $articleItem->type = 'article';
         $articleItem->value = $article->title;
+        $articleItem->modifytime = $article->modifytime;
+        $articleItem->realname = $article->creator ? $article->creator->realname : '';
+        $articleItem->likes = $article->likes_count ?? 0;
+        $articleItem->favorites = $article->favorites_count ?? 0;
         $articleItem->parent = $catItem->id;
         $flatItems[] = $articleItem;
       }
+
 
       // 递归处理子分类
       foreach ($categoriesById as $childCategory) {
@@ -80,6 +101,7 @@ class DatasetController extends ModuleMyAlbumsController
         $addCategoryFlat($category);
       }
     }
+
 
     if ($req->has('selected_id')) {
       $selectedId = $req->input('selected_id');
