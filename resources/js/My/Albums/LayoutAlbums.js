@@ -281,7 +281,7 @@ function LayoutAlbums() {
           id: "showpopup",
           type: "button",
           value: "选择分类树",
-          icon: "dxi dxi-chart-vertical",
+          icon: "mdi mdi-menu",
           tooltip: "点击选择分类树，选择后将显示当前分类所在的完整分支",
         },
         {
@@ -330,6 +330,12 @@ function LayoutAlbums() {
           case "edit":
             that.tryModifyAlbum();
             break;
+          case "add":
+            that.addArticle();
+            break;
+          case "delete":
+            that.deleteArticle();
+            break;
           case "collapse":
             that.layoutAlbums.getCell("colAlbums").toggle();
             break;
@@ -370,6 +376,26 @@ function LayoutAlbums() {
           type: "spacer",
         },
         {
+          id: "delete",
+          icon: "mdi mdi-delete",
+          tooltip: "删除文章",
+          value: "删除文章",
+          twoState: true,
+        },
+        {
+          "type": "separator"
+        },
+        {
+          id: "add",
+          icon: "mdi mdi-plus",
+          tooltip: "添加文章",
+          value: "添加文章",
+          twoState: true,
+        },
+        {
+          type: "spacer",
+        },
+        {
           id: "refresh",
           icon: "mdi mdi-refresh",
         },
@@ -401,6 +427,8 @@ function LayoutAlbums() {
         selection: "row",
         type: "tree",
         dragMode: "target",
+        dragMode: "both",
+        dropBehaviour: "sibling",
         columns: [
           {
             id: "value",
@@ -1139,6 +1167,97 @@ function LayoutAlbums() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
+    addArticle() {
+      const that = this;
+      const selectedArticleIds = Helpers.getSelectedIds_list(this.favouriteArticles);
+      if (!selectedArticleIds.length) {
+        Helpers.alertX("请先选中一篇文章！", "添加文章");
+        return;
+      }
+      const selectedCategory = this.getOption("categoryid");
+      if (!selectedCategory || selectedCategory.type !== "album") {
+        Helpers.alertX("请先选中文集！", "添加文章");
+        return;
+      }
+      const articleId = selectedArticleIds[0];
+      const categoryId = parseInt(String(selectedCategory.id).replace("cat_", ""), 10);
+
+      AjaxDHX.get("/my/albums/catarticles/insert/can", {
+        categoryid: categoryId,
+        articleid: articleId
+      }).then(res => {
+        if (res.type === "success") {
+          AjaxDHX.get("/my/albums/catarticles/insert/form", {
+            categoryid: categoryId,
+            articleid: articleId
+          }).then(formRes => {
+            if (formRes.type === "success") {
+              AjaxDHX.post("/my/albums/catarticles/insert/action", {
+                categoryid: categoryId,
+                articleid: articleId,
+                _token: Helpers.getCSRF(),
+              }).then(actionRes => {
+                if (actionRes.type === "success") {
+                  Helpers.messageX(actionRes.msg, "添加文章");
+                  that.treeAlbums_reload("cat_" + categoryId);
+                  that.favouriteArticles_reload();
+                } else {
+                  Helpers.alertX(actionRes.msg, "添加文章");
+                }
+              }).catch(err => {
+                Helpers.alertX("发生意外错误！(" + err + ")", "添加文章");
+              });
+            } else {
+              Helpers.alertX(formRes.msg, "获取表单失败");
+            }
+          });
+        } else {
+          Helpers.alertX(res.msg, "权限检测失败");
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", "添加文章");
+      });
+    },
+
+    deleteArticle() {
+      const that = this;
+      // 从左侧 treeAlbums 获取选中的项（必须是文章项）
+      const selectedIds = Helpers.getSelectedIds_grid(this.treeAlbums);
+      if (!selectedIds.length) {
+        Helpers.alertX("请先选中一篇文章！", "删除文章");
+        return;
+      }
+      const selectedId = selectedIds[0];
+      // 确保选中的项是文章（id 以 "art_" 开头）
+      if (!selectedId.startsWith("art_")) {
+        Helpers.alertX("请选择文章进行删除！", "删除文章");
+        return;
+      }
+      // 解析 id 格式 "art_{articleId}_{categoryId}"
+      const parts = selectedId.split('_');
+      const articleId = parseInt(parts[1], 10);
+      const categoryId = parseInt(parts[2], 10);
+
+      if (!confirm("确认删除该文章与文集的关联吗？")) return;
+
+      AjaxDHX.post("/my/albums/catarticles/delete/action", {
+        categoryid: categoryId,
+        articleid: articleId,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        if (res.type === "success") {
+          Helpers.messageX(res.msg, "删除文章");
+          that.treeAlbums_reload("cat_" + categoryId);
+          that.favouriteArticles_reload();
+        } else {
+          Helpers.alertX(res.msg, "删除文章");
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", "删除文章");
+      });
+    }
+
+
 
 
   });
