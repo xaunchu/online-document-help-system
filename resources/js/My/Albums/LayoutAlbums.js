@@ -434,6 +434,7 @@ function LayoutAlbums() {
             id: "value",
             header: [{ text: "文集标题" }],
             gravity: 2.5,
+            htmlEnable: true,
           },
           {
             id: "type",
@@ -1256,10 +1257,6 @@ function LayoutAlbums() {
         Helpers.alertX("发生意外错误！(" + err + ")", "删除文章");
       });
     }
-
-
-
-
   });
 
   return o;

@@ -25,6 +25,7 @@ import { LayoutAudits } from "./Audits/LayoutAudits";             // 3
 import { LayoutCourses } from "./Courses/LayoutCourses";          // 4
 import { LayoutMy } from "./My/LayoutMy";                         // 5
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";          // 6
+import { LayoutAlbums } from "./Albums/LayoutAlbums";
 import { Helpers, GStack } from "./kinghelpers";
 
 export default {
@@ -86,6 +87,7 @@ export default {
         this.oLayoutCourses = LayoutCourses();        // 4
         this.oLayoutMy = LayoutMy();                  // 5
         this.oLayoutAboutus = LayoutAboutus();        // 6
+        this.oLayoutAlbums = LayoutAlbums();
         this.layoutTop_init();
         this.setOption("oGStack", new GStack(this, this.layoutTop.getCell("cellContainer")));
         this.setOption("_initted", true);
@@ -145,6 +147,7 @@ export default {
         this.oLayoutAudits.destroy(),
         this.oLayoutMy.destroy(),
         this.oLayoutAboutus.destroy();
+        this.oLayoutAlbums.destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutTop && (that.layoutTop.destructor(), that.layoutTop = null);
       });
@@ -191,6 +194,13 @@ export default {
           this.getOption("oGStack").justload(this.oLayoutMy, { orgid: this.getOption("orgid") });
         }
 
+        if (this.oLayoutAlbums.initted()) {
+          this.oLayoutAlbums.setOption("orgid", this.getOption("orgid"));
+          this.oLayoutAlbums.reload();
+        } else if (this.getOption("activetab") == "LayoutAlbums") {
+          this.getOption("oGStack").justload(this.oLayoutAlbums, { orgid: this.getOption("orgid") });
+        }
+
         if (this.oLayoutAboutus.initted()) {
           this.oLayoutAboutus.reload();
         } else if (this.getOption("activetab") == "LayoutAboutus") {
@@ -210,6 +220,9 @@ export default {
         case "LayoutAudits":
           this.getOption("oGStack").justload(this.oLayoutAudits, { orgid: this.getOption("orgid") });
           break;
+        case "LayoutAlbums":
+          this.getOption("oGStack").justload(this.oLayoutAlbums, { orgid: this.getOption("orgid") });
+          break;        
         case "LayoutCourses":
           this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: this.getOption("orgid") });
           break;

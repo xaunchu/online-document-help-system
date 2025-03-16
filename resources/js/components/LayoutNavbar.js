@@ -192,6 +192,7 @@ function LayoutNavbar() {
         { id: "LayoutCategories", tab: "类别" },
         { id: "LayoutAudits", tab: "审核" },
         { id: "LayoutCourses", tab: "课程" },
+        { id: "LayoutAlbums", tab: "文集" },
         { id: "LayoutMy", tab: "我的" },
         { id: "LayoutAboutus", tab: "关于" },
       ];
@@ -202,6 +203,7 @@ function LayoutNavbar() {
           "LayoutCategories",
           "LayoutAudits",
           "LayoutCourses",
+          "LayoutAlbums",
           "LayoutMy",
         ];
       }
