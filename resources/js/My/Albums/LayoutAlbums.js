@@ -325,6 +325,9 @@ function LayoutAlbums() {
               routeElem.textContent = "";
             }
             break;
+          case "edit":
+            that.tryModifyAlbum();
+            break;
           case "collapse":
             that.layoutAlbums.getCell("colAlbums").toggle();
             break;
@@ -346,6 +349,13 @@ function LayoutAlbums() {
           icon: "mdi mdi-plus",
           tooltip: "添加子文集",
           value: "add Album",
+        },
+        {
+          id: "edit",
+          value: "edit",
+          icon: "dxi dxi-pencil",
+          twoState: true,
+          active: true,
         },
         {
           type: "spacer",
@@ -810,7 +820,252 @@ function LayoutAlbums() {
         Helpers.alertX("发生意外错误！(" + err + ")", title);
       });
     },
+    tryModifyAlbum() {
+      const that = this;
+      const title = "修改文集";
+      const selectedItem = this.getOption("categoryid");
+      if (!selectedItem) {
+        Helpers.alertX("请先选中一个文集！", title);
+        return;
+      }
 
+      if (selectedItem.type !== "album") {
+        Helpers.alertX("请选择文集进行修改，文章不允许修改！", title);
+        return;
+      }
+      const categoryid = parseInt(String(selectedItem.id).replace("cat_", ""), 10);
+      that.windowModifyAlbum_init(categoryid).show();
+    },
+
+    windowModifyAlbum_init(categoryid) {
+      this.windowModifyAlbum_create();
+      this.windowModifyAlbum_event(categoryid);
+      this.windowModifyAlbum.attach(this.formModifyAlbum_init(categoryid));
+      this.windowModifyAlbum_reload(categoryid);
+
+      this.formModifyAlbum_reload(categoryid);
+      return this.windowModifyAlbum;
+    },
+
+    windowModifyAlbum_create() {
+      this.windowModifyAlbum = new WindowDHX({
+        title: "修改文集",
+        modal: true,
+        closable: true,
+        movable: true,
+        width: 400,
+        height: 500,
+        header: true,
+        footer: true,
+      });
+      return this.windowModifyAlbum;
+    },
+
+    windowModifyAlbum_event(categoryid) {
+      const that = this;
+      this.windowModifyAlbum.header.events.on("click", id => {
+        if (id === "fullscreen") {
+          if (that.windowModifyAlbum.isFullScreen()) {
+            that.windowModifyAlbum.unsetFullScreen();
+            that.windowModifyAlbum.header.data.update("fullscreen", { icon: "mdi mdi-fullscreen" });
+          } else {
+            that.windowModifyAlbum.setFullScreen();
+            that.windowModifyAlbum.header.data.update("fullscreen", { icon: "mdi mdi-fullscreen-exit" });
+          }
+        }
+      });
+      this.windowModifyAlbum.footer.events.on("click", id => {
+        switch (id) {
+          case "modify":
+            that.modifyAlbum(categoryid);
+            break;
+          case "delete":
+            that.deleteAlbum(categoryid);
+            break;
+          case "cancel":
+            that.windowModifyAlbum.hide();
+            that.windowModifyAlbum_destroy();
+            break;
+        }
+      });
+    },
+
+    windowModifyAlbum_reload(categoryid) {
+      this.windowModifyAlbum.header.data.add({
+        id: "fullscreen",
+        icon: "mdi mdi-fullscreen",
+      }, 2);
+      const dataFooter = [
+        {
+          type: "spacer",
+        },
+        {
+          id: "cancel",
+          icon: "mdi mdi-close",
+          value: "取消",
+        },
+        {
+          id: "modify",
+          type: "button",
+          icon: "mdi mdi-check",
+          value: "修改",
+          color: "primary",
+        },
+        {
+          type: "spacer",
+        },
+        {
+          id: "delete",
+          icon: "mdi mdi-delete",
+          value: "删除",
+        },
+      ];
+      this.windowModifyAlbum.footer.data.parse(dataFooter);
+
+      this.formModifyAlbum_reload(categoryid);
+    },
+
+    windowModifyAlbum_destroy() {
+      const that = this;
+      this.formModifyAlbum_destroy();
+      AwaitRedrawDHX().then(() => {
+        that.windowModifyAlbum && (that.windowModifyAlbum.destructor(), that.windowModifyAlbum = null);
+      });
+    },
+
+    formModifyAlbum_init(categoryid) {
+      this.formModifyAlbum_create();
+      this.formModifyAlbum_event(categoryid);
+      return this.formModifyAlbum;
+    },
+
+    formModifyAlbum_create() {
+      this.formModifyAlbum = new FormDHX(null, {
+        css: "dhx_widget--bordered",
+        rows: [
+          {
+            type: "text",
+            name: "categoryname",
+            label: "当前文集：",
+            labelPosition: "left",
+          },
+          {
+            type: "input",
+            id: "name",
+            label: "文集名称：",
+            icon: "dxi-magnify",
+            placeholder: "请输入新的文集名称",
+            required: true,
+            errorMessage: "此项必填！",
+            labelPosition: "left",
+          },
+        ],
+      });
+      return this.formModifyAlbum;
+    },
+
+    formModifyAlbum_event(categoryid) {
+      const that = this;
+      this.formModifyAlbum.events.on("keydown", ev => {
+        if (ev.key === "Enter") {
+          that.modifyAlbum(categoryid);
+        }
+      });
+    },
+
+    formModifyAlbum_reload(categoryid) {
+      const that = this;
+      const title = "加载修改文集表单";
+      AjaxDHX.get("/my/albums/modify/form", { categoryid: categoryid })
+        .then(res => {
+          switch (res.type) {
+            case "success":
+              that.formModifyAlbum.getItem("categoryname").setValue(res.data.name);
+              that.formModifyAlbum.getItem("name").setValue(res.data.name);
+              that.formModifyAlbum.getItem("name").focus();
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              Helpers.alertX(res.msg, title);
+              break;
+          }
+        })
+        .catch(err => {
+          Helpers.alertX("发生意外错误！(" + err + ")", title);
+        });
+    },
+
+    formModifyAlbum_destroy() {
+      const that = this;
+      AwaitRedrawDHX().then(() => {
+        that.formModifyAlbum && (that.formModifyAlbum.destructor(), that.formModifyAlbum = null);
+      });
+    },
+
+    modifyAlbum(categoryid) {
+      const that = this;
+      const title = "修改文集操作";
+      AjaxDHX.post("/my/albums/modify/action", {
+        categoryid: categoryid,
+        name: this.formModifyAlbum.getItem("name").getValue(),
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            // 更新 treeAlbums 中对应节点的名称
+            // 假定返回的数据中，category.id 为 "cat_x" 格式
+            const updated = res.data.category;
+            that.treeAlbums.data.update(updated.id, { value: updated.name });
+            that.windowModifyAlbum.hide();
+            that.windowModifyAlbum_destroy();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
+    deleteAlbum(categoryid) {
+      const that = this;
+      const title = "删除文集操作";
+      if (!confirm("确认删除此文集及其下的所有文章关联吗？")) {
+        return;
+      }
+      AjaxDHX.delete("/my/albums/delete/action", {
+        categoryid: categoryid,
+        _token: Helpers.getCSRF(),
+      }).then(res => {
+        switch (res.type) {
+          case "success":
+            let selParam = false;
+            selParam = "cat_" + categoryid;
+            // 刷新文集列表，确保删除后界面更新
+            console.log(selParam);
+            that.treeAlbums_reload(selParam);
+            that.windowModifyAlbum.hide();
+            that.windowModifyAlbum_destroy();
+            Helpers.messageX(res.msg, title);
+            break;
+          case "warning":
+            Helpers.messageX(res.msg, title);
+            break;
+          case "error":
+            Helpers.alertX(res.msg, title);
+            break;
+        }
+      }).catch(err => {
+        Helpers.alertX("发生意外错误！(" + err + ")", title);
+      });
+    },
 
 
   });

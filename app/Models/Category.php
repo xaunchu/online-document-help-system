@@ -132,4 +132,9 @@ class Category extends Model
   {
     return $this->belongsToMany('App\Models\Keyword', 'catkws', 'categoryid', 'keywordid', 'id');
   }
+
+  public function catarticles()
+  {
+    return $this->hasMany('App\Models\CatArticle', 'categoryid');
+  }
 }
