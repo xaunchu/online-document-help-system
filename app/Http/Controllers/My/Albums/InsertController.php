@@ -44,26 +44,28 @@ class InsertController extends ModuleMyAlbumsController
   private function form_validate(Request $req): GResponse
   {
     $gres = $this->common_validate($req);
-    if (!$gres->issuccess()) {
-      return $gres;
+    if (!$gres->issuccess()) return $gres;
+
+    // 如果 istop 为 true，则直接返回通过验证，不进行后续验证
+    $istop = $req->input('istop', false);
+    if ($istop) {
+      return $this->respond_success(0, '通过验证！');
     }
 
-    // 接收两个参数：categoryid（数字）、istop（可选，默认为 false）
-    // 如果 istop 为 true，则允许 categoryid 为 0（根文集添加），否则必须存在目标文集
-    $istop = $req->input('istop', false);
-    if (!$istop && $req->categoryid == 0) {
+    // 如果不是根文集添加，则必须存在目标文集（categoryid != 0）
+    if ($req->categoryid == 0) {
       return $this->respond_warning(102, '目标文集不存在！');
     }
-    if (!$istop) {
-      $category = Category::find($req->categoryid);
-      if (!$category) {
-        return $this->respond_warning(102, '目标文集不存在！');
-      }
-      $gres->setLoad('category', $category);
+    $category = Category::find($req->categoryid);
+    if (!$category) {
+      return $this->respond_warning(102, '目标文集不存在！');
     }
+    $gres->setLoad('category', $category);
+
     return $this->respond_success(0, '通过验证！')
       ->setLoad('category', $gres->getLoad('category'));
   }
+
 
   /**
    * 获取编辑时文集的原始信息
@@ -102,6 +104,12 @@ class InsertController extends ModuleMyAlbumsController
       return $gres;
     }
 
+    // 如果 istop 为 true，则直接返回通过验证
+    $istop = $req->input('istop', false);
+    if ($istop) {
+      return $this->respond_success(0, '通过验证！');
+    }
+
     if (strlen(trim($req->name)) == 0) {
       return $this->respond_err(103, '标题不能为空！');
     }
@@ -128,10 +136,10 @@ class InsertController extends ModuleMyAlbumsController
     }
 
     if ($req->categoryid == 0) {
-      // 添加根文集：fid 设为 0，不涉及排序，rank 统一设为 0
+      // 添加根文集：fid 设为 null，不涉及排序，rank 统一设为 0
       $category = new Category();
       $category->adminuid = Auth::id();
-      $category->fid = 0;
+      $category->fid = null;
       $category->type = 'album';
       $category->isenable = 'y';
       $category->creatoruuid = Auth::user()->uuid;

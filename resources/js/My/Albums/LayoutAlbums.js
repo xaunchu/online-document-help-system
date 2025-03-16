@@ -410,10 +410,16 @@ function LayoutAlbums() {
           {
             id: "type",
             header: [{ text: "类型" }],
+            gravity: 0.7,
+            htmlEnable: true,
+            template: item => item === "article"
+              ? ''
+              : `<i class="mdi mdi-folder"></i> ${item}`
           },
           {
             id: "modifytime",
             header: [{ text: "修改时间" }],
+            gravity: 1.2,
             template: item => {
               // 如果是文章且存在 modifytime，再格式化，否则返回空字符串
               if (item) {
@@ -434,13 +440,24 @@ function LayoutAlbums() {
           },
           {
             id: "likes",
-            header: [{ text: "点赞量" }],
-            // template: item => item.id ?? 0,
+            gravity: 0.5,
+            header: [
+              {
+                text: "文章数据",
+                colspan: 2
+              },
+              {
+                text: "点赞量"
+              }
+            ]
           },
           {
             id: "favorites",
-            header: [{ text: "收藏量" }],
-            // template: item => item.favorites ?? 0,
+            header: [{}, {
+              text: "收藏量"
+            }
+            ],
+            gravity: 0.5,
           },
         ],
         autoWidth: true,
@@ -634,19 +651,15 @@ function LayoutAlbums() {
           return;
         }
         if (selectedItem.type === "article") {
-          // 文章格式：例如 { id: 'art_44_23', ... , parent: 'cat_23', ... }
-          // 取 parent 字段，并转换为数字： 'cat_23' → 23
           categoryid = parseInt(String(selectedItem.parent).replace("cat_", ""), 10);
         } else if (selectedItem.type === "album") {
-          // 文集格式：例如 { id: 'cat_23', ... }
-          // 直接使用 id 字段进行转换
           categoryid = parseInt(String(selectedItem.id).replace("cat_", ""), 10);
         } else {
           Helpers.alertX("未知的目标类型！", title);
           return;
         }
-        console.log("原始 id:", selectedItem.id, "转换后 categoryid:", categoryid);
       }
+      console.log(categoryid);
       // 调用后端验证接口，仅传入一个参数 categoryid
       AjaxDHX.get("/my/albums/insert/can", { categoryid: categoryid })
         .then(res => {
@@ -671,10 +684,10 @@ function LayoutAlbums() {
         });
     },
 
-    windowInsertAlbum_init(categoryid) {
+    windowInsertAlbum_init(categoryid, istop) {
       this.windowInsertAlbum_create();
-      this.windowInsertAlbum_event(categoryid);
-      this.windowInsertAlbum.attach(this.formInsertAlbum_init(categoryid));
+      this.windowInsertAlbum_event(categoryid, istop);
+      this.windowInsertAlbum.attach(this.formInsertAlbum_init(categoryid, istop));
       return this.windowInsertAlbum;
     },
 
@@ -685,13 +698,13 @@ function LayoutAlbums() {
         closable: true,
         movable: true,
         width: 500,
-        height: 550,
+        height: 350,
         header: true,
         footer: true,
       });
       return this.windowInsertAlbum;
     },
-    windowInsertAlbum_event(categoryid) {
+    windowInsertAlbum_event(categoryid, istop) {
       const that = this;
       this.windowInsertAlbum.header.events.on("click", id => {
         switch (id) {
@@ -755,42 +768,50 @@ function LayoutAlbums() {
         that.windowInsertAlbum && (that.windowInsertAlbum.destructor(), that.windowInsertAlbum = null);
       });
     },
-    formInsertAlbum_init(categoryid) {
+    formInsertAlbum_init(categoryid, istop) {
       this.formInsertAlbum_create();
-      this.formInsertAlbum_event(categoryid);
+      this.formInsertAlbum_event(categoryid, istop);
 
       return this.formInsertAlbum;
     },
-    formInsertAlbum_create() {
+    formInsertAlbum_create(categoryid, istop) {
+      let rows = [];
+      // 如果不是添加根文集（istop 为 false），显示父文集提示
+      if (!istop) {
+        rows.push({
+          type: "text",
+          name: "categoryname",
+          label: "父文集：",
+          labelPosition: "left",
+          labelWidth: "110px",
+        });
+      }
+      rows.push({
+        type: "input",
+        id: "name",
+        label: "文集名称",
+        labelWidth: "110px",
+        icon: "dxi-magnify",
+        placeholder: "请输入文集名称",
+        required: true,
+        errorMessage: "此项必填！",
+        labelPosition: "left",
+      });
+      rows.push({
+        type: "input",
+        name: "remark",
+        labelPosition: "left",
+        labelWidth: "110px",
+        label: "备注",
+      });
+
       this.formInsertAlbum = new FormDHX(null, {
-        css: "dhx_widget--bordered",
-        rows: [
-          {
-            type: "text",
-            name: "categoryname",
-            label: "父文集：",
-            labelPosition: "left",
-          },
-          {
-            type: "input",
-            id: "name",
-            label: "文集名称：",
-            icon: "dxi-magnify",
-            placeholder: "请输入文集名称",
-            required: true,
-            errorMessage: "此项必填！",
-            labelPosition: "left",
-          },
-          {
-            type: "input",
-            name: "remark",
-            labelPosition: "left",
-            label: "备注",
-          },
-        ],
+        css: "dhx_widget--bordered dhx_widget--bg_white",
+        rows: rows,
       });
       return this.formInsertAlbum;
     },
+
     formInsertAlbum_event(categoryid) {
       const that = this;
       this.formInsertAlbum.events.on("keydown", ev => {
@@ -835,9 +856,13 @@ function LayoutAlbums() {
     },
     InsertAlbum(categoryid) {
       const that = this;
+      let istop;
+      if (categoryid == 0) istop = true;
+      else istop = false;
       const title = "添加文集操作";
       AjaxDHX.post("/my/albums/insert/action", {
         categoryid: categoryid,
+        istop: istop,
         name: this.formInsertAlbum.getItem("name").getValue(),
         remark: this.formInsertAlbum.getItem("remark").getValue(),
         _token: Helpers.getCSRF(),
@@ -901,7 +926,7 @@ function LayoutAlbums() {
         closable: true,
         movable: true,
         width: 400,
-        height: 500,
+        height: 300,
         header: true,
         footer: true,
       });
@@ -988,23 +1013,26 @@ function LayoutAlbums() {
 
     formModifyAlbum_create() {
       this.formModifyAlbum = new FormDHX(null, {
-        css: "dhx_widget--bordered",
+        css: "dhx_widget--bordered dhx_widget--bg_white",
         rows: [
           {
             type: "text",
             name: "categoryname",
             label: "当前文集：",
             labelPosition: "left",
+            labelWidth: "110px",
+
           },
           {
             type: "input",
             id: "name",
-            label: "文集名称：",
+            label: "文集名称",
             icon: "dxi-magnify",
             placeholder: "请输入新的文集名称",
             required: true,
             errorMessage: "此项必填！",
             labelPosition: "left",
+            labelWidth: "110px",
           },
         ],
       });
@@ -1093,11 +1121,9 @@ function LayoutAlbums() {
       }).then(res => {
         switch (res.type) {
           case "success":
-            let selParam = false;
-            selParam = "cat_" + categoryid;
-            // 刷新文集列表，确保删除后界面更新
-            console.log(selParam);
-            that.treeAlbums_reload(selParam);
+            that.setOption("categoryid", null);
+            that.treeAlbums_reload(false);
+            that.popupCategories_reload();
             that.windowModifyAlbum.hide();
             that.windowModifyAlbum_destroy();
             Helpers.messageX(res.msg, title);
