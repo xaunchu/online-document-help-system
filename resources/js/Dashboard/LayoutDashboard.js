@@ -471,7 +471,7 @@ function LayoutDashboard() {
             VditorPreview.preview(vditorArticle, `# <font color=blue>${res.data.title}</font>\n` +
               `<span class="mdi mdi-account gray"> ${res.data.adminrealname}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="mdi mdi-clock-edit gray"> ${dayjs.unix(res.data.modifytime).format("YYYY-MM-DD HH:mm:ss")}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
-              `<span class="${icon_click}" title="具名点击数/匿名点击数"> ${res.data.clicks}/${res.data.plainclicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
+              `<span class="${icon_click}" title="具名/匿名点击数"> ${res.data.clicks}/${res.data.plainclicks}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_comment}"> ${res.data.comments}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_favorite}"> ${res.data.favorites}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
               `<span class="${icon_like}"> ${res.data.likes}</span> &nbsp;&nbsp;&nbsp;&nbsp;` +
