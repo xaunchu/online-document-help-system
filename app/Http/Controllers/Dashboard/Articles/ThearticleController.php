@@ -73,7 +73,7 @@ class ThearticleController extends ModuleDashboardController
       return $n;
     });
     // *** 构造图片编号数组验证
-
+    $attachmentids = $needs->pluck('id');
     // 106[error]所有图片必须是当前文章中的！
 
     // 通过验证
