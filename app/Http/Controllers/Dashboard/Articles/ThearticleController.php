@@ -19,17 +19,17 @@ class ThearticleController extends ModuleDashboardController
   {
     parent::__construct(102, '文章内容');
   }
-  private function common_validate(Request $req)
+  private function common_validate(Request $req): GResponse
   {
     // articleid
-    // $gres=$this->validate_articles_id($req);
-    // if(!$gres->issuccess())return $gres;
-    // $gres=$this->validate_articleById($req->articleid,collect([
-    //   self::$articles11_existent,
-    //   self::$articles1_AdminuidMe_is,
-    //   self::$articles1_IsdeletedN_is,
-    // ]));
-    // if(!$gres->issuccess())return $gres;
+    $gres = $this->validate_articles_id($req);
+    if (!$gres->issuccess()) return $gres;
+    $gres = $this->validate_articleById($req->articleid, collect([
+      self::$articles11_existent,
+      self::$articles1_IsdeletedY_isnt,
+      self::$articles1_StatusConfirmed_is,
+    ]));
+    if (!$gres->issuccess()) return $gres;
     // 通过验证
     return $this->respond_success(0, '通过验证！');
   }
@@ -139,6 +139,7 @@ class ThearticleController extends ModuleDashboardController
       }
     }
     $article = Article::find($req->articleid);
+    $article->increment('plainclicks');
     return $this->respond_success(
       200,
       '获取文章信息成功！',
@@ -146,10 +147,11 @@ class ThearticleController extends ModuleDashboardController
         'id' => $article->id,
         'title' => $article->title,
         'content' => $article->htmlContent(),
-        'adminrealname' => $article->admin->realname,   // 作者
-        'createtime' => $article->createtime,           // 创建时间
-        'modifytime' => $article->modifytime,           // 最后修改时间
+        'adminrealname' => $article->admin->realname, // 作者
+        'createtime' => $article->createtime,         // 创建时间
+        'modifytime' => $article->modifytime,         // 最后修改时间
         'clicks' => $article->clicks->count(),        // 点击数
+        'plainclicks' => $article->plainclicks,       // 匿名点击数
         'clicked' => Auth::check() ? $article->clicks->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否点击了
         'comments' => $article->comments->count(),    // 评论数
         'commented' => Auth::check() ? $article->comments->where('creatoruuid', Auth::user()->uuid)->isNotEmpty() : false, // 我是否评论过
