@@ -275,7 +275,7 @@ function LayoutDashboard() {
           var subject;
           switch (sortby) {
             case "clicks":
-              subject = `<span class="mdi mdi-button-pointer" style="text-align:right;"> ${item.clicks ?? 0}</span>`;
+              subject = `<span class="mdi mdi-button-pointer" style="text-align:right;"> ${item.clicks ?? 0}/${item.plainclicks ?? 0}</span>`;
               break;
             case "comments":
               subject = `<span class="mdi mdi-comment" style="text-align:right;"> ${item.comments ?? 0}</span>`;
