@@ -73,8 +73,13 @@ class ThearticleController extends ModuleDashboardController
       return $n;
     });
     // *** 构造图片编号数组验证
-    $attachmentids = $needs->pluck('id');
     // 106[error]所有图片必须是当前文章中的！
+    if (Attachment::whereIn('id', $needs->pluck('id'))
+      ->where('articleid', '<>', $req->articleid)
+      ->exists()
+    ) {
+      return $this->respond_error(106, '所有图片必须是当前文章中的！');
+    }
 
     // 通过验证
     return $this->respond_success(0, '通过验证！')
