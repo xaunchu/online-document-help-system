@@ -7,7 +7,7 @@ use App\Models\Article;
 use GResponse;
 use Illuminate\Support\Collection;
 
-trait Trait_validate_articlesByAuditorid
+trait Trait_validate_articlesByAuditoruid
 {
   use Trait_common;
   abstract protected function validate_articles(Collection $articles, Collection $keys): ?GResponse;
@@ -16,7 +16,7 @@ trait Trait_validate_articlesByAuditorid
     $articles23_no     = 'articles23_no',     // #010
     $articles23_single = 'articles23_single', // #011
     $articles23_any    = 'articles23_any';    // #012
-  protected function validate_articlesByAuditorid(int $auditoruid, Collection $keys): ?GResponse
+  protected function validate_articlesByAuditoruid(int $auditoruid, Collection $keys): ?GResponse
   {
     // 1
     $vid = 23;

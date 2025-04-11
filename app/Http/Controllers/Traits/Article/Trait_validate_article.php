@@ -170,60 +170,60 @@ trait Trait_validate_article
     // 2.7.1 StatusEditing 100-101
     // 100:isnt
     $gres = valid_key(100, self::$articles1_StatusEditing_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article != 'editing';
+      return $article->status != 'editing';
     }, '文章不是编辑中！', '文章并非不是编辑中！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 101:is
     $gres = valid_key(101, self::$articles1_StatusEditing_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article == 'editing';
+      return $article->status == 'editing';
     }, '文章是编辑中！', '文章并非编辑中！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.7.2 StatusApplied 105-106
     // 105:isnt
     $gres = valid_key(105, self::$articles1_StatusApplied_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article != 'applied';
+      return $article->status != 'applied';
     }, '文章不是已申请！', '文章并非不是已申请！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 106:is
     $gres = valid_key(106, self::$articles1_StatusApplied_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article == 'applied';
+      return $article->status == 'applied';
     }, '文章是已申请！', '文章并非已申请！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.7.3 StatusRejected 110-111
     // 110:isnt
     $gres = valid_key(110, self::$articles1_StatusRejected_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article != 'rejected';
+      return $article->status != 'rejected';
     }, '文章不是已拒绝！', '文章并非不是已拒绝！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 111:is
     $gres = valid_key(111, self::$articles1_StatusRejected_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article == 'rejected';
+      return $article->status == 'rejected';
     }, '文章是已拒绝！', '文章并非已拒绝！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.7.4 StatusReediting 115-116
     // 115:isnt
     $gres = valid_key(115, self::$articles1_StatusReediting_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article != 'reediting';
+      return $article->status != 'reediting';
     }, '文章不是再编辑！', '文章并非不是再编辑！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 116:is
     $gres = valid_key(116, self::$articles1_StatusReediting_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article == 'reediting';
+      return $article->status == 'reediting';
     }, '文章是再编辑！', '文章并非再编辑！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 
     // 2.7.5 StatusConfirmed 120-121
     // 120:isnt
     $gres = valid_key(120, self::$articles1_StatusConfirmed_isnt, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article != 'confirmed';
+      return $article->status != 'confirmed';
     }, '文章不是已确认！', '文章并非不是已确认！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
     // 121:is
     $gres = valid_key(121, self::$articles1_StatusConfirmed_is, Article::fulltableid(), $article, $keys, $vid, function (Article $article) {
-      return $article->article == 'confirmed';
+      return $article->status == 'confirmed';
     }, '文章是已确认！', '文章并非已确认！');
     if (!$gres->issuccess()) return $this->respond_error($gres->getLoad('msg')->getMsgid(), $gres->getLoad('msg')->getUmsg());
 

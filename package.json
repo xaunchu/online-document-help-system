@@ -23,7 +23,7 @@
         "clipboard": "^2.0.10",
         "dayjs": "^1.11.2",
         "default-passive-events": "^2.0.0",
-        "dhx-suite-package": "file:../globalPackages/suite_9.1.0_individual",
+        "dhx-suite-package": "file:../globalPackages/suite_9.1.2_individual",
         "highlight.js": "^11.5.1",
         "jquery": "^3.7.1",
         "katex": "^0.16.7",

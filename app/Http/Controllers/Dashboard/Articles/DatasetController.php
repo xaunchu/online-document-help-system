@@ -61,8 +61,8 @@ class DatasetController extends ModuleDashboardController
           DB::raw('COUNT(id) AS n'),
         ])->groupBy('articleid');
         $articles = $articles
-          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS clicks')
-          ->orderByDesc('sub.n');
+          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'a.plainclicks', 'sub.n AS clicks')
+          ->orderByDesc('a.plainclicks');
         break;
       case "comments":
         $subQry = Artcomment::select([
