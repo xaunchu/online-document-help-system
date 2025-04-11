@@ -96,8 +96,8 @@ use App\Http\Controllers\My\Albums\Catalbums\DatasetController as MyAlbumsCatalb
 use App\Http\Controllers\My\Albums\InsertController as MyAlbumsInsertController; //Op113
 use App\Http\Controllers\My\Albums\ModifyController as MyAlbumsModifyController; //Op131
 use App\Http\Controllers\My\Albums\DeleteController as MyAlbumsDeleteController; //Op132
-use App\Http\Controllers\My\Albums\CatArticles\InsertController as MyAlbumCateArticlesInsertController; //Op202
-use App\Http\Controllers\My\Albums\CatArticles\DeleteController as MyAlbumCateArticlesDeleteController; //Op202
+use App\Http\Controllers\My\Albums\Catarticles\InsertController as MyAlbumCateArticlesInsertController; //Op202
+use App\Http\Controllers\My\Albums\Catarticles\DeleteController as MyAlbumCateArticlesDeleteController; //Op202
 
 
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\My\Albums\CatArticles;
+namespace App\Http\Controllers\My\Albums\Catarticles;
 
 use App\Http\Controllers\My\Albums\ModuleMyAlbumsController;
 use Illuminate\Http\Request;
