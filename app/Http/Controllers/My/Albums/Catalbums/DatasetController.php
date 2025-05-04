@@ -31,7 +31,7 @@ class DatasetController extends ModuleMyAlbumsController
     $categories = Category::with([
       'articles.creator',
       'articles' => function ($query) {
-        $query->withCount(['likes', 'favorites']);
+        $query->withCount(['likes', 'favorites', 'clicks']);
       }
     ])
       ->where('isenable', 'y')
@@ -80,6 +80,7 @@ class DatasetController extends ModuleMyAlbumsController
         $articleItem->value = $article->title;
         $articleItem->modifytime = $article->modifytime;
         $articleItem->realname = $article->creator ? $article->creator->realname : '';
+        $articleItem->clicks = $article->clicks_count ?? 0;
         $articleItem->likes = $article->likes_count ?? 0;
         $articleItem->favorites = $article->favorites_count ?? 0;
         $articleItem->parent = $catItem->id;
