@@ -437,57 +437,41 @@ function LayoutAlbums() {
             htmlEnable: true,
           },
           {
-            id: "type",
-            header: [{ text: "类型" }],
-            gravity: 0.7,
+            id: "realname",
+            header: [{ text: "作者" }],
+            icon: "dxi dxi-pencil",
             htmlEnable: true,
-            template: item => item === "article"
-              ? ''
-              : `<i class="mdi mdi-folder"></i> ${item}`
+            template: item => {
+              if (item)
+                return `<i class="mdi mdi-account"style="color:#666"></i> ${item}`;
+            }
           },
           {
             id: "modifytime",
             header: [{ text: "修改时间" }],
             gravity: 1.2,
+            htmlEnable: true,
             template: item => {
-              // 如果是文章且存在 modifytime，再格式化，否则返回空字符串
               if (item) {
-                return dayjs.unix(item).format("YYYY-MM-DD HH:mm:ss");
-                console.log(dayjs.unix(item).format("YYYY-MM-DD HH:mm:ss"));
-              }
-              else {
-                return "";
-                console.log("no");
+                return `<div style="display:flex;align-items:center;gap:6px">
+              <i class="mdi mdi-clock-edit" style="color:#666"></i>
+              <span>${item ? dayjs.unix(item).format("YYYY-MM-DD HH:mm") : ""}</span>
+            </div>`;
               }
             }
           },
 
           {
-            id: "realname",
-            header: [{ text: "作者" }],
-            icon: "dxi dxi-pencil",
-          },
-          {
-            id: "likes",
-            gravity: 0.5,
-            header: [
-              {
-                text: "文章数据",
-                colspan: 2
-              },
-              {
-                text: "点赞量"
-              }
-            ]
-          },
-          {
-            id: "favorites",
-            header: [{}, {
-              text: "收藏量"
+            id: "abcd",
+            header: [{ text: "文章数据" }],
+            htmlEnable: true,
+            template: (item, row) => {
+              const likes = row.likes ?? 0;
+              const favorites = row.favorites ?? 0;
+              const clicks = row.clicks ?? 0;
+              return `<i class="mdi mdi-button-pointer gray"></i> ${clicks}   <i class = "mdi mdi-thumb-up gray"></i> ${likes}  <i class="mdi mdi-heart gray"></i> ${favorites}`;
             }
-            ],
-            gravity: 0.5,
-          },
+          }
         ],
         autoWidth: true,
         dragItem: "both",
