@@ -466,10 +466,14 @@ function LayoutAlbums() {
             header: [{ text: "文章数据" }],
             htmlEnable: true,
             template: (item, row) => {
-              const likes = row.likes ?? 0;
-              const favorites = row.favorites ?? 0;
-              const clicks = row.clicks ?? 0;
-              return `<i class="mdi mdi-button-pointer gray"></i> ${clicks}   <i class = "mdi mdi-thumb-up gray"></i> ${likes}  <i class="mdi mdi-heart gray"></i> ${favorites}`;
+              if (item, row) {
+                const likes = row.likes ?? 0;
+                const favorites = row.favorites ?? 0;
+                const clicks = row.clicks ?? 0;
+                return `<i class="mdi mdi-button-pointer gray"></i> ${clicks}   <i class = "mdi mdi-thumb-up gray"></i> ${likes}  <i class="mdi mdi-heart gray"></i> ${favorites}`;
+              }
+              console.log("12345");
+              console.log(item, row);
             }
           }
         ],
