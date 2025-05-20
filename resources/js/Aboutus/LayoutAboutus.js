@@ -35,7 +35,7 @@ function LayoutAboutus() {
       this.layoutAboutus_destroy();
       this._initted = false;
     },
-    // 
+    //
     layoutAboutus_init() {
       this.layoutAboutus_create();
       this.layoutAboutus_event();
@@ -47,7 +47,7 @@ function LayoutAboutus() {
         type: "none",
         cols: [
           {
-            html: `<iframe src="https://docs.ecnulab.cn/Contributors/index/xauth" width="100%" height="100%" style="border:none"/>`,
+            html: `<iframe src="https://docs.ecnulab.cn/Contributors/index/docs" width="100%" height="100%" style="border:none"/>`,
           }
         ]
       });
