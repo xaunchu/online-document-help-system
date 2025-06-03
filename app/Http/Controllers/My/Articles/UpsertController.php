@@ -210,7 +210,7 @@ class UpsertController extends ModuleMyController
       $article = $gres->getLoad('article');
     }
     $article->title = $req->title;
-    $article->content = $req->content;
+    $article->content = $req->content ? $req->content : '';
     if ($req->articleid > 0 && $article->status != 'editing') {
       // 当原来的状态不是“编辑中”时，在审核表中留下记录
       $article->status = 'editing';

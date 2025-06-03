@@ -769,7 +769,7 @@ function LayoutArticles() {
       return this.windowUpsertArticle.header.data.getItem("articleid").value;
     },
     setArticleid_windowUpsertArticle(articleid) {
-      this.windowUpsertArticle.header.data.getItem("articletitle").value = articleid;
+      this.windowUpsertArticle.header.data.getItem("articleid").value = articleid;
     },
     getArticletitle_windowUpsertArticle() {
       return this.windowUpsertArticle.header.data.getItem("articletitle").value;
