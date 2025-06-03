@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use Illuminate\Http\Request;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\EncodedImageInterface;
 
 class ImageController extends Controller
 {
@@ -18,7 +19,7 @@ class ImageController extends Controller
   // medium  面积250k(500x500)        使用scale，原始比例
   // large   面积1000k(1000x1000)     使用scale，原始比例
   // original
-  private function read($attachmentid, $size)
+  private function read($attachmentid, $size): EncodedImageInterface
   {
     if (!in_array($size, self::$sizes)) $size = 'icon';
     $attachment = Attachment::find($attachmentid);
