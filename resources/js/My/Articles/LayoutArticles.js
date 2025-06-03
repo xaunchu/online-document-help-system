@@ -666,6 +666,9 @@ function LayoutArticles() {
       });
     },
     windowUpsertArticle_init(articleid = 0) {
+      // 说明：articleid=0时表示添加新文章，否则，是修改旧文章。
+      // 但是注意：articleid=0时，如果编辑过程中对文章进行了保存操作，那么此时articleid会被赋值为新文章的id，并保存在
+      // window的header的隐藏字段articleid中。
       this.windowUpsertArticle_create();
       this.windowUpsertArticle_event(articleid);
 
@@ -1492,7 +1495,7 @@ function LayoutArticles() {
       const that = this;
       const title = "获取文章附件";
       if (!articleid && !this.getArticleid_windowUpsertArticle()) {
-        Helpers.alertX("文章编号无效，请检查是否保存成功！", title);
+        Helpers.messageX("添加新文章，请选输入标题！", title);
         return;
       }
       AjaxDHX.get("/my/articles/attachments/dataset", {
