@@ -776,6 +776,7 @@ function LayoutArticles() {
     },
     setArticletitle_windowUpsertArticle(title) {
       this.windowUpsertArticle.header.data.getItem("articletitle").value = title;
+      this.windowUpsertArticle.header.paint();
     },
     getArticlecontent_windowUpsertArticle() {
       return this.vditorUpsertarticle.getValue();
