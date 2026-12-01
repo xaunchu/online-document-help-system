@@ -29,26 +29,33 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 Route::get('/', function (Request $req) {
-  if (!$req->session()->has('checked')) return redirect()->route('check');
-  return view('welcome');
+    if (!$req->session()->has('checked')) {
+        return redirect()->route('check');
+    }
+    return view('welcome');
 })->name('welcome');
-//
+
 Route::get('/home', function () {
-  return view('home');
+    return view('home');
 })->name('home')->middleware('authcheck');
-//
+
 Route::get('/check', function (Request $req) {
-  $req->session()->flash('checked', true);
-  return redirect()->route(Auth::check() ? 'home' : 'welcome');
+    $req->session()->flash('checked', true);
+
+    if (Auth::check()) {
+        return redirect()->route('home');
+    } else {
+        return redirect()->route('welcome');
+    }
 })->name('check');
 
 Route::get('/hao', function () {
-  return redirect(env('URL_HAO'));
+    return redirect(env('URL_HAO'));
 })->name('hao');
 
-// Profile
 Route::prefix('profile')->group(function () {
-  Route::get('action', [ProfileController::class, 'action']);
+    Route::get('action', [ProfileController::class, 'action']);
 });

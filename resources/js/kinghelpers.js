@@ -266,7 +266,8 @@ var Helpers = ({
     }
   },
   getCSRF() {
-    return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
+    // return document.head.querySelector('meta[name="X-CSRF-TOKEN"]').content;
+    return document.head.querySelector('meta[name="csrf-token"]').content;
   },
 
   // 对访问设备的判断，检测是否是手机端、PC端或平板端

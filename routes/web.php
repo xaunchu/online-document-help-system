@@ -70,6 +70,7 @@ use App\Http\Controllers\Audits\Articles\ThearticleController as AuditsArticlesT
 use App\Http\Controllers\Audits\Artaudits\DatasetController as AuditsArtauditsDatasetController;
 use App\Http\Controllers\Audits\Artaudits\InsertController as AuditsArtauditsInsertController;
 // 4.Courses
+use App\Http\Controllers\Academic\Courses\CreateController as AcademicCoursesCreateController;
 // 5.My
 // 51.Statistics
 // 52.Memos
@@ -90,6 +91,7 @@ use App\Http\Controllers\My\Articles\Artaudits\InsertController as MyArticlesArt
 use App\Http\Controllers\My\Articles\Likes\DatasetController as MyArticlesLikesDatasetController; // Op601
 //  Op7:Favorite
 use App\Http\Controllers\My\Articles\Favorites\DatasetController as MyArticlesFavoritesDatasetController; // Op701
+// use App\Http\Controllers\My\Articles\Drafts\DatasetController as MyArticlesDraftsDatasetController; // Op801 (新添加的示例) - 已注释，控制器不存在
 // 54.Albums
 use App\Http\Controllers\My\Albums\Categories\DatasetController as MyAlbumsCategoriesDatasetController; //Op101
 use App\Http\Controllers\My\Albums\Catalbums\DatasetController as MyAlbumsCatalbumsDatasetController; //Op102
@@ -151,6 +153,12 @@ Route::middleware('authcheck')->prefix('audits')->group(function () {
   });
 });
 // 4.Courses
+// 4.1 教务路由
+Route::middleware('authcheck')->prefix('academic')->group(function () {
+  Route::prefix('courses')->group(function () {
+    Route::post('', [AcademicCoursesCreateController::class, 'action']);  // 教务创建课程
+  });
+});
 // 5.My
 Route::middleware('authcheck')->prefix('my')->group(function () {
   // 5.1 Statistics 统计
@@ -203,6 +211,10 @@ Route::middleware('authcheck')->prefix('my')->group(function () {
     Route::prefix('favorites')->group(function () {
       Route::get('dataset', [MyArticlesFavoritesDatasetController::class, 'action']);
     });
+    // 7.Drafts (新添加的示例) - 已注释，控制器不存在
+    // Route::prefix('drafts')->group(function () {
+    //   Route::get('dataset', [MyArticlesDraftsDatasetController::class, 'action']);
+    // });
   });
   // 5.4 Albums 文集
   Route::prefix('albums')->group(function () {
@@ -285,8 +297,10 @@ Route::prefix('GridArticleKeywords')->group(function () {
 // 0.General 总体框架
 Route::prefix('General')->group(function () {
   Route::prefix('MenuItemOrganizations')->group(function () {
-    Route::get('default', [MenuItemOrganizationsController::class, 'default']);
-    Route::get('action', [MenuItemOrganizationsController::class, 'action']);
+    // Route::get('default', [MenuItemOrganizationsController::class, 'default']);
+    // Route::get('action', [MenuItemOrganizationsController::class, 'action']);
+    Route::get('default', [GeneralOrganizationsDatasetController::class, 'default']);
+    Route::get('action', [GeneralOrganizationsDatasetController::class, 'action']);
   });
 });
 
@@ -318,10 +332,10 @@ Route::middleware('logincheck')->prefix('CategoriesManager')->group((function ()
 Route::prefix('AuditManager')->group(function () {
   Route::post('/action', [AuditController::class, 'action'])->middleware('logincheck');
 
-
-  Route::prefix('ArticleFeedback')->group(function () {
-    Route::post('action', [ArticleFeedBackCreateController::class, 'action']);
-  });
+  // 注意: ArticleFeedBackCreateController 控制器不存在,已注释掉
+  // Route::prefix('ArticleFeedback')->group(function () {
+  //   Route::post('action', [ArticleFeedBackCreateController::class, 'action']);
+  // });
 });
 // 4. 我的
 Route::middleware('authcheck')->prefix('MineManager')->group((function () {
@@ -343,18 +357,18 @@ Route::middleware('authcheck')->prefix('MineManager')->group((function () {
   });
   // 3.文章 MineArticles
   Route::prefix('MineArticles')->group(function () {
-    // 添加
-    Route::prefix('InsertArticle')->group(function () {
-      Route::get('can', [InsertArticleController::class, 'can']);
-      Route::get('form', [InsertArticleController::class, 'form']);
-      Route::post('action', [InsertArticleController::class, 'action']);
-    });
-    // 修改
-    Route::prefix('ModifyArticle')->group(function () {
-      Route::get('can', [ModifyArticleController::class, 'can']);
-      Route::get('form', [ModifyArticleController::class, 'form']);
-      Route::put('action', [ModifyArticleController::class, 'action']);
-    });
+    // 添加 - 注意: InsertArticleController 控制器不存在,已注释掉
+    // Route::prefix('InsertArticle')->group(function () {
+    //   Route::get('can', [InsertArticleController::class, 'can']);
+    //   Route::get('form', [InsertArticleController::class, 'form']);
+    //   Route::post('action', [InsertArticleController::class, 'action']);
+    // });
+    // 修改 - 注意: ModifyArticleController 控制器不存在,已注释掉
+    // Route::prefix('ModifyArticle')->group(function () {
+    //   Route::get('can', [ModifyArticleController::class, 'can']);
+    //   Route::get('form', [ModifyArticleController::class, 'form']);
+    //   Route::put('action', [ModifyArticleController::class, 'action']);
+    // });
     // 提交发表
     Route::prefix('PublishArticles')->group(function () {
       Route::put('action', [PublishArticlesController::class, 'action']);
@@ -468,6 +482,39 @@ Route::middleware('authcheck')->prefix('MineManager')->group((function () {
     Route::get('action', [HomeworkOrCourseController::class, 'action']);
   });
 }));
+
+// 调试路由 - 查看当前用户权限
+Route::middleware('authcheck')->get('debug/user-permissions', [App\Http\Controllers\Debug\UserPermissionsController::class, 'index']);
+
+// 新的RESTful风格课程和作业路由（在 MineManager 组外，但保持 authcheck 中间件）
+// 学生路由
+Route::middleware('authcheck')->prefix('student')->group(function () {
+  Route::get('courses', [App\Http\Controllers\Student\Courses\DatasetController::class, 'action']);
+  Route::get('courses/{courseId}/assignments', [App\Http\Controllers\Student\Assignments\DatasetController::class, 'action']);
+  Route::post('assignments/{assignmentId}/submit', [App\Http\Controllers\Student\Assignments\SubmitController::class, 'action']);
+  Route::get('assignments/{assignmentId}/submission', [App\Http\Controllers\Student\Assignments\SubmissionDetailController::class, 'action']);
+  Route::get('assignments/{assignmentId}/recommended', [App\Http\Controllers\Student\Assignments\RecommendedController::class, 'action']);
+  Route::post('assignments/upload', [App\Http\Controllers\Student\Assignments\UploadController::class, 'action']);
+});
+
+// 教师路由
+Route::middleware('authcheck')->prefix('teacher')->group(function () {
+  Route::get('courses', [App\Http\Controllers\Teacher\Courses\DatasetController::class, 'action']);
+  Route::post('courses', [App\Http\Controllers\Teacher\Courses\CreateController::class, 'action']);  // 创建课程
+  Route::get('courses/{courseId}/assignments', [App\Http\Controllers\Teacher\Assignments\DatasetController::class, 'action']);
+  Route::post('courses/{courseId}/assignments', [App\Http\Controllers\Teacher\Assignments\CreateController::class, 'action']);
+  Route::put('assignments/{assignmentId}/update', [App\Http\Controllers\Teacher\Assignments\UpdateController::class, 'action']);  // 更新作业
+  Route::get('assignments/{assignmentId}/submitted', [App\Http\Controllers\Teacher\Assignments\SubmittedController::class, 'action']);
+  Route::post('assignments/{assignmentId}/submissions/{submissionId}/recommend', [App\Http\Controllers\Teacher\Assignments\RecommendController::class, 'action']);
+});
+
+// 助教路由
+Route::middleware('authcheck')->prefix('assistant')->group(function () {
+  Route::get('courses', [App\Http\Controllers\Assistant\Courses\DatasetController::class, 'action']);
+  Route::get('courses/{courseId}/assignments', [App\Http\Controllers\Assistant\Assignments\DatasetController::class, 'action']);
+  Route::put('assignments/{assignmentId}/update', [App\Http\Controllers\Assistant\Assignments\UpdateController::class, 'action']);  // 助教更新作业
+  Route::post('assignments/{assignmentId}/grade', [App\Http\Controllers\Assistant\Assignments\GradeController::class, 'action']);
+});
 
 require __DIR__ . '/web_common.php';
 require __DIR__ . '/web_la.php';

@@ -256,3 +256,7 @@ element.style {}
 .dxi.dxi-chevron-right:before {
     content: "\F115";
 }
+
+.dhx_list-item {
+    height: auto !important;
+}

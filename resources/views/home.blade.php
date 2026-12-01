@@ -27,6 +27,6 @@
 <body>
   <div id="home"></div>
   <script src="{{ asset('js/home.js') }}"></script>
-</body>
-
-</html>
+    <script src="{{ asset('js/debug-permissions.js') }}"></script>
+    <script src="{{ asset('js/debug-permissions-simple.js') }}"></script>
+</body></html>

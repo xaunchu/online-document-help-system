@@ -316,18 +316,20 @@ function LayoutDashboard() {
         sortby: this.getActiveSortby_toolbarArticles(),
         keywords: this.getKeywords_toolbarArticles(),
       }).then(res => {
-        switch (res.type) {
-          case "success":
-            that.datalistArticles.parse(res.data.articles);
-            if (sel) that.selectDefaultItems_listArticles();
-            Helpers.messageX(res.msg, title);
-            break;
-          case "warning":
-            Helpers.messageX(res.msg, title);
-            break;
-          case "error":
-            Helpers.alertX(res.msg, title);
-            break;
+        if (res) {
+          switch (res.type) {
+            case "success":
+              that.datalistArticles.parse(res.data.articles);
+              if (sel) that.selectDefaultItems_listArticles();
+              Helpers.messageX(res.msg, title);
+              break;
+            case "warning":
+              Helpers.messageX(res.msg, title);
+              break;
+            case "error":
+              Helpers.alertX(res.msg, title);
+              break;
+          }
         }
       }).catch(err => {
         Helpers.alertX("发生意外错误！(" + err + ")", title);

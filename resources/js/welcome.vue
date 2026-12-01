@@ -21,6 +21,11 @@ import {
 import { LayoutNavbar } from "./components/LayoutNavbar";
 import { LayoutDashboard } from "./Dashboard/LayoutDashboard"; // 1.主页
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";// 2.关于
+import { LayoutCourses } from "./Courses/LayoutCourses"; // 统一课程组件
+// 🔄 已整合到 LayoutCourses - 保留以便回滚
+// import { LayoutStudentCourses } from "./Student/LayoutStudentCourses";
+// import { LayoutTeacherCourses } from "./Teacher/LayoutTeacherCourses";
+// import { LayoutAssistantCourses } from "./Assistant/LayoutAssistantCourses";
 import { GStack, Helpers } from "./kinghelpers";
 
 export default {
@@ -31,6 +36,9 @@ export default {
     oLayoutNavbar: null,
     oLayoutDashboard: null,
     oLayoutAboutus: null,
+    oLayoutStudentCourses: null,
+    oLayoutTeacherCourses: null,
+    oLayoutAssistantCourses: null,
   }),
   mounted() {
     const that = this;
@@ -57,6 +65,10 @@ export default {
       this.oLayoutNavbar = LayoutNavbar();
       this.oLayoutDashboard = LayoutDashboard();
       this.oLayoutAboutus = LayoutAboutus();
+      // 🔄 使用统一的 LayoutCourses 组件
+      this.oLayoutStudentCourses = LayoutCourses();
+      this.oLayoutTeacherCourses = LayoutCourses();
+      this.oLayoutAssistantCourses = LayoutCourses();
       this.layoutTop_init();
       this.options.oGStack = new GStack(this, this.layoutTop.getCell("layoutMain"));
       this.options._initted = true;
@@ -79,12 +91,33 @@ export default {
       this.layoutTop.getCell("layoutMain").attach(this.oLayoutDashboard.init());
 
       this.oLayoutNavbar.tabbarNavs.events.on("change", (id, prev) => {
+        console.log("切换 tab:", id);
+        console.log("准备加载模块:", this.oLayoutStudentCourses);
+        // this.layoutTop.getCell("layoutMain").detach();
         switch (id) {
-          case "layoutDashboard":
+          case "LayoutDashboard":
             that.options.oGStack.justload(this.oLayoutDashboard);
+            // this.layoutTop.getCell("layoutMain").attach(this.oLayoutDashboard.init());
             break;
-          case "layoutAboutus":
+          case "LayoutAboutus":
             that.options.oGStack.justload(this.oLayoutAboutus);
+            // this.layoutTop.getCell("layoutMain").attach(this.oLayoutAboutus.init());
+            break;
+          case "LayoutStudentCourses":
+            console.log("Switching to LayoutStudentCourses");
+            console.log("oLayoutStudentCourses:", this.oLayoutStudentCourses);
+            console.log("oLayoutStudentCourses.initted():", this.oLayoutStudentCourses.initted());
+            that.options.oGStack.justload(this.oLayoutStudentCourses);
+            this.oLayoutStudentCourses.reload();
+            // this.layoutTop.getCell("layoutMain").attach(this.oLayoutStudentCourses.init());
+            break;
+          case "LayoutTeacherCourses":
+            that.options.oGStack.justload(this.oLayoutTeacherCourses);
+            // this.layoutTop.getCell("layoutMain").attach(this.oLayoutTeacherCourses.init());
+            break;
+          case "LayoutAssistantCourses":
+            that.options.oGStack.justload(this.oLayoutAssistantCourses);
+            // this.layoutTop.getCell("layoutMain").attach(this.oLayoutAssistantCourses.init());
             break;
         }
       });
@@ -110,10 +143,12 @@ export default {
     layoutTop_reload() {
       this.oLayoutNavbar.reload();
       this.oLayoutDashboard.reload();
+      this.oLayoutStudentCourses.reload();
     },
     layoutTop_destroy() {
       const that = this;
       this.oLayoutNavbar.destroy(), this.oLayoutDashboard.destroy(), this.oLayoutAboutus.destroy();
+      this.oLayoutStudentCourses.destroy(), this.oLayoutTeacherCourses.destroy(), this.oLayoutAssistantCourses.destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutTop && (that.layoutTop.destructor(), that.layoutTop = null);
       });

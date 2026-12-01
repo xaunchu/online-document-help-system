@@ -61,7 +61,6 @@ class DatasetController extends ModuleDashboardController
           DB::raw('COUNT(id) AS n'),
         ])->groupBy('articleid');
         $articles = $articles
-          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'a.plainclicks', 'sub.n AS clicks')
           ->orderByDesc('a.plainclicks');
         break;
       case "comments":
@@ -70,7 +69,6 @@ class DatasetController extends ModuleDashboardController
           DB::raw('COUNT(id) AS n'),
         ])->groupBy('articleid');
         $articles = $articles
-          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS comments')
           ->orderByDesc('sub.n');
         break;
       case "favorites":
@@ -79,7 +77,6 @@ class DatasetController extends ModuleDashboardController
           DB::raw('COUNT(id) AS n'),
         ])->groupBy('articleid');
         $articles = $articles
-          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS favorites')
           ->orderByDesc('sub.n');
         break;
       case "likes":
@@ -88,7 +85,6 @@ class DatasetController extends ModuleDashboardController
           DB::raw('COUNT(id) AS n'),
         ])->groupBy('articleid');
         $articles = $articles
-          ->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS likes')
           ->orderByDesc('sub.n');
         break;
       default:
@@ -100,6 +96,20 @@ class DatasetController extends ModuleDashboardController
       $articles = $articles->leftJoinSub($subQry, 'sub', function (JoinClause $join) {
         $join->on('a.id', '=', 'sub.articleid');
       });
+      switch ($gres->getLoad('sortby')) {
+        case "clicks":
+          $articles = $articles->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'a.plainclicks', 'sub.n AS clicks');
+          break;
+        case "comments":
+          $articles = $articles->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS comments');
+          break;
+        case "favorites":
+          $articles = $articles->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS favorites');
+          break;
+        case "likes":
+          $articles = $articles->select('a.id', 'a.title', 'a.modifytime', 'u.realname', 'sub.n AS likes');
+          break;
+      }
     }
     $articles = querykeywords($articles, ['a.title', 'a.content', 'u.realname'], $req->keywords)
       // ->limit(100)

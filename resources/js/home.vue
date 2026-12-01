@@ -22,11 +22,16 @@ import { LayoutNavbar } from "./components/LayoutNavbar";
 import { LayoutDashboard } from "./Dashboard/LayoutDashboard";    // 1
 import { LayoutCategories } from "./Categories/LayoutCategories"; // 2
 import { LayoutAudits } from "./Audits/LayoutAudits";             // 3
-import { LayoutCourses } from "./Courses/LayoutCourses";          // 4
+import { LayoutCourses } from "./Courses/LayoutCourses";          // 4 - 统一课程组件
 import { LayoutMy } from "./My/LayoutMy";                         // 5
 import { LayoutAboutus } from "./Aboutus/LayoutAboutus";          // 6
 import { LayoutAlbums } from "./Albums/LayoutAlbums";
 import { Helpers, GStack } from "./kinghelpers";
+// 🔄 已整合到 LayoutCourses - 保留以便回滚
+// import { LayoutStudentCourses } from "./Student/LayoutStudentCourses"; 
+// import { LayoutTeacherCourses } from "./Teacher/LayoutTeacherCourses"; 
+// import { LayoutAssistantCourses } from "./Assistant/LayoutAssistantCourses";
+import { permissionManager } from "./utils/PermissionManager";
 
 export default {
   name: "home",
@@ -34,7 +39,7 @@ export default {
     options: {
       _initted: false,
       oGStack: null,
-      orgid: null,
+      orgid: localStorage.getItem("orgid") ?? 0,
       activetab: localStorage.getItem("activetab_home") ?? "LayoutDashboard",
     },
     // 0
@@ -49,8 +54,27 @@ export default {
   }),
   mounted() {
     const that = this;
-    this.init(globalArgs);
-    AwaitRedrawDHX().then(() => {
+    
+    // 🔑 先异步加载用户权限
+    permissionManager.loadPermissions().then(() => {
+      console.log('✅ 用户权限加载完成');
+      
+      // 初始化布局
+      that.init(globalArgs);
+      
+      // 🔄 初始化完成后，重新加载导航栏（包括组织列表）
+      that.reload();
+      
+      // 🔄 组织列表加载完成后，重新加载容器数据
+      setTimeout(() => {
+        that.cellContainer_reload(true);
+      }, 1000); // 给组织API调用一些时间
+      
+      console.log('✅ 布局初始化完成，开始加载组织列表...');
+    }).catch(err => {
+      console.error('❌ 权限加载失败:', err);
+      // 即使失败也要初始化界面
+      that.init(globalArgs);
       that.reload();
     });
   },
@@ -88,6 +112,10 @@ export default {
         this.oLayoutMy = LayoutMy();                  // 5
         this.oLayoutAboutus = LayoutAboutus();        // 6
         this.oLayoutAlbums = LayoutAlbums();
+        // 🔄 使用统一的 LayoutCourses 组件（保留变量名以兼容现有逻辑）
+        // this.oLayoutStudentCourses = LayoutCourses();
+        // this.oLayoutTeacherCourses = LayoutCourses();
+        // this.oLayoutAssistantCourses = LayoutCourses();
         this.layoutTop_init();
         this.setOption("oGStack", new GStack(this, this.layoutTop.getCell("cellContainer")));
         this.setOption("_initted", true);
@@ -148,13 +176,23 @@ export default {
         this.oLayoutMy.destroy(),
         this.oLayoutAboutus.destroy();
         this.oLayoutAlbums.destroy();
+        // this.oLayoutStudentCourses.destroy();
+        // this.oLayoutTeacherCourses.destroy();
+        // this.oLayoutAssistantCourses.destroy();
       AwaitRedrawDHX().then(() => {
         that.layoutTop && (that.layoutTop.destructor(), that.layoutTop = null);
       });
     },
     cellContainer_reload(refreshall = false) {
+      console.log('🔍 cellContainer_reload 被调用:', {
+        refreshall,
+        orgid: this.getOption("orgid"),
+        activetab: this.getOption("activetab")
+      });
+      
       if (this.getOption("orgid") === null || this.getOption("activetab") == null) {
         // 部门列表 和 tabbar数据准备有先后，只有当两者均准备好才进行数据刷新
+        console.warn('⚠️ cellContainer_reload 提前返回: orgid 或 activetab 未设置');
         return;
       }
       const that = this;
@@ -183,7 +221,9 @@ export default {
         if (this.oLayoutCourses.initted()) {
           this.oLayoutCourses.setOption("orgid", this.getOption("orgid"));
           this.oLayoutCourses.reload();
+          console.log('🔄 课程组件已初始化，直接重载');
         } else if (this.getOption("activetab") == "LayoutCourses") {
+          console.log('🔄 加载课程组件:', { orgid: this.getOption("orgid") });
           this.getOption("oGStack").justload(this.oLayoutCourses, { orgid: this.getOption("orgid") });
         }
 
@@ -206,6 +246,27 @@ export default {
         } else if (this.getOption("activetab") == "LayoutAboutus") {
           this.getOption("oGStack").justload(this.oLayoutAboutus);
         }
+
+        // 添加学生、教师、助教页面的刷新逻辑
+        // if (this.oLayoutStudentCourses.initted()) {
+        //   this.oLayoutStudentCourses.reload();
+        // } else if (this.getOption("activetab") == "LayoutStudentCourses") {
+        //   this.getOption("oGStack").justload(this.oLayoutStudentCourses);
+        // }
+
+        // if (this.oLayoutTeacherCourses.initted()) {
+        //   this.oLayoutTeacherCourses.setOption("orgid", this.getOption("orgid"));
+        //   this.oLayoutTeacherCourses.reload();
+        // } else if (this.getOption("activetab") == "LayoutTeacherCourses") {
+        //   this.getOption("oGStack").justload(this.oLayoutTeacherCourses, { orgid: this.getOption("orgid") });
+        // }
+
+        // if (this.oLayoutAssistantCourses.initted()) {
+        //   this.oLayoutAssistantCourses.setOption("orgid", this.getOption("orgid"));
+        //   this.oLayoutAssistantCourses.reload();
+        // } else if (this.getOption("activetab") == "LayoutAssistantCourses") {
+        //   this.getOption("oGStack").justload(this.oLayoutAssistantCourses, { orgid: this.getOption("orgid") });
+        // }
 
         return;
       }
@@ -232,6 +293,15 @@ export default {
         case "LayoutAboutus":
           this.getOption("oGStack").justload(this.oLayoutAboutus);
           break;
+        // case "LayoutStudentCourses":
+        //   this.getOption("oGStack").justload(this.oLayoutStudentCourses);
+        //   break;
+        // case "LayoutTeacherCourses":
+        //   this.getOption("oGStack").justload(this.oLayoutTeacherCourses, { orgid: this.getOption("orgid") });
+        //   break;
+        // case "LayoutAssistantCourses":
+        //   this.getOption("oGStack").justload(this.oLayoutAssistantCourses, { orgid: this.getOption("orgid") });
+        //   break;
       }
       return;
     },

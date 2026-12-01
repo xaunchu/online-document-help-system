@@ -1,15 +1,46 @@
-/node_modules
-/storage/*.key
-/vendor
+# Local configuration
 .env
-.env.backup
-.phpunit.result.cache
-/public
+.env.*
+!.env.example
 docker-compose.override.yml
 Homestead.json
 Homestead.yaml
-npm-debug.log
-yarn-error.log
-/.idea
-/.vscode
 
+# Dependencies
+/node_modules/
+/vendor/
+
+# Laravel Mix output and runtime files
+/public/css/
+/public/js/
+/public/fonts/roboto-*-webfont.woff*
+/public/fonts/vendor/@mdi/
+/public/fonts/vendor/dhx-suite-package/
+/public/mix-manifest.json
+/public/hot
+/public/storage
+/storage/*.key
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Test cache and package manager logs
+.phpunit.result.cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor and OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+
+# Local troubleshooting and implementation drafts
+/BUG修复-课程数据无法显示.md
+/BUG修复2-articles.type字段不存在.md
+/COURSE_PERMISSION_SUMMARY.md
+/RECOMMENDATION_FEATURE.md
+/SOLUTION_USER_15750.md
+/课程创建功能改进说明.md
+/课程功能重构说明.md
+/COURSE_PERMISSION_IMPLEMENTATION.md
